@@ -29,13 +29,12 @@ sistema com'è, spento.
 
 ## Da fare più avanti (non prioritario)
 
-- [ ] **Dopo il 27 novembre 2026** (la serata per i soci,
-  `evento-riservato-1.html`): fino alla serata la pagina riporta solo le
-  informazioni del post Instagram, niente di più (il perché è nel
-  documento della serata, sul Drive). Dopo: aggiornare la pagina (foto
-  della serata, eventuale nome), decidere cosa mettere in "In evidenza" in
-  Eventi (si riscrive il blocco in `eventi.html`) e togliere o cambiare la
-  slide della vetrina dalla Dashboard.
+- [ ] **La serata del 27 novembre 2026** (`evento-riservato-1.html`) è
+  conclusa: dal 4 dicembre 2026 la pagina ha "Contenuti in arrivo" al
+  posto del tasto Associati, e resta la seconda slide della vetrina (scelta
+  dell'utente). Quando arrivano i contenuti: aggiornare la pagina (foto
+  della serata, eventuale nome) e decidere cosa mettere in "In evidenza" in
+  Eventi (si riscrive il blocco in `eventi.html`).
 
 - [ ] Forse: impaginazione più curata della mail che arriva dal modulo di
   Contatti (la notifica di Netlify Forms). Funziona, l'utente l'ha provata
@@ -274,8 +273,9 @@ sistema com'è, spento.
     di Produzioni; nelle schede di Produzioni il titolo resta scritto, per
     leggibilità): prima
     `titolo_png`, poi `titolo_font` (caricato con `FontFace` dallo spazio
-    `immagini`), poi gli SVG provvisori in `assets/img/film/titoli/` per i
-    codici di `TITOLI_GRAFICI`, poi il titolo in Montserrat. Nella pagina
+    `immagini`), poi il file in `assets/img/film/titoli/` per i codici di
+    `TITOLI_GRAFICI` (una mappa codice → file in `dati.js`: gli SVG
+    provvisori e il PNG della Grande Buca), poi il titolo in Montserrat. Nella pagina
     del corto l'immagine passa da
     `ritagliaTitolo()`, che toglie i margini trasparenti del file (tutti i
     titoli vengono della stessa altezza, `--alto`) e segna i disegni scuri.
@@ -394,8 +394,10 @@ sistema com'è, spento.
   `evento-interzona`. Niente `#` nei nomi delle pagine: in un indirizzo
   tutto ciò che segue `#` non arriva al server.
   Materiale di Studio JAM sul Drive condiviso (post e manifesti nella
-  cartella della serata, in Eventi). Per ora è una schermata sola, come il
-  manifesto, con le sole informazioni del post, niente di più. La scritta glitch è un PNG a maschera preso
+  cartella della serata, in Eventi). È una schermata sola, come il
+  manifesto, con le sole informazioni del post, niente di più; a serata
+  finita, al posto del tasto Associati, "Contenuti in arrivo" (`.iz-arrivo`,
+  col cursore che lampeggia). La scritta glitch è un PNG a maschera preso
   dal video del post (`assets/img/eventi/loghi/evento-riservato-1.png`); la
   figura che all'apertura emerge dal buio e resta è un video di due
   secondi ricavato dal reel del post, senza ripetizione
@@ -407,6 +409,33 @@ sistema com'è, spento.
   video in loop fermi con "riduci movimento" (`preparaVideo`) partono
   nella pagina, nella sala e nel blocco in evidenza. Regole in
   `evento.css` sotto `.evento--evento-riservato-1`.
+- **Corti con una pagina loro.** Di solito un corto si apre in
+  `opera.html?film=<codice>`; un corto in `PAGINE_OPERE` (`dati.js`, codice
+  → file) ha invece una pagina scritta a mano, e `indirizzoOpera()` (in
+  `dati.js`, lo usa anche la gestione) porta lì da Produzioni, home,
+  vetrina, rullino e Dashboard; `opera.html?film=<codice>` rimanda alla
+  pagina e Produzioni non fa il volo del fotogramma verso di lei. Finora
+  uno: **La Grande Buca** (`la-grande-buca.html`, codice `lagrandebuca`,
+  produzione CDL con I Le Lucertole, 2026). Disegno chiesto dall'utente il
+  4 dicembre 2026: il lettering (`assets/img/film/titoli/lagrandebuca-crema.png`,
+  nei suoi colori, con "La Rabbia" in crema come nella miniatura di
+  YouTube, perché in rosso sulle foto non si leggeva) resta fermo al centro
+  (sticky) mentre sotto scorrono quattro still a schermo pieno, attaccate,
+  senza spazi; all'apertura si scrive da sinistra a destra. Poi, sulla
+  carta (tutto chiaro sotto le still, scelta dell'utente), il corto (YouTube, uscito il 4 dicembre 2026 alle 14: copertina con la
+  torre e tasto tondo, il video da `youtube-nocookie.com` si carica solo al
+  clic, `la-grande-buca.js`; disco chiaro col triangolo rosso; schermo
+  nelle proporzioni del video, 988×720)
+  e in fondo i crediti come titoli di coda, nel rosso del lettering
+  (`--lgb-rosso`; sul nero non si leggerebbe), scritti nell'HTML dai titoli
+  del corto sul Drive (gli stessi sono nel database, `opere` e
+  `interpreti`). Foto in `assets/img/film/la-grande-buca/`, ognuna anche
+  a 1200 px. L'indirizzo del video sta nell'HTML (`data-youtube`) e in
+  `video_url`, che dà a Produzioni il tasto Guarda: se cambia, va cambiato
+  in tutti e due. YouTube rifiuta gli embed senza Referer (errore 153): il
+  sito manda `strict-origin-when-cross-origin` (`netlify.toml`), non va
+  stretto. Il fotogramma `opere/lagrandebuca.jpg` non è nello spazio
+  immagini: lo serve la copia locale (`IMMAGINI_LOCALI`).
 - La pagina Produzioni mette in "Prossimamente" il lavoro più recente, poi il
   blocco delle produzioni originali (`produzione_cdl`) e quello delle
   collaborazioni (`collaborazione_cdl`, nascosto finché è vuoto). Le due
@@ -455,7 +484,9 @@ sistema com'è, spento.
   non si elimina) o `contenuto`, che porta a un evento, a un corto o a una
   pagina del sito; titolo, testo, invito, immagine e colore vuoti si
   ricavano da lì (`ricavaSlide` in `home.js`). Il **lettering** (un PNG
-  senza fondo, a maschera nel colore della slide) prende il posto del
+  senza fondo, a maschera nel colore della slide; se né la slide né
+  l'evento o il corto hanno un colore, resta nei suoi colori, come quello
+  della Grande Buca) prende il posto del
   titolo scritto: quello caricato per la slide (colonna `lettering`,
   `20261121130000_vetrina_lettering.sql`, cartella `vetrina/` dello spazio
   immagini, caricato com'è) o, se la slide non ha un titolo suo, quello che
@@ -571,7 +602,7 @@ sistema com'è, spento.
   interni vanno aggiunti lì.
 - `storico/` raccoglie i passaggi di consegne fra una sessione di lavoro e
   l'altra (handoff e specifiche di design), con la data nel nome. L'ultimo:
-  `storico/2026-11-21-handoff-vetrina-e-serata.md`.
+  `storico/2026-12-04-handoff-la-grande-buca.md`.
 - `netlify.toml` mantiene in vita gli indirizzi precedenti alla
   riorganizzazione (in particolare `/cortoteca/info_film2?film=...`, oggi
   `/opera.html?film=...`). Vanno conservati, e con loro i file a cui puntano
@@ -580,7 +611,12 @@ sistema com'è, spento.
 - CSS e JS sono richiamati con una versione nell'indirizzo
   (`base.css?v=2026-11-12`), perché Netlify li fa tenere in cache una
   settimana: quando li modifichi aggiorna la data in tutte le pagine
-  (`sed -i '' 's/v=VECCHIA/v=NUOVA/g' *.html`).
+  (`sed -i '' 's/v=VECCHIA/v=NUOVA/g' *.html`). Vale anche per una seconda
+  modifica nello stesso giorno, già pubblicata in un'anteprima: si aggiunge
+  una lettera (`v=2026-12-04b`, poi `c`…), altrimenti chi ha già aperto l'anteprima
+  continua a vedere il foglio vecchio. Lo stesso per un'immagine sotto
+  `assets/` rifatta: prende un nome nuovo (è successo il 4 dicembre 2026
+  con la pagina della Grande Buca).
 - `assets/js/cornice.js` è il generatore interattivo di Long Story Short 2026:
   autonomo, con i propri dati incorporati, e alcune funzioni sono richiamate da
   attributi `onclick` nell'HTML — vanno mantenute globali. La pagina ha barra

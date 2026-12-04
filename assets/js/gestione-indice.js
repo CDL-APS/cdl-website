@@ -42,7 +42,7 @@ async function caricaSlide() {
 }
 
 function indirizzoCorto(opera) {
-  return 'opera.html?film=' + encodeURIComponent(opera.codice);
+  return indirizzoOpera(opera); // dati.js: la pagina scritta a mano, se c'è
 }
 
 function dataEstesa(giorno) {
@@ -211,8 +211,9 @@ function campoTesto(etichetta, valore, suggerimento, salva) {
 }
 
 // L'anteprima della slide: l'immagine (o il fondo) e, sopra, il lettering
-// (il lettering a maschera nel colore del titolo, come in home; se il file
-// non c'è non si vede niente, come in home dove resta il titolo scritto)
+// (il lettering a maschera nel colore del titolo, come in home, o nei suoi
+// colori se il titolo non ha un colore; se il file non c'è non si vede
+// niente, come in home dove resta il titolo scritto)
 function anteprimaSlide(percorso, fondo, lettering, colore) {
   const cornice = document.createElement('div');
   cornice.className = 'g-scelta__foto g-slide__foto';
@@ -222,11 +223,17 @@ function anteprimaSlide(percorso, fondo, lettering, colore) {
     const indirizzo = new URL(lettering, location.href).href;
     const prova = new Image();
     prova.onload = () => {
-      const scritta = document.createElement('span');
-      scritta.className = 'g-slide__lettering';
+      const colorato = /^#[0-9a-f]{6}$/i.test(colore || '');
+      const scritta = document.createElement(colorato ? 'span' : 'img');
+      scritta.className = colorato ? 'g-slide__lettering' : 'g-slide__lettering g-slide__lettering--colori';
       scritta.setAttribute('aria-hidden', 'true');
-      scritta.style.setProperty('--lettering', `url("${indirizzo}")`);
-      scritta.style.setProperty('background-color', /^#[0-9a-f]{6}$/i.test(colore || '') ? colore : '#f7f7f7');
+      if (colorato) {
+        scritta.style.setProperty('--lettering', `url("${indirizzo}")`);
+        scritta.style.setProperty('background-color', colore);
+      } else {
+        scritta.alt = '';
+        scritta.src = indirizzo;
+      }
       cornice.append(scritta);
     };
     prova.crossOrigin = 'anonymous';
@@ -293,7 +300,7 @@ function disegnaSlide() {
         return campo;
       };
       campi.append(
-        sceltaColore('Colore del titolo o del lettering', 'colore', r.colore),
+        sceltaColore('Colore del titolo o del lettering (senza, quello della pagina; se non c\'è nemmeno quello, il lettering resta nei suoi colori)', 'colore', r.colore),
         // il testo, se non ha un colore suo, prende quello del titolo
         sceltaColore('Colore del testo e del tasto (vuoto: come il titolo)', 'colore_testo', riga.colore || r.colore));
 

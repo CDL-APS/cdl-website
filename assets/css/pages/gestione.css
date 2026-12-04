@@ -294,6 +294,8 @@ h4.g-blocco__nome { font-size: 16px; }
   position: absolute; left: 8%; bottom: 12%; width: 56%; height: 44%;
   -webkit-mask: var(--lettering) left bottom / contain no-repeat; mask: var(--lettering) left bottom / contain no-repeat;
 }
+/* senza un colore per il titolo il lettering resta nei suoi colori (home.js) */
+.g-slide__foto .g-slide__lettering--colori { -webkit-mask: none; mask: none; object-fit: contain; object-position: left bottom; }
 
 /* --------------------------------------------------------------------------
    Rullino della home (gestione-rullino.js): in alto le foto scelte, in

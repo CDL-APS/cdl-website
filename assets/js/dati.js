@@ -173,16 +173,42 @@ async function caricaVetrina() {
   return leggi('vetrina', 'select=tipo,evento_id,opera_id,pagina,titolo,testo,invito,immagine,lettering,colore,colore_testo,posizione&order=posizione,id');
 }
 
-/* I corti che hanno un titolo grafico provvisorio in SVG in
-   assets/img/film/titoli/ (vedi titoloGrafico in comune.js) */
-const TITOLI_GRAFICI = new Set(['interzona', 'quartolivello', 'relativita', 'vivarevolution']);
+/* I corti che hanno un titolo grafico fra i file del sito, in
+   assets/img/film/titoli/ (vedi titoloGrafico in comune.js): gli SVG
+   provvisori dei primi quattro e il PNG della Grande Buca, che sta lì perché
+   la sua pagina è scritta a mano (PAGINE_OPERE) e il file serve anche a lei. */
+const TITOLI_GRAFICI = new Map([
+  ['interzona', 'interzona.svg'],
+  ['quartolivello', 'quartolivello.svg'],
+  ['relativita', 'relativita.svg'],
+  ['vivarevolution', 'vivarevolution.svg'],
+  ['lagrandebuca', 'lagrandebuca-crema.png'],
+]);
+
+// L'indirizzo del titolo grafico locale di un corto, se ne ha uno
+function titoloLocale(codice) {
+  const file = TITOLI_GRAFICI.get(codice);
+  return file ? `assets/img/film/titoli/${file}` : null;
+}
+
+/* I corti con una pagina scritta a mano al posto di opera.html: codice →
+   file. opera.html?film=<codice> rimanda lì (opera.js). */
+const PAGINE_OPERE = {
+  lagrandebuca: 'la-grande-buca.html',
+};
+
+/* La pagina di un'opera: la sua, se ne ha una (PAGINE_OPERE), altrimenti
+   opera.html?film=codice */
+function indirizzoOpera(opera) {
+  return PAGINE_OPERE[opera.codice] || 'opera.html?film=' + encodeURIComponent(opera.codice);
+}
 
 /* Il lettering di un evento o di un corto, se il sito ne ha uno: la
    vetrina della home lo usa al posto del titolo scritto, se la slide non ne
    ha uno suo (colonna lettering). Per un evento: il logo del database, il
    lettering di Long Story Short, o il PNG col nome della pagina in
    assets/img/eventi/loghi/ (se il file non c'è, chi lo usa torna al titolo
-   scritto). Per un corto: il titolo grafico caricato, o l'SVG provvisorio. */
+   scritto). Per un corto: il titolo grafico caricato, o quello locale. */
 function letteringEvento(evento) {
   if (!evento) return null;
   if (evento.logo) return urlImmagineEvento(evento.logo);
@@ -194,7 +220,7 @@ function letteringEvento(evento) {
 function letteringOpera(opera) {
   if (!opera) return null;
   if (opera.titolo_png) return urlImmagine(opera.titolo_png);
-  return TITOLI_GRAFICI.has(opera.codice) ? `assets/img/film/titoli/${encodeURIComponent(opera.codice)}.svg` : null;
+  return titoloLocale(opera.codice);
 }
 
 /* L'indirizzo del lettering caricato per una slide: un file del sito o un

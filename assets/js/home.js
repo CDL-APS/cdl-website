@@ -179,10 +179,14 @@ function slideContenuto(riga, eventi, opere, prima) {
     const misura = new Image();
     misura.onload = () => {
       if (!misura.naturalWidth) return;
-      const marchio = document.createElement('span');
-      marchio.className = 'marchio-serie vetrina__marchio';
+      // senza un colore per il titolo (né della slide né dell'evento o del
+      // corto) il lettering resta nei suoi colori: un'immagine, non una maschera
+      const neiSuoiColori = !d.colore;
+      const marchio = document.createElement(neiSuoiColori ? 'img' : 'span');
+      marchio.className = neiSuoiColori ? 'vetrina__marchio vetrina__marchio--colori' : 'marchio-serie vetrina__marchio';
       marchio.setAttribute('aria-hidden', 'true');
-      marchio.style.setProperty('--marchio', `url("${indirizzo}")`);
+      if (neiSuoiColori) { marchio.alt = ''; marchio.src = indirizzo; }
+      else marchio.style.setProperty('--marchio', `url("${indirizzo}")`);
       marchio.style.setProperty('--ar', (misura.naturalWidth / misura.naturalHeight).toFixed(4));
       titolo.innerHTML = `<span class="sr-only">${esc(d.titolo)}</span>`;
       titolo.append(marchio);

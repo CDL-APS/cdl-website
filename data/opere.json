@@ -475,5 +475,133 @@
         "posizione": 14
       }
     ]
+  },
+  {
+    "id": 13,
+    "codice": "lagrandebuca",
+    "titolo": "La Grande Buca",
+    "anno": 2026,
+    "durata": null,
+    "regista": "Francesco Pasquinelli",
+    "produzione": "CDL, I Le Lucertole",
+    "produzione_cdl": true,
+    "collaborazione_cdl": false,
+    "generi": [],
+    "tagline": "Quando smettono di giocare i bambini?",
+    "sinossi": null,
+    "note_regia": null,
+    "fotogramma": "opere/lagrandebuca.jpg",
+    "video_url": "https://youtu.be/1McsKZzPRTw",
+    "letterboxd_url": null,
+    "imdb_url": null,
+    "sceneggiatura": null,
+    "produttore": null,
+    "fotografia": "Jacopo Todoli",
+    "montaggio": "Christian Dei, Francesco Pasquinelli",
+    "colonna_sonora": null,
+    "scenografia": "Elena Piccari",
+    "trucco": "Arianna Ceccarelli",
+    "costumi": "Arianna Ceccarelli",
+    "suono": "Matteo Bernardi",
+    "altri_ruoli": [
+      {
+        "ruolo": "Aiuto regia e edizione",
+        "nome": "Alessio Petrillo"
+      },
+      {
+        "ruolo": "Assistente di produzione",
+        "nome": "Gabriele Rattini"
+      },
+      {
+        "ruolo": "Acting coach",
+        "nome": "Luca Canarecci"
+      },
+      {
+        "ruolo": "Backstage",
+        "nome": "Alessandro Bisognani, Mariachiara Lorusso, Martina Giovanardi"
+      }
+    ],
+    "titolo_png": null,
+    "titolo_font": null,
+    "colore": null,
+    "solo_scheda": false,
+    "pubblicata": true,
+    "interpreti": [
+      {
+        "posizione": 1,
+        "nome": "Lucio Morano",
+        "ruolo": "Il Randagio"
+      },
+      {
+        "posizione": 2,
+        "nome": "Jack Pari",
+        "ruolo": "Totti"
+      },
+      {
+        "posizione": 3,
+        "nome": "Orgito Gostima",
+        "ruolo": "Il Mosca"
+      },
+      {
+        "posizione": 4,
+        "nome": "Luca Ugolini",
+        "ruolo": "Il Sardo"
+      },
+      {
+        "posizione": 5,
+        "nome": "Luca Canarecci",
+        "ruolo": "Il Matto"
+      },
+      {
+        "posizione": 6,
+        "nome": "Franco Dallocchio",
+        "ruolo": "Anziano 1"
+      },
+      {
+        "posizione": 7,
+        "nome": "Roberto Agostino",
+        "ruolo": "Anziano 2"
+      },
+      {
+        "posizione": 8,
+        "nome": "Pasqualina Amicucci",
+        "ruolo": "Proprietaria"
+      },
+      {
+        "posizione": 9,
+        "nome": "Gabriele Rattini",
+        "ruolo": "Poliziotto 1"
+      },
+      {
+        "posizione": 10,
+        "nome": "Alessio Petrillo",
+        "ruolo": "Poliziotto 2"
+      },
+      {
+        "posizione": 11,
+        "nome": "Filippo Sammaritani",
+        "ruolo": "I Le Lucertole"
+      },
+      {
+        "posizione": 12,
+        "nome": "Matteo Girometti",
+        "ruolo": "I Le Lucertole"
+      },
+      {
+        "posizione": 13,
+        "nome": "Mattia Bizzo",
+        "ruolo": "I Le Lucertole"
+      },
+      {
+        "posizione": 14,
+        "nome": "Stefano Valli",
+        "ruolo": "I Le Lucertole"
+      },
+      {
+        "posizione": 15,
+        "nome": "Zaccaria Nadifi",
+        "ruolo": "I Le Lucertole"
+      }
+    ]
   }
 ]

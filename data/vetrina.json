@@ -1,6 +1,21 @@
 [
   {
     "tipo": "contenuto",
+    "evento_id": null,
+    "opera_id": 13,
+    "pagina": null,
+    "titolo": null,
+    "testo": "Quando smettono di giocare i bambini?",
+    "invito": null,
+    "immagine": "assets/img/film/la-grande-buca/torre.jpg",
+    "lettering": null,
+    "colore": null,
+    "colore_testo": "#f7f7f7",
+    "attiva": true,
+    "posizione": 1
+  },
+  {
+    "tipo": "contenuto",
     "evento_id": 9,
     "opera_id": null,
     "pagina": null,
@@ -12,7 +27,7 @@
     "colore": null,
     "colore_testo": null,
     "attiva": true,
-    "posizione": 1
+    "posizione": 2
   },
   {
     "tipo": "apertura",
@@ -27,7 +42,7 @@
     "colore": null,
     "colore_testo": null,
     "attiva": true,
-    "posizione": 2
+    "posizione": 3
   },
   {
     "tipo": "contenuto",
@@ -39,9 +54,9 @@
     "invito": null,
     "immagine": null,
     "lettering": null,
-    "colore": null,
+    "colore": "#000000",
     "colore_testo": null,
     "attiva": true,
-    "posizione": 3
+    "posizione": 4
   }
 ]

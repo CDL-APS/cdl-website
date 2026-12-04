@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>La Grande Buca – CDL APS</title>
+    <meta name="description" content="La Grande Buca, un cortometraggio di CDL e I Le Lucertole.">
+
+    <link rel="icon" type="image/x-icon" href="favicon.ico">
+    <link rel="icon" type="image/png" href="assets/img/brand/favicon.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&display=swap">
+    <link rel="stylesheet" href="assets/css/base.css?v=2026-12-04f">
+    <link rel="stylesheet" href="assets/css/components.css?v=2026-12-04f">
+    <link rel="stylesheet" href="assets/css/pages/la-grande-buca.css?v=2026-12-04f">
+    <link rel="preload" as="image" href="assets/img/film/titoli/lagrandebuca-crema.png">
+    <link rel="preload" as="image" href="assets/img/film/la-grande-buca/passaggio.jpg" imagesrcset="assets/img/film/la-grande-buca/passaggio-1200.jpg 1200w, assets/img/film/la-grande-buca/passaggio.jpg 2400w" imagesizes="100vw">
+</head>
+<!-- La Grande Buca (CDL e I Le Lucertole, 2026). Una pagina scritta a mano,
+     al posto di opera.html (PAGINE_OPERE in dati.js): il lettering fermo
+     sopra le still che scorrono, il corto (YouTube), i crediti. -->
+<body class="pagina-lgb">
+
+    <header class="nav">
+        <div class="wrap nav__riga">
+            <a class="skip-link" href="#top">Vai al contenuto</a>
+            <a class="nav__logo" href="index.html" aria-label="CDL, pagina iniziale"><span class="logo"></span></a>
+            <a class="nav__voce nav__voce--eventi" href="eventi.html">Eventi</a>
+            <a class="nav__voce nav__voce--produzioni" href="produzioni.html" aria-current="page">Produzioni</a>
+            <a class="nav__voce nav__voce--contatti" href="contatti.html#contatti">Contatti</a>
+            <a class="btn btn--pieno nav__socio" href="vantaggi-tesseramento.html">Diventa socio</a>
+        </div>
+    </header>
+
+    <main id="top">
+
+        <!-- Il lettering resta fermo al centro dello schermo (sticky) mentre
+             sotto scorrono le still, a schermo pieno, una dopo l'altra senza
+             spazi. All'apertura il lettering si scrive da sinistra a destra -->
+        <section class="lgb-scorre">
+            <div class="lgb-fisso">
+                <h1 class="lgb-titolo">
+                    <img src="assets/img/film/titoli/lagrandebuca-crema.png" alt="La Grande Buca – La rabbia" width="2400" height="900" fetchpriority="high">
+                </h1>
+            </div>
+            <div class="lgb-still">
+                <img src="assets/img/film/la-grande-buca/passaggio.jpg" srcset="assets/img/film/la-grande-buca/passaggio-1200.jpg 1200w, assets/img/film/la-grande-buca/passaggio.jpg 2400w" sizes="100vw" alt="Quattro bambini attraversano un varco nel muro, fra l'edera" width="2400" height="1750" fetchpriority="high" decoding="async">
+                <img class="lgb-still--bambini" src="assets/img/film/la-grande-buca/bambini.jpg" srcset="assets/img/film/la-grande-buca/bambini-1200.jpg 1200w, assets/img/film/la-grande-buca/bambini.jpg 2400w" sizes="100vw" alt="Tre bambini si sporgono da un muro di pietra" width="2400" height="1694" loading="lazy" decoding="async">
+                <img src="assets/img/film/la-grande-buca/terrazza.jpg" srcset="assets/img/film/la-grande-buca/terrazza-1200.jpg 1200w, assets/img/film/la-grande-buca/terrazza.jpg 2400w" sizes="100vw" alt="Un uomo in tuta gialla, di spalle, davanti al cielo" width="2400" height="1694" loading="lazy" decoding="async">
+                <img src="assets/img/film/la-grande-buca/festa.jpg" srcset="assets/img/film/la-grande-buca/festa-1200.jpg 1200w, assets/img/film/la-grande-buca/festa.jpg 2400w" sizes="100vw" alt="Una festa all'aperto: contrabbasso, chitarra, chi balla e chi beve" width="2400" height="1694" loading="lazy" decoding="async">
+            </div>
+        </section>
+
+        <!-- Il corto, su YouTube: la copertina è la torre, il video si
+             carica solo al clic (la-grande-buca.js). L'indirizzo è anche nel
+             database (video_url), per il tasto Guarda di Produzioni -->
+        <section class="lgb-film" aria-label="Il corto">
+            <div class="wrap">
+                <button class="lgb-schermo" type="button" data-youtube="1McsKZzPRTw" aria-label="Guarda La Grande Buca">
+                    <img src="assets/img/film/la-grande-buca/torre-1200.jpg" srcset="assets/img/film/la-grande-buca/torre-1200.jpg 1200w, assets/img/film/la-grande-buca/torre.jpg 1976w" sizes="(max-width: 1023px) 100vw, 70vw" alt="" width="1200" height="874" loading="lazy" decoding="async">
+                    <span class="lgb-schermo__play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7.8 6v12l10-6z" fill="currentColor" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg></span>
+                </button>
+            </div>
+        </section>
+
+        <!-- I crediti, come nei titoli di coda del corto (cartella del corto
+             sul Drive; gli stessi stanno nel database, opere e interpreti) -->
+        <section class="lgb-crediti" aria-labelledby="lgb-crediti">
+            <div class="wrap">
+                <h2 class="sr-only" id="lgb-crediti">Crediti</h2>
+                <dl class="lgb-righe">
+                    <div><dt>Produzione e soggetto</dt><dd><span class="logo lgb-logo" role="img" aria-label="CDL"></span> &amp; I&nbsp;Le&nbsp;Lucertole</dd></div>
+                    <div><dt>Regia</dt><dd>Francesco Pasquinelli</dd></div>
+                    <div><dt>Fotografia e color</dt><dd>Jacopo Todoli</dd></div>
+                    <div><dt>Scenografia</dt><dd>Elena Piccari</dd></div>
+                    <div><dt>Fonico e mix audio</dt><dd>Matteo Bernardi</dd></div>
+                    <div><dt>Aiuto regia e edizione</dt><dd>Alessio Petrillo</dd></div>
+                    <div><dt>Assistente di produzione</dt><dd>Gabriele Rattini</dd></div>
+                    <div><dt>Acting coach</dt><dd>Luca Canarecci</dd></div>
+                    <div><dt>Trucco e costumi</dt><dd>Arianna Ceccarelli</dd></div>
+                    <div><dt>Montaggio</dt><dd>Christian Dei<br>Francesco Pasquinelli</dd></div>
+                    <div><dt>Backstage</dt><dd>Alessandro Bisognani<br>Mariachiara Lorusso<br>Martina Giovanardi</dd></div>
+                </dl>
+
+                <h3 class="lgb-parte">Cast</h3>
+                <dl class="lgb-righe">
+                    <div><dt>Il Randagio</dt><dd>Lucio Morano</dd></div>
+                    <div><dt>Totti</dt><dd>Jack Pari</dd></div>
+                    <div><dt>Il Mosca</dt><dd>Orgito Gostima</dd></div>
+                    <div><dt>Il Sardo</dt><dd>Luca Ugolini</dd></div>
+                    <div><dt>Il Matto</dt><dd>Luca Canarecci</dd></div>
+                    <div><dt>Anziano 1</dt><dd>Franco Dallocchio</dd></div>
+                    <div><dt>Anziano 2</dt><dd>Roberto Agostino</dd></div>
+                    <div><dt>Proprietaria</dt><dd>Pasqualina Amicucci</dd></div>
+                    <div><dt>Poliziotto 1</dt><dd>Gabriele Rattini</dd></div>
+                    <div><dt>Poliziotto 2</dt><dd>Alessio Petrillo</dd></div>
+                    <div><dt>I Le Lucertole</dt><dd>Filippo Sammaritani<br>Matteo Girometti<br>Mattia Bizzo<br>Stefano Valli<br>Zaccaria Nadifi</dd></div>
+                </dl>
+
+                <h3 class="lgb-parte">Si ringraziano</h3>
+                <ul class="lgb-grazie">
+                    <li>Comune di San Leo e Comune di Verucchio</li>
+                    <li>Ristorante Osteria La Corte di Berengario II</li>
+                    <li>Alex Giuliano</li>
+                    <li>I genitori dei nostri Randagi</li>
+                </ul>
+            </div>
+        </section>
+
+    </main>
+
+    <footer>
+        <div class="piede">
+            <div class="wrap piede__riga">
+                <a href="index.html" aria-label="CDL, pagina iniziale"><span class="logo"></span></a>
+                <ul class="piede__collegamenti">
+                    <li><a href="contatti.html#contatti">Contatti</a></li>
+                    <li><a href="https://instagram.com/cdl_aps" target="_blank" rel="noopener">Instagram <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h6"/></svg></a></li>
+                    <li><a href="https://www.youtube.com/@cdl_aps" target="_blank" rel="noopener">YouTube <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h6"/></svg></a></li>
+                </ul>
+                <p class="piede__dati">CDL APS, 2026<br>
+                Associazione di promozione sociale<br>
+                Sede legale: Viale Laurana 13, 47921 Rimini<br>
+                CF 91200080405</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="assets/js/comune.js?v=2026-12-04f"></script>
+    <script src="assets/js/la-grande-buca.js?v=2026-12-04f"></script>
+</body>
+</html>

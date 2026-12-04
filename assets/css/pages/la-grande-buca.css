@@ -1,0 +1,110 @@
+/* ==========================================================================
+   LA GRANDE BUCA (la-grande-buca.html) — la pagina del corto di CDL e
+   I Le Lucertole. In cima il lettering resta fermo al centro dello schermo
+   mentre sotto scorrono le still, a schermo pieno e senza spazi fra l'una e
+   l'altra; poi, sul nero, il corto e i crediti come titoli di coda.
+   Il lettering si scrive all'apertura; con "riduci movimento" (base.css) è
+   subito intero.
+   ========================================================================== */
+
+.pagina-lgb {
+  --lgb-rosso: #a51414;
+  --lgb-crema: #fdfeec;
+}
+.pagina-lgb main > section { min-height: 0; padding: 0; }
+.pagina-lgb img { display: block; }
+
+/* ---- Il lettering fermo e le still che scorrono ----
+   Il lettering è sticky, alto uno schermo; le still salgono sotto di lui
+   (margine negativo) e gli passano sotto finché la sezione finisce: allora
+   se ne va insieme all'ultima. */
+.pagina-lgb .lgb-scorre { overflow: visible; background: var(--nero-sala); }
+.lgb-fisso {
+  position: sticky; top: 0; z-index: 1;
+  display: grid; place-items: center;
+  height: 100svh; padding-top: var(--nav);
+  pointer-events: none;
+}
+.lgb-titolo { margin: 0; width: min(100vw - 2 * var(--gut), (100svh - var(--nav) - 120px) * 8 / 3); }
+.lgb-titolo img {
+  width: 100%; height: auto;
+  filter: drop-shadow(0 6px 28px rgba(0, 0, 0, 0.45));
+  animation: lgb-scrive 1.2s cubic-bezier(0.3, 0, 0.2, 1) both;
+}
+/* Il tratto avanza da sinistra a destra, appena inclinato come la scrittura */
+@keyframes lgb-scrive {
+  from { clip-path: polygon(0 0, 0 0, -12% 100%, -12% 100%); }
+  to { clip-path: polygon(0 0, 112% 0, 100% 100%, -12% 100%); }
+}
+
+/* Le still, una per schermo, attaccate; un po' scurite perché il lettering
+   resti il primo piano */
+.lgb-still { position: relative; margin-top: -100svh; }
+.lgb-still img { width: 100%; height: 100svh; object-fit: cover; filter: brightness(0.82); }
+.lgb-still--bambini { object-position: 35% 50%; }
+/* Finché la prima still non è arrivata (la-grande-buca.js) il lettering
+   aspetta, fermo prima del primo tratto: poi la still entra e lui si scrive
+   sopra. Senza script non c'è attesa */
+.lgb-still img:first-child { transition: opacity 0.45s ease-out; }
+.lgb-attesa .lgb-still img:first-child { opacity: 0; }
+.lgb-attesa .lgb-titolo img { animation-play-state: paused; }
+
+/* ---- Il corto: sulla carta del sito, come i crediti (scelta dell'utente),
+   uno schermo con le proporzioni del video su YouTube (988×720), largo
+   quanto i margini finché sta nello schermo. Prima del clic la copertina,
+   appena abbassata, e al centro un disco chiaro col triangolo nel rosso del
+   lettering; al passaggio la copertina si schiarisce e i colori del tasto si
+   scambiano. Al clic il video prende il suo posto ---- */
+.pagina-lgb .lgb-film {
+  display: grid; align-items: center; min-height: 100svh;
+  padding: clamp(48px, 7vw, 112px) 0;
+  background: var(--chiaro); color: var(--lgb-rosso);
+}
+.lgb-schermo {
+  position: relative; display: block; overflow: hidden;
+  width: min(100%, (100svh - 2 * clamp(48px, 7vw, 112px)) * 988 / 720); aspect-ratio: 988 / 720; margin-inline: auto;
+  padding: 0; border: 0; background: var(--nero-sala); cursor: pointer;
+}
+.lgb-schermo img {
+  width: 100%; height: 100%; object-fit: cover;
+  filter: brightness(0.72); transition: transform 0.6s var(--ease), filter 0.4s var(--ease);
+}
+.lgb-schermo iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.lgb-schermo__play {
+  position: absolute; left: 50%; top: 50%; translate: -50% -50%;
+  display: grid; place-items: center; width: clamp(72px, 7vw, 104px); aspect-ratio: 1; border-radius: 50%;
+  background: var(--chiaro); color: var(--lgb-rosso);
+  transition: scale 0.25s var(--ease), background-color 0.25s var(--ease), color 0.25s var(--ease);
+}
+/* il triangolo è disegnato già centrato nel suo riquadro (appena a destra,
+   per l'occhio): niente spostamenti */
+.lgb-schermo__play svg { width: 36%; }
+.lgb-schermo:hover img { transform: scale(1.025); filter: brightness(0.85); }
+.lgb-schermo:hover .lgb-schermo__play { scale: 1.06; background-color: var(--lgb-rosso); color: var(--chiaro); }
+.lgb-schermo:active .lgb-schermo__play { scale: 0.96; }
+.lgb-schermo:focus-visible { outline: 3px solid var(--lgb-rosso); outline-offset: 4px; }
+.lgb-schermo.is-in-onda { cursor: auto; }
+
+/* ---- I crediti, come titoli di coda, nel rosso del lettering sulla carta
+   (il rosso sul nero non si leggerebbe). Ruolo a sinistra e nome a destra
+   dell'asse centrale; sul telefono uno sotto l'altro ---- */
+.pagina-lgb .lgb-crediti {
+  padding: clamp(24px, 3vw, 48px) 0 clamp(96px, 12vw, 160px);
+  background: var(--chiaro); color: var(--lgb-rosso); text-align: center;
+}
+.lgb-righe { display: grid; gap: 18px; margin: 0; }
+.lgb-righe > div { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: baseline; }
+.lgb-righe dt { text-align: right; font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--lgb-rosso); opacity: 0.78; }
+.lgb-righe dd { margin: 0; text-align: left; font-size: clamp(17px, 1.4vw, 20px); font-weight: 700; line-height: 1.35; }
+.lgb-logo { display: inline-block; vertical-align: baseline; height: 0.72em; color: currentColor; }
+.lgb-parte { margin: clamp(64px, 8vw, 104px) 0 28px; font-size: clamp(22px, 2vw, 28px); font-weight: 900; letter-spacing: var(--titoli-spazio); text-transform: uppercase; }
+.lgb-grazie { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; font-size: clamp(16px, 1.3vw, 19px); font-weight: 600; line-height: 1.4; }
+
+@media (max-width: 1023px) {
+  .pagina-lgb .lgb-film { min-height: 0; }
+}
+@media (max-width: 639px) {
+  .lgb-righe { gap: 22px; }
+  .lgb-righe > div { grid-template-columns: 1fr; gap: 4px; }
+  .lgb-righe dt, .lgb-righe dd { text-align: center; }
+}

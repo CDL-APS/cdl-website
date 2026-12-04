@@ -395,9 +395,10 @@ html:has(> body.evento--evento-riservato-1) { background: var(--iz-nero); }
 .iz-invito { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; margin-bottom: auto; }
 .iz-cosa { font-size: clamp(26px, 2.6vw, 38px); line-height: 1; text-transform: uppercase; color: var(--evento); text-shadow: 0 0 12px rgba(232, 222, 44, 0.3); }
 .iz-cosa span { color: var(--chiaro); text-shadow: none; }
-.evento--evento-riservato-1 .iz-associati { min-height: 56px; padding: 0 28px; font-size: 28px; text-transform: uppercase; }
-.iz-associati .freccia { width: 0.75em; height: 0.75em; }
-.iz-associati:hover .freccia { transform: translateX(4px); }
+/* A serata finita, al posto del tasto Associati: una scritta del menu della
+   videocassetta, col cursore che lampeggia (fermo con "riduci movimento") */
+.iz-arrivo { display: inline-flex; align-items: center; gap: 0.12em; min-height: 56px; font-size: clamp(26px, 2.6vw, 38px); line-height: 1; text-transform: uppercase; color: var(--evento); text-shadow: 0 0 12px rgba(232, 222, 44, 0.3); }
+.iz-arrivo__cursore { width: 0.5em; height: 0.82em; background: currentColor; box-shadow: 0 0 10px rgba(232, 222, 44, 0.4); animation: iz-rec 1.1s steps(1, end) infinite; }
 
 .iz-testata__piede {
   display: flex; justify-content: space-between; align-items: flex-end; gap: 16px 32px; flex-wrap: wrap;
@@ -441,5 +442,4 @@ html:has(> body.evento--evento-riservato-1) { background: var(--iz-nero); }
   .evento--evento-riservato-1 .iz-testata .evento-g__marchio .marchio-serie--evento { width: 100%; }
   .iz-testata__figura { width: 58%; margin-top: -40px; }
   .iz-quando { text-align: left; }
-  .evento--evento-riservato-1 .iz-associati { width: 100%; }
 }
