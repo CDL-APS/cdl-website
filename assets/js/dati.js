@@ -182,7 +182,7 @@ const TITOLI_GRAFICI = new Map([
   ['quartolivello', 'quartolivello.svg'],
   ['relativita', 'relativita.svg'],
   ['vivarevolution', 'vivarevolution.svg'],
-  ['lagrandebuca', 'lagrandebuca.png'],
+  ['lagrandebuca', 'lagrandebuca-crema.png'],
 ]);
 
 // L'indirizzo del titolo grafico locale di un corto, se ne ha uno

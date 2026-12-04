@@ -29,7 +29,7 @@
 .lgb-titolo img {
   width: 100%; height: auto;
   filter: drop-shadow(0 6px 28px rgba(0, 0, 0, 0.45));
-  animation: lgb-scrive 1.9s cubic-bezier(0.45, 0, 0.2, 1) 0.15s both;
+  animation: lgb-scrive 1.2s cubic-bezier(0.3, 0, 0.2, 1) both;
 }
 /* Il tratto avanza da sinistra a destra, appena inclinato come la scrittura */
 @keyframes lgb-scrive {

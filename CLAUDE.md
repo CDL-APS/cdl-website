@@ -417,7 +417,7 @@ sistema com'è, spento.
   pagina e Produzioni non fa il volo del fotogramma verso di lei. Finora
   uno: **La Grande Buca** (`la-grande-buca.html`, codice `lagrandebuca`,
   produzione CDL con I Le Lucertole, 2026). Disegno chiesto dall'utente il
-  4 dicembre 2026: il lettering (`assets/img/film/titoli/lagrandebuca.png`,
+  4 dicembre 2026: il lettering (`assets/img/film/titoli/lagrandebuca-crema.png`,
   nei suoi colori, con "La Rabbia" in crema come nella miniatura di
   YouTube, perché in rosso sulle foto non si leggeva) resta fermo al centro
   (sticky) mentre sotto scorrono quattro still a schermo pieno, attaccate,
@@ -609,7 +609,12 @@ sistema com'è, spento.
 - CSS e JS sono richiamati con una versione nell'indirizzo
   (`base.css?v=2026-11-12`), perché Netlify li fa tenere in cache una
   settimana: quando li modifichi aggiorna la data in tutte le pagine
-  (`sed -i '' 's/v=VECCHIA/v=NUOVA/g' *.html`).
+  (`sed -i '' 's/v=VECCHIA/v=NUOVA/g' *.html`). Vale anche per una seconda
+  modifica nello stesso giorno, già pubblicata in un'anteprima: si aggiunge
+  una lettera (`v=2026-12-04b`), altrimenti chi ha già aperto l'anteprima
+  continua a vedere il foglio vecchio. Lo stesso per un'immagine sotto
+  `assets/` rifatta: prende un nome nuovo (è successo il 4 dicembre 2026
+  con la pagina della Grande Buca).
 - `assets/js/cornice.js` è il generatore interattivo di Long Story Short 2026:
   autonomo, con i propri dati incorporati, e alcune funzioni sono richiamate da
   attributi `onclick` nell'HTML — vanno mantenute globali. La pagina ha barra
