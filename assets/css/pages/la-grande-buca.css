@@ -92,19 +92,27 @@
   padding: clamp(24px, 3vw, 48px) 0 clamp(96px, 12vw, 160px);
   background: var(--chiaro); color: var(--lgb-rosso); text-align: center;
 }
-.lgb-righe { display: grid; gap: 18px; margin: 0; }
-.lgb-righe > div { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: baseline; }
-.lgb-righe dt { text-align: right; font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--lgb-rosso); opacity: 0.78; }
-.lgb-righe dd { margin: 0; text-align: left; font-size: clamp(17px, 1.4vw, 20px); font-weight: 700; line-height: 1.35; }
-.lgb-logo { display: inline-block; vertical-align: baseline; height: 0.72em; color: currentColor; }
-.lgb-parte { margin: clamp(64px, 8vw, 104px) 0 28px; font-size: clamp(22px, 2vw, 28px); font-weight: 900; letter-spacing: var(--titoli-spazio); text-transform: uppercase; }
-.lgb-grazie { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; font-size: clamp(16px, 1.3vw, 19px); font-weight: 600; line-height: 1.4; }
+/* In Baskerville, come i titoli di coda del corto (Libre Baskerville da
+   Google Fonts): ruoli in corsivo, nomi in grassetto, righe fitte; uno
+   spazio prima dei gruppi che nei titoli sono staccati */
+.lgb-crediti { font-family: 'Libre Baskerville', Baskerville, 'Baskerville Old Face', Georgia, serif; }
+.lgb-righe { display: grid; margin: 0; }
+.lgb-righe > div { display: grid; grid-template-columns: 1fr 1fr; gap: 0 36px; align-items: baseline; }
+.lgb-righe > .lgb-gruppo { margin-top: 1.4em; }
+.lgb-righe > .lgb-gruppo:first-child { margin-top: 0; }
+.lgb-righe dt { text-align: right; font-size: clamp(17px, 1.45vw, 21px); font-style: italic; font-weight: 400; line-height: 1.5; }
+.lgb-righe dd { margin: 0; text-align: left; font-size: clamp(17px, 1.45vw, 21px); font-weight: 700; line-height: 1.5; }
+.lgb-logo { display: inline-block; vertical-align: baseline; height: 0.78em; margin-right: 0.15em; color: currentColor; }
+.lgb-e { font-style: italic; font-weight: 400; }
+.lgb-parte { margin: clamp(64px, 8vw, 104px) 0 24px; font-family: inherit; font-size: clamp(22px, 2vw, 28px); font-style: italic; font-weight: 400; letter-spacing: 0; text-transform: none; }
+.lgb-grazie { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; font-size: clamp(17px, 1.45vw, 21px); font-weight: 700; line-height: 1.5; }
 
 @media (max-width: 1023px) {
   .pagina-lgb .lgb-film { min-height: 0; }
 }
 @media (max-width: 639px) {
-  .lgb-righe { gap: 22px; }
-  .lgb-righe > div { grid-template-columns: 1fr; gap: 4px; }
+  .lgb-righe { gap: 14px; }
+  .lgb-righe > .lgb-gruppo { margin-top: 18px; }
+  .lgb-righe > div { grid-template-columns: 1fr; gap: 0; }
   .lgb-righe dt, .lgb-righe dd { text-align: center; }
 }

@@ -70,3 +70,16 @@ Branch `la-grande-buca`.
   `assets/layout/check.mjs` non trova niente a 1440 e a 1024. Sotto i
   1024 px segnala le sezioni più basse di uno schermo: è voluto, è la
   regola del sito (`components.css`).
+
+## Ritocchi dopo la pubblicazione (4 dicembre, pomeriggio)
+
+- Il titolo senza "La Rabbia" (`lagrandebuca-titolo.png`) è usato nella
+  slide della home e in Produzioni; la pagina del corto tiene quello col
+  sottotitolo (`lagrandebuca-crema.png`).
+- In Produzioni il lettering resta nei suoi colori (`COLORI_LETTERING`) e
+  il blocco si chiama "Fuori ora" quando il corto ha il video.
+- Il tasto della slide al passaggio diventa rosso del corto (#a51414).
+- I crediti sono in Libre Baskerville come i titoli di coda: ruoli in
+  corsivo, nomi in grassetto, righe fitte, gruppi staccati dove lo sono nei
+  titoli; i ruoli con le maiuscole dei titoli ("Fotografia e Color").
+

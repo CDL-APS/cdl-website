@@ -76,6 +76,11 @@
 .vetrina__slide--contenuto .vetrina__invito:hover {
   border-color: var(--inchiostro); background: var(--inchiostro); color: var(--sul-testo, var(--fondo));
 }
+/* un corto col suo colore (COLORI_LETTERING in dati.js): al passaggio il
+   tasto si riempie di quel colore */
+.vetrina__slide--accento .vetrina__invito:hover {
+  border-color: var(--accento-slide); background: var(--accento-slide); color: var(--chiaro);
+}
 /* testo scuro su una foto chiara: il velo schiarisce invece di scurire */
 .vetrina__slide--velo-chiaro .vetrina__velo {
   background:

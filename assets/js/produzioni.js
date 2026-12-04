@@ -1,5 +1,6 @@
 /* ==========================================================================
-   PRODUZIONI (produzioni.html) — in "Prossimamente" il lavoro più recente
+   PRODUZIONI (produzioni.html) — in "Prossimamente" (o "Fuori ora", se si
+   può già guardare) il lavoro più recente
    fra produzioni e collaborazioni (anno, poi id più alto), poi i due
    blocchi. Il blocco delle collaborazioni resta nascosto finché è
    vuoto. Al clic su un corto il fotogramma vola al posto della copertina
@@ -26,6 +27,8 @@ async function paginaProduzioni() {
   if (!primo) { avviso('Nessuna produzione da mostrare.'); return; }
 
   const box = document.getElementById('primo-piano');
+  // "Fuori ora" se il corto si può già guardare, altrimenti "Prossimamente"
+  if (streamingDisponibile(primo)) document.getElementById('titolo-evidenza').textContent = 'Fuori ora';
   const href = indirizzoOpera(primo);
   box.querySelector('.cornice').href = href;
   box.querySelector('.cornice').append(nuovaImmagine(primo.fotogramma));
@@ -34,6 +37,8 @@ async function paginaProduzioni() {
   const grafica = titoloGrafico(primo, { colora: false });
   if (grafica) titolo.replaceChildren(grafica);
   else titolo.textContent = primo.titolo;
+  // un lettering a colori (COLORI_LETTERING) non diventa nero
+  titolo.classList.toggle('primo-piano__titolo--colori', Boolean(grafica && COLORI_LETTERING[primo.codice]));
   // La frase va a capo dopo la prima virgola: "Non c'eri per l'inizio, / non ci sarai per la fine"
   box.querySelector('.primo-piano__frase').innerHTML = esc(primo.tagline || '').replace(/,\s*/, ',<br>');
   // I dati su righe distinte: regista / genere / anno, durata
