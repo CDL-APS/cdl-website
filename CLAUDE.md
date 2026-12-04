@@ -611,7 +611,7 @@ sistema com'è, spento.
   settimana: quando li modifichi aggiorna la data in tutte le pagine
   (`sed -i '' 's/v=VECCHIA/v=NUOVA/g' *.html`). Vale anche per una seconda
   modifica nello stesso giorno, già pubblicata in un'anteprima: si aggiunge
-  una lettera (`v=2026-12-04b`), altrimenti chi ha già aperto l'anteprima
+  una lettera (`v=2026-12-04b`, poi `c`…), altrimenti chi ha già aperto l'anteprima
   continua a vedere il foglio vecchio. Lo stesso per un'immagine sotto
   `assets/` rifatta: prende un nome nuovo (è successo il 4 dicembre 2026
   con la pagina della Grande Buca).
