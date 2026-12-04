@@ -65,6 +65,11 @@
 /* col marchio il titolo prende tutta la riga: il marchio non ha un contenuto che lo misuri */
 .vetrina__titolo:has(.vetrina__marchio) { justify-self: stretch; max-width: none; }
 .vetrina__marchio { --ar: 2; width: min(100%, 760px, 42svh * var(--ar)); aspect-ratio: var(--ar); color: var(--colore-slide, var(--chiaro)); }
+/* finché il lettering non è arrivato il titolo scritto non si vede (home.js);
+   poi il lettering entra piano */
+.vetrina__titolo--attesa { visibility: hidden; }
+.vetrina__marchio { animation: vetrina-marchio 0.35s ease-out both; }
+@keyframes vetrina-marchio { from { opacity: 0; } }
 /* senza un colore per il titolo il lettering resta nei suoi colori: un <img> (home.js) */
 .vetrina__marchio--colori { display: block; height: auto; object-fit: contain; object-position: left bottom; }
 .vetrina__riga { max-width: 46ch; font-size: clamp(18px, 1.6vw, 24px); font-weight: 600; line-height: 1.35; }
