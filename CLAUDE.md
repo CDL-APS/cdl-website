@@ -425,7 +425,9 @@ sistema com'è, spento.
   il corto (YouTube, uscito il 4 dicembre 2026 alle 14: copertina con la
   torre e tasto tondo, il video da `youtube-nocookie.com` si carica solo al
   clic, `la-grande-buca.js`; schermo nelle proporzioni del video, 988×720)
-  e in fondo i crediti come titoli di coda, scritti nell'HTML dai titoli
+  e in fondo i crediti come titoli di coda, rossi sul crema (i due colori
+  del lettering, `--lgb-rosso` e `--lgb-crema`: il rosso sul nero non si
+  legge), scritti nell'HTML dai titoli
   del corto sul Drive (gli stessi sono nel database, `opere` e
   `interpreti`). Foto in `assets/img/film/la-grande-buca/`, ognuna anche
   a 1200 px. L'indirizzo del video sta nell'HTML (`data-youtube`) e in

@@ -18,7 +18,10 @@ Branch `la-grande-buca`.
     colori del lettering. Il video si carica solo al clic
     (`youtube-nocookie.com`) e parte; lo schermo ha le proporzioni del video
     (988×720). La riproduzione è stata provata in Chrome;
-  - in fondo i crediti come titoli di coda.
+  - in fondo i crediti come titoli di coda, in rosso sul crema del lettering
+    (sul nero il rosso non si leggeva); il piede si appoggia sul crema.
+  - Il tasto play è un cerchio di vetro con un triangolo crema, centrato a
+    occhio (il riquadro del triangolo sta 1 px a destra del centro).
   - Il lettering è `La Grande Buca - titolo.png` (era nei Download
     dell'utente), rifilato, ridotto a 256 colori e con "La Rabbia" passato
     dal rosso al crema, come nella miniatura di YouTube: in rosso sulle foto
