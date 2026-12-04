@@ -416,21 +416,24 @@ sistema com'è, spento.
   vetrina, rullino e Dashboard; `opera.html?film=<codice>` rimanda alla
   pagina e Produzioni non fa il volo del fotogramma verso di lei. Finora
   uno: **La Grande Buca** (`la-grande-buca.html`, codice `lagrandebuca`,
-  produzione CDL con I Le Lucertole, 2026): il lettering
-  (`assets/img/film/titoli/lagrandebuca.png`, nei suoi colori) che si
-  scrive all'apertura, poi il corto (YouTube, uscito il 4 dicembre 2026
-  alle 14: copertina con tasto tondo, il video da `youtube-nocookie.com` si
-  carica solo al clic, `la-grande-buca.js`; schermo nelle proporzioni del
-  video, 988×720), poi quattro fotogrammi
-  (`assets/img/film/la-grande-buca/`, ognuno anche a 1200 px), senza testo
-  (scelta dell'utente: niente testo che non abbia chiesto). L'indirizzo del
-  video sta nell'HTML (`data-youtube`) e in `video_url`, che dà a
-  Produzioni il tasto Guarda: se cambia, va cambiato in tutti e due. YouTube
-  rifiuta gli embed senza Referer (errore 153): il sito manda
-  `strict-origin-when-cross-origin` (`netlify.toml`), non va stretto. I crediti
-  stanno solo nel database (`opere`, `interpreti`), presi dai titoli di
-  coda sul Drive. Il fotogramma `opere/lagrandebuca.jpg` non è nello
-  spazio immagini: lo serve la copia locale (`IMMAGINI_LOCALI`).
+  produzione CDL con I Le Lucertole, 2026). Disegno chiesto dall'utente il
+  4 dicembre 2026: il lettering (`assets/img/film/titoli/lagrandebuca.png`,
+  nei suoi colori, con "La Rabbia" in crema come nella miniatura di
+  YouTube, perché in rosso sulle foto non si leggeva) resta fermo al centro
+  (sticky) mentre sotto scorrono quattro still a schermo pieno, attaccate,
+  senza spazi; all'apertura si scrive da sinistra a destra. Poi, sul nero,
+  il corto (YouTube, uscito il 4 dicembre 2026 alle 14: copertina con la
+  torre e tasto tondo, il video da `youtube-nocookie.com` si carica solo al
+  clic, `la-grande-buca.js`; schermo nelle proporzioni del video, 988×720)
+  e in fondo i crediti come titoli di coda, scritti nell'HTML dai titoli
+  del corto sul Drive (gli stessi sono nel database, `opere` e
+  `interpreti`). Foto in `assets/img/film/la-grande-buca/`, ognuna anche
+  a 1200 px. L'indirizzo del video sta nell'HTML (`data-youtube`) e in
+  `video_url`, che dà a Produzioni il tasto Guarda: se cambia, va cambiato
+  in tutti e due. YouTube rifiuta gli embed senza Referer (errore 153): il
+  sito manda `strict-origin-when-cross-origin` (`netlify.toml`), non va
+  stretto. Il fotogramma `opere/lagrandebuca.jpg` non è nello spazio
+  immagini: lo serve la copia locale (`IMMAGINI_LOCALI`).
 - La pagina Produzioni mette in "Prossimamente" il lavoro più recente, poi il
   blocco delle produzioni originali (`produzione_cdl`) e quello delle
   collaborazioni (`collaborazione_cdl`, nascosto finché è vuoto). Le due

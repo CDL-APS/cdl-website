@@ -6,31 +6,31 @@ Branch `la-grande-buca`.
 
 - **La Grande Buca** (CDL e I Le Lucertole, 2026, regia di Francesco
   Pasquinelli): pagina scritta a mano `la-grande-buca.html` +
-  `assets/css/pages/la-grande-buca.css`. Contiene il lettering (PNG nei suoi
-  colori) che all'apertura si scrive da sinistra a destra, poi il corto e quattro
-  fotogrammi a schermo, senza testo, perché l'utente non ne ha chiesto.
-  Movimenti: la scrittura all'apertura e lo zoom leggero dell'ultima foto
-  mentre entra (CSS, `animation-timeline: view()`). Con "riduci movimento"
-  tutto è fermo.
-  - Fonti: il lettering è `La Grande Buca - titolo.png` (era nei Download
-    dell'utente), rifilato e ridotto a 256 colori. I fotogrammi vengono
-    dallo zip dell'utente; ai tre screenshot sono state tolte le bande nere
-    laterali e il marchio CDL in basso a destra.
-  - I crediti sono solo nel database: `opere` id 13 e i 15 `interpreti`.
-    Sono stati presi dai titoli di coda sul Drive (cartella del corto:
-    `2@3x.png` troupe, `1@3x.png` cast). Trucco e costumi, che nei titoli
-    sono un ruolo solo, stanno in tutte e due le colonne. Non c'è un
-    soggetto/sceneggiatura: nei titoli c'è "Produzione e soggetto: CDL &
-    I Le Lucertole" in una versione e "Una produzione" in un'altra.
-- **Il corto su YouTube** (https://youtu.be/1McsKZzPRTw, pubblico dalle 14
-  del 4 dicembre) è nella seconda schermata della pagina. Prima del clic c'è
-  la copertina (`passaggio.jpg`) con un tasto tondo nei colori del
-  lettering; al clic YouTube si carica (`youtube-nocookie.com`,
-  `la-grande-buca.js`) e parte. Lo schermo ha le proporzioni del video
-  (988×720). La riproduzione è stata provata in Chrome: il video parte e
-  scorre. `video_url` è anche nel database, così Produzioni mostra
-  "Guarda". L'ultima foto (la torre) ha preso lo zoom allo scorrimento che
-  prima era della foto diventata copertina.
+  `assets/css/pages/la-grande-buca.css` + `assets/js/la-grande-buca.js`.
+  La prima versione (lettering sulla carta, poi foto staccate da spazi
+  bianchi) all'utente non è piaciuta: "impaginata senza gusto, le clip sono
+  tutte sconnesse". Quella attuale segue le sue indicazioni:
+  - il lettering resta fermo al centro (sticky) mentre sotto scorrono quattro
+    still a schermo pieno, attaccate (ivy, bambini, terrazza, festa);
+    all'apertura si scrive da sinistra a destra;
+  - sul nero, il corto su YouTube (https://youtu.be/1McsKZzPRTw, pubblico
+    dalle 14 del 4 dicembre): copertina con la torre e tasto tondo nei
+    colori del lettering. Il video si carica solo al clic
+    (`youtube-nocookie.com`) e parte; lo schermo ha le proporzioni del video
+    (988×720). La riproduzione è stata provata in Chrome;
+  - in fondo i crediti come titoli di coda.
+  - Il lettering è `La Grande Buca - titolo.png` (era nei Download
+    dell'utente), rifilato, ridotto a 256 colori e con "La Rabbia" passato
+    dal rosso al crema, come nella miniatura di YouTube: in rosso sulle foto
+    non si leggeva.
+  - Ai tre screenshot dello zip sono state tolte le bande nere e il marchio
+    CDL.
+  - Crediti dai titoli di coda sul Drive (cartella del corto: `2@3x.png`
+    troupe, `1@3x.png` cast, `titoli_03_crew_trasparente.png`, più recente,
+    da cui viene "Produzione e soggetto: CDL & I Le Lucertole",
+    `titoli_04_ringraziamenti_trasparente.png`). Sono anche nel database
+    (`opere` id 13, 15 `interpreti`, `video_url`); trucco e costumi stanno
+    in tutte e due le colonne.
 - `PAGINE_OPERE` e `indirizzoOpera()` sono in `dati.js` (prima stava in
   `comune.js`); `TITOLI_GRAFICI` ora è una mappa codice → file.
   `opera.html?film=lagrandebuca` rimanda alla pagina.

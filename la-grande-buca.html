@@ -18,9 +18,8 @@
     <link rel="preload" as="image" href="assets/img/film/titoli/lagrandebuca.png">
 </head>
 <!-- La Grande Buca (CDL e I Le Lucertole, 2026). Una pagina scritta a mano,
-     al posto di opera.html (PAGINE_OPERE in dati.js): il lettering, il
-     corto (YouTube), poi i fotogrammi, senza testo. I crediti stanno nel database (opere e
-     interpreti), non qui. -->
+     al posto di opera.html (PAGINE_OPERE in dati.js): il lettering fermo
+     sopra le still che scorrono, il corto (YouTube), i crediti. -->
 <body class="pagina-lgb">
 
     <header class="nav">
@@ -36,43 +35,77 @@
 
     <main id="top">
 
-        <!-- Il lettering, da solo: all'apertura si scrive da sinistra a
-             destra, come un tratto di penna -->
-        <section class="hero lgb-apertura">
-            <h1 class="lgb-titolo">
-                <img src="assets/img/film/titoli/lagrandebuca.png" alt="La Grande Buca – La rabbia" width="2400" height="900" fetchpriority="high">
-            </h1>
+        <!-- Il lettering resta fermo al centro dello schermo (sticky) mentre
+             sotto scorrono le still, a schermo pieno, una dopo l'altra senza
+             spazi. All'apertura il lettering si scrive da sinistra a destra -->
+        <section class="lgb-scorre">
+            <div class="lgb-fisso">
+                <h1 class="lgb-titolo">
+                    <img src="assets/img/film/titoli/lagrandebuca.png" alt="La Grande Buca – La rabbia" width="2400" height="900" fetchpriority="high">
+                </h1>
+            </div>
+            <div class="lgb-still">
+                <img src="assets/img/film/la-grande-buca/passaggio.jpg" srcset="assets/img/film/la-grande-buca/passaggio-1200.jpg 1200w, assets/img/film/la-grande-buca/passaggio.jpg 2400w" sizes="100vw" alt="Quattro bambini attraversano un varco nel muro, fra l'edera" width="2400" height="1750" fetchpriority="high" decoding="async">
+                <img class="lgb-still--bambini" src="assets/img/film/la-grande-buca/bambini.jpg" srcset="assets/img/film/la-grande-buca/bambini-1200.jpg 1200w, assets/img/film/la-grande-buca/bambini.jpg 2400w" sizes="100vw" alt="Tre bambini si sporgono da un muro di pietra" width="2400" height="1694" loading="lazy" decoding="async">
+                <img src="assets/img/film/la-grande-buca/terrazza.jpg" srcset="assets/img/film/la-grande-buca/terrazza-1200.jpg 1200w, assets/img/film/la-grande-buca/terrazza.jpg 2400w" sizes="100vw" alt="Un uomo in tuta gialla, di spalle, davanti al cielo" width="2400" height="1694" loading="lazy" decoding="async">
+                <img src="assets/img/film/la-grande-buca/festa.jpg" srcset="assets/img/film/la-grande-buca/festa-1200.jpg 1200w, assets/img/film/la-grande-buca/festa.jpg 2400w" sizes="100vw" alt="Una festa all'aperto: contrabbasso, chitarra, chi balla e chi beve" width="2400" height="1694" loading="lazy" decoding="async">
+            </div>
         </section>
 
-        <!-- Il corto, su YouTube: la copertina è un fotogramma, il video si
+        <!-- Il corto, su YouTube: la copertina è la torre, il video si
              carica solo al clic (la-grande-buca.js). L'indirizzo è anche nel
              database (video_url), per il tasto Guarda di Produzioni -->
         <section class="lgb-film" aria-label="Il corto">
             <div class="wrap">
                 <button class="lgb-schermo" type="button" data-youtube="1McsKZzPRTw" aria-label="Guarda La Grande Buca">
-                    <img src="assets/img/film/la-grande-buca/passaggio.jpg" srcset="assets/img/film/la-grande-buca/passaggio-1200.jpg 1200w, assets/img/film/la-grande-buca/passaggio.jpg 2400w" sizes="100vw" alt="" width="2400" height="1750" loading="lazy" decoding="async">
+                    <img src="assets/img/film/la-grande-buca/torre-1200.jpg" srcset="assets/img/film/la-grande-buca/torre-1200.jpg 1200w, assets/img/film/la-grande-buca/torre.jpg 1976w" sizes="(max-width: 1023px) 100vw, 70vw" alt="" width="1200" height="874" loading="lazy" decoding="async">
                     <span class="lgb-schermo__play" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v13.72L19 12 8 5.14Z"/></svg></span>
                 </button>
             </div>
         </section>
 
-        <section class="lgb-foto" aria-label="Fotogrammi">
-            <div class="wrap lgb-coppia">
-                <img src="assets/img/film/la-grande-buca/bambini.jpg" srcset="assets/img/film/la-grande-buca/bambini-1200.jpg 1200w, assets/img/film/la-grande-buca/bambini.jpg 2400w" sizes="(max-width: 767px) 100vw, 50vw" alt="Tre bambini si sporgono da un muro di pietra" width="2400" height="1694" loading="lazy" decoding="async">
-                <img src="assets/img/film/la-grande-buca/terrazza.jpg" srcset="assets/img/film/la-grande-buca/terrazza-1200.jpg 1200w, assets/img/film/la-grande-buca/terrazza.jpg 2400w" sizes="(max-width: 767px) 100vw, 50vw" alt="Un uomo in tuta gialla, di spalle, davanti al cielo" width="2400" height="1694" loading="lazy" decoding="async">
-            </div>
-        </section>
+        <!-- I crediti, come nei titoli di coda del corto (cartella del corto
+             sul Drive; gli stessi stanno nel database, opere e interpreti) -->
+        <section class="lgb-crediti" aria-labelledby="lgb-crediti">
+            <div class="wrap">
+                <h2 class="sr-only" id="lgb-crediti">Crediti</h2>
+                <dl class="lgb-righe">
+                    <div><dt>Produzione e soggetto</dt><dd><span class="logo lgb-logo" role="img" aria-label="CDL"></span> &amp; I&nbsp;Le&nbsp;Lucertole</dd></div>
+                    <div><dt>Regia</dt><dd>Francesco Pasquinelli</dd></div>
+                    <div><dt>Fotografia e color</dt><dd>Jacopo Todoli</dd></div>
+                    <div><dt>Scenografia</dt><dd>Elena Piccari</dd></div>
+                    <div><dt>Fonico e mix audio</dt><dd>Matteo Bernardi</dd></div>
+                    <div><dt>Aiuto regia e edizione</dt><dd>Alessio Petrillo</dd></div>
+                    <div><dt>Assistente di produzione</dt><dd>Gabriele Rattini</dd></div>
+                    <div><dt>Acting coach</dt><dd>Luca Canarecci</dd></div>
+                    <div><dt>Trucco e costumi</dt><dd>Arianna Ceccarelli</dd></div>
+                    <div><dt>Montaggio</dt><dd>Christian Dei<br>Francesco Pasquinelli</dd></div>
+                    <div><dt>Backstage</dt><dd>Alessandro Bisognani<br>Mariachiara Lorusso<br>Martina Giovanardi</dd></div>
+                </dl>
 
-        <section class="lgb-foto" aria-label="Fotogramma">
-            <div class="wrap lgb-singola">
-                <img src="assets/img/film/la-grande-buca/festa.jpg" srcset="assets/img/film/la-grande-buca/festa-1200.jpg 1200w, assets/img/film/la-grande-buca/festa.jpg 2400w" sizes="100vw" alt="Una festa all'aperto: contrabbasso, chitarra, chi balla e chi beve" width="2400" height="1694" loading="lazy" decoding="async">
-            </div>
-        </section>
+                <h3 class="lgb-parte">Cast</h3>
+                <dl class="lgb-righe">
+                    <div><dt>Il Randagio</dt><dd>Lucio Morano</dd></div>
+                    <div><dt>Totti</dt><dd>Jack Pari</dd></div>
+                    <div><dt>Il Mosca</dt><dd>Orgito Gostima</dd></div>
+                    <div><dt>Il Sardo</dt><dd>Luca Ugolini</dd></div>
+                    <div><dt>Il Matto</dt><dd>Luca Canarecci</dd></div>
+                    <div><dt>Anziano 1</dt><dd>Franco Dallocchio</dd></div>
+                    <div><dt>Anziano 2</dt><dd>Roberto Agostino</dd></div>
+                    <div><dt>Proprietaria</dt><dd>Pasqualina Amicucci</dd></div>
+                    <div><dt>Poliziotto 1</dt><dd>Gabriele Rattini</dd></div>
+                    <div><dt>Poliziotto 2</dt><dd>Alessio Petrillo</dd></div>
+                    <div><dt>I Le Lucertole</dt><dd>Filippo Sammaritani<br>Matteo Girometti<br>Mattia Bizzo<br>Stefano Valli<br>Zaccaria Nadifi</dd></div>
+                </dl>
 
-        <!-- A tutta larghezza: entrando si avvicina appena (solo CSS,
-             animation-timeline; fermo con "riduci movimento") -->
-        <section class="lgb-piena lgb-piena--avvicina" aria-label="Fotogramma">
-            <img src="assets/img/film/la-grande-buca/torre.jpg" srcset="assets/img/film/la-grande-buca/torre-1200.jpg 1200w, assets/img/film/la-grande-buca/torre.jpg 1976w" sizes="100vw" alt="Una torre di pietra in un prato, fra i pini" width="1976" height="1440" loading="lazy" decoding="async">
+                <h3 class="lgb-parte">Si ringraziano</h3>
+                <ul class="lgb-grazie">
+                    <li>Comune di San Leo e Comune di Verucchio</li>
+                    <li>Ristorante Osteria La Corte di Berengario II</li>
+                    <li>Alex Giuliano</li>
+                    <li>I genitori dei nostri Randagi</li>
+                </ul>
+            </div>
         </section>
 
     </main>
