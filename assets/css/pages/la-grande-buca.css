@@ -49,41 +49,52 @@
 .lgb-attesa .lgb-still img:first-child { opacity: 0; }
 .lgb-attesa .lgb-titolo img { animation-play-state: paused; }
 
-/* ---- Il corto: sul nero, uno schermo con le proporzioni del video su
-   YouTube (988×720), largo quanto i margini finché sta nello schermo. Prima
-   del clic la copertina e il tasto tondo nei colori del lettering; al clic il
-   video prende il suo posto ---- */
+/* ---- Il corto: sul nero pieno delle still, senza stacchi, uno schermo con
+   le proporzioni del video su YouTube (988×720), largo quanto i margini
+   finché sta nello schermo. Prima del clic la copertina, appena abbassata,
+   e al centro un tasto di vetro col triangolo crema; al passaggio la
+   copertina si schiarisce e il tasto si riempie. Al clic il video prende il
+   suo posto ---- */
 .pagina-lgb .lgb-film {
   display: grid; align-items: center; min-height: 100svh;
   padding: clamp(48px, 7vw, 112px) 0;
-  background: var(--nero); color: var(--lgb-crema);
+  background: var(--nero-sala); color: var(--lgb-crema);
 }
 .lgb-schermo {
   position: relative; display: block; overflow: hidden;
   width: min(100%, (100svh - 2 * clamp(48px, 7vw, 112px)) * 988 / 720); aspect-ratio: 988 / 720; margin-inline: auto;
   padding: 0; border: 0; background: var(--nero-sala); cursor: pointer;
 }
-.lgb-schermo img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s var(--ease); }
+.lgb-schermo img {
+  width: 100%; height: 100%; object-fit: cover;
+  filter: brightness(0.72); transition: transform 0.6s var(--ease), filter 0.4s var(--ease);
+}
 .lgb-schermo iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .lgb-schermo__play {
   position: absolute; left: 50%; top: 50%; translate: -50% -50%;
-  display: grid; place-items: center; width: clamp(64px, 7vw, 96px); aspect-ratio: 1; border-radius: 50%;
-  background: var(--lgb-crema); color: var(--lgb-rosso); box-shadow: 0 0 0 3px var(--lgb-rosso), 0 10px 30px rgba(0, 0, 0, 0.35);
-  transition: scale 0.25s var(--ease);
+  display: grid; place-items: center; width: clamp(72px, 7vw, 104px); aspect-ratio: 1; border-radius: 50%;
+  border: 1.5px solid color-mix(in srgb, var(--lgb-crema) 75%, transparent);
+  background: color-mix(in srgb, var(--lgb-crema) 12%, transparent);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  color: var(--lgb-crema);
+  transition: scale 0.25s var(--ease), background-color 0.25s var(--ease), color 0.25s var(--ease);
 }
-.lgb-schermo__play svg { width: 42%; margin-left: 8%; }
-.lgb-schermo:hover img { transform: scale(1.025); }
-.lgb-schermo:hover .lgb-schermo__play { scale: 1.08; }
+.lgb-schermo__play svg { width: 34%; margin-left: 7%; }
+.lgb-schermo:hover img { transform: scale(1.025); filter: brightness(0.85); }
+.lgb-schermo:hover .lgb-schermo__play { scale: 1.06; background-color: var(--lgb-crema); color: var(--nero-sala); }
 .lgb-schermo:active .lgb-schermo__play { scale: 0.96; }
-.lgb-schermo:focus-visible { outline: 3px solid var(--lgb-crema); outline-offset: 4px; }
+.lgb-schermo:focus-visible { outline: 2px solid var(--lgb-crema); outline-offset: 6px; }
 .lgb-schermo.is-in-onda { cursor: auto; }
 
 /* ---- I crediti, come titoli di coda: ruolo a sinistra e nome a destra
    dell'asse centrale; sul telefono uno sotto l'altro ---- */
 .pagina-lgb .lgb-crediti {
   padding: clamp(24px, 3vw, 48px) 0 clamp(96px, 12vw, 160px);
-  background: var(--nero); color: var(--lgb-crema); text-align: center;
+  background: var(--nero-sala); color: var(--lgb-crema); text-align: center;
 }
+/* Il piede, coi suoi angoli tondi, si appoggia sul nero dei crediti: dietro
+   gli angoli lo stesso nero, non la carta della pagina */
+.pagina-lgb footer { background: var(--nero-sala); }
 .lgb-righe { display: grid; gap: 18px; margin: 0; }
 .lgb-righe > div { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: baseline; }
 .lgb-righe dt { text-align: right; font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: color-mix(in srgb, var(--lgb-crema) 62%, transparent); }
