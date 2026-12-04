@@ -421,13 +421,13 @@ sistema com'è, spento.
   nei suoi colori, con "La Rabbia" in crema come nella miniatura di
   YouTube, perché in rosso sulle foto non si leggeva) resta fermo al centro
   (sticky) mentre sotto scorrono quattro still a schermo pieno, attaccate,
-  senza spazi; all'apertura si scrive da sinistra a destra. Poi, sul nero,
-  il corto (YouTube, uscito il 4 dicembre 2026 alle 14: copertina con la
+  senza spazi; all'apertura si scrive da sinistra a destra. Poi, sulla
+  carta (tutto chiaro sotto le still, scelta dell'utente), il corto (YouTube, uscito il 4 dicembre 2026 alle 14: copertina con la
   torre e tasto tondo, il video da `youtube-nocookie.com` si carica solo al
-  clic, `la-grande-buca.js`; schermo nelle proporzioni del video, 988×720)
-  e in fondo i crediti come titoli di coda, rossi sul crema (i due colori
-  del lettering, `--lgb-rosso` e `--lgb-crema`: il rosso sul nero non si
-  legge), scritti nell'HTML dai titoli
+  clic, `la-grande-buca.js`; disco chiaro col triangolo rosso; schermo
+  nelle proporzioni del video, 988×720)
+  e in fondo i crediti come titoli di coda, nel rosso del lettering
+  (`--lgb-rosso`; sul nero non si leggerebbe), scritti nell'HTML dai titoli
   del corto sul Drive (gli stessi sono nel database, `opere` e
   `interpreti`). Foto in `assets/img/film/la-grande-buca/`, ognuna anche
   a 1200 px. L'indirizzo del video sta nell'HTML (`data-youtube`) e in

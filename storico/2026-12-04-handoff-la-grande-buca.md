@@ -13,15 +13,15 @@ Branch `la-grande-buca`.
   - il lettering resta fermo al centro (sticky) mentre sotto scorrono quattro
     still a schermo pieno, attaccate (ivy, bambini, terrazza, festa);
     all'apertura si scrive da sinistra a destra;
-  - sul nero, il corto su YouTube (https://youtu.be/1McsKZzPRTw, pubblico
-    dalle 14 del 4 dicembre): copertina con la torre e tasto tondo nei
-    colori del lettering. Il video si carica solo al clic
+  - sulla carta (tutto chiaro sotto le still, scelta dell'utente), il corto su YouTube (https://youtu.be/1McsKZzPRTw, pubblico
+    dalle 14 del 4 dicembre): copertina con la torre e un disco chiaro col
+    triangolo nel rosso del lettering (al passaggio i colori si scambiano). Il video si carica solo al clic
     (`youtube-nocookie.com`) e parte; lo schermo ha le proporzioni del video
     (988×720). La riproduzione è stata provata in Chrome;
-  - in fondo i crediti come titoli di coda, in rosso sul crema del lettering
-    (sul nero il rosso non si leggeva); il piede si appoggia sul crema.
-  - Il tasto play è un cerchio di vetro con un triangolo crema, centrato a
-    occhio (il riquadro del triangolo sta 1 px a destra del centro).
+  - in fondo i crediti come titoli di coda, nel rosso del lettering sulla
+    carta (sul nero il rosso non si leggeva).
+  - Il triangolo del play è centrato a occhio (il suo riquadro sta 1 px a
+    destra del centro).
   - Il lettering è `La Grande Buca - titolo.png` (era nei Download
     dell'utente), rifilato, ridotto a 256 colori e con "La Rabbia" passato
     dal rosso al crema, come nella miniatura di YouTube: in rosso sulle foto

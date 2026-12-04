@@ -49,16 +49,16 @@
 .lgb-attesa .lgb-still img:first-child { opacity: 0; }
 .lgb-attesa .lgb-titolo img { animation-play-state: paused; }
 
-/* ---- Il corto: sul nero pieno delle still, senza stacchi, uno schermo con
-   le proporzioni del video su YouTube (988×720), largo quanto i margini
-   finché sta nello schermo. Prima del clic la copertina, appena abbassata,
-   e al centro un tasto di vetro col triangolo crema; al passaggio la
-   copertina si schiarisce e il tasto si riempie. Al clic il video prende il
-   suo posto ---- */
+/* ---- Il corto: sulla carta del sito, come i crediti (scelta dell'utente),
+   uno schermo con le proporzioni del video su YouTube (988×720), largo
+   quanto i margini finché sta nello schermo. Prima del clic la copertina,
+   appena abbassata, e al centro un disco chiaro col triangolo nel rosso del
+   lettering; al passaggio la copertina si schiarisce e i colori del tasto si
+   scambiano. Al clic il video prende il suo posto ---- */
 .pagina-lgb .lgb-film {
   display: grid; align-items: center; min-height: 100svh;
   padding: clamp(48px, 7vw, 112px) 0;
-  background: var(--nero-sala); color: var(--lgb-crema);
+  background: var(--chiaro); color: var(--lgb-rosso);
 }
 .lgb-schermo {
   position: relative; display: block; overflow: hidden;
@@ -73,32 +73,25 @@
 .lgb-schermo__play {
   position: absolute; left: 50%; top: 50%; translate: -50% -50%;
   display: grid; place-items: center; width: clamp(72px, 7vw, 104px); aspect-ratio: 1; border-radius: 50%;
-  border: 1.5px solid color-mix(in srgb, var(--lgb-crema) 75%, transparent);
-  background: color-mix(in srgb, var(--lgb-crema) 12%, transparent);
-  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
-  color: var(--lgb-crema);
+  background: var(--chiaro); color: var(--lgb-rosso);
   transition: scale 0.25s var(--ease), background-color 0.25s var(--ease), color 0.25s var(--ease);
 }
 /* il triangolo è disegnato già centrato nel suo riquadro (appena a destra,
    per l'occhio): niente spostamenti */
 .lgb-schermo__play svg { width: 36%; }
 .lgb-schermo:hover img { transform: scale(1.025); filter: brightness(0.85); }
-.lgb-schermo:hover .lgb-schermo__play { scale: 1.06; background-color: var(--lgb-crema); color: var(--nero-sala); }
+.lgb-schermo:hover .lgb-schermo__play { scale: 1.06; background-color: var(--lgb-rosso); color: var(--chiaro); }
 .lgb-schermo:active .lgb-schermo__play { scale: 0.96; }
-.lgb-schermo:focus-visible { outline: 2px solid var(--lgb-crema); outline-offset: 6px; }
+.lgb-schermo:focus-visible { outline: 3px solid var(--lgb-rosso); outline-offset: 4px; }
 .lgb-schermo.is-in-onda { cursor: auto; }
 
-/* ---- I crediti, come titoli di coda, nei due colori del lettering: rosso
-   sul crema (il rosso sul nero non si leggerebbe: 2,7:1; sul crema 7,6:1).
-   Ruolo a sinistra e nome a destra dell'asse centrale; sul telefono uno
-   sotto l'altro ---- */
+/* ---- I crediti, come titoli di coda, nel rosso del lettering sulla carta
+   (il rosso sul nero non si leggerebbe). Ruolo a sinistra e nome a destra
+   dell'asse centrale; sul telefono uno sotto l'altro ---- */
 .pagina-lgb .lgb-crediti {
-  padding: clamp(96px, 11vw, 160px) 0 clamp(96px, 12vw, 160px);
-  background: var(--lgb-crema); color: var(--lgb-rosso); text-align: center;
+  padding: clamp(24px, 3vw, 48px) 0 clamp(96px, 12vw, 160px);
+  background: var(--chiaro); color: var(--lgb-rosso); text-align: center;
 }
-/* Il piede, coi suoi angoli tondi, si appoggia sul crema dei crediti: dietro
-   gli angoli lo stesso crema, non la carta della pagina */
-.pagina-lgb footer { background: var(--lgb-crema); }
 .lgb-righe { display: grid; gap: 18px; margin: 0; }
 .lgb-righe > div { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: baseline; }
 .lgb-righe dt { text-align: right; font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--lgb-rosso); opacity: 0.78; }
