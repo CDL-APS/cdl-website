@@ -214,10 +214,7 @@ function nuovaImmagine(percorso, alt) {
   return img;
 }
 
-// La pagina di un'opera: una sola pagina per tutte (opera.html?film=codice)
-function indirizzoOpera(opera) {
-  return 'opera.html?film=' + encodeURIComponent(opera.codice);
-}
+// indirizzoOpera sta in dati.js: lo usa anche la gestione
 
 function dataLunga(giorno) {
   return new Date(giorno + 'T12:00:00').toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -237,8 +234,8 @@ function durata(opera) {
    1. titolo_png: l'immagine nello spazio immagini di Supabase;
    2. titolo_font: il titolo scritto nel carattere del corto, caricato dallo
       stesso spazio;
-   3. un SVG in assets/img/film/titoli/, solo per i codici di TITOLI_GRAFICI
-      (copie provvisorie: quei titoli vanno ricaricati dalla gestione);
+   3. un file in assets/img/film/titoli/, solo per i codici di TITOLI_GRAFICI
+      (gli SVG sono copie provvisorie, da ricaricare dalla gestione);
    4. nessuno: restituisce null e chi chiama scrive il titolo in Montserrat.
    Se l'immagine non arriva, al suo posto compare il titolo scritto.
    Se l'opera ha un colore (colonna colore, da gestione) il titolo grafico
@@ -289,7 +286,8 @@ function titoloGrafico(opera, { classe = '', alt = opera.titolo, colora = true }
       .catch(() => span.classList.remove('targa__font'));
     return span;
   }
-  if (TITOLI_GRAFICI.has(opera.codice)) return immagine(`assets/img/film/titoli/${encodeURIComponent(opera.codice)}.svg`);
+  const locale = titoloLocale(opera.codice);
+  if (locale) return immagine(locale);
   return null;
 }
 

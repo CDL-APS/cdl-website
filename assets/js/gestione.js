@@ -1106,7 +1106,7 @@ async function apriOpera(id) {
   modulo.querySelector('[data-elimina]').hidden = !id;
   const vedi = $('vedi-opera');
   vedi.hidden = !(id && opera.pubblicata);
-  vedi.href = 'opera.html?film=' + encodeURIComponent(opera.codice || '');
+  vedi.href = indirizzoOpera({ codice: opera.codice || '' });
 
   await preparaTitolare(id);
   stato.modificato = false;

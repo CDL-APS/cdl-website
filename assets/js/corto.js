@@ -72,7 +72,7 @@ function coloraCorto(o, radice) {
     radice.style.setProperty('--sul-titolo', leggibile && contrastoColNero(c) < 4.5 ? 'var(--chiaro)' : 'var(--nero)');
   };
   if (/^#[0-9a-f]{6}$/i.test(o.colore || '')) applica(o.colore.toLowerCase());
-  else if (!o.titolo_png && !o.titolo_font && TITOLI_GRAFICI.has(o.codice)) coloreTitolo(o.codice).then(applica).catch(console.error);
+  else if (!o.titolo_png && !o.titolo_font && /\.svg$/.test(TITOLI_GRAFICI.get(o.codice) || '')) coloreTitolo(o.codice).then(applica).catch(console.error);
 }
 
 /* Lo schermo del corto come lettore. Il fotogramma fa da copertina; toccando lo schermo (o con Invio) il video parte e la

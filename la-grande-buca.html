@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>La Grande Buca – CDL APS</title>
+    <meta name="description" content="La Grande Buca, un cortometraggio di CDL e I Le Lucertole.">
+
+    <link rel="icon" type="image/x-icon" href="favicon.ico">
+    <link rel="icon" type="image/png" href="assets/img/brand/favicon.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&display=swap">
+    <link rel="stylesheet" href="assets/css/base.css?v=2026-12-04">
+    <link rel="stylesheet" href="assets/css/components.css?v=2026-12-04">
+    <link rel="stylesheet" href="assets/css/pages/la-grande-buca.css?v=2026-12-04">
+    <link rel="preload" as="image" href="assets/img/film/titoli/lagrandebuca.png">
+</head>
+<!-- La Grande Buca (CDL e I Le Lucertole, 2026). Una pagina scritta a mano,
+     al posto di opera.html (PAGINE_OPERE in dati.js): il lettering, poi i
+     fotogrammi, senza testo. I crediti stanno nel database (opere e
+     interpreti), non qui. -->
+<body class="pagina-lgb">
+
+    <header class="nav">
+        <div class="wrap nav__riga">
+            <a class="skip-link" href="#top">Vai al contenuto</a>
+            <a class="nav__logo" href="index.html" aria-label="CDL, pagina iniziale"><span class="logo"></span></a>
+            <a class="nav__voce nav__voce--eventi" href="eventi.html">Eventi</a>
+            <a class="nav__voce nav__voce--produzioni" href="produzioni.html" aria-current="page">Produzioni</a>
+            <a class="nav__voce nav__voce--contatti" href="contatti.html#contatti">Contatti</a>
+            <a class="btn btn--pieno nav__socio" href="vantaggi-tesseramento.html">Diventa socio</a>
+        </div>
+    </header>
+
+    <main id="top">
+
+        <!-- Il lettering, da solo: all'apertura si scrive da sinistra a
+             destra, come un tratto di penna -->
+        <section class="hero lgb-apertura">
+            <h1 class="lgb-titolo">
+                <img src="assets/img/film/titoli/lagrandebuca.png" alt="La Grande Buca – La rabbia" width="2400" height="900" fetchpriority="high">
+            </h1>
+        </section>
+
+        <!-- A tutta larghezza: entrando si avvicina appena (solo CSS,
+             animation-timeline; fermo con "riduci movimento") -->
+        <section class="lgb-piena lgb-piena--avvicina" aria-label="Fotogramma">
+            <img src="assets/img/film/la-grande-buca/passaggio.jpg" srcset="assets/img/film/la-grande-buca/passaggio-1200.jpg 1200w, assets/img/film/la-grande-buca/passaggio.jpg 2400w" sizes="100vw" alt="Quattro bambini attraversano un varco nel muro, fra l'edera" width="2400" height="1750" loading="lazy" decoding="async">
+        </section>
+
+        <section class="lgb-foto" aria-label="Fotogrammi">
+            <div class="wrap lgb-coppia">
+                <img src="assets/img/film/la-grande-buca/bambini.jpg" srcset="assets/img/film/la-grande-buca/bambini-1200.jpg 1200w, assets/img/film/la-grande-buca/bambini.jpg 2400w" sizes="(max-width: 767px) 100vw, 50vw" alt="Tre bambini si sporgono da un muro di pietra" width="2400" height="1694" loading="lazy" decoding="async">
+                <img src="assets/img/film/la-grande-buca/terrazza.jpg" srcset="assets/img/film/la-grande-buca/terrazza-1200.jpg 1200w, assets/img/film/la-grande-buca/terrazza.jpg 2400w" sizes="(max-width: 767px) 100vw, 50vw" alt="Un uomo in tuta gialla, di spalle, davanti al cielo" width="2400" height="1694" loading="lazy" decoding="async">
+            </div>
+        </section>
+
+        <section class="lgb-foto" aria-label="Fotogramma">
+            <div class="wrap lgb-singola">
+                <img src="assets/img/film/la-grande-buca/festa.jpg" srcset="assets/img/film/la-grande-buca/festa-1200.jpg 1200w, assets/img/film/la-grande-buca/festa.jpg 2400w" sizes="100vw" alt="Una festa all'aperto: contrabbasso, chitarra, chi balla e chi beve" width="2400" height="1694" loading="lazy" decoding="async">
+            </div>
+        </section>
+
+        <section class="lgb-piena" aria-label="Fotogramma">
+            <img src="assets/img/film/la-grande-buca/torre.jpg" srcset="assets/img/film/la-grande-buca/torre-1200.jpg 1200w, assets/img/film/la-grande-buca/torre.jpg 1976w" sizes="100vw" alt="Una torre di pietra in un prato, fra i pini" width="1976" height="1440" loading="lazy" decoding="async">
+        </section>
+
+    </main>
+
+    <footer>
+        <div class="piede">
+            <div class="wrap piede__riga">
+                <a href="index.html" aria-label="CDL, pagina iniziale"><span class="logo"></span></a>
+                <ul class="piede__collegamenti">
+                    <li><a href="contatti.html#contatti">Contatti</a></li>
+                    <li><a href="https://instagram.com/cdl_aps" target="_blank" rel="noopener">Instagram <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h6"/></svg></a></li>
+                    <li><a href="https://www.youtube.com/@cdl_aps" target="_blank" rel="noopener">YouTube <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h6"/></svg></a></li>
+                </ul>
+                <p class="piede__dati">CDL APS, 2026<br>
+                Associazione di promozione sociale<br>
+                Sede legale: Viale Laurana 13, 47921 Rimini<br>
+                CF 91200080405</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="assets/js/comune.js?v=2026-12-04"></script>
+</body>
+</html>

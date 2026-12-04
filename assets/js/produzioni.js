@@ -64,6 +64,8 @@ async function paginaProduzioni() {
     .forEach((a) => voli.push([a, a.querySelector('.cornice')]));
   voli.forEach(([link, cornice]) => link.addEventListener('click', (e) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0 || FERMO) return;
+    // un corto con la sua pagina (PAGINE_OPERE) non ha la copertina d'arrivo
+    if (new URL(link.href).pathname.replace(/\.html$/, '') !== '/opera') return;
     const img = cornice.querySelector('img');
     if (!img) return;
     e.preventDefault();
