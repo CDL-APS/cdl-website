@@ -502,7 +502,10 @@ sistema com'è, spento.
   il sito ha già (`letteringEvento` e `letteringOpera` in `dati.js`: il
   `logo` dell'evento, il lettering di LSS, il PNG in
   `assets/img/eventi/loghi/` col nome della pagina, il titolo grafico del
-  corto); se il file non c'è resta il titolo scritto. Due colori per slide,
+  corto); se il file non c'è resta il titolo scritto. Mentre il file
+  arriva il titolo scritto è nascosto (`vetrina__titolo--attesa`), così
+  non compare per un istante prima del lettering, che entra con una breve
+  dissolvenza. Due colori per slide,
   scelti in Dashboard: `colore` per il titolo o il lettering, `colore_testo`
   (`20261121140000_vetrina_colore_testo.sql`) per la riga di testo e il
   tasto, che se vuoto segue il colore del titolo; con un testo scuro su

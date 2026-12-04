@@ -173,15 +173,19 @@ function slideContenuto(riga, eventi, opere, prima) {
   const titolo = document.createElement('h2');
   titolo.className = 'vetrina__titolo';
   // il lettering (PNG o SVG senza fondo) al posto del titolo scritto, a
-  // maschera nel colore della slide; se il file non arriva resta il titolo
+  // maschera nel colore della slide; se il file non arriva resta il titolo.
+  // Mentre il file arriva il titolo scritto c'è ma non si vede: non deve
+  // comparire per un istante prima del lettering
   titolo.textContent = d.titolo;
   if (d.lettering) {
+    titolo.classList.add('vetrina__titolo--attesa');
     // indirizzo assoluto: un url() dentro una variabile si risolverebbe
     // rispetto al foglio che la usa (components.css), non alla pagina
     const indirizzo = new URL(d.lettering, location.href).href;
     const misura = new Image();
+    const scopri = () => titolo.classList.remove('vetrina__titolo--attesa');
     misura.onload = () => {
-      if (!misura.naturalWidth) return;
+      if (!misura.naturalWidth) { scopri(); return; }
       // senza un colore per il titolo (né della slide né dell'evento o del
       // corto) il lettering resta nei suoi colori: un'immagine, non una maschera
       const neiSuoiColori = !d.colore;
@@ -193,7 +197,11 @@ function slideContenuto(riga, eventi, opere, prima) {
       marchio.style.setProperty('--ar', (misura.naturalWidth / misura.naturalHeight).toFixed(4));
       titolo.innerHTML = `<span class="sr-only">${esc(d.titolo)}</span>`;
       titolo.append(marchio);
+      scopri();
     };
+    // senza il file torna il titolo scritto (se tarda, si aspetta: il
+    // titolo scritto che compare e poi cambia è proprio ciò da evitare)
+    misura.onerror = scopri;
     misura.crossOrigin = 'anonymous';
     misura.src = indirizzo;
   }
