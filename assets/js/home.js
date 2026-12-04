@@ -87,6 +87,7 @@ function ricavaSlide(riga, eventi, opere) {
       immagine: opera.fotogramma,
       colore: opera.colore,
       lettering: letteringOpera(opera),
+      accento: COLORI_LETTERING[opera.codice] || null,
       href: indirizzoOpera(opera),
       invito: 'Apri la scheda del corto',
     };
@@ -138,6 +139,8 @@ function slideContenuto(riga, eventi, opere, prima) {
   slide.nome = d.titolo;
   if (d.fondo) slide.style.setProperty('--fondo-slide', d.fondo);
   if (d.colore) slide.style.setProperty('--colore-slide', d.colore);
+  // il colore del corto sul tasto al passaggio (COLORI_LETTERING)
+  if (d.accento) { slide.style.setProperty('--accento-slide', d.accento); slide.classList.add('vetrina__slide--accento'); }
   const coloreTesto = d.coloreTesto || (d.testoColore && !d.immagine ? d.testoColore : null);
   if (coloreTesto) {
     slide.style.setProperty('--testo-slide', coloreTesto);

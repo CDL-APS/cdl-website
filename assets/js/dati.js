@@ -175,14 +175,15 @@ async function caricaVetrina() {
 
 /* I corti che hanno un titolo grafico fra i file del sito, in
    assets/img/film/titoli/ (vedi titoloGrafico in comune.js): gli SVG
-   provvisori dei primi quattro e il PNG della Grande Buca, che sta lì perché
-   la sua pagina è scritta a mano (PAGINE_OPERE) e il file serve anche a lei. */
+   provvisori dei primi quattro e il PNG della Grande Buca senza "La Rabbia"
+   (lo usano la slide della home e Prossimamente/Fuori ora di Produzioni; la
+   sua pagina, scritta a mano, usa lagrandebuca-crema.png, col sottotitolo). */
 const TITOLI_GRAFICI = new Map([
   ['interzona', 'interzona.svg'],
   ['quartolivello', 'quartolivello.svg'],
   ['relativita', 'relativita.svg'],
   ['vivarevolution', 'vivarevolution.svg'],
-  ['lagrandebuca', 'lagrandebuca-crema.png'],
+  ['lagrandebuca', 'lagrandebuca-titolo.png'],
 ]);
 
 // L'indirizzo del titolo grafico locale di un corto, se ne ha uno
@@ -190,6 +191,14 @@ function titoloLocale(codice) {
   const file = TITOLI_GRAFICI.get(codice);
   return file ? `assets/img/film/titoli/${file}` : null;
 }
+
+/* I corti il cui titolo grafico resta nei suoi colori anche dove gli altri
+   diventano neri (Produzioni), col colore del corto: codice → #rrggbb. Il
+   colore non sta in opere.colore, che ricolorerebbe il lettering tutto in
+   quel colore; serve al passaggio sul tasto della slide in home. */
+const COLORI_LETTERING = {
+  lagrandebuca: '#a51414',
+};
 
 /* I corti con una pagina scritta a mano al posto di opera.html: codice →
    file. opera.html?film=<codice> rimanda lì (opera.js). */

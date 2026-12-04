@@ -31,6 +31,8 @@ html:has(.pagina-produzioni) { background: var(--lilla); }
 .pagina-produzioni .primo-piano > .cornice,
 .pagina-produzioni .scheda-g .cornice { border: 2px solid var(--nero); }
 .primo-piano__titolo img { display: block; width: 100%; max-height: 220px; object-fit: contain; object-position: left bottom; filter: brightness(0); }
+/* un lettering a colori (COLORI_LETTERING in dati.js) resta com'è */
+.primo-piano__titolo--colori img { filter: none; }
 /* Accanto al fotogramma il titolo grafico prende tutta la larghezza della
    colonna (un titolo molto alto si ferma prima) */
 @media (min-width: 1024px) {

@@ -105,7 +105,9 @@ sistema com'è, spento.
   eventi che parlano col carattere della loro grafica, nel `<main>` della
   pagina, nella sala e nel loro blocco in Eventi (barra e piede restano in
   Montserrat): Long Story Short in Inter (quello del lettering) e la serata
-  del 27 novembre 2026 in VT323; titoli 900
+  del 27 novembre 2026 in VT323; allo stesso modo i crediti della pagina
+  della Grande Buca sono in Baskerville (Libre Baskerville), come i titoli
+  di coda del corto; titoli 900
   maiuscoli e stretti, spesso a tutta larghezza (`.fit`); carta `#f7f7f7`.
   Ogni sezione ha il suo fondo pieno: Eventi blu con le scritte azzurre,
   Produzioni lilla e nero, Cortoteca nera con le scritte arancio (`--cortoteca` in `base.css`), Contatti e
@@ -429,14 +431,21 @@ sistema com'è, spento.
   e in fondo i crediti come titoli di coda, nel rosso del lettering
   (`--lgb-rosso`; sul nero non si leggerebbe), scritti nell'HTML dai titoli
   del corto sul Drive (gli stessi sono nel database, `opere` e
-  `interpreti`). Foto in `assets/img/film/la-grande-buca/`, ognuna anche
+  `interpreti`), in Baskerville: ruoli in corsivo, nomi in grassetto, come
+  nei titoli. Il titolo grafico ha due file: `lagrandebuca-crema.png`, con
+  "La Rabbia", nella pagina; `lagrandebuca-titolo.png`, senza, per la slide
+  della home e Produzioni (`TITOLI_GRAFICI`). `COLORI_LETTERING` (`dati.js`)
+  tiene il suo lettering nei suoi colori anche in Produzioni (gli altri
+  titoli lì diventano neri) e dà il rosso del corto al tasto della slide al
+  passaggio. Foto in `assets/img/film/la-grande-buca/`, ognuna anche
   a 1200 px. L'indirizzo del video sta nell'HTML (`data-youtube`) e in
   `video_url`, che dà a Produzioni il tasto Guarda: se cambia, va cambiato
   in tutti e due. YouTube rifiuta gli embed senza Referer (errore 153): il
   sito manda `strict-origin-when-cross-origin` (`netlify.toml`), non va
   stretto. Il fotogramma `opere/lagrandebuca.jpg` non è nello spazio
   immagini: lo serve la copia locale (`IMMAGINI_LOCALI`).
-- La pagina Produzioni mette in "Prossimamente" il lavoro più recente, poi il
+- La pagina Produzioni mette in "Prossimamente" (o "Fuori ora", se ha già il
+  video: `produzioni.js`) il lavoro più recente, poi il
   blocco delle produzioni originali (`produzione_cdl`) e quello delle
   collaborazioni (`collaborazione_cdl`, nascosto finché è vuoto). Le due
   colonne di `opere` si escludono (vincolo nel database). Le schede
