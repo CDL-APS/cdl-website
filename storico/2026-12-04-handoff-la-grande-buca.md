@@ -7,9 +7,9 @@ Branch `la-grande-buca`.
 - **La Grande Buca** (CDL e I Le Lucertole, 2026, regia di Francesco
   Pasquinelli): pagina scritta a mano `la-grande-buca.html` +
   `assets/css/pages/la-grande-buca.css`. Contiene il lettering (PNG nei suoi
-  colori) che all'apertura si scrive da sinistra a destra, poi cinque
+  colori) che all'apertura si scrive da sinistra a destra, poi il corto e quattro
   fotogrammi a schermo, senza testo, perché l'utente non ne ha chiesto.
-  Movimenti: la scrittura all'apertura e lo zoom leggero della prima foto
+  Movimenti: la scrittura all'apertura e lo zoom leggero dell'ultima foto
   mentre entra (CSS, `animation-timeline: view()`). Con "riduci movimento"
   tutto è fermo.
   - Fonti: il lettering è `La Grande Buca - titolo.png` (era nei Download
@@ -22,6 +22,15 @@ Branch `la-grande-buca`.
     sono un ruolo solo, stanno in tutte e due le colonne. Non c'è un
     soggetto/sceneggiatura: nei titoli c'è "Produzione e soggetto: CDL &
     I Le Lucertole" in una versione e "Una produzione" in un'altra.
+- **Il corto su YouTube** (https://youtu.be/1McsKZzPRTw, pubblico dalle 14
+  del 4 dicembre) è nella seconda schermata della pagina. Prima del clic c'è
+  la copertina (`passaggio.jpg`) con un tasto tondo nei colori del
+  lettering; al clic YouTube si carica (`youtube-nocookie.com`,
+  `la-grande-buca.js`) e parte. Lo schermo ha le proporzioni del video
+  (988×720). La riproduzione è stata provata in Chrome: il video parte e
+  scorre. `video_url` è anche nel database, così Produzioni mostra
+  "Guarda". L'ultima foto (la torre) ha preso lo zoom allo scorrimento che
+  prima era della foto diventata copertina.
 - `PAGINE_OPERE` e `indirizzoOpera()` sono in `dati.js` (prima stava in
   `comune.js`); `TITOLI_GRAFICI` ora è una mappa codice → file.
   `opera.html?film=lagrandebuca` rimanda alla pagina.

@@ -418,9 +418,16 @@ sistema com'è, spento.
   uno: **La Grande Buca** (`la-grande-buca.html`, codice `lagrandebuca`,
   produzione CDL con I Le Lucertole, 2026): il lettering
   (`assets/img/film/titoli/lagrandebuca.png`, nei suoi colori) che si
-  scrive all'apertura, poi cinque fotogrammi
+  scrive all'apertura, poi il corto (YouTube, uscito il 4 dicembre 2026
+  alle 14: copertina con tasto tondo, il video da `youtube-nocookie.com` si
+  carica solo al clic, `la-grande-buca.js`; schermo nelle proporzioni del
+  video, 988×720), poi quattro fotogrammi
   (`assets/img/film/la-grande-buca/`, ognuno anche a 1200 px), senza testo
-  (scelta dell'utente: niente testo che non abbia chiesto). I crediti
+  (scelta dell'utente: niente testo che non abbia chiesto). L'indirizzo del
+  video sta nell'HTML (`data-youtube`) e in `video_url`, che dà a
+  Produzioni il tasto Guarda: se cambia, va cambiato in tutti e due. YouTube
+  rifiuta gli embed senza Referer (errore 153): il sito manda
+  `strict-origin-when-cross-origin` (`netlify.toml`), non va stretto. I crediti
   stanno solo nel database (`opere`, `interpreti`), presi dai titoli di
   coda sul Drive. Il fotogramma `opere/lagrandebuca.jpg` non è nello
   spazio immagini: lo serve la copia locale (`IMMAGINI_LOCALI`).
