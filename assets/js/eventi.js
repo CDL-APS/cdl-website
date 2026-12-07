@@ -24,6 +24,15 @@ function logoEvento(evento) {
   return pagina ? `assets/img/eventi/loghi/${pagina.replace(/\.html$/, '')}.png` : null;
 }
 
+/* Un logo caricato dalla gestione (nello spazio immagini) è una sagoma nel
+   colore dell'evento, come nella sua pagina, anche sulla scheda; senza
+   colore, nero come nella pagina. I loghi nel sito (assets/img/eventi/loghi/,
+   gli eventi di prima) sono file già nei loro colori e restano come sono. */
+function tintaLogo(evento) {
+  if (!evento.logo || !immagineEvento(evento.logo)?.percorso) return null;
+  return /^#[0-9a-f]{6}$/i.test(evento.colore || '') ? evento.colore : '#1d1d1b';
+}
+
 /* Le parole in grassetto nella descrizione di Long Story Short, che arriva
    dal database come testo semplice */
 const GRASSETTI_LSS = ['Long Story Short', 'laboratorio collettivo'];
@@ -89,6 +98,7 @@ async function paginaEventi() {
     arrivo: inArrivo(e),
     immagine: e.miniatura || e.copertina || fotoEvento(e)[0]?.immagine,
     logo: logoEvento(e),
+    tinta: tintaLogo(e),
     href: paginaEvento(e),
   });
   riempiSchede('blocco-short-talks', eventi.filter((e) => e.serie === 'short-talks').map(scheda));

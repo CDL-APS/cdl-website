@@ -471,6 +471,13 @@ a:hover > .cornice img, a.cornice:hover img { transform: scale(1.03); }
   transition: transform 0.6s var(--ease); transform-origin: left bottom;
 }
 a.scheda-g:hover .cornice--logo .logo-evento { transform: scale(1.025); }
+/* Un logo caricato dalla gestione: la sagoma del PNG nel colore dell'evento
+   (--tinta), come nella sua pagina. L'immagine fa da maschera al proprio
+   fondo e il suo contenuto esce dal riquadro (eventi.js, tintaLogo) */
+.logo-evento--tinta {
+  background: var(--tinta); object-position: -100000px 0;
+  -webkit-mask: var(--marchio) center / contain no-repeat; mask: var(--marchio) center / contain no-repeat;
+}
 .scheda-g__testo { display: grid; gap: 4px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--filo); }
 .scheda-g__titolo { font-family: var(--f-titoli); font-weight: 900; text-transform: uppercase; font-size: clamp(19px, 1.7vw, 24px); line-height: 1; letter-spacing: var(--titoli-spazio); }
 .scheda-g__dati { font-size: 14px; line-height: 1.4; color: var(--tenue); }

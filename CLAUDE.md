@@ -465,7 +465,11 @@ sistema com'è, spento.
   `assets/img/eventi/loghi/<pagina>.png`, usato come maschera; percorso
   assoluto, perché un `url()` dentro una variabile si risolve rispetto al
   foglio che la usa). La scheda di Eventi mostra lo stesso PNG; senza logo,
-  la foto del database. La scheda porta alla pagina solo se il campo
+  la foto del database. Un logo caricato dalla gestione (nello spazio
+  immagini: gli Short Talks nuovi) sulla scheda è invece la sagoma nel
+  colore dell'evento, come nella sua pagina (`tintaLogo()` in `eventi.js`,
+  `.logo-evento--tinta`); i loghi in `assets/img/eventi/loghi/` sono file
+  già nei loro colori e restano così (quello di OFF #1 è bianco e rosso). La scheda porta alla pagina solo se il campo
   `pagina` del database contiene il nome del file: si compila quando la
   pagina è già online.
 - La pagina Eventi apre con "In evidenza": un evento scelto nell'HTML, nella

@@ -374,7 +374,7 @@ function caricaCarattereTitolo(opera) {
 // L'etichetta di un evento in arrivo (colonna in_arrivo), col pallino che pulsa
 const ETICHETTA_IN_ARRIVO = '<span class="in-arrivo"><span class="rec" aria-hidden="true"></span>In arrivo</span>';
 
-function schedaG({ titolo, dati, immagine, logo, href, arrivo = false }) {
+function schedaG({ titolo, dati, immagine, logo, tinta = null, href, arrivo = false }) {
   const li = document.createElement('li');
   const tag = href ? 'a' : 'div';
   li.innerHTML = `
@@ -392,6 +392,12 @@ function schedaG({ titolo, dati, immagine, logo, href, arrivo = false }) {
     const img = new Image();
     img.className = 'logo-evento';
     img.alt = '';
+    // tinta: il logo è una sagoma in quel colore (vedi .logo-evento--tinta)
+    if (tinta) {
+      img.classList.add('logo-evento--tinta');
+      img.style.setProperty('--tinta', tinta);
+      img.style.setProperty('--marchio', `url("${new URL(logo, document.baseURI).href}")`);
+    }
     img.onload = () => {
       img.style.setProperty('--ar', (img.naturalWidth / img.naturalHeight).toFixed(4));
       cornice.append(img);
