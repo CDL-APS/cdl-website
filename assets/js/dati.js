@@ -116,7 +116,7 @@ const COLONNE_OPERE = [
 const COLONNE_EVENTI = [
   'id', 'codice', 'titolo', 'data_inizio', 'data_fine', 'luogo', 'riassunto', 'descrizione',
   'copertina', 'miniatura', 'pagina', 'serie', 'pubblicato',
-  'logo', 'colore', 'instagram', 'sfondo', 'presentazione', 'blocchi', 'carattere'
+  'logo', 'colore', 'instagram', 'sfondo', 'presentazione', 'blocchi', 'carattere', 'in_arrivo'
 ].join(',');
 
 /* I caratteri che un evento può avere al posto di Montserrat (colonna
@@ -144,10 +144,17 @@ async function caricaOpera(codice) {
   return opere.find((o) => o.codice === codice) || null;
 }
 
-/* Eventi pubblicati, dal più recente */
+/* Eventi pubblicati, dal più recente. Un evento in arrivo può non avere
+   ancora la data: sta in cima, come il più lontano nel futuro. */
 async function caricaEventi() {
-  const eventi = await leggi('eventi', `select=${COLONNE_EVENTI}&pubblicato=eq.true&order=data_inizio.desc`);
-  return eventi.sort((a, b) => b.data_inizio.localeCompare(a.data_inizio));
+  const eventi = await leggi('eventi', `select=${COLONNE_EVENTI}&pubblicato=eq.true&order=data_inizio.desc.nullsfirst`);
+  return eventi.sort((a, b) => (b.data_inizio || '9999').localeCompare(a.data_inizio || '9999'));
+}
+
+/* Un evento annunciato e non ancora avvenuto: lo segna il redattore in
+   gestione (colonna in_arrivo) e lo toglie quando è passato */
+function inArrivo(evento) {
+  return Boolean(evento && evento.in_arrivo);
 }
 
 /* Il rullino della home, nell'ordine scelto in gestione. Ogni foto porta a
@@ -298,7 +305,7 @@ function mostraImmagine(img, percorso) {
   }
   const locale = urlImmagineLocale(percorso);
   img.onerror = () => {
-    if (locale && img.src !== new URL(locale, location.href).href) {
+    if (locale && img.src !== new URL(locale, document.baseURI).href) {
       img.src = locale;
     } else {
       img.onerror = null;
@@ -316,12 +323,12 @@ function indirizzoSicuro(indirizzo) {
   return /^(https?:\/\/|[a-z0-9-]+\.html(\?.*)?$)/i.test(indirizzo) ? indirizzo : null;
 }
 
-/* Le pagine evento composte dal database sono in pausa (13 novembre 2026),
-   finché il modulo di gestione non è stato provato: ogni evento usa la sua
-   pagina scritta a mano, anche se nel database ha presentazione e blocchi
-   (Short Talks #1 li ha già, restano lì). Come riaccenderle:
-   storico/2026-11-13-piano-eventi-gestione.md. */
-const MODELLO_EVENTI = false;
+/* Le pagine evento composte dal database (modello-evento.js): dal 7
+   dicembre 2026 tutti gli Short Talks, che si creano dalla gestione (vedi
+   storico/2026-12-07-piano-short-talks.md). Gli altri eventi hanno la loro
+   pagina scritta a mano. Spento, ogni evento torna alla pagina del campo
+   pagina, che per gli Short Talks non c'è più. */
+const MODELLO_EVENTI = true;
 
 /* La Cortoteca è in pausa (17 novembre 2026). Spento: la voce del nastro
    della home, "Streaming in arrivo" sulle pagine dei corti, ogni rimando a
@@ -356,14 +363,14 @@ function conModello(evento) {
     || (Array.isArray(evento.blocchi) && evento.blocchi.length)));
 }
 
-/* La pagina di un evento: quella composta dal modello
-   (evento.html?e=short-talks-1) o, per gli eventi non ancora convertiti,
-   solo il nome di un file del sito (blue-hour.html), niente indirizzi
-   esterni né parametri. La pagina Eventi scarica quel file e ne inserisce il
+/* La pagina di un evento: quella composta dal modello (eventi/short-talks-1,
+   che netlify.toml serve con evento.html) o, per gli altri, solo il nome di
+   un file del sito (blue-hour.html), niente indirizzi esterni né
+   parametri. La pagina Eventi scarica quel file e ne inserisce il
    contenuto: un indirizzo esterno porterebbe dentro il sito una pagina di
    altri. */
 function paginaEvento(evento) {
-  if (conModello(evento)) return 'evento.html?e=' + evento.codice;
+  if (conModello(evento)) return 'eventi/' + evento.codice;
   const pagina = (evento && evento.pagina) || '';
   return /^[a-z0-9-]+\.html$/.test(pagina) ? pagina : null;
 }

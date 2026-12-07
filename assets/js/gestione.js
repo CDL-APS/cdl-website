@@ -351,24 +351,20 @@ document.querySelectorAll('.g-scheda').forEach((b) => {
 });
 
 /* Schede ferme "in sviluppo": si vedono nella barra con l'etichetta, ma al
-   posto dell'elenco c'è un avviso e i moduli non si aprono. Eventi è ferma
-   per il deploy del redesign (13 novembre 2026): il modulo a blocchi e le
-   pagine composte dal database non sono ancora stati provati. Piano per
-   riprenderla in storico/2026-11-13-piano-eventi-gestione.md. Per
-   riaccenderla: togliere 'eventi' da qui e l'etichetta in gestione.html.
-   Proposte e Soci sono ferme con la Cortoteca (CORTOTECA_ATTIVA in
+   posto dell'elenco c'è un avviso e i moduli non si aprono. Eventi è stata
+   ferma dal 13 novembre al 7 dicembre 2026 (ora ci si creano gli Short
+   Talks: storico/2026-12-07-piano-short-talks.md). Proposte e Soci sono ferme con la Cortoteca (CORTOTECA_ATTIVA in
    dati.js, 17 novembre 2026): per riaccenderle basta l'interruttore, più
    le etichette in gestione.html. La Dashboard è accesa dal 21 novembre
    2026 come indice del sito e vetrina della home (gestione-indice.js); il
    cruscotto della Cortoteca le torna sotto con l'interruttore. */
 const SCHEDE_CORTOTECA = ['proposte', 'soci'];
-const SCHEDE_IN_SVILUPPO = new Set(['eventi', ...(CORTOTECA_ATTIVA ? [] : SCHEDE_CORTOTECA)]);
+const SCHEDE_IN_SVILUPPO = new Set(CORTOTECA_ATTIVA ? [] : SCHEDE_CORTOTECA);
 // La scheda di partenza
 const SCHEDA_INIZIALE = 'dashboard';
 
 // Il testo che sostituisce l'elenco di una scheda ferma
 const TESTI_IN_SVILUPPO = {
-  eventi: 'La gestione degli eventi tornerà con un prossimo aggiornamento del sito. Gli eventi già pubblicati restano online come sono; per aggiungerne uno o correggerlo, per ora, chiedi a chi cura il sito.',
   proposte: 'Le proposte dei soci torneranno con la Cortoteca, oggi in pausa. Quelle già arrivate restano salvate.',
   soci: 'I collegamenti personali dei soci torneranno con la Cortoteca, oggi in pausa. Il libro soci resta sul foglio Google.'
 };
@@ -377,7 +373,7 @@ const SCHEDE = {
   dashboard: ['Dashboard', 'Tutte le pagine del sito, e la vetrina in cima alla home: da qui scegli cosa mettere in evidenza e in che ordine.'],
   proposte: ['Proposte', 'I corti che i soci mandano dalla loro pagina. Si rileggono, si approvano e vanno in Cortoteca.'],
   opere: ['Opere', 'Tutte le opere del sito, pubblicate e non. Le produzioni CDL e i corti dei soci.'],
-  eventi: ['Eventi', 'Gli eventi del sito, pubblicati e non.'],
+  eventi: ['Eventi', 'Gli eventi del sito, pubblicati e non. Gli Short Talks si creano e si modificano da qui, pagina compresa; gli altri eventi hanno una pagina scritta a mano.'],
   rullino: ['Rullino', 'Le foto che scorrono in home. Sceglile da ogni provenienza: al clic ognuna porta al suo evento, al suo corto o alla pagina indicata.'],
   soci: ['Soci', 'Il libro soci arriva dal foglio Google. Da qui si manda a ciascuno il collegamento personale per la Cortoteca.']
 };
@@ -425,7 +421,7 @@ async function mostraElenco() {
   }
   segnaScheda();
   $('nuovo').hidden = !['opere', 'eventi'].includes(stato.scheda) || SCHEDE_IN_SVILUPPO.has(stato.scheda);
-  $('nuovo').textContent = stato.scheda === 'eventi' ? 'Nuovo evento' : 'Nuova opera';
+  $('nuovo').textContent = stato.scheda === 'eventi' ? 'Nuovo Short Talks' : 'Nuova opera';
   // Una scheda ferma mostra solo l'avviso, nell'elenco: niente pannelli
   const ferma = SCHEDE_IN_SVILUPPO.has(stato.scheda);
   $('pannello-soci').hidden = ferma || stato.scheda !== 'soci';
@@ -467,8 +463,8 @@ async function elencoOpereEventi() {
         .order('anno', { ascending: false })
         .order('id', { ascending: false })
     : client.from('eventi')
-        .select('id, titolo, data_inizio, luogo, pubblicato')
-        .order('data_inizio', { ascending: false });
+        .select('id, titolo, data_inizio, luogo, pubblicato, in_arrivo')
+        .order('data_inizio', { ascending: false, nullsFirst: true });
 
   const { data, error } = await richiesta;
   if (stato.scheda !== scheda) return;
@@ -487,10 +483,11 @@ async function elencoOpereEventi() {
     const pubblicato = scheda === 'opere' ? r.pubblicata : r.pubblicato;
     const dati = scheda === 'opere'
       ? `${esc(r.anno)} · ${esc(r.regista)}`
-      : [formattaData(r.data_inizio), r.luogo].filter(Boolean).map(esc).join(' · ');
+      : [r.data_inizio ? formattaData(r.data_inizio) : 'data da annunciare', r.luogo].filter(Boolean).map(esc).join(' · ');
     const segni = [
       r.produzione_cdl ? '<span class="g-segno">CDL</span>' : '',
       r.collaborazione_cdl ? '<span class="g-segno">Collab.</span>' : '',
+      r.in_arrivo ? '<span class="g-segno">In arrivo</span>' : '',
       scheda === 'opere' && senzaLicenza.has(r.id) ? '<span class="g-segno g-segno--allarme">Senza licenza</span>' : '',
       pubblicato
         ? '<span class="g-segno g-segno--pubblicata">Pubblicata</span>'
@@ -1550,7 +1547,8 @@ async function apriEvento(id) {
   const modulo = $('modulo-evento');
   mostraVista('caricamento');
 
-  let evento = { pubblicato: false, blocchi: [] };
+  // un evento nuovo da qui è uno Short Talks (gli altri hanno una pagina scritta a mano)
+  let evento = { pubblicato: false, blocchi: [], serie: 'short-talks' };
 
   // i corti che le voci dei programmi possono collegare alla Cortoteca
   const opere = await client.from('opere').select('id, titolo, anno, pubblicata')
@@ -1583,12 +1581,24 @@ async function apriEvento(id) {
   preparaImmagini(modulo);
   preparaPaginaEvento(evento, opere.data); // gestione-eventi.js
 
-  $('titolo-modulo-evento').textContent = id ? evento.titolo : 'Nuovo evento';
+  allineaInArrivo();
+  $('titolo-modulo-evento').textContent = id ? evento.titolo : 'Nuovo Short Talks';
   modulo.querySelector('[data-elimina]').hidden = !id;
 
   stato.modificato = false;
   mostraVista('evento');
 }
+
+/* Un evento in arrivo può non avere ancora la data (nel database:
+   eventi_data_o_in_arrivo) */
+function allineaInArrivo() {
+  const modulo = $('modulo-evento');
+  const arrivo = modulo.in_arrivo.checked;
+  modulo.data_inizio.required = !arrivo;
+  $('data-obbligatoria').hidden = arrivo;
+  $('data-da-annunciare').hidden = !arrivo;
+}
+$('modulo-evento').in_arrivo.addEventListener('change', allineaInArrivo);
 
 $('modulo-evento').addEventListener('submit', async (e) => {
   e.preventDefault();

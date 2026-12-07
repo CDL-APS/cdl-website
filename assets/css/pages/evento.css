@@ -1,6 +1,7 @@
 /* ==========================================================================
-   LE PAGINE DEGLI EVENTI (longstoryshort.html, short-talks-1.html…; anche
-   la sala di eventi.html carica questo foglio)
+   LE PAGINE DEGLI EVENTI (longstoryshort.html, blue-hour.html…, e quelle
+   composte dal database, gli Short Talks: evento.html, modello-evento.js;
+   anche la sala di eventi.html carica questo foglio)
    Carta, scritte nere; il colore dell'evento (quello della sua grafica) va
    sulle piccole intestazioni e sui fili, come quello del titolo nella
    pagina del corto. In cima il logo dell'evento nel suo colore, come il
@@ -13,30 +14,20 @@
   --evento-testo: color-mix(in oklab, var(--evento) 82%, #000);
   --filo: color-mix(in srgb, var(--evento) 45%, transparent);
 }
-/* Il colore di ogni evento: una classe sul <body> della sua pagina.
+/* Il colore di ogni evento scritto a mano: una classe sul <body> della sua
+   pagina (gli Short Talks hanno il loro nel database, colonna colore).
    Long Story Short tiene il nero come colore suo. */
 .pagina-evento.evento--longstoryshort { --evento: var(--nero); --filo: rgba(29, 29, 27, 0.2); }
-.evento--short-talks-1 { --evento: #ff7a41; }
-.evento--short-talks-2, .evento--short-talks-off-1 { --evento: #ff0000; }
 .evento--blue-hour { --evento: #0a1256; }
-.evento--short-talks-al-not-2025 { --evento: #e47800; }
-.evento--short-talks-3-x-laiff { --evento: #f00084; }
-.evento--short-talks-al-not-2026 { --evento: #0c7830; }
 /* La serata per i soci del 27.11.2026: il giallo acido della grafica di
    Studio JAM, sul nero pieno del post Instagram */
 .evento--evento-riservato-1 { --evento: #e8de2c; --evento-testo: var(--evento); --filo: rgba(232, 222, 44, 0.32); --iz-nero: #000; }
 
 /* Il logo di ogni evento: il PNG senza fondo in assets/img/eventi/loghi/,
    col nome della pagina, usato come maschera; --ar è larghezza / altezza.
-   Un evento nuovo col suo logo aggiunge qui la sua riga. Il percorso è
+   Gli Short Talks hanno il loro nel database (colonna logo). Il percorso è
    assoluto: un url() dentro una variabile si risolve rispetto al foglio che
    la usa (components.css), non a questo. */
-.marchio--short-talks-1 { --marchio: url('/assets/img/eventi/loghi/short-talks-1.png'); --ar: 1.2075; }
-.marchio--short-talks-2 { --marchio: url('/assets/img/eventi/loghi/short-talks-2.png'); --ar: 3.2000; }
-.marchio--short-talks-3-x-laiff { --marchio: url('/assets/img/eventi/loghi/short-talks-3-x-laiff.png'); --ar: 3.2000; }
-.marchio--short-talks-off-1 { --marchio: url('/assets/img/eventi/loghi/short-talks-off-1.png'); --ar: 5.6940; }
-.marchio--short-talks-al-not-2025 { --marchio: url('/assets/img/eventi/loghi/short-talks-al-not-2025.png'); --ar: 1.9827; }
-.marchio--short-talks-al-not-2026 { --marchio: url('/assets/img/eventi/loghi/short-talks-al-not-2026.png'); --ar: 2.1769; }
 .marchio--blue-hour { --marchio: url('/assets/img/eventi/loghi/blue-hour.png'); --ar: 0.9881; }
 /* la scritta glitch "A/V LIVE SET", presa dal video del post */
 .marchio--evento-riservato-1 { --marchio: url('/assets/img/eventi/loghi/evento-riservato-1.png'); --ar: 1.7749; }

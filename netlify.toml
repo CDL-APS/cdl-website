@@ -136,6 +136,103 @@
   status = 301
 
 # ---------------------------------------------------------------------------
+# GLI EVENTI COMPOSTI DAL DATABASE (dal 7 dicembre 2026: gli Short Talks)
+#
+# Ogni evento ha il suo indirizzo, /eventi/<codice>, servito da evento.html
+# (che legge il codice dall'indirizzo e compone la pagina con
+# modello-evento.js). Prima che la pagina arrivi al browser, l'edge function
+# netlify/edge-functions/evento.js ci scrive titolo, descrizione e
+# immagine dell'evento, per le anteprime dei link condivisi (WhatsApp,
+# Instagram, Facebook non eseguono il JavaScript); se il database non
+# risponde la pagina arriva lo stesso, con l'anteprima generica.
+# Le vecchie pagine scritte a mano degli Short Talks rimandano qui: i loro
+# link sono già stati condivisi.
+# ---------------------------------------------------------------------------
+[[edge_functions]]
+  path = "/eventi/*"
+  function = "evento"
+
+[[redirects]]
+  from = "/eventi/*"
+  to = "/evento.html"
+  status = 200
+
+[[redirects]]
+  from = "/short-talks-1.html"
+  to = "/eventi/short-talks-1"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/short-talks-1"
+  to = "/eventi/short-talks-1"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/short-talks-2.html"
+  to = "/eventi/short-talks-2"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/short-talks-2"
+  to = "/eventi/short-talks-2"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/short-talks-3-x-laiff.html"
+  to = "/eventi/short-talks-3-x-laiff"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/short-talks-3-x-laiff"
+  to = "/eventi/short-talks-3-x-laiff"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/short-talks-al-not-2025.html"
+  to = "/eventi/short-talks-al-not-2025"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/short-talks-al-not-2025"
+  to = "/eventi/short-talks-al-not-2025"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/short-talks-al-not-2026.html"
+  to = "/eventi/short-talks-al-not-2026"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/short-talks-al-not-2026"
+  to = "/eventi/short-talks-al-not-2026"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/short-talks-off-1.html"
+  to = "/eventi/short-talks-off-1"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/short-talks-off-1"
+  to = "/eventi/short-talks-off-1"
+  status = 301
+  force = true
+
+# Il vecchio indirizzo delle pagine composte (fino al 7 dicembre 2026,
+# evento.html?e=<codice>) lo cambia evento.js, senza ricaricare la pagina.
+
+# ---------------------------------------------------------------------------
 # FILE INTERNI
 #
 # Netlify pubblica tutta la radice del repository. La documentazione e gli
@@ -181,6 +278,12 @@
 
 [[redirects]]
   from = "/documenti/*"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/netlify/*"
   to = "/404.html"
   status = 404
   force = true

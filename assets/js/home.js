@@ -75,7 +75,7 @@ function ricavaSlide(riga, eventi, opere) {
       lettering: letteringEvento(evento),
       carattere: evento.carattere,
       href: paginaEvento(evento) || 'eventi.html',
-      invito: evento.data_inizio >= oggi() ? 'Scopri l\'evento' : 'Vai all\'evento',
+      invito: inArrivo(evento) || evento.data_inizio >= oggi() ? 'Scopri l\'evento' : 'Vai all\'evento',
     };
   }
   if (riga.opera_id) {
@@ -435,6 +435,7 @@ function riempiRullino(rullino, eventi, opere) {
 }
 
 function meseAnno(giorno) {
+  if (!giorno) return '';
   return new Date(giorno + 'T12:00:00').toLocaleDateString('it-IT', { month: 'short', year: 'numeric' }).replace('.', '');
 }
 
@@ -465,7 +466,7 @@ async function home() {
   const [produzione] = produzioni;
 
   elencoBreve('eventi', eventi.slice(0, 3).map((e) => ({
-    titolo: e.titolo, quando: meseAnno(e.data_inizio), href: paginaEvento(e) || 'eventi.html',
+    titolo: e.titolo, quando: inArrivo(e) ? 'in arrivo' : meseAnno(e.data_inizio), href: paginaEvento(e) || 'eventi.html',
   })));
   elencoBreve('produzioni', produzioni.slice(0, 3).map((o) => ({
     titolo: o.titolo, quando: String(o.anno), href: indirizzoOpera(o),
@@ -474,8 +475,9 @@ async function home() {
   const nastro = document.getElementById('nastro');
   const voci = [];
   if (evento) {
-    const quale = evento.data_inizio >= oggi() ? 'Prossimo evento' : 'Ultimo evento';
-    voci.push(voceNastro(`${quale}: ${evento.titolo}, ${dataLunga(evento.data_inizio)}`, paginaEvento(evento) || 'eventi.html'));
+    const quale = inArrivo(evento) || evento.data_inizio >= oggi() ? 'Prossimo evento' : 'Ultimo evento';
+    const quando = evento.data_inizio ? `, ${dataLunga(evento.data_inizio)}` : '';
+    voci.push(voceNastro(`${quale}: ${evento.titolo}${quando}`, paginaEvento(evento) || 'eventi.html'));
   }
   if (produzione) voci.push(voceNastro(`Ultima produzione: ${produzione.titolo} (${produzione.anno})`, indirizzoOpera(produzione)));
   if (CORTOTECA_ATTIVA && opere.length) {

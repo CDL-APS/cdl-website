@@ -5,8 +5,11 @@ sorgente sono quelli pubblicati. Netlify serve la radice del repository così
 com'è.
 
 **Vederlo in locale**: dalla cartella del progetto
-`python3 -m http.server 5500`, poi `http://localhost:5500` (Ctrl+C per
-fermarlo). Dentro Claude Code: `! python3 -m http.server 5500`.
+`python3 storico/strumenti/server.py`, poi `http://localhost:5500` (Ctrl+C
+per fermarlo). Dentro Claude Code: `! python3 storico/strumenti/server.py`.
+È il server di Python con le due regole di `netlify.toml` che servono
+nelle prove: `/eventi/<codice>` risponde con `evento.html` e le pagine
+rispondono anche senza `.html` (`python3 -m http.server` non le conosce).
 
 ## Cortoteca in pausa (dal 17 novembre 2026)
 
@@ -40,13 +43,17 @@ sistema com'è, spento.
   Contatti (la notifica di Netlify Forms). Funziona, l'utente l'ha provata
   per intero il 19 novembre 2026; non gli piace molto com'è impaginata, ma
   non è detto che valga la pena cambiarla.
-- [ ] Gestione degli eventi e pagine evento composte dal database: ferme
-  dal 13 novembre 2026, escluse dal deploy del redesign. Il piano completo
-  per riprenderle (cosa è spento e dove, cosa è emerso dalle verifiche,
-  review, prove, conversione delle altre pagine) è in
-  `storico/2026-11-13-piano-eventi-gestione.md`. Tre interruttori:
-  `MODELLO_EVENTI` in `dati.js`, `SCHEDE_IN_SVILUPPO` in `gestione.js`,
-  l'etichetta "In sviluppo" e i gruppi `hidden` in `gestione.html`.
+- [ ] **Dopo l'unione in `main` degli Short Talks dalla gestione**:
+  applicare `supabase/migrations/20261207140000_short_talks_senza_pagina.sql`
+  (svuota il campo `pagina` dei sei Short Talks: prima il sito online lo
+  usa ancora). Poi la prova dell'utente con l'accesso vero (un evento di
+  prova creato, guardato, modificato, eliminato) e il controllo delle
+  anteprime dei link su WhatsApp (`storico/2026-12-07-piano-short-talks.md`).
+- [ ] Togliere `.html` dagli indirizzi del sito (deciso il 7 dicembre 2026,
+  dopo gli Short Talks): link nell'HTML e nel JavaScript, campo `pagina`,
+  anteprime dei link e sitemap senza `.html`, rimandi 301 dai vecchi
+  indirizzi. Il server locale (`storico/strumenti/server.py`) le serve già
+  senza estensione.
 - [ ] Riprendere la Cortoteca: `storico/2026-11-17-cortoteca-in-pausa.md`.
 - [ ] Sostieni: aggiungere la possibilità di fare una donazione, oltre a
   diventare socio (blocco arancio in home, Contatti e Vantaggi). Può usare
@@ -376,13 +383,36 @@ sistema com'è, spento.
   allarga il colore della sezione prima di cambiare pagina. Con
   `prefers-reduced-motion` i passaggi diventano cambi di pagina e i rullini
   restano fermi.
-- **Pagine evento composte dal database** (ferme, come la scheda Eventi
-  della gestione, che mostra "In sviluppo" al posto dell'elenco: vedi
-  `storico/2026-11-13-piano-eventi-gestione.md`. Finché `MODELLO_EVENTI` è
-  `false`, `conModello()` dà sempre falso e ogni evento usa la pagina
-  scritta a mano; nel modulo evento, se riaperto, ci sono di nuovo
-  miniatura e copertina. Piano originale in
-  `storico/2026-11-12-piano-pagine-evento.md`): `evento.html?e=<codice>`
+- **Gli Short Talks si fanno dalla gestione** (dal 7 dicembre 2026:
+  `storico/2026-12-07-piano-short-talks.md`; storia nei piani del 12 e 13
+  novembre). Gli altri eventi (Long Story Short, Blue Hour, la serata del 27
+  novembre) hanno pagine scritte a mano: con una sola edizione uno standard
+  non serve. Le sei pagine Short Talks scritte a mano sono state portate nei
+  blocchi da uno script (`storico/strumenti/estrai-evento.js`) e confrontate
+  con le originali (`confronta-evento.js`: struttura e schermate uguali);
+  i loro vecchi indirizzi rimandano ai nuovi (`netlify.toml`).
+  **Indirizzi**: ogni evento composto ha `/eventi/<codice>`; `netlify.toml`
+  lo serve con `evento.html`, che ha `<base href="/">` (anche `eventi.html`
+  ce l'ha, perché la sala cambia l'indirizzo in `/eventi/<codice>`: senza,
+  i percorsi relativi si risolverebbero dentro `/eventi/`). Per lo stesso
+  motivo gli indirizzi calcolati nel JavaScript partono da
+  `document.baseURI`, non da `location.href`, e un collegamento `#…` lo
+  tiene nella pagina `comune.js`. Il vecchio `evento.html?e=<codice>`
+  diventa il nuovo indirizzo (`evento.js`). **Anteprime dei link**: i
+  social non eseguono il JavaScript, quindi titolo, descrizione (colonna
+  `descrizione`, o `riassunto`), copertina e `og:url` li scrive nell'HTML
+  l'edge function `netlify/edge-functions/evento.js` (dichiarata in
+  `netlify.toml`, legge con la chiave pubblica; se il database non risponde
+  la pagina arriva con l'anteprima generica, un evento che non c'è dà 404).
+  In locale non gira: si vede solo online. **In arrivo** (colonna
+  `in_arrivo`, `20261207130000_short_talks_nomi_e_in_arrivo.sql`): un
+  evento annunciato e non ancora avvenuto, segnato a mano in gestione e
+  tolto a evento passato; ha l'etichetta col pallino (`.in-arrivo`,
+  `ETICHETTA_IN_ARRIVO` in `comune.js`) sulla scheda di Eventi e in cima al
+  racconto della sua pagina (mai sopra il titolo), "in arrivo" nell'elenco
+  della home, "Prossimo evento" nel nastro. Solo un evento in arrivo può
+  non avere la data (vincolo `eventi_data_o_in_arrivo`): sta in cima agli
+  elenchi e dice "data da annunciare". **Il modello** (`modello-evento.js`)
   disegna testata e blocchi dalle colonne `logo`, `colore`, `instagram`,
   `sfondo`, `presentazione` e `blocchi` di `eventi`
   (`20261112210000_eventi_a_blocchi.sql`); tipi di blocco e sintassi del
@@ -390,9 +420,8 @@ sistema com'è, spento.
   modello se ha una presentazione o un blocco (`conModello()` in `dati.js`):
   allora `paginaEvento()` dà l'indirizzo del modello, la sala di Eventi lo
   compone invece di scaricare un file e la scheda Rullino prende le foto dai
-  blocchi. Convertita finora: Short Talks #1 (il suo file resta fino ai
-  redirect della fase 3). In gestione la pagina si compone nel modulo
-  evento (`gestione-eventi.js`): logo PNG caricato com'è, foto ridimensionate
+  blocchi. In gestione (scheda Eventi, "Nuovo Short Talks": la serie è già
+  scelta) la pagina si compone nel modulo evento (`gestione-eventi.js`): logo PNG caricato com'è, foto ridimensionate
   in `immagini/eventi/<codice>/`, misure salvate nel blocco. "Anteprima"
   apre `evento.html?anteprima`, che legge i dati del modulo dalla memoria
   del browser (`localStorage`, chiave `cdl-anteprima-evento`) e mostra le
@@ -400,8 +429,9 @@ sistema com'è, spento.
   mostra i corti nati dall'evento (`eventi_opere`): la tabella resta. Col
   modello acceso, senza logo e senza miniatura la scheda di Eventi usa la
   prima foto dei blocchi.
-- Le pagine dei singoli eventi (`short-talks-1.html`, `blue-hour.html`…) sono
-  statiche, sul modello di `longstoryshort.html`, e condividono
+- Le pagine degli eventi che non sono Short Talks (`blue-hour.html`,
+  `longstoryshort.html`, `evento-riservato-1.html`) sono scritte a mano e
+  condividono
   `pages/evento.css`, dove stanno il colore di ciascuna (`evento--<pagina>`
   sul `<body>`) e il suo logo (`marchio--<pagina>`, PNG senza fondo in
   `assets/img/eventi/loghi/<pagina>.png`, usato come maschera; percorso
@@ -676,7 +706,7 @@ python3 -m json.tool data/opere.json > /dev/null  # le copie di riserva sono val
 python3 -m json.tool data/eventi.json > /dev/null
 python3 -m json.tool data/rullino.json > /dev/null
 python3 -m json.tool data/vetrina.json > /dev/null
-python3 -m http.server 5500                        # poi http://localhost:5500
+python3 storico/strumenti/server.py                # poi http://localhost:5500
 ```
 
 Aprire almeno home, produzioni, eventi e una pagina di un corto: sono le
@@ -687,7 +717,9 @@ guardare un evento o una slide nuovi prima di scriverli nel database. Vale
 solo per la pagina che ce l'ha nell'indirizzo. La gestione
 si prova in locale con `storico/strumenti/gestione-finta.js`, che simula
 anche le scritture sulla vetrina. Provare
-anche la sala di Eventi (clic su una scheda, poi Esc e indietro), la
+anche la sala di Eventi (clic su una scheda, poi Esc e indietro), una
+pagina `/eventi/<codice>`, la
 domanda di ammissione in Sostieni e le pagine a 375 px. Il server Python non manda
-gli header di `netlify.toml`: la CSP di gestione e proposta si vede solo
-online (o con un server che li aggiunga).
+gli header di `netlify.toml` e non esegue l'edge function: la CSP di
+gestione e proposta e le anteprime dei link degli eventi si vedono solo
+online (su un deploy di prova: `curl -s <indirizzo>/eventi/<codice> | grep og:`).

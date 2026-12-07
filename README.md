@@ -12,11 +12,13 @@ Da terminale, nella cartella del progetto:
 
 ```bash
 cd ~/Code/CDL-Web
-python3 -m http.server 5500
+python3 storico/strumenti/server.py
 ```
 
 poi apri `http://localhost:5500` nel browser (Ctrl+C nel terminale per
-fermarlo). Dentro Claude Code basta scrivere `! python3 -m http.server 5500`.
+fermarlo). Dentro Claude Code basta scrivere `! python3 storico/strumenti/server.py`.
+È il server di Python con le regole di Netlify che servono per provare le
+pagine degli Short Talks (`/eventi/<codice>`).
 
 In alternativa, apri la cartella in VS Code, poi clic destro su `index.html` →
 **Open with Live Server**: si apre sullo stesso indirizzo e si ricarica da solo
@@ -40,8 +42,9 @@ a ogni salvataggio.
 ├── eventi.html                Gli eventi CDL, divisi in blocchi per serie
 ├── contatti.html              Diventa socio e modulo per scriverci (Netlify Forms)
 ├── longstoryshort.html        Pagina dell'evento Long Story Short (in Inter)
-├── evento-interzona.html      La serata per i soci del 27 novembre 2026 (in VT323)
-├── short-talks-1.html, …      Pagine degli altri eventi, una per evento (vedi sotto)
+├── evento-riservato-1.html    La serata per i soci del 27 novembre 2026 (in VT323)
+├── evento.html                Pagina di un evento composto dal database (/eventi/codice): gli Short Talks
+├── blue-hour.html             Pagina scritta a mano di Blue Hour
 ├── cornicenarrativa.html      Generatore del "biglietto" di LSS 2026
 ├── cortoteca.html             Archivio dei cortometraggi (in pausa: rimanda a Produzioni)
 ├── opera.html                 Pagina di un singolo corto (opera.html?film=codice)
@@ -191,22 +194,27 @@ sono online subito.
 
 ### Pagine dei singoli eventi
 
-Un evento diventa cliccabile, nella pagina Eventi e nella home, quando ha
-una **pagina dedicata**: il campo *Pagina dedicata* del modulo contiene il
-nome del file, per esempio `short-talks-1.html` (solo un file del sito: la
-pagina Eventi lo apre al suo interno).
+**Gli Short Talks si fanno tutti dalla gestione**, scheda Eventi, tasto
+*Nuovo Short Talks*: dati dell'evento, logo (un PNG senza fondo), colore,
+presentazione e i blocchi della pagina (le serate col programma, i corti,
+le foto). Il sito compone la pagina all'indirizzo
+`cdlaps.com/eventi/<codice>`, e la scheda in Eventi e in home ci porta da
+sola. *Anteprima* mostra la pagina prima di salvarla. La casella *In
+arrivo* segna un evento annunciato e non ancora avvenuto (la data può
+mancare: il sito scrive "data da annunciare"); va tolta a evento passato.
+La *descrizione* e la *copertina* sono anche il testo e l'immagine
+dell'anteprima quando qualcuno condivide il link dell'evento.
 
-Le pagine degli eventi sono file HTML nella radice, quasi tutte sullo stesso
-modello (per una nuova si parte da una esistente; Long Story Short e la
-serata del 27 novembre 2026 sono pagine a sé, ognuna nel carattere della sua
-grafica): lo stile è in
-`assets/css/pages/evento.css`, dove stanno anche il colore di ogni evento
-(classe `evento--<pagina>` sul `<body>`) e il suo logo (classe
-`marchio--<pagina>`, PNG senza fondo in `assets/img/eventi/loghi/<pagina>.png`,
-lo stesso che compare nella scheda di Eventi). Le foto stanno in
-`assets/img/eventi/<codice>/`. Una pagina nuova va online con una pull
-request, come il resto del sito; il campo *Pagina dedicata* si compila solo
-dopo, altrimenti la scheda porta a una pagina che non c'è ancora.
+Gli altri eventi (Long Story Short, Blue Hour, la serata del 27 novembre
+2026) hanno una pagina scritta a mano, ognuna a sé: sono file HTML nella
+radice, con lo stile in `assets/css/pages/evento.css`, dove stanno anche il
+colore di ogni evento (classe `evento--<pagina>` sul `<body>`) e il suo
+logo (classe `marchio--<pagina>`, PNG senza fondo in
+`assets/img/eventi/loghi/<pagina>.png`, lo stesso che compare nella scheda
+di Eventi). Una pagina così va online con una pull request, come il resto
+del sito; il campo *Pagina scritta a mano* del modulo (il nome del file) si
+compila solo dopo, altrimenti la scheda porta a una pagina che non c'è
+ancora.
 
 ### Il modulo di Contatti
 

@@ -474,6 +474,14 @@ a.scheda-g:hover .cornice--logo .logo-evento { transform: scale(1.025); }
 .scheda-g__testo { display: grid; gap: 4px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--filo); }
 .scheda-g__titolo { font-family: var(--f-titoli); font-weight: 900; text-transform: uppercase; font-size: clamp(19px, 1.7vw, 24px); line-height: 1; letter-spacing: var(--titoli-spazio); }
 .scheda-g__dati { font-size: 14px; line-height: 1.4; color: var(--tenue); }
+/* Un evento in arrivo (colonna in_arrivo): l'etichetta col pallino che
+   pulsa, nel colore dell'evento dove c'è. Sulla scheda apre la riga dei
+   dati; nella pagina apre il racconto. Mai sopra un titolo. */
+.in-arrivo { display: inline-flex; align-items: center; gap: 0.45em; font-weight: 800; color: var(--inchiostro); }
+.in-arrivo .rec { width: 0.6em; height: 0.6em; --rec: var(--evento, var(--rosso)); }
+.scheda-g__dati .in-arrivo { margin-right: 0.5em; }
+.presentazione__arrivo { margin-bottom: 0.6em; }
+@media (prefers-reduced-motion: reduce) { .in-arrivo .rec { animation: none; } }
 @media (max-width: 1023px) {
   .schede { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

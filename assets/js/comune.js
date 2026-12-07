@@ -216,11 +216,14 @@ function nuovaImmagine(percorso, alt) {
 
 // indirizzoOpera sta in dati.js: lo usa anche la gestione
 
+// Le date degli eventi: un evento in arrivo può non averla ancora (vuota)
 function dataLunga(giorno) {
+  if (!giorno) return '';
   return new Date(giorno + 'T12:00:00').toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' });
 }
 
 function dataBreve(giorno) {
+  if (!giorno) return '';
   return new Date(giorno + 'T12:00:00').toLocaleDateString('it-IT', { day: 'numeric', month: 'short', year: 'numeric' }).replace('.', '');
 }
 
@@ -368,7 +371,10 @@ function caricaCarattereTitolo(opera) {
 /* ---- Schede (Eventi, Produzioni): foto, e sotto il filo titolo e dati.
    Diventa un collegamento solo se ha un indirizzo. Con un logo (gli eventi)
    la scheda mostra il PNG coi suoi colori; se il logo non c'è, la foto. ---- */
-function schedaG({ titolo, dati, immagine, logo, href }) {
+// L'etichetta di un evento in arrivo (colonna in_arrivo), col pallino che pulsa
+const ETICHETTA_IN_ARRIVO = '<span class="in-arrivo"><span class="rec" aria-hidden="true"></span>In arrivo</span>';
+
+function schedaG({ titolo, dati, immagine, logo, href, arrivo = false }) {
   const li = document.createElement('li');
   const tag = href ? 'a' : 'div';
   li.innerHTML = `
@@ -376,7 +382,7 @@ function schedaG({ titolo, dati, immagine, logo, href }) {
       <span class="cornice"></span>
       <span class="scheda-g__testo">
         <span class="scheda-g__titolo">${esc(titolo)}</span>
-        <span class="scheda-g__dati">${esc(dati)}</span>
+        <span class="scheda-g__dati">${arrivo ? ETICHETTA_IN_ARRIVO : ''}${esc(dati)}</span>
       </span>
     </${tag}>`;
   const cornice = li.querySelector('.cornice');
@@ -693,5 +699,17 @@ function caselleDopoLettura(radice = document) {
     };
     link.addEventListener('click', apri);
     link.addEventListener('auxclick', apri);
+  });
+}
+
+/* Le pagine con <base href="/"> (eventi.html ed evento.html, che stanno
+   anche a /eventi/<codice>): lì un collegamento "#top" porterebbe alla home,
+   perché si risolve rispetto alla radice. Resta nella pagina. */
+if (document.querySelector('base')) {
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[href^="#"]');
+    if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    location.hash = a.getAttribute('href');
   });
 }

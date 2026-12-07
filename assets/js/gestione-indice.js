@@ -59,7 +59,7 @@ function destinazione(riga) {
   if (riga.evento_id) {
     const e = rullino.eventi.find((x) => x.id === riga.evento_id);
     if (!e) return { tipo: 'Evento', nome: 'un evento eliminato', href: null, pubblicata: false, ricavati: {} };
-    const futuro = e.data_inizio >= new Date().toLocaleDateString('sv');
+    const futuro = inArrivo(e) || e.data_inizio >= new Date().toLocaleDateString('sv');
     return {
       tipo: 'Evento', nome: e.titolo, href: paginaEvento(e), pubblicata: e.pubblicato,
       ricavati: {

@@ -85,8 +85,8 @@ async function caricaRighe() {
 async function caricaFonti() {
   if (!rullino.eventi) {
     const { data, error } = await client.from('eventi')
-      .select('id, codice, titolo, data_inizio, luogo, pagina, serie, presentazione, blocchi, copertina, miniatura, logo, colore, carattere, pubblicato')
-      .order('data_inizio', { ascending: false });
+      .select('id, codice, titolo, data_inizio, luogo, pagina, serie, presentazione, blocchi, copertina, miniatura, logo, colore, carattere, in_arrivo, pubblicato')
+      .order('data_inizio', { ascending: false, nullsFirst: true });
     if (error) throw error;
     rullino.eventi = data;
   }

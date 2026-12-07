@@ -118,7 +118,7 @@ function attivaImmagini(radice) {
 // L'indirizzo assoluto di un'immagine, per un url() dentro una variabile
 // CSS (che si risolve rispetto al foglio che la usa, non alla pagina)
 function assoluto(indirizzo) {
-  return new URL(indirizzo, location.href).href;
+  return new URL(indirizzo, document.baseURI).href;
 }
 
 /* Il logo: si carica prima di disegnare, per conoscerne le proporzioni
@@ -163,8 +163,11 @@ function testataEvento(evento, logo) {
     ? `<h1 class="evento-g__marchio" id="titolo-evento"><span class="sr-only">${esc(evento.titolo)}</span>`
       + `<span class="marchio-serie marchio-serie--evento" style="--marchio: url('${esc(logo.src)}'); --ar: ${logo.ar.toFixed(4)}" data-arrivo aria-hidden="true"></span></h1>`
     : `<h1 class="evento-g__titolo" id="titolo-evento"><span data-arrivo>${esc(evento.titolo)}</span></h1>`;
-  const presentazione = (evento.presentazione || '').trim()
-    ? `<div class="presentazione entra">${inParagrafi(evento.presentazione)}</div>` : '';
+  // un evento in arrivo lo dice in cima al racconto (mai sopra il titolo)
+  const arrivo = inArrivo(evento)
+    ? `<p class="presentazione__arrivo">${ETICHETTA_IN_ARRIVO}${evento.data_inizio ? '' : ' · data da annunciare'}</p>` : '';
+  const presentazione = (evento.presentazione || '').trim() || arrivo
+    ? `<div class="presentazione entra">${arrivo}${inParagrafi(evento.presentazione)}</div>` : '';
   const affiancato = logo && logo.ar < LOGO_AFFIANCATO ? ' hero--affiancato' : '';
   return `<section class="hero hero--evento hero--marchio${affiancato}"><div class="wrap">${titolo}${presentazione}</div></section>`;
 }
