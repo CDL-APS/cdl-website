@@ -163,9 +163,10 @@ function testataEvento(evento, logo) {
     ? `<h1 class="evento-g__marchio" id="titolo-evento"><span class="sr-only">${esc(evento.titolo)}</span>`
       + `<span class="marchio-serie marchio-serie--evento" style="--marchio: url('${esc(logo.src)}'); --ar: ${logo.ar.toFixed(4)}" data-arrivo aria-hidden="true"></span></h1>`
     : `<h1 class="evento-g__titolo" id="titolo-evento"><span data-arrivo>${esc(evento.titolo)}</span></h1>`;
-  // un evento in arrivo lo dice in cima al racconto (mai sopra il titolo)
+  // un evento in arrivo lo dice in cima al racconto (mai sopra il titolo),
+  // con la data se è già fissata
   const arrivo = inArrivo(evento)
-    ? `<p class="presentazione__arrivo">${ETICHETTA_IN_ARRIVO}${evento.data_inizio ? '' : ' · data da annunciare'}</p>` : '';
+    ? `<p class="presentazione__arrivo">${ETICHETTA_IN_ARRIVO} · ${esc(quandoEvento(evento))}</p>` : '';
   const presentazione = (evento.presentazione || '').trim() || arrivo
     ? `<div class="presentazione entra">${arrivo}${inParagrafi(evento.presentazione)}</div>` : '';
   const affiancato = logo && logo.ar < LOGO_AFFIANCATO ? ' hero--affiancato' : '';

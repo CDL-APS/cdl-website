@@ -157,6 +157,19 @@ function inArrivo(evento) {
   return Boolean(evento && evento.in_arrivo);
 }
 
+// Quando: "12 febbraio 2027", "dal 24 al 28 giugno 2026" o, per un evento
+// in arrivo senza data, "data da annunciare"
+function quandoEvento(evento) {
+  const { data_inizio: inizio, data_fine: fine } = evento || {};
+  if (!inizio) return 'data da annunciare';
+  const lunga = (g, conAnno = true) => new Date(g + 'T12:00:00').toLocaleDateString('it-IT', { day: 'numeric', month: 'long', ...(conAnno ? { year: 'numeric' } : {}) });
+  if (!fine || fine === inizio) return lunga(inizio);
+  const stessoMese = inizio.slice(0, 7) === fine.slice(0, 7);
+  const stessoAnno = inizio.slice(0, 4) === fine.slice(0, 4);
+  const primo = stessoMese ? String(Number(inizio.slice(8))) : lunga(inizio, !stessoAnno);
+  return `dal ${primo} al ${lunga(fine)}`;
+}
+
 /* Il rullino della home, nell'ordine scelto in gestione. Ogni foto porta a
    un evento, a un corto o a una pagina del sito (vedi home.js) */
 async function caricaRullino() {

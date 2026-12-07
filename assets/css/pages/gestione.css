@@ -167,6 +167,8 @@ a.g-riga:hover { background: #fff; box-shadow: -14px 0 0 #fff, 14px 0 0 #fff; }
 .g-file-nome { font-weight: 600; }
 /* Il colore della pagina del corto: il selettore e il valore scritto */
 .g-colore { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+/* Un valore che si legge e non si cambia (la serie di un evento) */
+.g-valore { display: flex; align-items: center; min-height: 52px; font-size: 18px; font-weight: 700; }
 .g-colore input[type='color'] { flex: 0 0 auto; width: 64px; padding: 4px; cursor: pointer; }
 .g-colore input[type='text'] { flex: 0 1 12rem; width: auto; font-family: ui-monospace, 'SF Mono', Menlo, monospace; }
 /* I colori proposti dal titolo grafico: un tondo per colore, col suo codice */

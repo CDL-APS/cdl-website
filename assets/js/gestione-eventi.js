@@ -58,6 +58,8 @@ function aggiornaLogo() {
   const sorgente = stato.logoEvento ? fileInAttesa.get(stato.logoEvento)?.anteprima : urlImmagineEvento(moduloEvento().logo.value);
   $('evento-logo-togli').hidden = !sorgente;
   anteprima.hidden = !sorgente;
+  coloreDellEvento.chiudi();
+  aggiornaColoriEvento();
   if (!sorgente) return;
   const img = new Image();
   img.onload = () => {
@@ -67,6 +69,36 @@ function aggiornaLogo() {
   img.src = sorgente;
   segno.style.setProperty('--colore', coloreEvento());
 }
+
+/* Il colore dell'evento: i colori principali del logo (il PNG così com'è,
+   nei suoi colori) e della copertina, e il contagocce (sceltaColore in
+   gestione.js) */
+const coloreDellEvento = sceltaColore({
+  modulo: moduloEvento(),
+  riga: $('colori-evento'),
+  tasto: $('evento-colore-contagocce'),
+  aiuto: $('evento-contagocce-aiuto'),
+  cliccabili: '.g-anteprima, .g-foto-evento__cornice img',
+  scegli: (hex) => {
+    moduloEvento().colore.value = hex;
+    allineaColoreEvento();
+    segnaModificato();
+  },
+});
+
+function aggiornaColoriEvento() {
+  const sorgente = stato.logoEvento ? fileInAttesa.get(stato.logoEvento)?.anteprima : urlImmagineEvento(moduloEvento().logo.value);
+  let logo = null;
+  if (sorgente) {
+    logo = new Image();
+    logo.crossOrigin = 'anonymous';
+    logo.src = sorgente;
+  }
+  const copertina = moduloEvento().querySelector('[data-campo="copertina"] .g-anteprima');
+  coloreDellEvento.proponi([logo, copertina.hidden || !copertina.getAttribute('src') ? null : copertina]);
+}
+// la copertina cambia (scelta o tolta): i colori proposti si rifanno
+moduloEvento().querySelector('[data-campo="copertina"] .g-anteprima').addEventListener('load', aggiornaColoriEvento);
 
 $('evento-logo-file').addEventListener('change', (e) => {
   const file = e.target.files[0];
@@ -178,7 +210,7 @@ function disegnaFoto(b, foto) {
   const dove = `${b}.foto`;
   return `<ol class="g-foto-evento">${foto.map((f, i) => `
       <li class="g-foto-evento__voce">
-        <span class="g-foto-evento__cornice"><img src="${esc(sorgenteFoto(f))}" alt=""></span>
+        <span class="g-foto-evento__cornice"><img src="${esc(sorgenteFoto(f))}" alt="" crossorigin="anonymous"></span>
         <input type="text" data-campo="${dove}.${i}.descrizione" value="${esc(f.descrizione || '')}" placeholder="Descrizione" aria-label="Descrizione della foto ${i + 1}">
         ${comandi(`${dove}.${i}`, foto.length, i, 'la foto').replace(/↑/g, '←').replace(/↓/g, '→').replace(/Sposta su/g, 'Sposta prima').replace(/Sposta giù/g, 'Sposta dopo')}
       </li>`).join('')}</ol>`;

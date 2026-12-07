@@ -323,8 +323,9 @@ sistema com'è, spento.
     coprono più superficie nel titolo grafico (il PNG caricato o il file di
     `TITOLI_GRAFICI`, mostrato anche lui nel modulo) e ha un contagocce:
     con EyeDropper (Chrome, Edge) un punto qualsiasi dello schermo,
-    altrove un clic sul titolo o sul fotogramma del modulo (le due
-    anteprime hanno `crossorigin`: le immagini dello spazio `immagini` si
+    altrove un clic sul titolo o sul fotogramma del modulo (`sceltaColore()`
+    in `gestione.js`, usata anche dal modulo evento; le anteprime hanno
+    `crossorigin`: le immagini dello spazio `immagini` si
     leggono su una tela perché Supabase manda
     `Access-Control-Allow-Origin: *`). Il colore si salva: il sito non lo
     ricava dai PNG. Un colore troppo scuro per il nero diventa
@@ -409,7 +410,9 @@ sistema com'è, spento.
   evento annunciato e non ancora avvenuto, segnato a mano in gestione e
   tolto a evento passato; ha l'etichetta col pallino (`.in-arrivo`,
   `ETICHETTA_IN_ARRIVO` in `comune.js`) sulla scheda di Eventi e in cima al
-  racconto della sua pagina (mai sopra il titolo), "in arrivo" nell'elenco
+  racconto della sua pagina (mai sopra il titolo), lì con la data se è
+  fissata (`quandoEvento()` in `dati.js`: "12 febbraio 2027", "dal 24 al 28
+  giugno 2026", "data da annunciare"), "in arrivo" nell'elenco
   della home, "Prossimo evento" nel nastro. Solo un evento in arrivo può
   non avere la data (vincolo `eventi_data_o_in_arrivo`): sta in cima agli
   elenchi e dice "data da annunciare". **Il modello** (`modello-evento.js`)
@@ -420,8 +423,15 @@ sistema com'è, spento.
   modello se ha una presentazione o un blocco (`conModello()` in `dati.js`):
   allora `paginaEvento()` dà l'indirizzo del modello, la sala di Eventi lo
   compone invece di scaricare un file e la scheda Rullino prende le foto dai
-  blocchi. In gestione (scheda Eventi, "Nuovo Short Talks": la serie è già
-  scelta) la pagina si compone nel modulo evento (`gestione-eventi.js`): logo PNG caricato com'è, foto ridimensionate
+  blocchi. In gestione (scheda Eventi, "Nuovo Short Talks") la serie non si
+  sceglie: un evento nuovo è uno Short Talks, gli altri tengono la loro. Il
+  modulo mostra i campi del tipo di pagina dell'evento (`tipoDiPagina()` in
+  `gestione.js`): composta (nuovi, o con presentazione o blocchi, o senza
+  file) con presentazione, post, sfondo e blocchi; scritta a mano col nome
+  del file, e senza presentazione e blocchi, che ne farebbero una pagina
+  composta. Il colore propone i colori principali del logo e della
+  copertina e ha il contagocce (`sceltaColore()` in `gestione.js`, la stessa
+  del colore delle opere). La pagina si compone nel modulo evento (`gestione-eventi.js`): logo PNG caricato com'è, foto ridimensionate
   in `immagini/eventi/<codice>/`, misure salvate nel blocco. "Anteprima"
   apre `evento.html?anteprima`, che legge i dati del modulo dalla memoria
   del browser (`localStorage`, chiave `cdl-anteprima-evento`) e mostra le
