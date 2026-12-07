@@ -203,7 +203,8 @@ prima di salvarla. La casella *In arrivo* segna un evento annunciato e non
 ancora avvenuto (la data può mancare: il sito scrive "data da
 annunciare"); va tolta a evento passato. Quando qualcuno condivide il link
 dell'evento, l'anteprima mostra l'inizio della presentazione e la
-locandina (una slide 16:9; senza, la prima foto delle serate).
+locandina (in qualsiasi formato: da lì il modulo propone anche i colori
+della pagina; senza locandina, l'anteprima usa la prima foto delle serate).
 
 Gli altri eventi (Long Story Short, Blue Hour, la serata del 27 novembre
 2026) hanno una pagina scritta a mano, ognuna a sé: sono file HTML nella

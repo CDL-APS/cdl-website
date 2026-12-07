@@ -433,8 +433,13 @@ sistema com'è, spento.
   elenco senza numeri delle parti, descrizione delle foto, nome della
   striscia (lo ricava `nomeStriscia()` in `modello-evento.js`): le colonne e
   i campi dei blocchi restano, e il modello li disegna se un evento li ha.
-  La **locandina** (colonna `copertina`, una slide 16:9) serve
-  all'anteprima dei link e al fondo della slide della vetrina; la miniatura
+  La **locandina** (colonna `copertina`, qualsiasi formato: PDF, PNG o JPG,
+  subito sotto l'evento nel modulo; di un PDF si prende la prima pagina,
+  con pdf.js in `assets/js/vendor/pdfjs-6.5.438/`, la versione "legacy" per
+  Safari, caricata solo quando serve, senza eval e coi caratteri disegnati
+  come tracciati per la CSP; si salva come JPG) serve soprattutto a
+  ricavare i colori della pagina,
+  poi all'anteprima dei link e al fondo della slide della vetrina; la miniatura
   il sito non la mostra più (sulle schede c'è il logo). In gestione (scheda
   Eventi, "Nuovo Short Talks", che parte con una serata pronta) la serie non si
   sceglie: un evento nuovo è uno Short Talks, gli altri tengono la loro. Il

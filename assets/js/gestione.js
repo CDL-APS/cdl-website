@@ -870,9 +870,24 @@ function preparaImmagini(modulo, iniziali = {}) {
     };
 
     file.value = '';
-    file.onchange = () => {
-      if (!file.files[0]) return;
-      stato.immagini[campo] = file.files[0];
+    file.onchange = async () => {
+      let scelto = file.files[0];
+      if (!scelto) return;
+      // un campo con data-pdf (la locandina di un evento) accetta anche un
+      // PDF: se ne prende la prima pagina come immagine
+      if (box.hasAttribute('data-pdf') && (scelto.type === 'application/pdf' || /\.pdf$/i.test(scelto.name))) {
+        try {
+          avviso('Leggo il PDF…');
+          scelto = await pdfInImmagine(scelto);
+          nascondiAvviso();
+        } catch (errore) {
+          console.error(errore);
+          avviso('Non riesco a leggere questo PDF: prova a esportare la locandina in PNG o JPG.', true);
+          file.value = '';
+          return;
+        }
+      }
+      stato.immagini[campo] = scelto;
       stato.modificato = true;
       aggiorna();
     };
@@ -884,6 +899,37 @@ function preparaImmagini(modulo, iniziali = {}) {
     };
     aggiorna();
   });
+}
+
+/* La prima pagina di un PDF come immagine JPEG (al massimo 2000 px), con
+   pdf.js (assets/js/vendor/pdfjs-<versione>/, la versione "legacy", che
+   funziona anche in Safari), caricato solo qui, quando serve. I caratteri
+   del PDF si disegnano come tracciati (disableFontFace) e senza eval: la
+   CSP della gestione non lascia caricare caratteri da altrove né eseguire
+   codice generato. */
+const PDFJS = 'assets/js/vendor/pdfjs-6.5.438/';
+
+async function pdfInImmagine(file) {
+  const pdfjs = await import(new URL(PDFJS + 'pdf.min.mjs', document.baseURI).href);
+  pdfjs.GlobalWorkerOptions.workerSrc = new URL(PDFJS + 'pdf.worker.min.mjs', document.baseURI).href;
+  const caricamento = pdfjs.getDocument({ data: await file.arrayBuffer(), disableFontFace: true, isEvalSupported: false });
+  try {
+    const documento = await caricamento.promise;
+    const pagina = await documento.getPage(1);
+    const base = pagina.getViewport({ scale: 1 });
+    const vista = pagina.getViewport({ scale: Math.min(4, LATO_MASSIMO_IMMAGINE / Math.max(base.width, base.height)) });
+    const tela = document.createElement('canvas');
+    tela.width = Math.round(vista.width);
+    tela.height = Math.round(vista.height);
+    const ctx = tela.getContext('2d');
+    ctx.fillStyle = '#fff'; // le parti trasparenti del PDF restano bianche, come sulla carta
+    ctx.fillRect(0, 0, tela.width, tela.height);
+    await pagina.render({ canvasContext: ctx, viewport: vista }).promise;
+    const blob = await new Promise((ok, ko) => tela.toBlob((b) => (b ? ok(b) : ko(new Error('Conversione del PDF non riuscita'))), 'image/jpeg', QUALITA_JPEG));
+    return new File([blob], file.name.replace(/\.pdf$/i, '') + '.jpg', { type: 'image/jpeg' });
+  } finally {
+    caricamento.destroy();
+  }
 }
 
 /* Carica le immagini scelte e scrive il loro percorso nei dati. Il nome
@@ -1019,8 +1065,9 @@ const esadecimale = (rgb) => '#' + rgb.map((v) => Math.round(v).toString(16).pad
 /* I colori che coprono più superficie in un'immagine (pixel quasi
    trasparenti esclusi), al massimo `quanti`, dal più esteso, con la loro
    superficie. Colori vicini (le sfumature dei bordi) contano come uno; sotto
-   il 2% della superficie non si propongono. */
-function coloriPrincipali(img, quanti = 4) {
+   l'1% della superficie non si propongono (le scritte di una locandina ci
+   stanno sopra). */
+function coloriPrincipali(img, quanti = 5) {
   const scala = Math.min(1, 200 / Math.max(img.naturalWidth, img.naturalHeight));
   const w = Math.max(1, Math.round(img.naturalWidth * scala));
   const h = Math.max(1, Math.round(img.naturalHeight * scala));
@@ -1048,7 +1095,7 @@ function coloriPrincipali(img, quanti = 4) {
     if (vicino) { vicino.n += g.n; continue; }
     if (scelti.length < quanti) scelti.push({ n: g.n, rgb });
   }
-  return scelti.filter((c) => c.n >= pieni * 0.02).sort((a, b) => b.n - a.n).map((c) => esadecimale(c.rgb));
+  return scelti.filter((c) => c.n >= pieni * 0.01).sort((a, b) => b.n - a.n).map((c) => esadecimale(c.rgb));
 }
 
 // Il colore del punto toccato in un'immagine mostrata con object-fit

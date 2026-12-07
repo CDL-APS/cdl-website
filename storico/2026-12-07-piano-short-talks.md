@@ -108,8 +108,9 @@ usano. Fuori: riassunto e miniatura (il sito non li mostrava), descrizione
 per gli Short Talks (l'anteprima dei link usa il primo paragrafo della
 presentazione), sfondo, blocchi "Testo", nota ed elenco senza numeri delle
 parti, descrizione delle foto, nome della striscia (ricavato). La copertina
-diventa la **locandina** (slide 16:9: anteprima dei link e vetrina della
-home); senza, l'anteprima usa la prima foto delle serate. Un nuovo Short
+diventa la **locandina** (in qualsiasi formato, subito sotto l'evento nel
+modulo: soprattutto la fonte dei colori proposti per la pagina, poi
+anteprima dei link e vetrina della home); senza, l'anteprima usa la prima foto delle serate. Un nuovo Short
 Talks parte con una serata pronta. Le sei pagine, confrontate di nuovo con
 quelle online: identiche.
 

@@ -12,10 +12,10 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700&family=VT323&display=swap">
-    <link rel="stylesheet" href="assets/css/base.css?v=2026-12-07d">
-    <link rel="stylesheet" href="assets/css/components.css?v=2026-12-07d">
-    <link rel="stylesheet" href="assets/css/pages/riservato.css?v=2026-12-07d">
-    <link rel="stylesheet" href="assets/css/pages/gestione.css?v=2026-12-07d">
+    <link rel="stylesheet" href="assets/css/base.css?v=2026-12-07e">
+    <link rel="stylesheet" href="assets/css/components.css?v=2026-12-07e">
+    <link rel="stylesheet" href="assets/css/pages/riservato.css?v=2026-12-07e">
+    <link rel="stylesheet" href="assets/css/pages/gestione.css?v=2026-12-07e">
 </head>
 <body class="gestione">
 
@@ -500,6 +500,21 @@
                 </fieldset>
 
 
+                <fieldset class="g-gruppo">
+                    <legend class="titoletto">Locandina</legend>
+                    <div class="g-griglia">
+                        <div class="g-campo g-campo--largo g-immagine" data-campo="copertina" data-cartella="eventi" data-pdf>
+                            <span>Locandina</span>
+                            <img class="g-anteprima" alt="" crossorigin="anonymous" hidden>
+                            <div class="g-immagine-azioni">
+                                <label class="btn">Scegli il file<input type="file" accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg" hidden></label>
+                                <button type="button" class="btn g-togli" hidden>Togli</button>
+                            </div>
+                            <input type="hidden" name="copertina">
+                            <small>La grafica dell'evento, in qualsiasi formato e proporzione: un PDF (se ne prende la prima pagina), un PNG o un JPG, per esempio il post o la locandina dei social. Da qui il colore della pagina propone i suoi colori principali (vedi Colore, più sotto). È anche l'immagine che compare quando qualcuno condivide il link dell'evento (WhatsApp, Instagram, Facebook) e il fondo della slide se l'evento va nella vetrina della home. Sul sito, nella scheda e in cima alla pagina, c'è invece il logo. Facoltativa: senza, l'anteprima del link usa la prima foto delle serate.</small>
+                        </div>
+                    </div>
+                </fieldset>
                 <!-- La pagina dell'evento composta dal database (gli Short Talks:
                      modello-evento.js), da /eventi/<codice> -->
                 <!-- La testata della pagina dell'evento: logo, colore, racconto -->
@@ -554,21 +569,6 @@
                     </div>
                 </fieldset>
 
-                <fieldset class="g-gruppo">
-                    <legend class="titoletto">Locandina</legend>
-                    <div class="g-griglia">
-                        <div class="g-campo g-campo--largo g-immagine" data-campo="copertina" data-cartella="eventi">
-                            <span>Locandina (una slide 16:9)</span>
-                            <img class="g-anteprima" alt="" crossorigin="anonymous" hidden>
-                            <div class="g-immagine-azioni">
-                                <label class="btn">Scegli immagine<input type="file" accept="image/*" hidden></label>
-                                <button type="button" class="btn g-togli" hidden>Togli</button>
-                            </div>
-                            <input type="hidden" name="copertina">
-                            <small>Una slide orizzontale in 16:9 (per esempio 1920 × 1080), come la grafica dell'evento sui social. Serve a due cose: è l'immagine che compare quando qualcuno condivide il link dell'evento (WhatsApp, Instagram, Facebook), ed è il fondo della slide se l'evento va nella vetrina della home. Sul sito, nella scheda e in cima alla pagina, c'è invece il logo. Facoltativa: senza, l'anteprima del link usa la prima foto delle serate.</small>
-                        </div>
-                    </div>
-                </fieldset>
                 <div class="g-piede-modulo">
                     <label class="g-spunta">
                         <input type="checkbox" name="pubblicato">
@@ -610,11 +610,11 @@
     <!-- Copia locale di supabase-js 2.117.3: niente codice da server esterni
          in una pagina con accesso (vedi la CSP in netlify.toml) -->
     <script src="assets/js/vendor/supabase-2.117.3.min.js"></script>
-    <script src="assets/js/dati.js?v=2026-12-07d"></script>
-    <script src="assets/js/riservato.js?v=2026-12-07d"></script>
-    <script src="assets/js/gestione.js?v=2026-12-07d"></script>
-    <script src="assets/js/gestione-rullino.js?v=2026-12-07d"></script>
-    <script src="assets/js/gestione-eventi.js?v=2026-12-07d"></script>
-    <script src="assets/js/gestione-indice.js?v=2026-12-07d"></script>
+    <script src="assets/js/dati.js?v=2026-12-07e"></script>
+    <script src="assets/js/riservato.js?v=2026-12-07e"></script>
+    <script src="assets/js/gestione.js?v=2026-12-07e"></script>
+    <script src="assets/js/gestione-rullino.js?v=2026-12-07e"></script>
+    <script src="assets/js/gestione-eventi.js?v=2026-12-07e"></script>
+    <script src="assets/js/gestione-indice.js?v=2026-12-07e"></script>
 </body>
 </html>
