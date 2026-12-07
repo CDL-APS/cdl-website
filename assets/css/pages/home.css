@@ -33,8 +33,8 @@
    tutta la slide cliccabile il tasto cambiava a ogni passaggio del
    puntatore, e sfarfallava passando sui comandi); la foto resta ferma.
    Senza foto, il fondo pieno della sezione. Un evento col suo carattere
-   (colonna carattere) lo usa per titolo, testo e tasto: --carattere e le
-   sue misure le mette home.js. */
+   (colonna carattere) lo usa per titolo, testo e tasto: home.js mette la
+   classe carattere--<nome> (components.css), qui le misure. */
 .vetrina__slide--contenuto {
   display: flex; align-items: flex-end; isolation: isolate;
   padding-bottom: calc(46px + clamp(36px, 5svh, 64px));
@@ -56,12 +56,8 @@
 }
 .vetrina__testo { display: grid; justify-items: start; gap: clamp(16px, 2vw, 26px); }
 .vetrina__titolo { max-width: 15ch; font-size: clamp(44px, 7vw, 116px); line-height: 0.86; color: var(--colore-slide, var(--chiaro)); }
-.vetrina__slide--carattere { font-family: var(--carattere); font-synthesis: none; }
-.vetrina__slide--carattere .vetrina__titolo {
-  font-family: var(--carattere); font-weight: var(--peso-titolo); text-transform: var(--maiuscolo); letter-spacing: var(--spazio-titolo);
-}
-.vetrina__slide--carattere .vetrina__riga { font-size: calc(clamp(18px, 1.6vw, 24px) * var(--scala-testo)); font-weight: var(--peso-testo); line-height: 1.2; }
-.vetrina__slide--carattere .vetrina__invito { font-size: calc(16px * var(--scala-testo)); font-weight: var(--peso-testo); }
+.vetrina__slide--carattere .vetrina__riga { font-size: calc(clamp(18px, 1.6vw, 24px) * var(--testo-scala)); font-weight: var(--testo-peso); line-height: 1.2; }
+.vetrina__slide--carattere .vetrina__invito { font-size: calc(16px * var(--testo-scala)); font-weight: var(--testo-peso); }
 /* col marchio il titolo prende tutta la riga: il marchio non ha un contenuto che lo misuri */
 .vetrina__titolo:has(.vetrina__marchio) { justify-self: stretch; max-width: none; }
 .vetrina__marchio { --ar: 2; width: min(100%, 760px, 42svh * var(--ar)); aspect-ratio: var(--ar); color: var(--colore-slide, var(--chiaro)); }
@@ -228,11 +224,13 @@
 #indice {
   min-height: 0; padding-top: clamp(40px, 5vw, 72px);
   --spento: rgba(29, 29, 27, 0.16);
-  transition: background-color 0.45s var(--ease), color 0.3s var(--ease);
 }
-#indice:has(.sezione--eventi:is(:hover, :focus-within)) { --fondo: var(--blu); --inchiostro: var(--azzurro); --filo: rgba(132, 241, 247, 0.3); --tenue: rgba(247, 247, 247, 0.78); --spento: rgba(132, 241, 247, 0.22); }
-#indice:has(.sezione--produzioni:is(:hover, :focus-within)) { --fondo: var(--lilla); --inchiostro: var(--nero); --filo: rgba(29, 29, 27, 0.25); --tenue: rgba(29, 29, 27, 0.7); --spento: rgba(29, 29, 27, 0.16); }
-#indice:has(.sezione--cortoteca:is(:hover, :focus-within)) { --fondo: var(--nero-sala); --inchiostro: var(--cortoteca); --filo: color-mix(in srgb, var(--cortoteca) 30%, transparent); --tenue: color-mix(in srgb, var(--cortoteca) 75%, transparent); --spento: color-mix(in srgb, var(--cortoteca) 20%, transparent); }
+/* il colore prende anche il rullino che segue, fino al piede: le regole
+   stanno sul main e valgono per le due sezioni */
+#indice, #sale { transition: background-color 0.45s var(--ease), color 0.3s var(--ease); }
+#top:has(.sezione--eventi:is(:hover, :focus-within)) :is(#indice, #sale) { --fondo: var(--blu); --inchiostro: var(--azzurro); --filo: rgba(132, 241, 247, 0.3); --tenue: rgba(247, 247, 247, 0.78); --spento: rgba(132, 241, 247, 0.22); }
+#top:has(.sezione--produzioni:is(:hover, :focus-within)) :is(#indice, #sale) { --fondo: var(--lilla); --inchiostro: var(--nero); --filo: rgba(29, 29, 27, 0.25); --tenue: rgba(29, 29, 27, 0.7); --spento: rgba(29, 29, 27, 0.16); }
+#top:has(.sezione--cortoteca:is(:hover, :focus-within)) :is(#indice, #sale) { --fondo: var(--nero-sala); --inchiostro: var(--cortoteca); --filo: color-mix(in srgb, var(--cortoteca) 30%, transparent); --tenue: color-mix(in srgb, var(--cortoteca) 75%, transparent); --spento: color-mix(in srgb, var(--cortoteca) 20%, transparent); }
 
 .sezioni { border-top: 1px solid var(--filo); transition: border-color 0.3s var(--ease); }
 .sezione { padding-top: clamp(18px, 2.2vw, 30px); border-bottom: 1px solid var(--filo); transition: color 0.3s var(--ease), border-color 0.3s var(--ease); }

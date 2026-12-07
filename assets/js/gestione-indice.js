@@ -381,7 +381,7 @@ function sceltaCarattere(evento) {
   campo.className = 'g-indice__carattere';
   campo.innerHTML = '<span>Carattere</span><select></select>';
   const menu = campo.querySelector('select');
-  menu.innerHTML = ['', ...Object.keys(CARATTERI)].map((nome) =>
+  menu.innerHTML = ['', ...CARATTERI].map((nome) =>
     `<option value="${esc(nome)}"${(evento.carattere || '') === nome ? ' selected' : ''}>${esc(nome || 'Montserrat (del sito)')}</option>`).join('');
   menu.setAttribute('aria-label', `Carattere di ${evento.titolo}`);
   menu.addEventListener('change', () => scriviVetrina(async () => {

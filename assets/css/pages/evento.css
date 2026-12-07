@@ -94,17 +94,8 @@
 @media (max-width: 1023px) {
   .evento--longstoryshort .hero--marchio { background-size: 100% auto; background-position: center top; }
 }
-/* Long Story Short parla con il carattere della sua grafica, Inter (quello
-   del lettering): testi e titoli, questi in tondo e senza maiuscolo, come
-   il lettering. Barra e piede restano quelli del sito; nella sala le
-   regole valgono sul suo riquadro. */
-.evento--longstoryshort main, .sala-evento.evento--longstoryshort {
-  --f-testo: 'Inter', sans-serif; --f-titoli: 'Inter', sans-serif; --titoli-spazio: -0.035em;
-  font-family: var(--f-testo);
-}
-.evento--longstoryshort :is(h1, h2, h3, .riga-g__titolo, .vincitore--primo .vincitore__premi li:first-child) { font-weight: 600; text-transform: none; }
-.evento--longstoryshort :is(.presentazione, .blocco-testo) { font-weight: 500; letter-spacing: -0.015em; }
-.evento--longstoryshort :is(.presentazione, .blocco-testo) strong { font-weight: 700; }
+/* Long Story Short parla in Inter, il carattere del suo lettering: la
+   classe carattere--inter sul <main> (components.css) */
 /* Long Story Short: nessun filo fra i blocchi, solo lo spazio */
 .evento--longstoryshort .blocco-pagina--diviso { margin-top: clamp(36px, 4.5vw, 64px); }
 .evento--longstoryshort .blocco-pagina--diviso > .wrap { padding-top: 0; border-top: 0; }
@@ -333,8 +324,8 @@
    manifesto di Studio JAM: nero, giallo acido e il bianco bruciato della
    figura, che all'apertura emerge dal buio e resta (un video breve dal
    reel del post, senza ripetizione), con le righe e il conto alla rovescia di una videocassetta. Tutto
-   in VT323, il carattere dei titoli di testa e di coda; barra e piede
-   restano quelli del sito. Le regole valgono sia nella pagina sia nella
+   in VT323, il carattere dei titoli di testa e di coda (carattere--vt323
+   sul <main>, components.css); barra e piede restano quelli del sito. Le regole valgono sia nella pagina sia nella
    sala di Eventi (che porta le classi del <body> sul suo riquadro e non ha
    un <main>).
    -------------------------------------------------------------------------- */
@@ -347,14 +338,10 @@ body.evento--evento-riservato-1,
 html:has(> body.evento--evento-riservato-1) { background: var(--iz-nero); }
 .evento--evento-riservato-1 main,
 .sala-evento.evento--evento-riservato-1 {
-  --f-testo: 'VT323', ui-monospace, monospace; --f-titoli: var(--f-testo); --titoli-spazio: 0;
-  font-family: var(--f-testo); font-weight: 400; font-size: 22px; line-height: 1.2;
-  /* VT323 ha un peso solo: niente grassetti finti */
-  font-synthesis: none;
+  font-weight: 400; font-size: 22px; line-height: 1.2;
 }
 /* la schermata finisce dove comincia il piede */
 .pagina-evento.evento--evento-riservato-1 main, .sala-evento.evento--evento-riservato-1 { padding-bottom: 0; }
-.evento--evento-riservato-1 :is(h1, h2, strong, .btn) { font-weight: 400; }
 .sala-evento.evento--evento-riservato-1 .sala-evento__chiudi { color: var(--iz-nero); }
 .sala-evento.evento--evento-riservato-1 .sala-evento__chiudi:focus-visible { outline-color: var(--chiaro); }
 

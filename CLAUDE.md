@@ -101,11 +101,19 @@ sistema com'è, spento.
   funzioni sono globali. Le librerie di terzi stanno copiate in
   `assets/js/vendor/` con la versione nel nome.
 - **Identità visiva** (dettagli in `storico/2026-11-11-design-handoff.md`):
-  solo Montserrat (500–900, da Google Fonts con un `<link>`), tranne due
-  eventi che parlano col carattere della loro grafica, nel `<main>` della
-  pagina, nella sala e nel loro blocco in Eventi (barra e piede restano in
-  Montserrat): Long Story Short in Inter (quello del lettering) e la serata
-  del 27 novembre 2026 in VT323; allo stesso modo i crediti della pagina
+  solo Montserrat (500–900), tranne due eventi che parlano col carattere
+  della loro grafica: Long Story Short in Inter (quello del lettering) e la
+  serata del 27 novembre 2026 in VT323. **I caratteri degli eventi** sono
+  definiti solo dalle classi `carattere--<nome>` in fondo a
+  `components.css`; la classe sta dove l'evento si presenta da solo: sul
+  `<main>` della sua pagina (la sala di Eventi la riprende), sulla sua slide
+  della vetrina (`home.js`, dalla colonna `carattere`), sul suo blocco in
+  Eventi. Negli elenchi parla il sito, in Montserrat; barra e piede restano
+  Montserrat. Tutte le pagine hanno lo stesso `<link>` a Google Fonts con
+  Montserrat, Inter e VT323 (il browser scarica un carattere solo se una
+  scritta lo usa). Un carattere nuovo: la classe, il nome in `CARATTERI`
+  (`dati.js`, che dà il menu della Dashboard), la famiglia nel `<link>` di
+  tutte le pagine, il vincolo della colonna. Allo stesso modo i crediti della pagina
   della Grande Buca sono in Baskerville (Libre Baskerville), come i titoli
   di coda del corto; titoli 900
   maiuscoli e stretti, spesso a tutta larghezza (`.fit`); carta `#f7f7f7`.
@@ -304,7 +312,15 @@ sistema com'è, spento.
     corti (voce nel da fare della Cortoteca);
   - il **colore della pagina del corto** (`--titolo`): `opere.colore`
     (`#rrggbb`, campo in gestione), poi il colore dell'SVG provvisorio, poi
-    l'arancio della Cortoteca. Un colore troppo scuro per il nero diventa
+    l'arancio della Cortoteca. In gestione il campo propone i colori che
+    coprono più superficie nel titolo grafico (il PNG caricato o il file di
+    `TITOLI_GRAFICI`, mostrato anche lui nel modulo) e ha un contagocce:
+    con EyeDropper (Chrome, Edge) un punto qualsiasi dello schermo,
+    altrove un clic sul titolo o sul fotogramma del modulo (le due
+    anteprime hanno `crossorigin`: le immagini dello spazio `immagini` si
+    leggono su una tela perché Supabase manda
+    `Access-Control-Allow-Origin: *`). Il colore si salva: il sito non lo
+    ricava dai PNG. Un colore troppo scuro per il nero diventa
     il chiaro; sui pieni nel colore del corto (Guarda) la scritta diventa
     chiara se col nero non si leggerebbe (`--sul-titolo`). Se
     l'opera ha un colore, anche il titolo grafico lo prende (galleria, sala,
@@ -529,11 +545,10 @@ sistema com'è, spento.
   da sola (`coloreChiaro` in `home.js`). La slide di un evento usa il suo
   **carattere** (colonna `carattere` di `eventi`,
   `20261121150000_carattere_eventi.sql`: Inter per LSS, VT323 per la serata
-  del 27 novembre; vuota, Montserrat) per titolo, testo e tasto: i
-  caratteri ammessi, con le loro misure, sono in `CARATTERI` (`dati.js`),
-  che li carica da Google Fonts quando servono; si sceglie nella Dashboard,
-  sulla riga dell'evento. La pagina dell'evento lo dichiara invece nel suo
-  CSS (`evento.css`): le due cose vanno tenute uguali. Porta alla pagina
+  del 27 novembre; vuota, Montserrat) per titolo, testo e tasto (la
+  classe `carattere--<nome>`, vedi Identità visiva); si sceglie nella
+  Dashboard, sulla riga dell'evento. Una pagina evento scritta a mano
+  mette la stessa classe sul suo `<main>`: deve coincidere con la colonna. Porta alla pagina
   solo il tasto, che al passaggio sale e basta: niente slide tutta
   cliccabile (cambiava il tasto a ogni movimento del puntatore e
   sfarfallava sui comandi). Il pubblico legge solo le slide

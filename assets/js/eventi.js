@@ -145,7 +145,8 @@ async function costruisciEvento(href) {
   const chiudi = `<button class="sala-evento__chiudi" type="button" aria-label="Chiudi e torna agli eventi">${CHIUDI}</button>`;
   if (typeof letta === 'string') {
     const doc = new DOMParser().parseFromString(letta, 'text/html');
-    nuova.className = 'sala-evento in-attesa ' + doc.body.className;
+    // le classi del <body> e del <main> (il carattere dell'evento) sul riquadro
+    nuova.className = ['sala-evento in-attesa', doc.body.className, doc.querySelector('main').className].join(' ').trim();
     nuova.innerHTML = chiudi + doc.querySelector('main').innerHTML;
     nuova.titolo = doc.title;
   } else {

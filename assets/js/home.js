@@ -151,16 +151,8 @@ function slideContenuto(riga, eventi, opere, prima) {
   }
   // il carattere dell'evento (Inter per Long Story Short, VT323 per la
   // serata del 27 novembre): titolo, testo e tasto, come nella sua pagina
-  const carattere = d.carattere && caricaCarattere(d.carattere);
-  if (carattere) {
-    slide.classList.add('vetrina__slide--carattere');
-    slide.style.setProperty('--carattere', carattere.famiglia);
-    slide.style.setProperty('--peso-titolo', carattere.pesoTitolo);
-    slide.style.setProperty('--maiuscolo', carattere.maiuscolo ? 'uppercase' : 'none');
-    slide.style.setProperty('--spazio-titolo', carattere.spazio);
-    slide.style.setProperty('--peso-testo', carattere.pesoTesto);
-    slide.style.setProperty('--scala-testo', carattere.scala);
-  }
+  const carattere = classeCarattere(d.carattere);
+  if (carattere) slide.classList.add('vetrina__slide--carattere', carattere);
   if (d.immagine) {
     slide.append(immagineVetrina(d.immagine, prima));
     const velo = document.createElement('div');

@@ -938,8 +938,16 @@ function preparaTitolo(modulo, iniziale = null) {
     } else if (font.value) {
       nome.textContent = 'Carattere: ' + font.value.split('/').pop();
       nome.hidden = false;
+    } else if (titoloLocale(modulo.codice.value)) {
+      // il titolo che il sito ha già (TITOLI_GRAFICI): si vede, e ne vengono i colori
+      anteprima.src = titoloLocale(modulo.codice.value);
+      anteprima.hidden = false;
+      nome.textContent = 'Il titolo che il sito ha già: caricando un PNG lo sostituisci.';
+      nome.hidden = false;
     }
     $('titolo-togli').hidden = !(scelto || png.value || font.value);
+    chiudiContagocce();
+    aggiornaColoriTitolo();
   };
 
   $('titolo-file').value = '';
@@ -1007,6 +1015,154 @@ $('colore-togli').addEventListener('click', () => {
   $('modulo-opera').colore.value = '';
   allineaColore();
   segnaModificato();
+});
+
+function scegliColore(hex) {
+  $('modulo-opera').colore.value = hex;
+  allineaColore();
+  segnaModificato();
+}
+
+const esadecimale = (rgb) => '#' + rgb.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('');
+
+/* I colori che coprono più superficie in un'immagine (pixel quasi
+   trasparenti esclusi), al massimo `quanti`, dal più esteso. Colori vicini
+   (le sfumature dei bordi) contano come uno; sotto il 2% della superficie
+   non si propongono. */
+function coloriPrincipali(img, quanti = 4) {
+  const scala = Math.min(1, 200 / Math.max(img.naturalWidth, img.naturalHeight));
+  const w = Math.max(1, Math.round(img.naturalWidth * scala));
+  const h = Math.max(1, Math.round(img.naturalHeight * scala));
+  const tela = document.createElement('canvas');
+  tela.width = w;
+  tela.height = h;
+  const ctx = tela.getContext('2d', { willReadFrequently: true });
+  ctx.drawImage(img, 0, 0, w, h);
+  const { data } = ctx.getImageData(0, 0, w, h);
+  const gruppi = new Map();
+  let pieni = 0;
+  for (let i = 0; i < data.length; i += 4) {
+    if (data[i + 3] < 200) continue;
+    pieni++;
+    const chiave = ((data[i] >> 4) << 8) | ((data[i + 1] >> 4) << 4) | (data[i + 2] >> 4);
+    const g = gruppi.get(chiave) || { n: 0, rgb: [0, 0, 0] };
+    g.n++;
+    for (let k = 0; k < 3; k++) g.rgb[k] += data[i + k];
+    gruppi.set(chiave, g);
+  }
+  const scelti = [];
+  for (const g of [...gruppi.values()].sort((a, b) => b.n - a.n)) {
+    const rgb = g.rgb.map((v) => v / g.n);
+    const vicino = scelti.find((s) => Math.hypot(...s.rgb.map((v, k) => v - rgb[k])) < 48);
+    if (vicino) { vicino.n += g.n; continue; }
+    if (scelti.length < quanti) scelti.push({ n: g.n, rgb });
+  }
+  return scelti.filter((s) => s.n >= pieni * 0.02).sort((a, b) => b.n - a.n).map((s) => esadecimale(s.rgb));
+}
+
+/* Il titolo grafico da cui ricavare i colori: quello mostrato nel modulo
+   (il PNG scelto o caricato, o il file del sito per i corti di TITOLI_GRAFICI) */
+async function immagineTitolo() {
+  const img = $('titolo-anteprima');
+  if (img.hidden || !img.getAttribute('src')) return null;
+  await img.decode();
+  return img.naturalWidth ? img : null;
+}
+
+/* Sotto il colore, un tasto per ognuno dei colori principali del titolo */
+let giroColori = 0;
+async function aggiornaColoriTitolo() {
+  const riga = $('colori-titolo');
+  const giro = ++giroColori;
+  riga.querySelectorAll('.g-colore-proposto').forEach((t) => t.remove());
+  riga.hidden = true;
+  let colori = [];
+  try {
+    const img = await immagineTitolo();
+    if (img) colori = coloriPrincipali(img);
+  } catch (errore) {
+    console.error(errore);
+  }
+  if (giro !== giroColori || !colori.length) return;
+  colori.forEach((hex) => {
+    const tasto = document.createElement('button');
+    tasto.type = 'button';
+    tasto.className = 'g-colore-proposto';
+    tasto.style.setProperty('--c', hex);
+    tasto.textContent = hex;
+    tasto.setAttribute('aria-label', 'Usa il colore ' + hex);
+    tasto.addEventListener('click', () => scegliColore(hex));
+    riga.append(tasto);
+  });
+  riga.hidden = false;
+}
+
+/* Il contagocce. Dove c'è EyeDropper (Chrome, Edge) si sceglie un punto
+   qualsiasi dello schermo; altrove (Safari, Firefox) un punto del titolo o
+   del fotogramma nel modulo. */
+function chiudiContagocce() {
+  $('modulo-opera').classList.remove('is-contagocce');
+  $('colore-contagocce').setAttribute('aria-pressed', 'false');
+  $('contagocce-aiuto').hidden = true;
+}
+
+// Il colore del punto toccato in un'immagine mostrata con object-fit
+function coloreNelPunto(img, evento) {
+  const r = img.getBoundingClientRect();
+  const st = getComputedStyle(img);
+  const bordo = (lato) => parseFloat(st[`padding${lato}`]) + parseFloat(st[`border${lato}Width`]);
+  const cw = r.width - bordo('Left') - bordo('Right');
+  const ch = r.height - bordo('Top') - bordo('Bottom');
+  const nw = img.naturalWidth;
+  const nh = img.naturalHeight;
+  let sx = cw / nw;
+  let sy = ch / nh;
+  if (st.objectFit === 'cover') sx = sy = Math.max(sx, sy);
+  else if (st.objectFit === 'contain') sx = sy = Math.min(sx, sy);
+  const x = Math.floor((evento.clientX - r.left - bordo('Left') - (cw - nw * sx) / 2) / sx);
+  const y = Math.floor((evento.clientY - r.top - bordo('Top') - (ch - nh * sy) / 2) / sy);
+  if (x < 0 || y < 0 || x >= nw || y >= nh) return null;
+  const tela = document.createElement('canvas');
+  tela.width = tela.height = 1;
+  const ctx = tela.getContext('2d', { willReadFrequently: true });
+  ctx.drawImage(img, x, y, 1, 1, 0, 0, 1, 1);
+  const [cr, cg, cb, ca] = ctx.getImageData(0, 0, 1, 1).data;
+  return ca < 128 ? null : esadecimale([cr, cg, cb]);
+}
+
+$('colore-contagocce').addEventListener('click', async () => {
+  if ('EyeDropper' in window) {
+    try {
+      const { sRGBHex } = await new EyeDropper().open();
+      if (/^#[0-9a-f]{6}$/i.test(sRGBHex)) scegliColore(sRGBHex.toLowerCase());
+    } catch {
+      // annullato con Esc
+    }
+    return;
+  }
+  const attivo = $('modulo-opera').classList.toggle('is-contagocce');
+  $('colore-contagocce').setAttribute('aria-pressed', String(attivo));
+  $('contagocce-aiuto').hidden = !attivo;
+});
+
+$('modulo-opera').addEventListener('click', (e) => {
+  if (!$('modulo-opera').classList.contains('is-contagocce')) return;
+  const img = e.target.closest('#titolo-anteprima, .g-anteprima');
+  if (!img) return;
+  e.preventDefault();
+  try {
+    const hex = coloreNelPunto(img, e);
+    if (!hex) { avviso('Lì l\'immagine è trasparente: tocca un punto colorato.', true); return; }
+    scegliColore(hex);
+    chiudiContagocce();
+  } catch (errore) {
+    console.error(errore);
+    avviso('Non riesco a leggere il colore di questa immagine.', true);
+  }
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && $('modulo-opera').classList.contains('is-contagocce')) chiudiContagocce();
 });
 
 /* Riporta il modulo dell'opera al suo aspetto normale (fuori revisione) */
