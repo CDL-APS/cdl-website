@@ -132,6 +132,22 @@ sistema com'è, spento.
   fuori (Instagram e YouTube nel piede, i tag Instagram nelle pagine evento).
 - **Titolo della scheda del browser**: "Pagina – CDL APS"; la home resta
   "CDL APS – Cinema giovane e indipendente a Rimini".
+- **Anteprima dei link condivisi** (dal 7 dicembre 2026): ogni pagina
+  pubblica ha, sotto la `description`, i tag Open Graph (`og:title` è il
+  titolo senza " – CDL APS", `og:description` copia la `description`,
+  `og:url` e `og:image` con indirizzo assoluto `https://cdlaps.com/…`) e
+  `twitter:card`. L'immagine è un JPG 1200×630 in
+  `assets/img/condivisione/<pagina>.jpg`, ricavato dalla copertina o da una
+  foto (le locandine intere su bande del loro fondo, senza tagli); `cdl.jpg`
+  (il marchio sulla sala vista dall'alto) vale per home, Contatti, Sostieni,
+  `opera.html` ed `evento.html`, che non hanno `og:url` perché cambiano col
+  parametro. Una pagina evento nuova ha bisogno dei suoi tag e della sua
+  immagine. I social leggono l'HTML senza JavaScript: i tag non si
+  riempiono dal database.
+- **`sitemap.xml`** (indicata da `robots.txt`, che non blocca nulla) elenca
+  a mano le pagine pubbliche: una pagina evento o una produzione CDL nuova
+  (`opera.html?film=<codice>`, o la sua pagina) va aggiunta lì. I corti
+  della Cortoteca restano fuori finché è in pausa.
 - **Immagini**: sempre sotto `assets/img/<categoria>/`, mai nella radice;
   i video (brevi, in loop, senza audio) sotto `assets/video/<categoria>/`.
   Nomi in minuscolo con trattini.
@@ -563,7 +579,10 @@ sistema com'è, spento.
   ammissione (statuto e informativa); Contatti non più.
 - **Documenti in PDF** (informative, statuto, modulo cartaceo) in
   `assets/doc/`, sorgenti HTML in `documenti/` (come rifarli:
-  `documenti/README.md`). Una versione nuova prende un nome nuovo, per la
+  `documenti/README.md`). Il regolamento di Long Story Short 2026
+  (`regolamento-long-story-short-2026.pdf`, linkato da `longstoryshort.html`)
+  è una copia del PDF sul Drive condiviso, che è privato: non ha un
+  sorgente in `documenti/`. Una versione nuova prende un nome nuovo, per la
   cache di `/assets/*` e perché la versione letta resta registrata.
 - **Domanda di ammissione a socio** (`vantaggi-tesseramento.html#associati`,
   `vantaggi-tesseramento.js`): la riceve una web app di Google Apps Script

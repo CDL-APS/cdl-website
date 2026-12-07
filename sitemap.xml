@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Le pagine pubbliche del sito, per i motori di ricerca (la indica
+     robots.txt). Una pagina evento o una produzione CDL nuova va aggiunta qui. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://cdlaps.com/</loc></url>
+  <url><loc>https://cdlaps.com/eventi.html</loc></url>
+  <url><loc>https://cdlaps.com/produzioni.html</loc></url>
+  <url><loc>https://cdlaps.com/contatti.html</loc></url>
+  <url><loc>https://cdlaps.com/vantaggi-tesseramento.html</loc></url>
+  <url><loc>https://cdlaps.com/evento-riservato-1.html</loc></url>
+  <url><loc>https://cdlaps.com/longstoryshort.html</loc></url>
+  <url><loc>https://cdlaps.com/cornicenarrativa.html</loc></url>
+  <url><loc>https://cdlaps.com/short-talks-al-not-2026.html</loc></url>
+  <url><loc>https://cdlaps.com/short-talks-3-x-laiff.html</loc></url>
+  <url><loc>https://cdlaps.com/short-talks-al-not-2025.html</loc></url>
+  <url><loc>https://cdlaps.com/blue-hour.html</loc></url>
+  <url><loc>https://cdlaps.com/short-talks-off-1.html</loc></url>
+  <url><loc>https://cdlaps.com/short-talks-2.html</loc></url>
+  <url><loc>https://cdlaps.com/short-talks-1.html</loc></url>
+  <url><loc>https://cdlaps.com/la-grande-buca.html</loc></url>
+  <url><loc>https://cdlaps.com/opera.html?film=interzona</loc></url>
+  <url><loc>https://cdlaps.com/opera.html?film=vivarevolution</loc></url>
+  <url><loc>https://cdlaps.com/opera.html?film=quartolivello</loc></url>
+  <url><loc>https://cdlaps.com/opera.html?film=relativita</loc></url>
+</urlset>
