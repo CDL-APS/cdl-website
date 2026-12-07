@@ -1,5 +1,54 @@
 [
   {
+    "id": 10,
+    "codice": "short-talks-4-x-laiff",
+    "titolo": "Short Talks #4 x LAIFF",
+    "data_inizio": "2026-12-13",
+    "data_fine": null,
+    "luogo": "C'entro Supercinema",
+    "riassunto": null,
+    "descrizione": "Short Talks torna a **Luoghi dell'Anima Italian Film Fest** per la sua ottava edizione. L'evento si tiene il 13 dicembre 2026 presso la sala Antonioni del **C'entro Supercinema** di Santarcangelo. I tre cortometraggi in rassegna propongono riflessioni sul tema del territorio e dell'introspezione.",
+    "copertina": "eventi/short-talks-4-x-laiff-copertina-1796655481361.jpg",
+    "miniatura": null,
+    "pagina": null,
+    "serie": "short-talks",
+    "pubblicato": true,
+    "logo": "eventi/short-talks-4-x-laiff/logo-1796653047698.png",
+    "colore": "#a73629",
+    "instagram": null,
+    "sfondo": null,
+    "presentazione": "Short Talks torna a **Luoghi dell'Anima Italian Film Fest** per la sua ottava edizione. L'evento si tiene il 13 dicembre 2026 presso la sala Antonioni del **C'entro Supercinema** di Santarcangelo. I tre cortometraggi in rassegna propongono riflessioni sul tema del territorio e dell'introspezione.",
+    "blocchi": [
+      {
+        "nota": "Conduce Francesco Pasquinelli",
+        "tipo": "programma",
+        "gruppi": [
+          {
+            "voci": [
+              {
+                "riga": "Giada Borgagni, 2026, 12'",
+                "titolo": "Hydromorphosi"
+              },
+              {
+                "riga": "Francesco Pasquinelli, 2026, 12'",
+                "titolo": "La Grande Buca - La Rabbia"
+              },
+              {
+                "riga": "Ezio Fratto, 2026",
+                "titolo": "Helix"
+              }
+            ],
+            "numerato": true
+          }
+        ],
+        "titolo": "I corti",
+        "instagram": "https://www.instagram.com/p/DgptImkiCim/?utm_source=ig_web_copy_link&knvt=MzRlODBiNWFlZA==&avpt=MzRlODBiNWFlZA=="
+      }
+    ],
+    "carattere": null,
+    "in_arrivo": true
+  },
+  {
     "id": 9,
     "codice": "evento-interzona",
     "titolo": "Evento riservato ai soci",
