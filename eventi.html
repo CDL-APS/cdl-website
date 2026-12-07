@@ -2,9 +2,24 @@
 <html lang="it">
 <head>
     <meta charset="UTF-8">
+    <!-- La sala di un evento cambia l'indirizzo in /eventi/<codice>: i
+         percorsi relativi partono comunque dalla radice del sito -->
+    <base href="/">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Eventi – CDL APS</title>
     <meta name="description" content="Proiezioni, dialoghi con gli autori e una sfida a tempo di cortometraggi: gli eventi di CDL APS.">
+    <!-- Anteprima quando il link viene condiviso (WhatsApp, Instagram, Facebook…) -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="CDL APS">
+    <meta property="og:locale" content="it_IT">
+    <meta property="og:title" content="Eventi">
+    <meta property="og:description" content="Proiezioni, dialoghi con gli autori e una sfida a tempo di cortometraggi: gli eventi di CDL APS.">
+    <meta property="og:url" content="https://cdlaps.com/eventi.html">
+    <meta property="og:image" content="https://cdlaps.com/assets/img/condivisione/eventi.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="La serata finale di Long Story Short 2026: lo schermo con i titoli dei corti e la sala piena">
+    <meta name="twitter:card" content="summary_large_image">
 
     <link rel="icon" type="image/x-icon" href="favicon.ico">
     <link rel="icon" type="image/png" href="assets/img/brand/favicon.png">
@@ -12,10 +27,10 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700&family=VT323&display=swap">
-    <link rel="stylesheet" href="assets/css/base.css?v=2026-12-04h">
-    <link rel="stylesheet" href="assets/css/components.css?v=2026-12-04h">
-    <link rel="stylesheet" href="assets/css/pages/evento.css?v=2026-12-04h">
-    <link rel="stylesheet" href="assets/css/pages/eventi.css?v=2026-12-04h">
+    <link rel="stylesheet" href="assets/css/base.css?v=2026-12-07c">
+    <link rel="stylesheet" href="assets/css/components.css?v=2026-12-07c">
+    <link rel="stylesheet" href="assets/css/pages/evento.css?v=2026-12-07c">
+    <link rel="stylesheet" href="assets/css/pages/eventi.css?v=2026-12-07c">
 </head>
 <body class="pagina-colore pagina-eventi">
 
@@ -48,7 +63,7 @@
         <section class="blocco-pagina entra" aria-labelledby="titolo-evidenza">
             <div class="wrap">
                 <h2 class="blocco-pagina__testa" id="titolo-evidenza">In evidenza</h2>
-                <a class="evidenza-iz evento--evento-riservato-1" id="evidenza" data-evento="evento-interzona" href="evento-riservato-1.html">
+                <a class="evidenza-iz evento--evento-riservato-1 carattere--vt323" id="evidenza" data-evento="evento-interzona" href="evento-riservato-1.html">
                     <img class="evidenza-iz__figura" src="assets/img/eventi/evento-interzona/figura.jpg" alt="" width="1080" height="1150">
                     <span class="evidenza-iz__righe" aria-hidden="true"></span>
                     <span class="evidenza-iz__conto iz-conto" data-conto="2026-11-27T22:00:00+01:00" data-dopo="27.11.2026" aria-hidden="true"><span class="iz-conto__punto"></span><span data-conto-valore>27.11.2026</span></span>
@@ -70,7 +85,7 @@
         <section class="blocco-pagina blocco-pagina--diviso entra" id="blocco-lss" aria-labelledby="titolo-lss">
             <div class="wrap">
                 <h2 class="blocco-pagina__testa" id="titolo-lss">Long Story Short</h2>
-                <a class="evidenza grid" id="lss" href="longstoryshort.html">
+                <a class="evidenza grid carattere--inter" id="lss" href="longstoryshort.html">
                     <span class="marchio-serie marchio-serie--lss span-6" role="img" aria-label="Long Story Short"></span>
                     <span class="evidenza__testo span-6 start-7">
                         <span class="evidenza__descrizione" id="lss-descrizione"></span>
@@ -140,9 +155,9 @@
         </div>
     </footer>
 
-    <script src="assets/js/dati.js?v=2026-12-04h"></script>
-    <script src="assets/js/comune.js?v=2026-12-04h"></script>
-    <script src="assets/js/modello-evento.js?v=2026-12-04h"></script>
-    <script src="assets/js/eventi.js?v=2026-12-04h"></script>
+    <script src="assets/js/dati.js?v=2026-12-07c"></script>
+    <script src="assets/js/comune.js?v=2026-12-07c"></script>
+    <script src="assets/js/modello-evento.js?v=2026-12-07c"></script>
+    <script src="assets/js/eventi.js?v=2026-12-07c"></script>
 </body>
 </html>

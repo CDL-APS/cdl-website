@@ -59,7 +59,7 @@ function destinazione(riga) {
   if (riga.evento_id) {
     const e = rullino.eventi.find((x) => x.id === riga.evento_id);
     if (!e) return { tipo: 'Evento', nome: 'un evento eliminato', href: null, pubblicata: false, ricavati: {} };
-    const futuro = e.data_inizio >= new Date().toLocaleDateString('sv');
+    const futuro = inArrivo(e) || e.data_inizio >= new Date().toLocaleDateString('sv');
     return {
       tipo: 'Evento', nome: e.titolo, href: paginaEvento(e), pubblicata: e.pubblicato,
       ricavati: {
@@ -381,7 +381,7 @@ function sceltaCarattere(evento) {
   campo.className = 'g-indice__carattere';
   campo.innerHTML = '<span>Carattere</span><select></select>';
   const menu = campo.querySelector('select');
-  menu.innerHTML = ['', ...Object.keys(CARATTERI)].map((nome) =>
+  menu.innerHTML = ['', ...CARATTERI].map((nome) =>
     `<option value="${esc(nome)}"${(evento.carattere || '') === nome ? ' selected' : ''}>${esc(nome || 'Montserrat (del sito)')}</option>`).join('');
   menu.setAttribute('aria-label', `Carattere di ${evento.titolo}`);
   menu.addEventListener('change', () => scriviVetrina(async () => {

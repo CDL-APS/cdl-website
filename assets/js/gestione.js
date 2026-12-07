@@ -351,24 +351,20 @@ document.querySelectorAll('.g-scheda').forEach((b) => {
 });
 
 /* Schede ferme "in sviluppo": si vedono nella barra con l'etichetta, ma al
-   posto dell'elenco c'è un avviso e i moduli non si aprono. Eventi è ferma
-   per il deploy del redesign (13 novembre 2026): il modulo a blocchi e le
-   pagine composte dal database non sono ancora stati provati. Piano per
-   riprenderla in storico/2026-11-13-piano-eventi-gestione.md. Per
-   riaccenderla: togliere 'eventi' da qui e l'etichetta in gestione.html.
-   Proposte e Soci sono ferme con la Cortoteca (CORTOTECA_ATTIVA in
+   posto dell'elenco c'è un avviso e i moduli non si aprono. Eventi è stata
+   ferma dal 13 novembre al 7 dicembre 2026 (ora ci si creano gli Short
+   Talks: storico/2026-12-07-piano-short-talks.md). Proposte e Soci sono ferme con la Cortoteca (CORTOTECA_ATTIVA in
    dati.js, 17 novembre 2026): per riaccenderle basta l'interruttore, più
    le etichette in gestione.html. La Dashboard è accesa dal 21 novembre
    2026 come indice del sito e vetrina della home (gestione-indice.js); il
    cruscotto della Cortoteca le torna sotto con l'interruttore. */
 const SCHEDE_CORTOTECA = ['proposte', 'soci'];
-const SCHEDE_IN_SVILUPPO = new Set(['eventi', ...(CORTOTECA_ATTIVA ? [] : SCHEDE_CORTOTECA)]);
+const SCHEDE_IN_SVILUPPO = new Set(CORTOTECA_ATTIVA ? [] : SCHEDE_CORTOTECA);
 // La scheda di partenza
 const SCHEDA_INIZIALE = 'dashboard';
 
 // Il testo che sostituisce l'elenco di una scheda ferma
 const TESTI_IN_SVILUPPO = {
-  eventi: 'La gestione degli eventi tornerà con un prossimo aggiornamento del sito. Gli eventi già pubblicati restano online come sono; per aggiungerne uno o correggerlo, per ora, chiedi a chi cura il sito.',
   proposte: 'Le proposte dei soci torneranno con la Cortoteca, oggi in pausa. Quelle già arrivate restano salvate.',
   soci: 'I collegamenti personali dei soci torneranno con la Cortoteca, oggi in pausa. Il libro soci resta sul foglio Google.'
 };
@@ -377,7 +373,7 @@ const SCHEDE = {
   dashboard: ['Dashboard', 'Tutte le pagine del sito, e la vetrina in cima alla home: da qui scegli cosa mettere in evidenza e in che ordine.'],
   proposte: ['Proposte', 'I corti che i soci mandano dalla loro pagina. Si rileggono, si approvano e vanno in Cortoteca.'],
   opere: ['Opere', 'Tutte le opere del sito, pubblicate e non. Le produzioni CDL e i corti dei soci.'],
-  eventi: ['Eventi', 'Gli eventi del sito, pubblicati e non.'],
+  eventi: ['Eventi', 'Gli eventi del sito, pubblicati e non. Gli Short Talks si creano e si modificano da qui, pagina compresa; gli altri eventi hanno una pagina scritta a mano.'],
   rullino: ['Rullino', 'Le foto che scorrono in home. Sceglile da ogni provenienza: al clic ognuna porta al suo evento, al suo corto o alla pagina indicata.'],
   soci: ['Soci', 'Il libro soci arriva dal foglio Google. Da qui si manda a ciascuno il collegamento personale per la Cortoteca.']
 };
@@ -425,7 +421,7 @@ async function mostraElenco() {
   }
   segnaScheda();
   $('nuovo').hidden = !['opere', 'eventi'].includes(stato.scheda) || SCHEDE_IN_SVILUPPO.has(stato.scheda);
-  $('nuovo').textContent = stato.scheda === 'eventi' ? 'Nuovo evento' : 'Nuova opera';
+  $('nuovo').textContent = stato.scheda === 'eventi' ? 'Nuovo Short Talks' : 'Nuova opera';
   // Una scheda ferma mostra solo l'avviso, nell'elenco: niente pannelli
   const ferma = SCHEDE_IN_SVILUPPO.has(stato.scheda);
   $('pannello-soci').hidden = ferma || stato.scheda !== 'soci';
@@ -467,8 +463,8 @@ async function elencoOpereEventi() {
         .order('anno', { ascending: false })
         .order('id', { ascending: false })
     : client.from('eventi')
-        .select('id, titolo, data_inizio, luogo, pubblicato')
-        .order('data_inizio', { ascending: false });
+        .select('id, titolo, data_inizio, luogo, pubblicato, in_arrivo')
+        .order('data_inizio', { ascending: false, nullsFirst: true });
 
   const { data, error } = await richiesta;
   if (stato.scheda !== scheda) return;
@@ -487,10 +483,11 @@ async function elencoOpereEventi() {
     const pubblicato = scheda === 'opere' ? r.pubblicata : r.pubblicato;
     const dati = scheda === 'opere'
       ? `${esc(r.anno)} · ${esc(r.regista)}`
-      : [formattaData(r.data_inizio), r.luogo].filter(Boolean).map(esc).join(' · ');
+      : [r.data_inizio ? formattaData(r.data_inizio) : 'data da annunciare', r.luogo].filter(Boolean).map(esc).join(' · ');
     const segni = [
       r.produzione_cdl ? '<span class="g-segno">CDL</span>' : '',
       r.collaborazione_cdl ? '<span class="g-segno">Collab.</span>' : '',
+      r.in_arrivo ? '<span class="g-segno">In arrivo</span>' : '',
       scheda === 'opere' && senzaLicenza.has(r.id) ? '<span class="g-segno g-segno--allarme">Senza licenza</span>' : '',
       pubblicato
         ? '<span class="g-segno g-segno--pubblicata">Pubblicata</span>'
@@ -938,8 +935,16 @@ function preparaTitolo(modulo, iniziale = null) {
     } else if (font.value) {
       nome.textContent = 'Carattere: ' + font.value.split('/').pop();
       nome.hidden = false;
+    } else if (titoloLocale(modulo.codice.value)) {
+      // il titolo che il sito ha già (TITOLI_GRAFICI): si vede, e ne vengono i colori
+      anteprima.src = titoloLocale(modulo.codice.value);
+      anteprima.hidden = false;
+      nome.textContent = 'Il titolo che il sito ha già: caricando un PNG lo sostituisci.';
+      nome.hidden = false;
     }
     $('titolo-togli').hidden = !(scelto || png.value || font.value);
+    coloreOpera.chiudi();
+    aggiornaColoriTitolo();
   };
 
   $('titolo-file').value = '';
@@ -1008,6 +1013,177 @@ $('colore-togli').addEventListener('click', () => {
   allineaColore();
   segnaModificato();
 });
+
+const esadecimale = (rgb) => '#' + rgb.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('');
+
+/* I colori che coprono più superficie in un'immagine (pixel quasi
+   trasparenti esclusi), al massimo `quanti`, dal più esteso, con la loro
+   superficie. Colori vicini (le sfumature dei bordi) contano come uno; sotto
+   il 2% della superficie non si propongono. */
+function coloriPrincipali(img, quanti = 4) {
+  const scala = Math.min(1, 200 / Math.max(img.naturalWidth, img.naturalHeight));
+  const w = Math.max(1, Math.round(img.naturalWidth * scala));
+  const h = Math.max(1, Math.round(img.naturalHeight * scala));
+  const tela = document.createElement('canvas');
+  tela.width = w;
+  tela.height = h;
+  const ctx = tela.getContext('2d', { willReadFrequently: true });
+  ctx.drawImage(img, 0, 0, w, h);
+  const { data } = ctx.getImageData(0, 0, w, h);
+  const gruppi = new Map();
+  let pieni = 0;
+  for (let i = 0; i < data.length; i += 4) {
+    if (data[i + 3] < 200) continue;
+    pieni++;
+    const chiave = ((data[i] >> 4) << 8) | ((data[i + 1] >> 4) << 4) | (data[i + 2] >> 4);
+    const g = gruppi.get(chiave) || { n: 0, rgb: [0, 0, 0] };
+    g.n++;
+    for (let k = 0; k < 3; k++) g.rgb[k] += data[i + k];
+    gruppi.set(chiave, g);
+  }
+  const scelti = [];
+  for (const g of [...gruppi.values()].sort((a, b) => b.n - a.n)) {
+    const rgb = g.rgb.map((v) => v / g.n);
+    const vicino = scelti.find((c) => Math.hypot(...c.rgb.map((v, k) => v - rgb[k])) < 48);
+    if (vicino) { vicino.n += g.n; continue; }
+    if (scelti.length < quanti) scelti.push({ n: g.n, rgb });
+  }
+  return scelti.filter((c) => c.n >= pieni * 0.02).sort((a, b) => b.n - a.n).map((c) => esadecimale(c.rgb));
+}
+
+// Il colore del punto toccato in un'immagine mostrata con object-fit
+function coloreNelPunto(img, evento) {
+  const r = img.getBoundingClientRect();
+  const st = getComputedStyle(img);
+  const bordo = (lato) => parseFloat(st[`padding${lato}`]) + parseFloat(st[`border${lato}Width`]);
+  const cw = r.width - bordo('Left') - bordo('Right');
+  const ch = r.height - bordo('Top') - bordo('Bottom');
+  const nw = img.naturalWidth;
+  const nh = img.naturalHeight;
+  let sx = cw / nw;
+  let sy = ch / nh;
+  if (st.objectFit === 'cover') sx = sy = Math.max(sx, sy);
+  else if (st.objectFit === 'contain') sx = sy = Math.min(sx, sy);
+  const x = Math.floor((evento.clientX - r.left - bordo('Left') - (cw - nw * sx) / 2) / sx);
+  const y = Math.floor((evento.clientY - r.top - bordo('Top') - (ch - nh * sy) / 2) / sy);
+  if (x < 0 || y < 0 || x >= nw || y >= nh) return null;
+  const tela = document.createElement('canvas');
+  tela.width = tela.height = 1;
+  const ctx = tela.getContext('2d', { willReadFrequently: true });
+  ctx.drawImage(img, x, y, 1, 1, 0, 0, 1, 1);
+  const [cr, cg, cb, ca] = ctx.getImageData(0, 0, 1, 1).data;
+  return ca < 128 ? null : esadecimale([cr, cg, cb]);
+}
+
+/* La scelta del colore in un modulo (opera ed evento): sotto il campo, un
+   tasto per ognuno dei colori principali delle immagini (il titolo grafico
+   dell'opera; il logo e la copertina dell'evento), e il contagocce. Dove
+   c'è EyeDropper (Chrome, Edge) il contagocce prende un punto qualsiasi
+   dello schermo; altrove (Safari, Firefox) un punto di un'immagine del
+   modulo (`cliccabili`). Le immagini dallo spazio immagini si leggono su
+   una tela perché hanno crossorigin e Supabase manda
+   Access-Control-Allow-Origin: *.
+   `scegli(hex)` scrive il colore nel modulo. */
+function sceltaColore({ modulo, riga, tasto, aiuto, cliccabili, scegli }) {
+  let giro = 0;
+  const chiudi = () => {
+    modulo.classList.remove('is-contagocce');
+    tasto.setAttribute('aria-pressed', 'false');
+    aiuto.hidden = true;
+  };
+
+  // immagini: promesse di <img> (o null), nell'ordine in cui contano
+  const proponi = async (immagini) => {
+    const questo = ++giro;
+    riga.querySelectorAll('.g-colore-proposto').forEach((t) => t.remove());
+    riga.hidden = true;
+    const colori = [];
+    for (const promessa of immagini) {
+      try {
+        const img = await promessa;
+        if (!img) continue;
+        await img.decode();
+        if (!img.naturalWidth) continue;
+        coloriPrincipali(img).forEach((hex) => {
+          const rgb = [1, 3, 5].map((k) => parseInt(hex.slice(k, k + 2), 16));
+          const gia = colori.some((c) => Math.hypot(...[1, 3, 5].map((k, n) => parseInt(c.slice(k, k + 2), 16) - rgb[n])) < 48);
+          if (!gia) colori.push(hex);
+        });
+      } catch (errore) {
+        console.error(errore);
+      }
+    }
+    if (questo !== giro || !colori.length) return;
+    colori.slice(0, 6).forEach((hex) => {
+      const t = document.createElement('button');
+      t.type = 'button';
+      t.className = 'g-colore-proposto';
+      t.style.setProperty('--c', hex);
+      t.textContent = hex;
+      t.setAttribute('aria-label', 'Usa il colore ' + hex);
+      t.addEventListener('click', () => scegli(hex));
+      riga.append(t);
+    });
+    riga.hidden = false;
+  };
+
+  tasto.addEventListener('click', async () => {
+    if ('EyeDropper' in window) {
+      try {
+        const { sRGBHex } = await new EyeDropper().open();
+        if (/^#[0-9a-f]{6}$/i.test(sRGBHex)) scegli(sRGBHex.toLowerCase());
+      } catch {
+        // annullato con Esc
+      }
+      return;
+    }
+    const attivo = modulo.classList.toggle('is-contagocce');
+    tasto.setAttribute('aria-pressed', String(attivo));
+    aiuto.hidden = !attivo;
+  });
+
+  modulo.addEventListener('click', (e) => {
+    if (!modulo.classList.contains('is-contagocce')) return;
+    const img = e.target.closest(cliccabili);
+    if (!img || img.tagName !== 'IMG') return;
+    e.preventDefault();
+    try {
+      const hex = coloreNelPunto(img, e);
+      if (!hex) { avviso('Lì l\'immagine è trasparente: tocca un punto colorato.', true); return; }
+      scegli(hex);
+      chiudi();
+    } catch (errore) {
+      console.error(errore);
+      avviso('Non riesco a leggere il colore di questa immagine.', true);
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modulo.classList.contains('is-contagocce')) chiudi();
+  });
+
+  return { chiudi, proponi };
+}
+
+// Il colore dell'opera: dal titolo grafico mostrato nel modulo (il PNG
+// scelto o caricato, o il file del sito per i corti di TITOLI_GRAFICI)
+const coloreOpera = sceltaColore({
+  modulo: $('modulo-opera'),
+  riga: $('colori-titolo'),
+  tasto: $('colore-contagocce'),
+  aiuto: $('contagocce-aiuto'),
+  cliccabili: '#titolo-anteprima, .g-anteprima',
+  scegli: (hex) => {
+    $('modulo-opera').colore.value = hex;
+    allineaColore();
+    segnaModificato();
+  },
+});
+
+function aggiornaColoriTitolo() {
+  const img = $('titolo-anteprima');
+  coloreOpera.proponi([img.hidden || !img.getAttribute('src') ? null : img]);
+}
 
 /* Riporta il modulo dell'opera al suo aspetto normale (fuori revisione) */
 function moduloOperaNormale(modulo) {
@@ -1394,7 +1570,8 @@ async function apriEvento(id) {
   const modulo = $('modulo-evento');
   mostraVista('caricamento');
 
-  let evento = { pubblicato: false, blocchi: [] };
+  // un evento nuovo da qui è uno Short Talks (gli altri hanno una pagina scritta a mano)
+  let evento = { pubblicato: false, blocchi: [], serie: 'short-talks' };
 
   // i corti che le voci dei programmi possono collegare alla Cortoteca
   const opere = await client.from('opere').select('id, titolo, anno, pubblicata')
@@ -1427,12 +1604,41 @@ async function apriEvento(id) {
   preparaImmagini(modulo);
   preparaPaginaEvento(evento, opere.data); // gestione-eventi.js
 
-  $('titolo-modulo-evento').textContent = id ? evento.titolo : 'Nuovo evento';
+  allineaInArrivo();
+  tipoDiPagina(modulo, !id || conModello(evento) || !evento.pagina);
+  $('serie-evento').textContent = { 'short-talks': 'Short Talks', 'long-story-short': 'Long Story Short' }[evento.serie] || 'Altri eventi';
+  $('titolo-modulo-evento').textContent = id ? evento.titolo : 'Nuovo Short Talks';
   modulo.querySelector('[data-elimina]').hidden = !id;
 
   stato.modificato = false;
   mostraVista('evento');
 }
+
+/* Che pagina ha l'evento: composta da questo modulo (gli Short Talks:
+   presentazione, post, sfondo e blocchi) o scritta a mano (gli altri: il
+   nome del file). I campi dell'altro tipo si nascondono e si disattivano,
+   così il browser non li controlla; leggiModulo li legge lo stesso, e il
+   salvataggio conserva quello che c'è. Compilare presentazione o blocchi di
+   un evento scritto a mano ne farebbe una pagina composta. */
+function tipoDiPagina(modulo, composta) {
+  modulo.querySelectorAll('[data-solo-composta], [data-solo-scritta]').forEach((el) => {
+    const visibile = el.hasAttribute('data-solo-composta') ? composta : !composta;
+    el.hidden = !visibile;
+    el.querySelectorAll('input, textarea, select, button').forEach((c) => { c.disabled = !visibile; });
+    if (el.tagName === 'FIELDSET') el.disabled = !visibile;
+  });
+}
+
+/* Un evento in arrivo può non avere ancora la data (nel database:
+   eventi_data_o_in_arrivo) */
+function allineaInArrivo() {
+  const modulo = $('modulo-evento');
+  const arrivo = modulo.in_arrivo.checked;
+  modulo.data_inizio.required = !arrivo;
+  $('data-obbligatoria').hidden = arrivo;
+  $('data-da-annunciare').hidden = !arrivo;
+}
+$('modulo-evento').in_arrivo.addEventListener('change', allineaInArrivo);
 
 $('modulo-evento').addEventListener('submit', async (e) => {
   e.preventDefault();

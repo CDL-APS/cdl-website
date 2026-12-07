@@ -474,6 +474,14 @@ a.scheda-g:hover .cornice--logo .logo-evento { transform: scale(1.025); }
 .scheda-g__testo { display: grid; gap: 4px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--filo); }
 .scheda-g__titolo { font-family: var(--f-titoli); font-weight: 900; text-transform: uppercase; font-size: clamp(19px, 1.7vw, 24px); line-height: 1; letter-spacing: var(--titoli-spazio); }
 .scheda-g__dati { font-size: 14px; line-height: 1.4; color: var(--tenue); }
+/* Un evento in arrivo (colonna in_arrivo): l'etichetta col pallino che
+   pulsa, nel colore dell'evento dove c'è. Sulla scheda apre la riga dei
+   dati; nella pagina apre il racconto. Mai sopra un titolo. */
+.in-arrivo { display: inline-flex; align-items: center; gap: 0.45em; font-weight: 800; color: var(--inchiostro); }
+.in-arrivo .rec { width: 0.6em; height: 0.6em; --rec: var(--evento, var(--rosso)); }
+.scheda-g__dati .in-arrivo { margin-right: 0.5em; }
+.presentazione__arrivo { margin-bottom: 0.6em; }
+@media (prefers-reduced-motion: reduce) { .in-arrivo .rec { animation: none; } }
 @media (max-width: 1023px) {
   .schede { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
@@ -518,3 +526,37 @@ a.scheda-g:hover .cornice--logo .logo-evento { transform: scale(1.025); }
   box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25);
 }
 .avviso-riserva a { display: inline-flex; align-items: center; min-height: 44px; margin-block: -12px; text-decoration: underline; text-underline-offset: 3px; }
+
+/* --------------------------------------------------------------------------
+   I caratteri degli eventi: l'unico posto dove sono definiti. Un evento che
+   parla col carattere della sua grafica (colonna carattere di eventi) porta
+   la classe carattere--<nome> dove il suo contenuto si presenta da solo: sul
+   <main> della sua pagina (la sala di Eventi la riprende), sulla sua slide
+   della vetrina (home.js, dalla colonna), sul suo blocco in Eventi. Negli
+   elenchi parla il sito, in Montserrat; barra e piede restano Montserrat.
+   Tutti i caratteri stanno nel <link> a Google Fonts di ogni pagina (il
+   browser scarica un carattere solo se una scritta lo usa).
+   Un carattere nuovo: una classe qui, il nome in CARATTERI (dati.js), la
+   famiglia nel <link> di tutte le pagine, il vincolo della colonna.
+   -------------------------------------------------------------------------- */
+[class*='carattere--'] { font-family: var(--f-testo); font-weight: var(--testo-peso); }
+
+/* Inter (Long Story Short): titoli in tondo e senza maiuscolo, come il lettering */
+.carattere--inter {
+  --f-testo: 'Inter', sans-serif; --f-titoli: 'Inter', sans-serif; --titoli-spazio: -0.035em;
+  --testo-peso: 500; --testo-scala: 1;
+}
+.carattere--inter :is(h1, h2, h3, .riga-g__titolo, .vincitore--primo .vincitore__premi li:first-child) { font-weight: 600; text-transform: none; }
+.carattere--inter :is(.presentazione, .blocco-testo, .evidenza__descrizione) { font-weight: 500; letter-spacing: -0.015em; }
+/* sopra il grassetto 800 dei testi di evento.css (anche quello della
+   testata, più specifico): Inter arriva a 700 */
+.carattere--inter :is(.presentazione, .hero--marchio .presentazione, .blocco-testo, .evidenza__descrizione) :is(strong, b) { font-weight: 700; }
+
+/* VT323 (la serata del 27 novembre 2026): un peso solo, niente grassetti
+   finti; è piccolo a parità di corpo, i testi della vetrina crescono */
+.carattere--vt323 {
+  --f-testo: 'VT323', ui-monospace, monospace; --f-titoli: var(--f-testo); --titoli-spazio: 0;
+  --testo-peso: 400; --testo-scala: 1.3;
+  font-synthesis: none;
+}
+.carattere--vt323 :is(h1, h2, h3, strong, .btn) { font-weight: 400; }

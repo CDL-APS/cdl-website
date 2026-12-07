@@ -15,7 +15,7 @@ function luogoBreve(evento) {
 
 /* Il logo di un evento è un PNG senza fondo: la colonna logo o, per le
    pagine scritte a mano, il file col nome della pagina
-   (short-talks-2.html → assets/img/eventi/loghi/short-talks-2.png).
+   (blue-hour.html → assets/img/eventi/loghi/blue-hour.png).
    Se il file non c'è, la scheda mostra la foto del database. */
 function logoEvento(evento) {
   if (evento.logo) return urlImmagineEvento(evento.logo);
@@ -85,7 +85,8 @@ async function paginaEventi() {
 
   const scheda = (e) => ({
     titolo: e.titolo,
-    dati: [dataBreve(e.data_inizio), luogoBreve(e)].filter(Boolean).join(' · '),
+    dati: [e.data_inizio ? dataBreve(e.data_inizio) : 'data da annunciare', luogoBreve(e)].filter(Boolean).join(' · '),
+    arrivo: inArrivo(e),
     immagine: e.miniatura || e.copertina || fotoEvento(e)[0]?.immagine,
     logo: logoEvento(e),
     href: paginaEvento(e),
@@ -116,9 +117,9 @@ const eventiDelModello = new Map(); // codice → evento, per la sala composta d
 let salaEvento = null;
 let titoloEventi = document.title;
 
-// evento.html?e=<codice> → il codice; null per le pagine scritte a mano
+// eventi/<codice> → il codice; null per le pagine scritte a mano
 function codiceDelModello(href) {
-  const m = /^evento\.html\?e=([a-z0-9]+(?:-[a-z0-9]+)*)$/.exec(href);
+  const m = /^eventi\/([a-z0-9]+(?:-[a-z0-9]+)*)$/.exec(href);
   return m && eventiDelModello.has(m[1]) ? m[1] : null;
 }
 
@@ -145,7 +146,8 @@ async function costruisciEvento(href) {
   const chiudi = `<button class="sala-evento__chiudi" type="button" aria-label="Chiudi e torna agli eventi">${CHIUDI}</button>`;
   if (typeof letta === 'string') {
     const doc = new DOMParser().parseFromString(letta, 'text/html');
-    nuova.className = 'sala-evento in-attesa ' + doc.body.className;
+    // le classi del <body> e del <main> (il carattere dell'evento) sul riquadro
+    nuova.className = ['sala-evento in-attesa', doc.body.className, doc.querySelector('main').className].join(' ').trim();
     nuova.innerHTML = chiudi + doc.querySelector('main').innerHTML;
     nuova.titolo = doc.title;
   } else {

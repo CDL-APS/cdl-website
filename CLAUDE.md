@@ -5,8 +5,11 @@ sorgente sono quelli pubblicati. Netlify serve la radice del repository così
 com'è.
 
 **Vederlo in locale**: dalla cartella del progetto
-`python3 -m http.server 5500`, poi `http://localhost:5500` (Ctrl+C per
-fermarlo). Dentro Claude Code: `! python3 -m http.server 5500`.
+`python3 storico/strumenti/server.py`, poi `http://localhost:5500` (Ctrl+C
+per fermarlo). Dentro Claude Code: `! python3 storico/strumenti/server.py`.
+È il server di Python con le due regole di `netlify.toml` che servono
+nelle prove: `/eventi/<codice>` risponde con `evento.html` e le pagine
+rispondono anche senza `.html` (`python3 -m http.server` non le conosce).
 
 ## Cortoteca in pausa (dal 17 novembre 2026)
 
@@ -40,13 +43,17 @@ sistema com'è, spento.
   Contatti (la notifica di Netlify Forms). Funziona, l'utente l'ha provata
   per intero il 19 novembre 2026; non gli piace molto com'è impaginata, ma
   non è detto che valga la pena cambiarla.
-- [ ] Gestione degli eventi e pagine evento composte dal database: ferme
-  dal 13 novembre 2026, escluse dal deploy del redesign. Il piano completo
-  per riprenderle (cosa è spento e dove, cosa è emerso dalle verifiche,
-  review, prove, conversione delle altre pagine) è in
-  `storico/2026-11-13-piano-eventi-gestione.md`. Tre interruttori:
-  `MODELLO_EVENTI` in `dati.js`, `SCHEDE_IN_SVILUPPO` in `gestione.js`,
-  l'etichetta "In sviluppo" e i gruppi `hidden` in `gestione.html`.
+- [ ] **Dopo l'unione in `main` degli Short Talks dalla gestione**:
+  applicare `supabase/migrations/20261207140000_short_talks_senza_pagina.sql`
+  (svuota il campo `pagina` dei sei Short Talks: prima il sito online lo
+  usa ancora). Poi la prova dell'utente con l'accesso vero (un evento di
+  prova creato, guardato, modificato, eliminato) e il controllo delle
+  anteprime dei link su WhatsApp (`storico/2026-12-07-piano-short-talks.md`).
+- [ ] Togliere `.html` dagli indirizzi del sito (deciso il 7 dicembre 2026,
+  dopo gli Short Talks): link nell'HTML e nel JavaScript, campo `pagina`,
+  anteprime dei link e sitemap senza `.html`, rimandi 301 dai vecchi
+  indirizzi. Il server locale (`storico/strumenti/server.py`) le serve già
+  senza estensione.
 - [ ] Riprendere la Cortoteca: `storico/2026-11-17-cortoteca-in-pausa.md`.
 - [ ] Sostieni: aggiungere la possibilità di fare una donazione, oltre a
   diventare socio (blocco arancio in home, Contatti e Vantaggi). Può usare
@@ -101,11 +108,19 @@ sistema com'è, spento.
   funzioni sono globali. Le librerie di terzi stanno copiate in
   `assets/js/vendor/` con la versione nel nome.
 - **Identità visiva** (dettagli in `storico/2026-11-11-design-handoff.md`):
-  solo Montserrat (500–900, da Google Fonts con un `<link>`), tranne due
-  eventi che parlano col carattere della loro grafica, nel `<main>` della
-  pagina, nella sala e nel loro blocco in Eventi (barra e piede restano in
-  Montserrat): Long Story Short in Inter (quello del lettering) e la serata
-  del 27 novembre 2026 in VT323; allo stesso modo i crediti della pagina
+  solo Montserrat (500–900), tranne due eventi che parlano col carattere
+  della loro grafica: Long Story Short in Inter (quello del lettering) e la
+  serata del 27 novembre 2026 in VT323. **I caratteri degli eventi** sono
+  definiti solo dalle classi `carattere--<nome>` in fondo a
+  `components.css`; la classe sta dove l'evento si presenta da solo: sul
+  `<main>` della sua pagina (la sala di Eventi la riprende), sulla sua slide
+  della vetrina (`home.js`, dalla colonna `carattere`), sul suo blocco in
+  Eventi. Negli elenchi parla il sito, in Montserrat; barra e piede restano
+  Montserrat. Tutte le pagine hanno lo stesso `<link>` a Google Fonts con
+  Montserrat, Inter e VT323 (il browser scarica un carattere solo se una
+  scritta lo usa). Un carattere nuovo: la classe, il nome in `CARATTERI`
+  (`dati.js`, che dà il menu della Dashboard), la famiglia nel `<link>` di
+  tutte le pagine, il vincolo della colonna. Allo stesso modo i crediti della pagina
   della Grande Buca sono in Baskerville (Libre Baskerville), come i titoli
   di coda del corto; titoli 900
   maiuscoli e stretti, spesso a tutta larghezza (`.fit`); carta `#f7f7f7`.
@@ -132,6 +147,22 @@ sistema com'è, spento.
   fuori (Instagram e YouTube nel piede, i tag Instagram nelle pagine evento).
 - **Titolo della scheda del browser**: "Pagina – CDL APS"; la home resta
   "CDL APS – Cinema giovane e indipendente a Rimini".
+- **Anteprima dei link condivisi** (dal 7 dicembre 2026): ogni pagina
+  pubblica ha, sotto la `description`, i tag Open Graph (`og:title` è il
+  titolo senza " – CDL APS", `og:description` copia la `description`,
+  `og:url` e `og:image` con indirizzo assoluto `https://cdlaps.com/…`) e
+  `twitter:card`. L'immagine è un JPG 1200×630 in
+  `assets/img/condivisione/<pagina>.jpg`, ricavato dalla copertina o da una
+  foto (le locandine intere su bande del loro fondo, senza tagli); `cdl.jpg`
+  (il marchio sulla sala vista dall'alto) vale per home, Contatti, Sostieni,
+  `opera.html` ed `evento.html`, che non hanno `og:url` perché cambiano col
+  parametro. Una pagina evento nuova ha bisogno dei suoi tag e della sua
+  immagine. I social leggono l'HTML senza JavaScript: i tag non si
+  riempiono dal database.
+- **`sitemap.xml`** (indicata da `robots.txt`, che non blocca nulla) elenca
+  a mano le pagine pubbliche: una pagina evento o una produzione CDL nuova
+  (`opera.html?film=<codice>`, o la sua pagina) va aggiunta lì. I corti
+  della Cortoteca restano fuori finché è in pausa.
 - **Immagini**: sempre sotto `assets/img/<categoria>/`, mai nella radice;
   i video (brevi, in loop, senza audio) sotto `assets/video/<categoria>/`.
   Nomi in minuscolo con trattini.
@@ -288,7 +319,16 @@ sistema com'è, spento.
     corti (voce nel da fare della Cortoteca);
   - il **colore della pagina del corto** (`--titolo`): `opere.colore`
     (`#rrggbb`, campo in gestione), poi il colore dell'SVG provvisorio, poi
-    l'arancio della Cortoteca. Un colore troppo scuro per il nero diventa
+    l'arancio della Cortoteca. In gestione il campo propone i colori che
+    coprono più superficie nel titolo grafico (il PNG caricato o il file di
+    `TITOLI_GRAFICI`, mostrato anche lui nel modulo) e ha un contagocce:
+    con EyeDropper (Chrome, Edge) un punto qualsiasi dello schermo,
+    altrove un clic sul titolo o sul fotogramma del modulo (`sceltaColore()`
+    in `gestione.js`, usata anche dal modulo evento; le anteprime hanno
+    `crossorigin`: le immagini dello spazio `immagini` si
+    leggono su una tela perché Supabase manda
+    `Access-Control-Allow-Origin: *`). Il colore si salva: il sito non lo
+    ricava dai PNG. Un colore troppo scuro per il nero diventa
     il chiaro; sui pieni nel colore del corto (Guarda) la scritta diventa
     chiara se col nero non si leggerebbe (`--sul-titolo`). Se
     l'opera ha un colore, anche il titolo grafico lo prende (galleria, sala,
@@ -344,13 +384,38 @@ sistema com'è, spento.
   allarga il colore della sezione prima di cambiare pagina. Con
   `prefers-reduced-motion` i passaggi diventano cambi di pagina e i rullini
   restano fermi.
-- **Pagine evento composte dal database** (ferme, come la scheda Eventi
-  della gestione, che mostra "In sviluppo" al posto dell'elenco: vedi
-  `storico/2026-11-13-piano-eventi-gestione.md`. Finché `MODELLO_EVENTI` è
-  `false`, `conModello()` dà sempre falso e ogni evento usa la pagina
-  scritta a mano; nel modulo evento, se riaperto, ci sono di nuovo
-  miniatura e copertina. Piano originale in
-  `storico/2026-11-12-piano-pagine-evento.md`): `evento.html?e=<codice>`
+- **Gli Short Talks si fanno dalla gestione** (dal 7 dicembre 2026:
+  `storico/2026-12-07-piano-short-talks.md`; storia nei piani del 12 e 13
+  novembre). Gli altri eventi (Long Story Short, Blue Hour, la serata del 27
+  novembre) hanno pagine scritte a mano: con una sola edizione uno standard
+  non serve. Le sei pagine Short Talks scritte a mano sono state portate nei
+  blocchi da uno script (`storico/strumenti/estrai-evento.js`) e confrontate
+  con le originali (`confronta-evento.js`: struttura e schermate uguali);
+  i loro vecchi indirizzi rimandano ai nuovi (`netlify.toml`).
+  **Indirizzi**: ogni evento composto ha `/eventi/<codice>`; `netlify.toml`
+  lo serve con `evento.html`, che ha `<base href="/">` (anche `eventi.html`
+  ce l'ha, perché la sala cambia l'indirizzo in `/eventi/<codice>`: senza,
+  i percorsi relativi si risolverebbero dentro `/eventi/`). Per lo stesso
+  motivo gli indirizzi calcolati nel JavaScript partono da
+  `document.baseURI`, non da `location.href`, e un collegamento `#…` lo
+  tiene nella pagina `comune.js`. Il vecchio `evento.html?e=<codice>`
+  diventa il nuovo indirizzo (`evento.js`). **Anteprime dei link**: i
+  social non eseguono il JavaScript, quindi titolo, descrizione (colonna
+  `descrizione`, o `riassunto`), copertina e `og:url` li scrive nell'HTML
+  l'edge function `netlify/edge-functions/evento.js` (dichiarata in
+  `netlify.toml`, legge con la chiave pubblica; se il database non risponde
+  la pagina arriva con l'anteprima generica, un evento che non c'è dà 404).
+  In locale non gira: si vede solo online. **In arrivo** (colonna
+  `in_arrivo`, `20261207130000_short_talks_nomi_e_in_arrivo.sql`): un
+  evento annunciato e non ancora avvenuto, segnato a mano in gestione e
+  tolto a evento passato; ha l'etichetta col pallino (`.in-arrivo`,
+  `ETICHETTA_IN_ARRIVO` in `comune.js`) sulla scheda di Eventi e in cima al
+  racconto della sua pagina (mai sopra il titolo), lì con la data se è
+  fissata (`quandoEvento()` in `dati.js`: "12 febbraio 2027", "dal 24 al 28
+  giugno 2026", "data da annunciare"), "in arrivo" nell'elenco
+  della home, "Prossimo evento" nel nastro. Solo un evento in arrivo può
+  non avere la data (vincolo `eventi_data_o_in_arrivo`): sta in cima agli
+  elenchi e dice "data da annunciare". **Il modello** (`modello-evento.js`)
   disegna testata e blocchi dalle colonne `logo`, `colore`, `instagram`,
   `sfondo`, `presentazione` e `blocchi` di `eventi`
   (`20261112210000_eventi_a_blocchi.sql`); tipi di blocco e sintassi del
@@ -358,9 +423,15 @@ sistema com'è, spento.
   modello se ha una presentazione o un blocco (`conModello()` in `dati.js`):
   allora `paginaEvento()` dà l'indirizzo del modello, la sala di Eventi lo
   compone invece di scaricare un file e la scheda Rullino prende le foto dai
-  blocchi. Convertita finora: Short Talks #1 (il suo file resta fino ai
-  redirect della fase 3). In gestione la pagina si compone nel modulo
-  evento (`gestione-eventi.js`): logo PNG caricato com'è, foto ridimensionate
+  blocchi. In gestione (scheda Eventi, "Nuovo Short Talks") la serie non si
+  sceglie: un evento nuovo è uno Short Talks, gli altri tengono la loro. Il
+  modulo mostra i campi del tipo di pagina dell'evento (`tipoDiPagina()` in
+  `gestione.js`): composta (nuovi, o con presentazione o blocchi, o senza
+  file) con presentazione, post, sfondo e blocchi; scritta a mano col nome
+  del file, e senza presentazione e blocchi, che ne farebbero una pagina
+  composta. Il colore propone i colori principali del logo e della
+  copertina e ha il contagocce (`sceltaColore()` in `gestione.js`, la stessa
+  del colore delle opere). La pagina si compone nel modulo evento (`gestione-eventi.js`): logo PNG caricato com'è, foto ridimensionate
   in `immagini/eventi/<codice>/`, misure salvate nel blocco. "Anteprima"
   apre `evento.html?anteprima`, che legge i dati del modulo dalla memoria
   del browser (`localStorage`, chiave `cdl-anteprima-evento`) e mostra le
@@ -368,8 +439,9 @@ sistema com'è, spento.
   mostra i corti nati dall'evento (`eventi_opere`): la tabella resta. Col
   modello acceso, senza logo e senza miniatura la scheda di Eventi usa la
   prima foto dei blocchi.
-- Le pagine dei singoli eventi (`short-talks-1.html`, `blue-hour.html`…) sono
-  statiche, sul modello di `longstoryshort.html`, e condividono
+- Le pagine degli eventi che non sono Short Talks (`blue-hour.html`,
+  `longstoryshort.html`, `evento-riservato-1.html`) sono scritte a mano e
+  condividono
   `pages/evento.css`, dove stanno il colore di ciascuna (`evento--<pagina>`
   sul `<body>`) e il suo logo (`marchio--<pagina>`, PNG senza fondo in
   `assets/img/eventi/loghi/<pagina>.png`, usato come maschera; percorso
@@ -513,11 +585,10 @@ sistema com'è, spento.
   da sola (`coloreChiaro` in `home.js`). La slide di un evento usa il suo
   **carattere** (colonna `carattere` di `eventi`,
   `20261121150000_carattere_eventi.sql`: Inter per LSS, VT323 per la serata
-  del 27 novembre; vuota, Montserrat) per titolo, testo e tasto: i
-  caratteri ammessi, con le loro misure, sono in `CARATTERI` (`dati.js`),
-  che li carica da Google Fonts quando servono; si sceglie nella Dashboard,
-  sulla riga dell'evento. La pagina dell'evento lo dichiara invece nel suo
-  CSS (`evento.css`): le due cose vanno tenute uguali. Porta alla pagina
+  del 27 novembre; vuota, Montserrat) per titolo, testo e tasto (la
+  classe `carattere--<nome>`, vedi Identità visiva); si sceglie nella
+  Dashboard, sulla riga dell'evento. Una pagina evento scritta a mano
+  mette la stessa classe sul suo `<main>`: deve coincidere con la colonna. Porta alla pagina
   solo il tasto, che al passaggio sale e basta: niente slide tutta
   cliccabile (cambiava il tasto a ogni movimento del puntatore e
   sfarfallava sui comandi). Il pubblico legge solo le slide
@@ -563,7 +634,10 @@ sistema com'è, spento.
   ammissione (statuto e informativa); Contatti non più.
 - **Documenti in PDF** (informative, statuto, modulo cartaceo) in
   `assets/doc/`, sorgenti HTML in `documenti/` (come rifarli:
-  `documenti/README.md`). Una versione nuova prende un nome nuovo, per la
+  `documenti/README.md`). Il regolamento di Long Story Short 2026
+  (`regolamento-long-story-short-2026.pdf`, linkato da `longstoryshort.html`)
+  è una copia del PDF sul Drive condiviso, che è privato: non ha un
+  sorgente in `documenti/`. Una versione nuova prende un nome nuovo, per la
   cache di `/assets/*` e perché la versione letta resta registrata.
 - **Domanda di ammissione a socio** (`vantaggi-tesseramento.html#associati`,
   `vantaggi-tesseramento.js`): la riceve una web app di Google Apps Script
@@ -642,7 +716,7 @@ python3 -m json.tool data/opere.json > /dev/null  # le copie di riserva sono val
 python3 -m json.tool data/eventi.json > /dev/null
 python3 -m json.tool data/rullino.json > /dev/null
 python3 -m json.tool data/vetrina.json > /dev/null
-python3 -m http.server 5500                        # poi http://localhost:5500
+python3 storico/strumenti/server.py                # poi http://localhost:5500
 ```
 
 Aprire almeno home, produzioni, eventi e una pagina di un corto: sono le
@@ -653,7 +727,9 @@ guardare un evento o una slide nuovi prima di scriverli nel database. Vale
 solo per la pagina che ce l'ha nell'indirizzo. La gestione
 si prova in locale con `storico/strumenti/gestione-finta.js`, che simula
 anche le scritture sulla vetrina. Provare
-anche la sala di Eventi (clic su una scheda, poi Esc e indietro), la
+anche la sala di Eventi (clic su una scheda, poi Esc e indietro), una
+pagina `/eventi/<codice>`, la
 domanda di ammissione in Sostieni e le pagine a 375 px. Il server Python non manda
-gli header di `netlify.toml`: la CSP di gestione e proposta si vede solo
-online (o con un server che li aggiunga).
+gli header di `netlify.toml` e non esegue l'edge function: la CSP di
+gestione e proposta e le anteprime dei link degli eventi si vedono solo
+online (su un deploy di prova: `curl -s <indirizzo>/eventi/<codice> | grep og:`).

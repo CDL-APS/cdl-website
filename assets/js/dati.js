@@ -116,29 +116,19 @@ const COLONNE_OPERE = [
 const COLONNE_EVENTI = [
   'id', 'codice', 'titolo', 'data_inizio', 'data_fine', 'luogo', 'riassunto', 'descrizione',
   'copertina', 'miniatura', 'pagina', 'serie', 'pubblicato',
-  'logo', 'colore', 'instagram', 'sfondo', 'presentazione', 'blocchi', 'carattere'
+  'logo', 'colore', 'instagram', 'sfondo', 'presentazione', 'blocchi', 'carattere', 'in_arrivo'
 ].join(',');
 
 /* I caratteri che un evento può avere al posto di Montserrat (colonna
-   carattere, 20261121150000_carattere_eventi.sql): la famiglia, il nome
-   per Google Fonts e come si comportano i titoli. VT323 è piccolo a parità
-   di corpo: il testo si ingrandisce (scala). Un carattere nuovo va aggiunto
-   qui e nel vincolo della colonna. */
-const CARATTERI = {
-  Inter: { famiglia: "'Inter', sans-serif", google: 'Inter:wght@400;500;600;700', pesoTitolo: 600, maiuscolo: false, spazio: '-0.035em', pesoTesto: 500, scala: 1 },
-  VT323: { famiglia: "'VT323', ui-monospace, monospace", google: 'VT323', pesoTitolo: 400, maiuscolo: true, spazio: '0', pesoTesto: 400, scala: 1.3 }
-};
+   carattere, 20261121150000_carattere_eventi.sql). Come sono fatti lo dice
+   solo la loro classe carattere--<nome> in components.css; tutte le pagine
+   li hanno già nel <link> a Google Fonts. Un carattere nuovo: il nome qui,
+   la classe, la famiglia nel <link> e il vincolo della colonna. */
+const CARATTERI = ['Inter', 'VT323'];
 
-// Carica da Google Fonts un carattere di CARATTERI, una volta sola per pagina
-function caricaCarattere(nome) {
-  const c = CARATTERI[nome];
-  if (!c || document.querySelector(`link[data-carattere="${nome}"]`)) return c || null;
-  const link = document.createElement('link');
-  link.rel = 'stylesheet';
-  link.href = `https://fonts.googleapis.com/css2?family=${c.google}&display=swap`;
-  link.dataset.carattere = nome;
-  document.head.append(link);
-  return c;
+// La classe di un carattere di CARATTERI (null per Montserrat o un nome sconosciuto)
+function classeCarattere(nome) {
+  return CARATTERI.includes(nome) ? 'carattere--' + nome.toLowerCase() : null;
 }
 
 // Gli interpreti arrivano già annidati in ogni opera, nell'ordine del cast
@@ -154,10 +144,30 @@ async function caricaOpera(codice) {
   return opere.find((o) => o.codice === codice) || null;
 }
 
-/* Eventi pubblicati, dal più recente */
+/* Eventi pubblicati, dal più recente. Un evento in arrivo può non avere
+   ancora la data: sta in cima, come il più lontano nel futuro. */
 async function caricaEventi() {
-  const eventi = await leggi('eventi', `select=${COLONNE_EVENTI}&pubblicato=eq.true&order=data_inizio.desc`);
-  return eventi.sort((a, b) => b.data_inizio.localeCompare(a.data_inizio));
+  const eventi = await leggi('eventi', `select=${COLONNE_EVENTI}&pubblicato=eq.true&order=data_inizio.desc.nullsfirst`);
+  return eventi.sort((a, b) => (b.data_inizio || '9999').localeCompare(a.data_inizio || '9999'));
+}
+
+/* Un evento annunciato e non ancora avvenuto: lo segna il redattore in
+   gestione (colonna in_arrivo) e lo toglie quando è passato */
+function inArrivo(evento) {
+  return Boolean(evento && evento.in_arrivo);
+}
+
+// Quando: "12 febbraio 2027", "dal 24 al 28 giugno 2026" o, per un evento
+// in arrivo senza data, "data da annunciare"
+function quandoEvento(evento) {
+  const { data_inizio: inizio, data_fine: fine } = evento || {};
+  if (!inizio) return 'data da annunciare';
+  const lunga = (g, conAnno = true) => new Date(g + 'T12:00:00').toLocaleDateString('it-IT', { day: 'numeric', month: 'long', ...(conAnno ? { year: 'numeric' } : {}) });
+  if (!fine || fine === inizio) return lunga(inizio);
+  const stessoMese = inizio.slice(0, 7) === fine.slice(0, 7);
+  const stessoAnno = inizio.slice(0, 4) === fine.slice(0, 4);
+  const primo = stessoMese ? String(Number(inizio.slice(8))) : lunga(inizio, !stessoAnno);
+  return `dal ${primo} al ${lunga(fine)}`;
 }
 
 /* Il rullino della home, nell'ordine scelto in gestione. Ogni foto porta a
@@ -308,7 +318,7 @@ function mostraImmagine(img, percorso) {
   }
   const locale = urlImmagineLocale(percorso);
   img.onerror = () => {
-    if (locale && img.src !== new URL(locale, location.href).href) {
+    if (locale && img.src !== new URL(locale, document.baseURI).href) {
       img.src = locale;
     } else {
       img.onerror = null;
@@ -326,12 +336,12 @@ function indirizzoSicuro(indirizzo) {
   return /^(https?:\/\/|[a-z0-9-]+\.html(\?.*)?$)/i.test(indirizzo) ? indirizzo : null;
 }
 
-/* Le pagine evento composte dal database sono in pausa (13 novembre 2026),
-   finché il modulo di gestione non è stato provato: ogni evento usa la sua
-   pagina scritta a mano, anche se nel database ha presentazione e blocchi
-   (Short Talks #1 li ha già, restano lì). Come riaccenderle:
-   storico/2026-11-13-piano-eventi-gestione.md. */
-const MODELLO_EVENTI = false;
+/* Le pagine evento composte dal database (modello-evento.js): dal 7
+   dicembre 2026 tutti gli Short Talks, che si creano dalla gestione (vedi
+   storico/2026-12-07-piano-short-talks.md). Gli altri eventi hanno la loro
+   pagina scritta a mano. Spento, ogni evento torna alla pagina del campo
+   pagina, che per gli Short Talks non c'è più. */
+const MODELLO_EVENTI = true;
 
 /* La Cortoteca è in pausa (17 novembre 2026). Spento: la voce del nastro
    della home, "Streaming in arrivo" sulle pagine dei corti, ogni rimando a
@@ -366,14 +376,14 @@ function conModello(evento) {
     || (Array.isArray(evento.blocchi) && evento.blocchi.length)));
 }
 
-/* La pagina di un evento: quella composta dal modello
-   (evento.html?e=short-talks-1) o, per gli eventi non ancora convertiti,
-   solo il nome di un file del sito (blue-hour.html), niente indirizzi
-   esterni né parametri. La pagina Eventi scarica quel file e ne inserisce il
+/* La pagina di un evento: quella composta dal modello (eventi/short-talks-1,
+   che netlify.toml serve con evento.html) o, per gli altri, solo il nome di
+   un file del sito (blue-hour.html), niente indirizzi esterni né
+   parametri. La pagina Eventi scarica quel file e ne inserisce il
    contenuto: un indirizzo esterno porterebbe dentro il sito una pagina di
    altri. */
 function paginaEvento(evento) {
-  if (conModello(evento)) return 'evento.html?e=' + evento.codice;
+  if (conModello(evento)) return 'eventi/' + evento.codice;
   const pagina = (evento && evento.pagina) || '';
   return /^[a-z0-9-]+\.html$/.test(pagina) ? pagina : null;
 }

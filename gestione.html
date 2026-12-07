@@ -11,11 +11,11 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&display=swap">
-    <link rel="stylesheet" href="assets/css/base.css?v=2026-12-04h">
-    <link rel="stylesheet" href="assets/css/components.css?v=2026-12-04h">
-    <link rel="stylesheet" href="assets/css/pages/riservato.css?v=2026-12-04h">
-    <link rel="stylesheet" href="assets/css/pages/gestione.css?v=2026-12-04h">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700&family=VT323&display=swap">
+    <link rel="stylesheet" href="assets/css/base.css?v=2026-12-07c">
+    <link rel="stylesheet" href="assets/css/components.css?v=2026-12-07c">
+    <link rel="stylesheet" href="assets/css/pages/riservato.css?v=2026-12-07c">
+    <link rel="stylesheet" href="assets/css/pages/gestione.css?v=2026-12-07c">
 </head>
 <body class="gestione">
 
@@ -35,7 +35,7 @@
                 <button type="button" class="g-scheda" data-scheda="dashboard">Dashboard<span id="conta-avvisi" class="g-conta" hidden></span></button>
                 <button type="button" class="g-scheda" data-scheda="proposte">Proposte<span id="conta-proposte" class="g-conta" hidden></span><span class="g-sviluppo">In sviluppo</span></button>
                 <button type="button" class="g-scheda" data-scheda="opere">Opere</button>
-                <button type="button" class="g-scheda" data-scheda="eventi">Eventi<span class="g-sviluppo">In sviluppo</span></button>
+                <button type="button" class="g-scheda" data-scheda="eventi">Eventi</button>
                 <button type="button" class="g-scheda" data-scheda="rullino">Rullino</button>
                 <button type="button" class="g-scheda" data-scheda="soci">Soci<span class="g-sviluppo">In sviluppo</span></button>
             </nav>
@@ -322,7 +322,7 @@
                     <div class="g-griglia">
                         <div class="g-campo g-campo--largo g-immagine" data-campo="fotogramma" data-cartella="opere">
                             <span>Fotogramma</span>
-                            <img class="g-anteprima" alt="" hidden>
+                            <img class="g-anteprima" alt="" crossorigin="anonymous" hidden>
                             <div class="g-immagine-azioni">
                                 <label class="btn">Scegli immagine<input type="file" accept="image/*" hidden></label>
                                 <button type="button" class="btn g-togli" hidden>Togli</button>
@@ -335,7 +335,7 @@
                              perderebbe la trasparenza) -->
                         <div class="g-campo g-campo--largo g-titolo-grafico">
                             <span>Titolo grafico</span>
-                            <img id="titolo-anteprima" class="g-anteprima-titolo" alt="" hidden>
+                            <img id="titolo-anteprima" class="g-anteprima-titolo" alt="" crossorigin="anonymous" hidden>
                             <p id="titolo-font-nome" class="g-file-nome" hidden></p>
                             <div class="g-immagine-azioni">
                                 <label class="btn">Scegli il file<input type="file" id="titolo-file" accept=".png,.ttf,.otf,.woff,.woff2,image/png" hidden></label>
@@ -353,9 +353,15 @@
                             <div class="g-colore">
                                 <input type="color" id="colore-scelta" aria-labelledby="etichetta-colore" value="#b9bbf8">
                                 <input type="text" name="colore" placeholder="#b9bbf8" pattern="#[0-9a-fA-F]{6}" maxlength="7" autocomplete="off" spellcheck="false" aria-labelledby="etichetta-colore">
+                                <button type="button" class="btn" id="colore-contagocce" aria-pressed="false">Contagocce</button>
                                 <button type="button" class="btn" id="colore-togli">Automatico</button>
                             </div>
-                            <small>Facoltativo: di solito il colore del titolo grafico. Vuoto, il sito usa il colore del titolo (se è uno dei titoli già nel sito) o l'arancio del sito. Un colore molto scuro diventa bianco, perché sul nero non si leggerebbe; su Guarda la scritta diventa bianca se il nero non si leggerebbe.</small>
+                            <!-- i colori che coprono più superficie nel titolo grafico (gestione.js) -->
+                            <div class="g-colori-titolo" id="colori-titolo" hidden>
+                                <span>Dal titolo:</span>
+                            </div>
+                            <p class="g-contagocce-aiuto" id="contagocce-aiuto" hidden>Tocca un punto del titolo grafico o del fotogramma qui sopra. Esc per annullare.</p>
+                            <small>Facoltativo: di solito il colore del titolo grafico (un clic su uno dei colori proposti, o il contagocce). Vuoto, il sito usa il colore del titolo (se è uno dei titoli già nel sito) o l'arancio del sito. Un colore molto scuro diventa bianco, perché sul nero non si leggerebbe; su Guarda la scritta diventa bianca se il nero non si leggerebbe.</small>
                         </div>
                         <label class="g-campo">
                             <span>Video (YouTube o Vimeo)</span>
@@ -453,26 +459,30 @@
                             <input type="text" name="codice" required pattern="[a-z0-9]+(-[a-z0-9]+)*" data-codice>
                             <small>Identificativo interno. Si genera dal titolo e non si cambia dopo il primo salvataggio.</small>
                         </label>
-                        <label class="g-campo">
+                        <!-- La serie non si sceglie: un evento nuovo da qui è uno Short
+                             Talks, gli altri tengono la loro (decide il blocco di
+                             Eventi in cui compaiono) -->
+                        <div class="g-campo">
                             <span>Serie</span>
-                            <select name="serie">
-                                <option value="">Nessuna (altri eventi)</option>
-                                <option value="long-story-short">Long Story Short</option>
-                                <option value="short-talks">Short Talks</option>
-                            </select>
-                            <small>Decide il blocco della pagina Eventi: l'ultimo Long Story Short va in primo piano, Short Talks ha un blocco suo.</small>
-                        </label>
+                            <p class="g-valore" id="serie-evento">Short Talks</p>
+                            <input type="hidden" name="serie">
+                        </div>
                         <label class="g-campo g-campo--largo">
                             <span>Luogo</span>
                             <input type="text" name="luogo">
                         </label>
                         <label class="g-campo">
-                            <span>Data di inizio *</span>
+                            <span>Data di inizio <span id="data-obbligatoria">*</span></span>
                             <input type="date" name="data_inizio" required>
+                            <small id="data-da-annunciare" hidden>Per un evento in arrivo si può lasciare vuota: il sito scrive "data da annunciare".</small>
                         </label>
                         <label class="g-campo">
                             <span>Data di fine</span>
                             <input type="date" name="data_fine">
+                        </label>
+                        <label class="g-campo--largo g-spunta">
+                            <input type="checkbox" name="in_arrivo">
+                            <span>In arrivo <small>(annunciato e non ancora avvenuto: l'etichetta compare sulla scheda in Eventi, nella pagina e in home. Toglila a evento passato.)</small></span>
                         </label>
                         <label class="g-campo g-campo--largo">
                             <span>Riassunto</span>
@@ -482,11 +492,12 @@
                         <label class="g-campo g-campo--largo">
                             <span>Descrizione</span>
                             <textarea name="descrizione" rows="4"></textarea>
+                            <small>Due o tre frasi: le mostrano WhatsApp, Instagram e Facebook nell'anteprima di un link all'evento, e i motori di ricerca.</small>
                         </label>
-                        <label class="g-campo g-campo--largo">
+                        <label class="g-campo g-campo--largo" data-solo-scritta>
                             <span>Pagina scritta a mano</span>
-                            <input type="text" name="pagina" placeholder="blue-hour.html" pattern="[a-z0-9-]+\.html">
-                            <small>Il nome del file della pagina dell'evento (per esempio blue-hour.html). Si compila quando la pagina è già online: da lì la scheda di Eventi porta alla pagina.</small>
+                            <input type="text" name="pagina" placeholder="blue-hour.html" pattern="[a-z0-9\-]+\.html">
+                            <small>Il nome del file della pagina dell'evento (per esempio blue-hour.html). Gli Short Talks non ce l'hanno: la loro pagina la compone il sito da questo modulo, all'indirizzo cdlaps.com/eventi/codice.</small>
                         </label>
                     </div>
                 </fieldset>
@@ -496,7 +507,7 @@
                     <div class="g-griglia">
                         <div class="g-campo g-immagine" data-campo="miniatura" data-cartella="eventi">
                             <span>Miniatura (home ed Eventi)</span>
-                            <img class="g-anteprima" alt="" hidden>
+                            <img class="g-anteprima" alt="" crossorigin="anonymous" hidden>
                             <div class="g-immagine-azioni">
                                 <label class="btn">Scegli immagine<input type="file" accept="image/*" hidden></label>
                                 <button type="button" class="btn g-togli" hidden>Togli</button>
@@ -506,21 +517,21 @@
                         </div>
                         <div class="g-campo g-immagine" data-campo="copertina" data-cartella="eventi">
                             <span>Copertina</span>
-                            <img class="g-anteprima" alt="" hidden>
+                            <img class="g-anteprima" alt="" crossorigin="anonymous" hidden>
                             <div class="g-immagine-azioni">
                                 <label class="btn">Scegli immagine<input type="file" accept="image/*" hidden></label>
                                 <button type="button" class="btn g-togli" hidden>Togli</button>
                             </div>
                             <input type="hidden" name="copertina">
+                            <small>Anche l'immagine dell'anteprima di un link all'evento condiviso. Meglio orizzontale (1200 × 630 o 16:9).</small>
                         </div>
                     </div>
                 </fieldset>
 
-                <!-- Pagine evento composte dal database: in pausa (MODELLO_EVENTI
-                     in dati.js). I due gruppi restano nel modulo, nascosti, così
-                     un salvataggio conserva quello che c'è già nel database. -->
+                <!-- La pagina dell'evento composta dal database (gli Short Talks:
+                     modello-evento.js), da /eventi/<codice> -->
                 <!-- La testata della pagina dell'evento: logo, colore, racconto -->
-                <fieldset class="g-gruppo" hidden>
+                <fieldset class="g-gruppo">
                     <legend class="titoletto">Pagina dell'evento</legend>
                     <div class="g-griglia">
                         <div class="g-campo g-campo--largo">
@@ -538,23 +549,29 @@
                             <div class="g-colore">
                                 <input type="color" id="evento-colore-scelta" aria-labelledby="etichetta-colore-evento" value="#1d1d1b">
                                 <input type="text" name="colore" placeholder="#1d1d1b" pattern="#[0-9a-fA-F]{6}" maxlength="7" autocomplete="off" spellcheck="false" aria-labelledby="etichetta-colore-evento">
+                                <button type="button" class="btn" id="evento-colore-contagocce" aria-pressed="false">Contagocce</button>
                                 <button type="button" class="btn" id="evento-colore-togli">Nero</button>
                             </div>
-                            <small>Il colore della grafica dell'evento: logo, grassetti, numeri e fili. Vuoto, nero.</small>
+                            <!-- i colori che coprono più superficie nel logo e nella copertina (gestione-eventi.js) -->
+                            <div class="g-colori-titolo" id="colori-evento" hidden>
+                                <span>Dal logo e dalla copertina:</span>
+                            </div>
+                            <p class="g-contagocce-aiuto" id="evento-contagocce-aiuto" hidden>Tocca un punto della copertina, della miniatura o di una foto del modulo. Esc per annullare.</p>
+                            <small>Il colore della grafica dell'evento: logo, grassetti, numeri e fili. Un clic su uno dei colori proposti, o il contagocce. Vuoto, nero.</small>
                         </div>
-                        <label class="g-campo g-campo--largo">
+                        <label class="g-campo g-campo--largo" data-solo-composta>
                             <span>Presentazione</span>
                             <textarea name="presentazione" rows="6"></textarea>
                             <small>Il racconto accanto al logo, con quando e dove. Una riga vuota fra i paragrafi; **grassetto**, _corsivo_, [testo](indirizzo) per un collegamento, @nome per un profilo Instagram, "- " a inizio riga per un elenco.</small>
                         </label>
-                        <label class="g-campo g-campo--largo">
+                        <label class="g-campo g-campo--largo" data-solo-composta>
                             <span>Post Instagram</span>
                             <input type="url" name="instagram" placeholder="https://www.instagram.com/p/…" pattern="https://(www\.)?instagram\.com/.+">
                             <small>Il post dell'evento: "Vedi su Instagram" accanto alle foto, se una serata non ha il suo.</small>
                         </label>
-                        <div class="g-campo g-campo--largo g-immagine" data-campo="sfondo" data-cartella="eventi">
+                        <div class="g-campo g-campo--largo g-immagine" data-campo="sfondo" data-cartella="eventi" data-solo-composta>
                             <span>Sfondo della testata</span>
-                            <img class="g-anteprima" alt="" hidden>
+                            <img class="g-anteprima" alt="" crossorigin="anonymous" hidden>
                             <div class="g-immagine-azioni">
                                 <label class="btn">Scegli immagine<input type="file" accept="image/*" hidden></label>
                                 <button type="button" class="btn g-togli" hidden>Togli</button>
@@ -566,7 +583,7 @@
                 </fieldset>
 
                 <!-- I blocchi sotto la testata: li disegna gestione-eventi.js -->
-                <fieldset class="g-gruppo" hidden>
+                <fieldset class="g-gruppo" data-solo-composta>
                     <legend class="titoletto">Blocchi</legend>
                     <p class="g-nota-blocchi">Sotto la testata, nell'ordine. Un programma è l'elenco di una serata (corti, ospiti, musica), con le foto accanto se ce ne sono; più programmi di fila diventano serate separate da un filo. Un testo è un racconto, con o senza titolo.</p>
                     <ol id="blocchi-evento" class="g-blocchi"></ol>
@@ -583,7 +600,7 @@
                     </label>
                     <div class="azioni">
                         <button type="submit" class="btn btn--pieno">Salva</button>
-                        <button type="button" class="btn" id="anteprima-evento" hidden>Anteprima</button>
+                        <button type="button" class="btn" id="anteprima-evento">Anteprima</button>
                         <button type="button" class="btn" data-annulla>Annulla</button>
                         <button type="button" class="btn g-elimina" data-elimina hidden>Elimina</button>
                     </div>
@@ -617,11 +634,11 @@
     <!-- Copia locale di supabase-js 2.117.3: niente codice da server esterni
          in una pagina con accesso (vedi la CSP in netlify.toml) -->
     <script src="assets/js/vendor/supabase-2.117.3.min.js"></script>
-    <script src="assets/js/dati.js?v=2026-12-04h"></script>
-    <script src="assets/js/riservato.js?v=2026-12-04h"></script>
-    <script src="assets/js/gestione.js?v=2026-12-04h"></script>
-    <script src="assets/js/gestione-rullino.js?v=2026-12-04h"></script>
-    <script src="assets/js/gestione-eventi.js?v=2026-12-04h"></script>
-    <script src="assets/js/gestione-indice.js?v=2026-12-04h"></script>
+    <script src="assets/js/dati.js?v=2026-12-07c"></script>
+    <script src="assets/js/riservato.js?v=2026-12-07c"></script>
+    <script src="assets/js/gestione.js?v=2026-12-07c"></script>
+    <script src="assets/js/gestione-rullino.js?v=2026-12-07c"></script>
+    <script src="assets/js/gestione-eventi.js?v=2026-12-07c"></script>
+    <script src="assets/js/gestione-indice.js?v=2026-12-07c"></script>
 </body>
 </html>

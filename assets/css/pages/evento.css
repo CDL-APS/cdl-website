@@ -1,6 +1,7 @@
 /* ==========================================================================
-   LE PAGINE DEGLI EVENTI (longstoryshort.html, short-talks-1.html…; anche
-   la sala di eventi.html carica questo foglio)
+   LE PAGINE DEGLI EVENTI (longstoryshort.html, blue-hour.html…, e quelle
+   composte dal database, gli Short Talks: evento.html, modello-evento.js;
+   anche la sala di eventi.html carica questo foglio)
    Carta, scritte nere; il colore dell'evento (quello della sua grafica) va
    sulle piccole intestazioni e sui fili, come quello del titolo nella
    pagina del corto. In cima il logo dell'evento nel suo colore, come il
@@ -13,30 +14,20 @@
   --evento-testo: color-mix(in oklab, var(--evento) 82%, #000);
   --filo: color-mix(in srgb, var(--evento) 45%, transparent);
 }
-/* Il colore di ogni evento: una classe sul <body> della sua pagina.
+/* Il colore di ogni evento scritto a mano: una classe sul <body> della sua
+   pagina (gli Short Talks hanno il loro nel database, colonna colore).
    Long Story Short tiene il nero come colore suo. */
 .pagina-evento.evento--longstoryshort { --evento: var(--nero); --filo: rgba(29, 29, 27, 0.2); }
-.evento--short-talks-1 { --evento: #ff7a41; }
-.evento--short-talks-2, .evento--short-talks-off-1 { --evento: #ff0000; }
 .evento--blue-hour { --evento: #0a1256; }
-.evento--short-talks-al-not-2025 { --evento: #e47800; }
-.evento--short-talks-3-x-laiff { --evento: #f00084; }
-.evento--short-talks-al-not-2026 { --evento: #0c7830; }
 /* La serata per i soci del 27.11.2026: il giallo acido della grafica di
    Studio JAM, sul nero pieno del post Instagram */
 .evento--evento-riservato-1 { --evento: #e8de2c; --evento-testo: var(--evento); --filo: rgba(232, 222, 44, 0.32); --iz-nero: #000; }
 
 /* Il logo di ogni evento: il PNG senza fondo in assets/img/eventi/loghi/,
    col nome della pagina, usato come maschera; --ar è larghezza / altezza.
-   Un evento nuovo col suo logo aggiunge qui la sua riga. Il percorso è
+   Gli Short Talks hanno il loro nel database (colonna logo). Il percorso è
    assoluto: un url() dentro una variabile si risolve rispetto al foglio che
    la usa (components.css), non a questo. */
-.marchio--short-talks-1 { --marchio: url('/assets/img/eventi/loghi/short-talks-1.png'); --ar: 1.2075; }
-.marchio--short-talks-2 { --marchio: url('/assets/img/eventi/loghi/short-talks-2.png'); --ar: 3.2000; }
-.marchio--short-talks-3-x-laiff { --marchio: url('/assets/img/eventi/loghi/short-talks-3-x-laiff.png'); --ar: 3.2000; }
-.marchio--short-talks-off-1 { --marchio: url('/assets/img/eventi/loghi/short-talks-off-1.png'); --ar: 5.6940; }
-.marchio--short-talks-al-not-2025 { --marchio: url('/assets/img/eventi/loghi/short-talks-al-not-2025.png'); --ar: 1.9827; }
-.marchio--short-talks-al-not-2026 { --marchio: url('/assets/img/eventi/loghi/short-talks-al-not-2026.png'); --ar: 2.1769; }
 .marchio--blue-hour { --marchio: url('/assets/img/eventi/loghi/blue-hour.png'); --ar: 0.9881; }
 /* la scritta glitch "A/V LIVE SET", presa dal video del post */
 .marchio--evento-riservato-1 { --marchio: url('/assets/img/eventi/loghi/evento-riservato-1.png'); --ar: 1.7749; }
@@ -94,17 +85,8 @@
 @media (max-width: 1023px) {
   .evento--longstoryshort .hero--marchio { background-size: 100% auto; background-position: center top; }
 }
-/* Long Story Short parla con il carattere della sua grafica, Inter (quello
-   del lettering): testi e titoli, questi in tondo e senza maiuscolo, come
-   il lettering. Barra e piede restano quelli del sito; nella sala le
-   regole valgono sul suo riquadro. */
-.evento--longstoryshort main, .sala-evento.evento--longstoryshort {
-  --f-testo: 'Inter', sans-serif; --f-titoli: 'Inter', sans-serif; --titoli-spazio: -0.035em;
-  font-family: var(--f-testo);
-}
-.evento--longstoryshort :is(h1, h2, h3, .riga-g__titolo, .vincitore--primo .vincitore__premi li:first-child) { font-weight: 600; text-transform: none; }
-.evento--longstoryshort :is(.presentazione, .blocco-testo) { font-weight: 500; letter-spacing: -0.015em; }
-.evento--longstoryshort :is(.presentazione, .blocco-testo) strong { font-weight: 700; }
+/* Long Story Short parla in Inter, il carattere del suo lettering: la
+   classe carattere--inter sul <main> (components.css) */
 /* Long Story Short: nessun filo fra i blocchi, solo lo spazio */
 .evento--longstoryshort .blocco-pagina--diviso { margin-top: clamp(36px, 4.5vw, 64px); }
 .evento--longstoryshort .blocco-pagina--diviso > .wrap { padding-top: 0; border-top: 0; }
@@ -333,8 +315,8 @@
    manifesto di Studio JAM: nero, giallo acido e il bianco bruciato della
    figura, che all'apertura emerge dal buio e resta (un video breve dal
    reel del post, senza ripetizione), con le righe e il conto alla rovescia di una videocassetta. Tutto
-   in VT323, il carattere dei titoli di testa e di coda; barra e piede
-   restano quelli del sito. Le regole valgono sia nella pagina sia nella
+   in VT323, il carattere dei titoli di testa e di coda (carattere--vt323
+   sul <main>, components.css); barra e piede restano quelli del sito. Le regole valgono sia nella pagina sia nella
    sala di Eventi (che porta le classi del <body> sul suo riquadro e non ha
    un <main>).
    -------------------------------------------------------------------------- */
@@ -347,14 +329,10 @@ body.evento--evento-riservato-1,
 html:has(> body.evento--evento-riservato-1) { background: var(--iz-nero); }
 .evento--evento-riservato-1 main,
 .sala-evento.evento--evento-riservato-1 {
-  --f-testo: 'VT323', ui-monospace, monospace; --f-titoli: var(--f-testo); --titoli-spazio: 0;
-  font-family: var(--f-testo); font-weight: 400; font-size: 22px; line-height: 1.2;
-  /* VT323 ha un peso solo: niente grassetti finti */
-  font-synthesis: none;
+  font-weight: 400; font-size: 22px; line-height: 1.2;
 }
 /* la schermata finisce dove comincia il piede */
 .pagina-evento.evento--evento-riservato-1 main, .sala-evento.evento--evento-riservato-1 { padding-bottom: 0; }
-.evento--evento-riservato-1 :is(h1, h2, strong, .btn) { font-weight: 400; }
 .sala-evento.evento--evento-riservato-1 .sala-evento__chiudi { color: var(--iz-nero); }
 .sala-evento.evento--evento-riservato-1 .sala-evento__chiudi:focus-visible { outline-color: var(--chiaro); }
 
