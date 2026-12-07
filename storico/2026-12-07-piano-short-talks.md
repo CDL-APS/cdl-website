@@ -80,16 +80,14 @@ Decisioni dell'utente (7 dicembre 2026):
 
 ## Da fare
 
-1. Deploy di prova: controllare l'edge function online
-   (`curl -s <anteprima>/eventi/short-talks-2 | grep og:`), i rimandi dai
-   vecchi indirizzi, la sala.
-2. Dopo l'unione in `main`: applicare
-   `20261207140000_short_talks_senza_pagina.sql`.
-3. Prova dell'utente con l'accesso vero: un evento di prova creato (logo,
-   foto caricate), guardato, modificato, eliminato; controllare in Supabase
-   che le foto tolte non restino orfane in `immagini/eventi/<codice>/`.
-4. Le anteprime dei link su WhatsApp o Facebook (strumento di debug di
-   Facebook) a deploy fatto.
+Fatti il 7 dicembre: deploy di prova (edge function, rimandi, sala),
+unione in `main` (PR #20), `20261207140000_short_talks_senza_pagina.sql`
+applicata, controllo sul sito online, prova dell'utente con l'accesso vero.
+
+1. Le anteprime dei link su WhatsApp o Facebook (strumento di debug di
+   Facebook).
+2. Le foto tolte da un evento restano nello spazio `immagini/eventi/<codice>/`
+   (nessuno le cancella): decidere se serve ripulirle.
 
 ## Strumenti
 
@@ -101,3 +99,21 @@ Decisioni dell'utente (7 dicembre 2026):
   simulato.
 
 Tutti richiedono `puppeteer-core` e Chrome (uso nel commento in cima).
+
+## Il modulo minimo (7 dicembre 2026, pomeriggio)
+
+Su richiesta dell'utente, dopo l'unione della PR #20 e direttamente su
+`main`: il modulo degli Short Talks tiene solo quello che i sei Short Talks
+usano. Fuori: riassunto e miniatura (il sito non li mostrava), descrizione
+per gli Short Talks (l'anteprima dei link usa il primo paragrafo della
+presentazione), sfondo, blocchi "Testo", nota ed elenco senza numeri delle
+parti, descrizione delle foto, nome della striscia (ricavato). La copertina
+diventa la **locandina** (slide 16:9: anteprima dei link e vetrina della
+home); senza, l'anteprima usa la prima foto delle serate. Un nuovo Short
+Talks parte con una serata pronta. Le sei pagine, confrontate di nuovo con
+quelle online: identiche.
+
+Short Talks #4 x LAIFF, creato quel giorno col modulo di prima, aveva il
+racconto nella descrizione e la presentazione vuota: il testo è passato
+nella presentazione (`20261207150000_short_talks_4_presentazione.sql`).
+

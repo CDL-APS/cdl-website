@@ -22,16 +22,22 @@ const esc = (testo) => String(testo ?? '')
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
   .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 
-// Il testo dell'anteprima: la descrizione dell'evento, senza le regole del
-// modello (**grassetto**, _corsivo_), al massimo 300 caratteri
+// Il testo dell'anteprima: la descrizione dell'evento (gli eventi scritti a
+// mano e gli Short Talks di prima) o il primo paragrafo della presentazione,
+// senza le regole del modello (**grassetto**, _corsivo_, [testo](indirizzo)),
+// al massimo 300 caratteri
 function descrizione(evento) {
-  const testo = (evento.descrizione || evento.riassunto || '').replace(/\*\*|(^|\s)_|_(?=\s|$)/g, '$1').replace(/\s+/g, ' ').trim();
+  const primo = (evento.presentazione || '').split(/\n\s*\n/)[0].replace(/\[([^\]]*)\]\([^)]*\)/g, '$1');
+  const testo = (evento.descrizione || primo || evento.riassunto || '').replace(/\*\*|(^|\s)_|_(?=\s|$)/g, '$1').replace(/\s+/g, ' ').trim();
   return testo.length > 300 ? testo.slice(0, 297).replace(/\s+\S*$/, '') + '…' : testo;
 }
 
-// L'immagine: la copertina (nello spazio immagini o una copia nel sito)
+// L'immagine: la locandina (colonna copertina) o, senza, la prima foto
+// delle serate; nello spazio immagini o una copia nel sito
 function immagine(evento) {
-  const percorso = evento.copertina || evento.miniatura || '';
+  const blocchi = Array.isArray(evento.blocchi) ? evento.blocchi : [];
+  const foto = blocchi.flatMap((b) => (b && Array.isArray(b.foto) ? b.foto : [])).find((f) => f && f.immagine);
+  const percorso = evento.copertina || evento.miniatura || (foto && foto.immagine) || '';
   if (/^assets\/img\/[a-z0-9/._-]+$/i.test(percorso)) return `${SITO}/${percorso}`;
   if (/^eventi\/[a-z0-9/._-]+$/i.test(percorso)) return `${SUPABASE_URL}/storage/v1/object/public/immagini/${percorso}`;
   return null;
@@ -51,7 +57,7 @@ export default async (request, context) => {
   let eventi;
   try {
     const r = await fetch(
-      `${SUPABASE_URL}/rest/v1/eventi?select=codice,titolo,descrizione,riassunto,copertina,miniatura&pubblicato=eq.true&codice=eq.${codice}`,
+      `${SUPABASE_URL}/rest/v1/eventi?select=codice,titolo,descrizione,riassunto,presentazione,blocchi,copertina,miniatura&pubblicato=eq.true&codice=eq.${codice}`,
       { headers: { apikey: SUPABASE_CHIAVE }, signal: AbortSignal.timeout(ATTESA) },
     );
     if (!r.ok) return risposta;
@@ -80,7 +86,7 @@ export default async (request, context) => {
   }
   if (foto) {
     html = meta(html, 'property', 'og:image', foto);
-    html = meta(html, 'property', 'og:image:alt', `${titolo}: la copertina`);
+    html = meta(html, 'property', 'og:image:alt', evento.copertina ? `${titolo}: la locandina` : `${titolo}: una foto della serata`);
     // le misure dell'immagine generica non valgono per la copertina
     html = html.replace(/\s*<meta property="og:image:(width|height)" content="[^"]*">/g, '');
   }

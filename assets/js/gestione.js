@@ -1571,7 +1571,8 @@ async function apriEvento(id) {
   mostraVista('caricamento');
 
   // un evento nuovo da qui è uno Short Talks (gli altri hanno una pagina scritta a mano)
-  let evento = { pubblicato: false, blocchi: [], serie: 'short-talks' };
+  // con una serata già pronta da compilare
+  let evento = { pubblicato: false, serie: 'short-talks', blocchi: [{ tipo: 'programma', titolo: '', nota: '', gruppi: [{ numerato: true, voci: [{}] }], foto: [] }] };
 
   // i corti che le voci dei programmi possono collegare alla Cortoteca
   const opere = await client.from('opere').select('id, titolo, anno, pubblicata')

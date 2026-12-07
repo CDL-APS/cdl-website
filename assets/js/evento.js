@@ -56,7 +56,9 @@ async function apriPaginaEvento() {
 
   const pagina = await componiEvento(evento);
   document.title = (anteprima ? 'Anteprima: ' : '') + pagina.titolo;
-  if (evento.descrizione) document.querySelector('meta[name="description"]').content = evento.descrizione;
+  // la descrizione per i motori di ricerca: quella scritta o l'inizio della presentazione
+  const descrizione = evento.descrizione || (evento.presentazione || '').split(/\n\s*\n/)[0].replace(/\*\*|\[([^\]]*)\]\([^)]*\)/g, '$1').trim();
+  if (descrizione) document.querySelector('meta[name="description"]').content = descrizione;
   main.innerHTML = pagina.html;
   vestiEvento(document.body, main, pagina);
   preparaGiostre(main);

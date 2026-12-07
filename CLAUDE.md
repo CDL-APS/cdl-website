@@ -43,12 +43,8 @@ sistema com'è, spento.
   Contatti (la notifica di Netlify Forms). Funziona, l'utente l'ha provata
   per intero il 19 novembre 2026; non gli piace molto com'è impaginata, ma
   non è detto che valga la pena cambiarla.
-- [ ] **Dopo l'unione in `main` degli Short Talks dalla gestione**:
-  applicare `supabase/migrations/20261207140000_short_talks_senza_pagina.sql`
-  (svuota il campo `pagina` dei sei Short Talks: prima il sito online lo
-  usa ancora). Poi la prova dell'utente con l'accesso vero (un evento di
-  prova creato, guardato, modificato, eliminato) e il controllo delle
-  anteprime dei link su WhatsApp (`storico/2026-12-07-piano-short-talks.md`).
+- [ ] Controllare le anteprime dei link degli Short Talks su WhatsApp o
+  con lo strumento di debug di Facebook (`storico/2026-12-07-piano-short-talks.md`).
 - [ ] Togliere `.html` dagli indirizzi del sito (deciso il 7 dicembre 2026,
   dopo gli Short Talks): link nell'HTML e nel JavaScript, campo `pagina`,
   anteprime dei link e sitemap senza `.html`, rimandi 301 dai vecchi
@@ -405,6 +401,10 @@ sistema com'è, spento.
   l'edge function `netlify/edge-functions/evento.js` (dichiarata in
   `netlify.toml`, legge con la chiave pubblica; se il database non risponde
   la pagina arriva con l'anteprima generica, un evento che non c'è dà 404).
+  Il testo è la colonna `descrizione` (gli eventi scritti a mano e gli
+  Short Talks di prima) o il primo paragrafo della presentazione;
+  l'immagine la locandina (colonna `copertina`) o la prima foto delle
+  serate.
   In locale non gira: si vede solo online. **In arrivo** (colonna
   `in_arrivo`, `20261207130000_short_talks_nomi_e_in_arrivo.sql`): un
   evento annunciato e non ancora avvenuto, segnato a mano in gestione e
@@ -423,7 +423,20 @@ sistema com'è, spento.
   modello se ha una presentazione o un blocco (`conModello()` in `dati.js`):
   allora `paginaEvento()` dà l'indirizzo del modello, la sala di Eventi lo
   compone invece di scaricare un file e la scheda Rullino prende le foto dai
-  blocchi. In gestione (scheda Eventi, "Nuovo Short Talks") la serie non si
+  blocchi. **Il modulo degli Short Talks è minimo** (7 dicembre 2026,
+  dall'uso dei sei Short Talks): evento (titolo, luogo, date, In arrivo),
+  pagina (logo, colore, presentazione, post Instagram), serate (titolo e
+  nota facoltativi, i corti con titolo, riga e corto collegato, "Dividi la
+  serata in parti" con un titolo per parte, foto, post della serata se le
+  serate sono più d'una), locandina. Non ci sono più riassunto, miniatura,
+  descrizione (per gli Short Talks), sfondo, blocchi "Testo", nota ed
+  elenco senza numeri delle parti, descrizione delle foto, nome della
+  striscia (lo ricava `nomeStriscia()` in `modello-evento.js`): le colonne e
+  i campi dei blocchi restano, e il modello li disegna se un evento li ha.
+  La **locandina** (colonna `copertina`, una slide 16:9) serve
+  all'anteprima dei link e al fondo della slide della vetrina; la miniatura
+  il sito non la mostra più (sulle schede c'è il logo). In gestione (scheda
+  Eventi, "Nuovo Short Talks", che parte con una serata pronta) la serie non si
   sceglie: un evento nuovo è uno Short Talks, gli altri tengono la loro. Il
   modulo mostra i campi del tipo di pagina dell'evento (`tipoDiPagina()` in
   `gestione.js`): composta (nuovi, o con presentazione o blocchi, o senza

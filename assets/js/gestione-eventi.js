@@ -18,7 +18,7 @@
    ========================================================================== */
 
 const CHIAVE_ANTEPRIMA = 'cdl-anteprima-evento';
-const NOMI_BLOCCO = { programma: 'Programma', testo: 'Testo' };
+const NOMI_BLOCCO = { programma: 'Serata', testo: 'Testo' };
 
 // Un file in attesa di caricamento ha una chiave; l'anteprima un indirizzo blob:
 let prossimoFile = 1;
@@ -191,18 +191,23 @@ function disegnaVoce(b, g, v, voce, quante) {
     </li>`;
 }
 
+/* I corti di una serata. Una serata può dividersi in parti, ognuna col suo
+   titolo (come i blocchi tematici del Nòt): titolo e comandi compaiono solo
+   quando le parti sono più d'una. Nota della parte ed elenco senza numeri
+   non li usa nessuno Short Talks: si vedono solo se un evento li ha già. */
 function disegnaElencoVoci(b, g, gruppo, quanti) {
   const dove = `${b}.gruppi.${g}`;
   const voci = Array.isArray(gruppo.voci) ? gruppo.voci : [];
+  const parti = quanti > 1;
   return `<div class="g-elenco-voci">
-      <div class="g-blocco__testa"><h4 class="g-blocco__nome">Elenco ${quanti > 1 ? g + 1 : ''}</h4>${quanti > 1 ? comandi(dove, quanti, g, "l'elenco") : ''}</div>
-      <div class="g-griglia">
-        ${campo('Titolo dell\'elenco', `${dove}.titolo`, gruppo.titolo, { nota: 'Facoltativo, per dividere una serata in più parti.' })}
-        ${campo('Nota', `${dove}.nota`, gruppo.nota)}
-        <label class="g-spunta"><input type="checkbox" data-campo="${dove}.numerato" ${gruppo.numerato === false ? '' : 'checked'}><span>Numerato <small>(01, 02…: per i corti in proiezione; senza, per le voci di una serata)</small></span></label>
-      </div>
+      ${parti ? `<div class="g-blocco__testa"><h4 class="g-blocco__nome">Parte ${g + 1}</h4>${comandi(dove, quanti, g, 'la parte')}</div>` : '<h4 class="g-blocco__nome">I corti</h4>'}
+      ${parti || gruppo.nota || gruppo.numerato === false ? `<div class="g-griglia">
+        ${parti ? campo('Titolo della parte', `${dove}.titolo`, gruppo.titolo, { segnaposto: 'Primo blocco' }) : ''}
+        ${gruppo.nota ? campo('Nota', `${dove}.nota`, gruppo.nota) : ''}
+        ${gruppo.numerato === false ? `<label class="g-spunta"><input type="checkbox" data-campo="${dove}.numerato"><span>Numerato <small>(01, 02…)</small></span></label>` : ''}
+      </div>` : ''}
       <ol class="g-voci">${voci.map((voce, v) => disegnaVoce(b, g, v, voce || {}, voci.length)).join('')}</ol>
-      <button type="button" class="btn" data-azione="aggiungi-voce" data-dove="${dove}.voci">Aggiungi una voce</button>
+      <button type="button" class="btn" data-azione="aggiungi-voce" data-dove="${dove}.voci">Aggiungi un corto</button>
     </div>`;
 }
 
@@ -211,7 +216,6 @@ function disegnaFoto(b, foto) {
   return `<ol class="g-foto-evento">${foto.map((f, i) => `
       <li class="g-foto-evento__voce">
         <span class="g-foto-evento__cornice"><img src="${esc(sorgenteFoto(f))}" alt="" crossorigin="anonymous"></span>
-        <input type="text" data-campo="${dove}.${i}.descrizione" value="${esc(f.descrizione || '')}" placeholder="Descrizione" aria-label="Descrizione della foto ${i + 1}">
         ${comandi(`${dove}.${i}`, foto.length, i, 'la foto').replace(/↑/g, '←').replace(/↓/g, '→').replace(/Sposta su/g, 'Sposta prima').replace(/Sposta giù/g, 'Sposta dopo')}
       </li>`).join('')}</ol>`;
 }
@@ -236,16 +240,15 @@ function disegnaBlocco(blocco, b, quanti) {
         ${campo('Nota', `${b}.nota`, blocco.nota, { nota: 'Una riga sotto il titolo: chi suona, chi conduce…' })}
       </div>
       ${gruppi.map((gruppo, g) => disegnaElencoVoci(b, g, gruppo || {}, gruppi.length)).join('')}
-      <button type="button" class="btn" data-azione="aggiungi-gruppo" data-dove="${b}.gruppi">Aggiungi un elenco</button>
+      <button type="button" class="btn" data-azione="aggiungi-gruppo" data-dove="${b}.gruppi">${gruppi.length > 1 ? 'Aggiungi una parte' : 'Dividi la serata in parti'}</button>
       <div class="g-blocco__foto">
         <h4 class="g-blocco__nome">Foto della serata</h4>
-        ${foto.length ? disegnaFoto(b, foto) : '<p class="g-nota-blocchi">Nessuna foto: il programma occupa da solo la riga.</p>'}
+        ${foto.length ? disegnaFoto(b, foto) : '<p class="g-nota-blocchi">Nessuna foto: i corti occupano da soli la riga.</p>'}
         <div class="g-immagine-azioni">
           <label class="btn">Aggiungi foto<input type="file" accept="image/*" multiple hidden data-foto="${b}"></label>
         </div>
         <div class="g-griglia">
-          ${campo('Nome della striscia', `${b}.descrizione_foto`, blocco.descrizione_foto, { segnaposto: 'Foto della serata del 18 aprile', nota: 'Per chi usa un lettore di schermo.' })}
-          ${campo('Post Instagram della serata', `${b}.instagram`, blocco.instagram, { tipo: 'url', segnaposto: 'https://www.instagram.com/p/…', nota: 'Se vuoto, quello dell\'evento.' })}
+          ${campo('Post Instagram della serata', `${b}.instagram`, blocco.instagram, { tipo: 'url', segnaposto: 'https://www.instagram.com/p/…', nota: 'Solo se le serate sono più d\'una e ognuna ha il suo post. Se vuoto, quello dell\'evento.' })}
         </div>
       </div>
     </li>`;

@@ -12,10 +12,10 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700&family=VT323&display=swap">
-    <link rel="stylesheet" href="assets/css/base.css?v=2026-12-07c">
-    <link rel="stylesheet" href="assets/css/components.css?v=2026-12-07c">
-    <link rel="stylesheet" href="assets/css/pages/riservato.css?v=2026-12-07c">
-    <link rel="stylesheet" href="assets/css/pages/gestione.css?v=2026-12-07c">
+    <link rel="stylesheet" href="assets/css/base.css?v=2026-12-07d">
+    <link rel="stylesheet" href="assets/css/components.css?v=2026-12-07d">
+    <link rel="stylesheet" href="assets/css/pages/riservato.css?v=2026-12-07d">
+    <link rel="stylesheet" href="assets/css/pages/gestione.css?v=2026-12-07d">
 </head>
 <body class="gestione">
 
@@ -484,15 +484,12 @@
                             <input type="checkbox" name="in_arrivo">
                             <span>In arrivo <small>(annunciato e non ancora avvenuto: l'etichetta compare sulla scheda in Eventi, nella pagina e in home. Toglila a evento passato.)</small></span>
                         </label>
-                        <label class="g-campo g-campo--largo">
-                            <span>Riassunto</span>
-                            <input type="text" name="riassunto" placeholder="Produzione dal 24 al 28 giugno • Serata finale 10 luglio, Cinema Teatro Tiberio">
-                            <small>Riga breve mostrata sotto il titolo in home e nella pagina Eventi.</small>
-                        </label>
-                        <label class="g-campo g-campo--largo">
+                        <!-- Riassunto e miniatura non sono più nel modulo (7 dicembre
+                             2026): il sito non li mostra. Le colonne restano. -->
+                        <label class="g-campo g-campo--largo" data-solo-scritta>
                             <span>Descrizione</span>
                             <textarea name="descrizione" rows="4"></textarea>
-                            <small>Due o tre frasi: le mostrano WhatsApp, Instagram e Facebook nell'anteprima di un link all'evento, e i motori di ricerca.</small>
+                            <small>Due o tre frasi: il testo dell'anteprima quando qualcuno condivide il link dell'evento, e quello dei motori di ricerca; per Long Story Short anche le frasi del suo blocco in Eventi. (Per gli Short Talks fa da descrizione l'inizio della presentazione.)</small>
                         </label>
                         <label class="g-campo g-campo--largo" data-solo-scritta>
                             <span>Pagina scritta a mano</span>
@@ -502,31 +499,6 @@
                     </div>
                 </fieldset>
 
-                <fieldset class="g-gruppo">
-                    <legend class="titoletto">Immagini</legend>
-                    <div class="g-griglia">
-                        <div class="g-campo g-immagine" data-campo="miniatura" data-cartella="eventi">
-                            <span>Miniatura (home ed Eventi)</span>
-                            <img class="g-anteprima" alt="" crossorigin="anonymous" hidden>
-                            <div class="g-immagine-azioni">
-                                <label class="btn">Scegli immagine<input type="file" accept="image/*" hidden></label>
-                                <button type="button" class="btn g-togli" hidden>Togli</button>
-                            </div>
-                            <input type="hidden" name="miniatura">
-                            <small>La foto della scheda, se l'evento non ha un logo.</small>
-                        </div>
-                        <div class="g-campo g-immagine" data-campo="copertina" data-cartella="eventi">
-                            <span>Copertina</span>
-                            <img class="g-anteprima" alt="" crossorigin="anonymous" hidden>
-                            <div class="g-immagine-azioni">
-                                <label class="btn">Scegli immagine<input type="file" accept="image/*" hidden></label>
-                                <button type="button" class="btn g-togli" hidden>Togli</button>
-                            </div>
-                            <input type="hidden" name="copertina">
-                            <small>Anche l'immagine dell'anteprima di un link all'evento condiviso. Meglio orizzontale (1200 × 630 o 16:9).</small>
-                        </div>
-                    </div>
-                </fieldset>
 
                 <!-- La pagina dell'evento composta dal database (gli Short Talks:
                      modello-evento.js), da /eventi/<codice> -->
@@ -562,37 +534,41 @@
                         <label class="g-campo g-campo--largo" data-solo-composta>
                             <span>Presentazione</span>
                             <textarea name="presentazione" rows="6"></textarea>
-                            <small>Il racconto accanto al logo, con quando e dove. Una riga vuota fra i paragrafi; **grassetto**, _corsivo_, [testo](indirizzo) per un collegamento, @nome per un profilo Instagram, "- " a inizio riga per un elenco.</small>
+                            <small>Il racconto accanto al logo, con quando e dove. Il primo paragrafo è anche il testo dell'anteprima quando qualcuno condivide il link dell'evento. Una riga vuota fra i paragrafi; **grassetto**, _corsivo_, [testo](indirizzo) per un collegamento, @nome per un profilo Instagram, "- " a inizio riga per un elenco.</small>
                         </label>
                         <label class="g-campo g-campo--largo" data-solo-composta>
                             <span>Post Instagram</span>
                             <input type="url" name="instagram" placeholder="https://www.instagram.com/p/…" pattern="https://(www\.)?instagram\.com/.+">
                             <small>Il post dell'evento: "Vedi su Instagram" accanto alle foto, se una serata non ha il suo.</small>
                         </label>
-                        <div class="g-campo g-campo--largo g-immagine" data-campo="sfondo" data-cartella="eventi" data-solo-composta>
-                            <span>Sfondo della testata</span>
-                            <img class="g-anteprima" alt="" crossorigin="anonymous" hidden>
-                            <div class="g-immagine-azioni">
-                                <label class="btn">Scegli immagine<input type="file" accept="image/*" hidden></label>
-                                <button type="button" class="btn g-togli" hidden>Togli</button>
-                            </div>
-                            <input type="hidden" name="sfondo">
-                            <small>Facoltativo: un'immagine dietro logo e presentazione, come l'artwork di Long Story Short.</small>
-                        </div>
                     </div>
                 </fieldset>
 
                 <!-- I blocchi sotto la testata: li disegna gestione-eventi.js -->
                 <fieldset class="g-gruppo" data-solo-composta>
-                    <legend class="titoletto">Blocchi</legend>
-                    <p class="g-nota-blocchi">Sotto la testata, nell'ordine. Un programma è l'elenco di una serata (corti, ospiti, musica), con le foto accanto se ce ne sono; più programmi di fila diventano serate separate da un filo. Un testo è un racconto, con o senza titolo.</p>
+                    <legend class="titoletto">Serate</legend>
+                    <p class="g-nota-blocchi">Sotto la presentazione, nell'ordine: per ogni serata i corti, con le foto accanto quando ci sono. Di solito la serata è una; più serate (come Short Talks OFF) stanno una sotto l'altra, separate da un filo.</p>
                     <ol id="blocchi-evento" class="g-blocchi"></ol>
                     <div class="g-immagine-azioni">
-                        <button type="button" class="btn" data-nuovo-blocco="programma">Aggiungi un programma</button>
-                        <button type="button" class="btn" data-nuovo-blocco="testo">Aggiungi un testo</button>
+                        <button type="button" class="btn" data-nuovo-blocco="programma">Aggiungi una serata</button>
                     </div>
                 </fieldset>
 
+                <fieldset class="g-gruppo">
+                    <legend class="titoletto">Locandina</legend>
+                    <div class="g-griglia">
+                        <div class="g-campo g-campo--largo g-immagine" data-campo="copertina" data-cartella="eventi">
+                            <span>Locandina (una slide 16:9)</span>
+                            <img class="g-anteprima" alt="" crossorigin="anonymous" hidden>
+                            <div class="g-immagine-azioni">
+                                <label class="btn">Scegli immagine<input type="file" accept="image/*" hidden></label>
+                                <button type="button" class="btn g-togli" hidden>Togli</button>
+                            </div>
+                            <input type="hidden" name="copertina">
+                            <small>Una slide orizzontale in 16:9 (per esempio 1920 × 1080), come la grafica dell'evento sui social. Serve a due cose: è l'immagine che compare quando qualcuno condivide il link dell'evento (WhatsApp, Instagram, Facebook), ed è il fondo della slide se l'evento va nella vetrina della home. Sul sito, nella scheda e in cima alla pagina, c'è invece il logo. Facoltativa: senza, l'anteprima del link usa la prima foto delle serate.</small>
+                        </div>
+                    </div>
+                </fieldset>
                 <div class="g-piede-modulo">
                     <label class="g-spunta">
                         <input type="checkbox" name="pubblicato">
@@ -634,11 +610,11 @@
     <!-- Copia locale di supabase-js 2.117.3: niente codice da server esterni
          in una pagina con accesso (vedi la CSP in netlify.toml) -->
     <script src="assets/js/vendor/supabase-2.117.3.min.js"></script>
-    <script src="assets/js/dati.js?v=2026-12-07c"></script>
-    <script src="assets/js/riservato.js?v=2026-12-07c"></script>
-    <script src="assets/js/gestione.js?v=2026-12-07c"></script>
-    <script src="assets/js/gestione-rullino.js?v=2026-12-07c"></script>
-    <script src="assets/js/gestione-eventi.js?v=2026-12-07c"></script>
-    <script src="assets/js/gestione-indice.js?v=2026-12-07c"></script>
+    <script src="assets/js/dati.js?v=2026-12-07d"></script>
+    <script src="assets/js/riservato.js?v=2026-12-07d"></script>
+    <script src="assets/js/gestione.js?v=2026-12-07d"></script>
+    <script src="assets/js/gestione-rullino.js?v=2026-12-07d"></script>
+    <script src="assets/js/gestione-eventi.js?v=2026-12-07d"></script>
+    <script src="assets/js/gestione-indice.js?v=2026-12-07d"></script>
 </body>
 </html>

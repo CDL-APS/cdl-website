@@ -203,10 +203,24 @@ function gruppoProgramma(gruppo, opere) {
     + `${lista}</div>`;
 }
 
+/* Il nome della striscia di foto, per chi usa un lettore di schermo: quello
+   scritto (descrizione_foto, gli Short Talks di prima) o, ricavato, "Foto
+   della serata del 13 dicembre" (una serata sola), "Foto della serata:
+   Giovedì 8 maggio" (più serate), "Foto di <evento>" */
+function nomeStriscia(blocco, evento) {
+  if (blocco.descrizione_foto) return blocco.descrizione_foto;
+  const serate = (evento.blocchi || []).filter((b) => b && b.tipo === 'programma').length;
+  if (serate === 1 && evento.data_inizio) {
+    return 'Foto della serata del ' + new Date(evento.data_inizio + 'T12:00:00').toLocaleDateString('it-IT', { day: 'numeric', month: 'long' });
+  }
+  if (blocco.titolo) return `Foto della serata: ${blocco.titolo}`;
+  return `Foto di ${evento.titolo}`;
+}
+
 function striscia(blocco, evento) {
   const foto = (Array.isArray(blocco.foto) ? blocco.foto : []).filter(fotoMostrabile);
   if (!foto.length) return '';
-  const nome = blocco.descrizione_foto || `Foto di ${evento.titolo}`;
+  const nome = nomeStriscia(blocco, evento);
   const post = [blocco.instagram, evento.instagram].find((p) => POST_INSTAGRAM.test(p || ''));
   return `<div class="giostra__foto"><div class="giostra__pista" tabindex="0" role="group" aria-label="${esc(nome)}">`
     + foto.map((f, i) => tagImmagine(f, f.descrizione || `${nome}, ${i + 1} di ${foto.length}`)).join('')

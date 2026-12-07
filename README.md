@@ -195,15 +195,15 @@ sono online subito.
 ### Pagine dei singoli eventi
 
 **Gli Short Talks si fanno tutti dalla gestione**, scheda Eventi, tasto
-*Nuovo Short Talks*: dati dell'evento, logo (un PNG senza fondo), colore,
-presentazione e i blocchi della pagina (le serate col programma, i corti,
-le foto). Il sito compone la pagina all'indirizzo
-`cdlaps.com/eventi/<codice>`, e la scheda in Eventi e in home ci porta da
-sola. *Anteprima* mostra la pagina prima di salvarla. La casella *In
-arrivo* segna un evento annunciato e non ancora avvenuto (la data può
-mancare: il sito scrive "data da annunciare"); va tolta a evento passato.
-La *descrizione* e la *copertina* sono anche il testo e l'immagine
-dell'anteprima quando qualcuno condivide il link dell'evento.
+*Nuovo Short Talks*: titolo, luogo e data; logo (un PNG senza fondo),
+colore e presentazione; le serate, con i corti e le foto; la locandina. Il
+sito compone la pagina all'indirizzo `cdlaps.com/eventi/<codice>`, e la
+scheda in Eventi e in home ci porta da sola. *Anteprima* mostra la pagina
+prima di salvarla. La casella *In arrivo* segna un evento annunciato e non
+ancora avvenuto (la data può mancare: il sito scrive "data da
+annunciare"); va tolta a evento passato. Quando qualcuno condivide il link
+dell'evento, l'anteprima mostra l'inizio della presentazione e la
+locandina (una slide 16:9; senza, la prima foto delle serate).
 
 Gli altri eventi (Long Story Short, Blue Hour, la serata del 27 novembre
 2026) hanno una pagina scritta a mano, ognuna a sé: sono file HTML nella
