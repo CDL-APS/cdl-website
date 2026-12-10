@@ -260,7 +260,7 @@ async function mostraCasa() {
   } else {
     nota.append(`La quota ${stato.socio.anno_corrente} non risulta pagata: per proporre un corto serve la tessera rinnovata. `);
     const rinnova = document.createElement('a');
-    rinnova.href = 'vantaggi-tesseramento.html#socio';
+    rinnova.href = 'vantaggi-tesseramento#socio';
     rinnova.textContent = 'Come rinnovare →';
     nota.append(rinnova);
   }
@@ -337,7 +337,7 @@ function scriviProposte() {
     } else if (p.stato === 'approvata') {
       riga = `In Cortoteca dal ${formattaData(p.decisa_il)}${soloScheda}`;
       azioni =
-        (opera ? `<a class="btn" href="opera.html?film=${encodeURIComponent(opera.codice)}" target="_blank" rel="noopener">Vedi ↗</a>` : '') +
+        (opera ? `<a class="btn" href="opera?film=${encodeURIComponent(opera.codice)}" target="_blank" rel="noopener">Vedi ↗</a>` : '') +
         (licenza ? pulsante('Ricevuta', 'ricevuta', licenza.id) + pulsante('Ritira dalla Cortoteca', 'revoca', licenza.id) : '');
     } else if (p.stato === 'rifiutata') {
       riga = 'Non accolta:';

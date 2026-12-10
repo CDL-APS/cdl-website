@@ -11,7 +11,7 @@
     <meta property="og:locale" content="it_IT">
     <meta property="og:title" content="Contatti">
     <meta property="og:description" content="Come diventare socio di CDL APS e come scriverci.">
-    <meta property="og:url" content="https://cdlaps.com/contatti.html">
+    <meta property="og:url" content="https://cdlaps.com/contatti">
     <meta property="og:image" content="https://cdlaps.com/assets/img/condivisione/cdl.jpg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
@@ -24,20 +24,20 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700&family=VT323&display=swap">
-    <link rel="stylesheet" href="assets/css/base.css?v=2026-12-10h">
-    <link rel="stylesheet" href="assets/css/components.css?v=2026-12-10h">
-    <link rel="stylesheet" href="assets/css/pages/contatti.css?v=2026-12-10h">
+    <link rel="stylesheet" href="assets/css/base.css?v=2026-12-10i">
+    <link rel="stylesheet" href="assets/css/components.css?v=2026-12-10i">
+    <link rel="stylesheet" href="assets/css/pages/contatti.css?v=2026-12-10i">
 </head>
 <body class="pagina-contatti">
 
     <header class="nav">
         <div class="wrap nav__riga">
             <a class="skip-link" href="#top">Vai al contenuto</a>
-            <a class="nav__logo" href="index.html" aria-label="CDL, pagina iniziale"><span class="logo"></span></a>
-            <a class="nav__voce nav__voce--eventi" href="eventi.html">Eventi</a>
-            <a class="nav__voce nav__voce--produzioni" href="produzioni.html">Produzioni</a>
-            <a class="nav__voce nav__voce--contatti" href="contatti.html#contatti" aria-current="page">Contatti</a>
-            <a class="btn btn--pieno nav__socio" href="vantaggi-tesseramento.html">Diventa socio</a>
+            <a class="nav__logo" href="/" aria-label="CDL, pagina iniziale"><span class="logo"></span></a>
+            <a class="nav__voce nav__voce--eventi" href="eventi">Eventi</a>
+            <a class="nav__voce nav__voce--produzioni" href="produzioni">Produzioni</a>
+            <a class="nav__voce nav__voce--contatti" href="contatti#contatti" aria-current="page">Contatti</a>
+            <a class="btn btn--pieno nav__socio" href="vantaggi-tesseramento">Diventa socio</a>
         </div>
     </header>
 
@@ -57,10 +57,10 @@
                 <div class="grazie" id="grazie" role="status">
                     <h3 class="grazie__titolo">Messaggio inviato</h3>
                     <p class="grazie__testo">Grazie: ti rispondiamo per email il prima possibile.</p>
-                    <a class="link" href="contatti.html#contatti">Scrivi un altro messaggio <svg class="freccia" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15"/><path d="m13 6 6 6-6 6"/></svg></a>
+                    <a class="link" href="contatti#contatti">Scrivi un altro messaggio <svg class="freccia" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15"/><path d="m13 6 6 6-6 6"/></svg></a>
                 </div>
 
-                <form class="modulo" name="contatti" method="POST" action="/contatti.html#grazie" data-netlify="true" netlify-honeypot="campo-trappola">
+                <form class="modulo" name="contatti" method="POST" action="/contatti#grazie" data-netlify="true" netlify-honeypot="campo-trappola">
                     <input type="hidden" name="form-name" value="contatti">
                     <input type="hidden" name="subject" value="[Sito CDL] Messaggio dal sito">
                     <p class="sr-only"><label>Non compilare questo campo: <input name="campo-trappola" tabindex="-1" autocomplete="off"></label></p>
@@ -109,10 +109,10 @@
                 <!-- Copie per Netlify dei moduli che il motivo può scegliere (contatti.js
                      cambia form-name): stessi campi e stessa action, perché dopo l'invio
                      Netlify usa quella del modulo che riceve il messaggio -->
-                <form name="contatti-eventi" method="POST" action="/contatti.html#grazie" data-netlify="true" netlify-honeypot="campo-trappola" hidden>
+                <form name="contatti-eventi" method="POST" action="/contatti#grazie" data-netlify="true" netlify-honeypot="campo-trappola" hidden>
                     <input name="campo-trappola"><input name="subject"><input name="motivo"><input name="nome"><input name="email"><textarea name="messaggio"></textarea><input name="informativa">
                 </form>
-                <form name="contatti-produzione" method="POST" action="/contatti.html#grazie" data-netlify="true" netlify-honeypot="campo-trappola" hidden>
+                <form name="contatti-produzione" method="POST" action="/contatti#grazie" data-netlify="true" netlify-honeypot="campo-trappola" hidden>
                     <input name="campo-trappola"><input name="subject"><input name="motivo"><input name="nome"><input name="email"><textarea name="messaggio"></textarea><input name="informativa">
                 </form>
             </div>
@@ -133,21 +133,21 @@
                     <p class="sostieni__stato"><span class="rec"></span>La quota associativa &egrave; stata ridotta per gli ultimi mesi del 2026.</p>
                     <p class="sostieni__frase">Associarti a CDL significa contribuire attivamente al nostro progetto di diffusione della cultura cinematografica indipendente.</p>
                     <div class="btn-riga">
-                        <a class="btn btn--socio" href="vantaggi-tesseramento.html#associati">Diventa socio</a>
-                        <a class="btn btn--scuro" href="contatti.html#contatti">Contattaci</a>
+                        <a class="btn btn--socio" href="vantaggi-tesseramento#associati">Diventa socio</a>
+                        <a class="btn btn--scuro" href="contatti#contatti">Contattaci</a>
                     </div>
-                    <a class="link" href="vantaggi-tesseramento.html#vantaggi">Tutti i vantaggi per i soci <svg class="freccia" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15"/><path d="m13 6 6 6-6 6"/></svg></a>
+                    <a class="link" href="vantaggi-tesseramento#vantaggi">Tutti i vantaggi per i soci <svg class="freccia" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15"/><path d="m13 6 6 6-6 6"/></svg></a>
                 </div>
-                <a class="span-4 start-9 sostieni__tessera" href="vantaggi-tesseramento.html#vantaggi" aria-label="I vantaggi per i soci">
+                <a class="span-4 start-9 sostieni__tessera" href="vantaggi-tesseramento#vantaggi" aria-label="I vantaggi per i soci">
                     <img src="assets/img/partner/tessera-cdl-720.webp" alt="" width="720" height="720">
                 </a>
             </div>
         </div>
         <div class="piede">
             <div class="wrap piede__riga">
-                <a href="index.html" aria-label="CDL, pagina iniziale"><span class="logo"></span></a>
+                <a href="/" aria-label="CDL, pagina iniziale"><span class="logo"></span></a>
                 <ul class="piede__collegamenti">
-                    <li><a href="contatti.html#contatti">Contatti</a></li>
+                    <li><a href="contatti#contatti">Contatti</a></li>
                     <li><a href="https://instagram.com/cdl_aps" target="_blank" rel="noopener">Instagram <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h6"/></svg></a></li>
                     <li><a href="https://www.youtube.com/@cdl_aps" target="_blank" rel="noopener">YouTube <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h6"/></svg></a></li>
                 </ul>
@@ -159,7 +159,7 @@
         </div>
     </footer>
 
-    <script src="assets/js/comune.js?v=2026-12-10h"></script>
-    <script src="assets/js/contatti.js?v=2026-12-10h"></script>
+    <script src="assets/js/comune.js?v=2026-12-10i"></script>
+    <script src="assets/js/contatti.js?v=2026-12-10i"></script>
 </body>
 </html>

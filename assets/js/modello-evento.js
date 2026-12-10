@@ -277,7 +277,7 @@ function rimandoSerie(evento) {
   const serie = PAGINE_SERIE[evento.serie];
   if (!serie) return '';
   return `<section class="blocco-pagina entra" aria-label="${esc(serie.nome)}"><div class="wrap"><ul class="righe-g">`
-    + `<li><a class="riga-g" href="${esc(serie.pagina)}"><span class="riga-g__titolo">Tutte le edizioni di ${esc(serie.nome)}</span>`
+    + `<li><a class="riga-g" href="${esc(indirizzoPagina(serie.pagina))}"><span class="riga-g__titolo">Tutte le edizioni di ${esc(serie.nome)}</span>`
     + `<span class="riga-g__freccia">${FRECCIA}</span></a></li></ul></div></section>`;
 }
 

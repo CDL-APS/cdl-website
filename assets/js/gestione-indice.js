@@ -54,7 +54,7 @@ function dataEstesa(giorno) {
    (gli stessi di ricavaSlide in home.js) */
 function destinazione(riga) {
   if (riga.tipo === 'apertura') {
-    return { tipo: 'Apertura', nome: 'La sala vista dall\'alto', href: 'index.html', pubblicata: true, ricavati: { immagine: IMMAGINE_SALA } };
+    return { tipo: 'Apertura', nome: 'La sala vista dall\'alto', href: '/', pubblicata: true, ricavati: { immagine: IMMAGINE_SALA } };
   }
   if (riga.evento_id) {
     const e = rullino.eventi.find((x) => x.id === riga.evento_id);
@@ -89,7 +89,7 @@ function destinazione(riga) {
   }
   const p = PAGINE_SITO.find((x) => x.pagina === riga.pagina) || { nome: riga.pagina };
   return {
-    tipo: 'Pagina', nome: p.nome, href: riga.pagina, pubblicata: true,
+    tipo: 'Pagina', nome: p.nome, href: indirizzoPagina(riga.pagina), pubblicata: true,
     ricavati: { titolo: p.nome, invito: 'Apri la pagina', colore: p.colore, fondo: p.fondo, lettering: p.lettering }
   };
 }
@@ -448,7 +448,7 @@ function rigaIndice({ nome, dettaglio, href, collegamento, nota, sezione, evento
 // Una pagina fissa di PAGINE_SITO, con le pagine che stanno dentro di lei
 function nodoPagina(p, sezione = false) {
   return {
-    nome: p.nome, dettaglio: p.pagina, href: p.pagina, sezione,
+    nome: p.nome, dettaglio: indirizzoPagina(p.pagina), href: indirizzoPagina(p.pagina), file: p.pagina, sezione,
     collegamento: { pagina: p.pagina },
     figli: PAGINE_SITO.filter((f) => f.dentro === p.pagina).map((f) => nodoPagina(f))
   };
@@ -475,11 +475,11 @@ function alberoSito() {
       href: pagina,
       collegamento: { evento_id: e.id },
       evento: e,
-      figli: dentroEventi.filter((p) => pagina && p.dentro === pagina).map((p) => nodoPagina(p))
+      figli: dentroEventi.filter((p) => pagina && indirizzoPagina(p.dentro) === pagina).map((p) => nodoPagina(p))
     };
   });
   // le pagine dentro un evento che non c'è (più) restano sotto Eventi
-  const orfane = dentroEventi.filter((p) => !rullino.eventi.some((e) => paginaEvento(e) === p.dentro)).map((p) => nodoPagina(p));
+  const orfane = dentroEventi.filter((p) => !rullino.eventi.some((e) => paginaEvento(e) === indirizzoPagina(p.dentro))).map((p) => nodoPagina(p));
   const produzioni = rullino.opere.filter((o) => o.produzione_cdl || o.collaborazione_cdl);
   const altri = rullino.opere.filter((o) => !o.produzione_cdl && !o.collaborazione_cdl);
 
@@ -492,7 +492,7 @@ function alberoSito() {
     if (p.pagina === 'eventi.html') {
       // le edizioni di una serie con una pagina sua (Short Talks) stanno
       // dentro quella pagina, che viene per prima
-      const serieDi = (f) => Object.keys(PAGINE_SERIE).find((k) => PAGINE_SERIE[k].pagina === f.href);
+      const serieDi = (f) => Object.keys(PAGINE_SERIE).find((k) => PAGINE_SERIE[k].pagina === f.file);
       nodo.figli.forEach((f) => {
         const serie = serieDi(f);
         if (serie) f.figli = [...eventi.filter((n) => n.evento.serie === serie), ...f.figli];
@@ -510,7 +510,7 @@ function alberoSito() {
   });
   // Cortoteca in pausa: i suoi corti restano raggiungibili dalla loro pagina
   if (!CORTOTECA_ATTIVA && altri.length) {
-    const dopo = nodi.findIndex((n) => n.href === 'produzioni.html') + 1;
+    const dopo = nodi.findIndex((n) => n.file === 'produzioni.html') + 1;
     nodi.splice(dopo, 0, {
       nome: 'Cortoteca', dettaglio: 'in pausa: la sezione non si apre, le pagine dei corti sì', sezione: true,
       figli: altri.map(nodoCorto)

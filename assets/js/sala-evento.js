@@ -25,13 +25,13 @@ function luogoBreve(evento) {
 
 /* Il logo di un evento è un PNG senza fondo: la colonna logo o, per le
    pagine scritte a mano, il file col nome della pagina
-   (blue-hour.html → assets/img/eventi/loghi/blue-hour.png).
+   (blue-hour → assets/img/eventi/loghi/blue-hour.png).
    Se il file non c'è, la scheda mostra la foto del database. */
 function logoEvento(evento) {
   if (evento.logo) return urlImmagineEvento(evento.logo);
   const pagina = paginaEvento(evento);
   if (conModello(evento)) return null;
-  return pagina ? `assets/img/eventi/loghi/${pagina.replace(/\.html$/, '')}.png` : null;
+  return pagina ? `assets/img/eventi/loghi/${pagina}.png` : null;
 }
 
 /* Un logo caricato dalla gestione (nello spazio immagini) è una sagoma nel
@@ -106,15 +106,12 @@ function accostaEdizioni(lista) {
   new ResizeObserver(misura).observe(lista);
 }
 
-/* Netlify, pubblicando, riscrive nell'HTML i collegamenti alle pagine
-   senza ".html" (href="short-talks.html" diventa href="/short-talks"): qui
-   tornano nella forma che la sala conosce. Senza, in Eventi la pagina di
-   Short Talks si apriva cambiando pagina, senza il volo del lettering
-   (Long Story Short e In evidenza non ne soffrono: eventi.js riscrive il
-   loro indirizzo dal database). */
+/* Gli indirizzi nella forma che la sala conosce: "short-talks" o
+   "eventi/<codice>", senza la barra iniziale (Netlify, pubblicando, scrive
+   nell'HTML href="/short-talks") e senza ".html" (un indirizzo di prima
+   del 10 dicembre 2026). */
 function indirizzoSala(href) {
-  const h = String(href || '').replace(/^\//, '');
-  return /^[a-z0-9-]+$/.test(h) ? h + '.html' : h;
+  return indirizzoPagina(String(href || '').replace(/^\//, ''));
 }
 
 // eventi/<codice> → il codice; null per le pagine scritte a mano
@@ -126,7 +123,7 @@ function codiceDelModello(href) {
 // Una pagina composta dal modello (un oggetto) o l'HTML di un file del sito
 function leggiEvento(href) {
   const codice = codiceDelModello(href);
-  if (!codice && !/^[a-z0-9-]+\.html$/.test(href)) return Promise.reject(new Error('Non è una pagina del sito: ' + href));
+  if (!codice && !/^[a-z0-9-]+$/.test(href)) return Promise.reject(new Error('Non è una pagina del sito: ' + href));
   if (!pagineEvento.has(href)) {
     pagineEvento.set(href, codice ? componiEvento(eventiDelModello.get(codice)) : fetch(href).then((r) => {
       if (!r.ok) throw new Error('Pagina non trovata: ' + href);

@@ -56,11 +56,10 @@ sistema com'è, spento.
   edizioni in sala più le 4 di OFF) e autori coinvolti (oggi 26: registi
   diversi in tutti i programmi, OFF e edizione in arrivo compresi); durata
   (~100') e spettatori (~150) solo se l'utente lo dice.
-- [ ] Togliere `.html` dagli indirizzi del sito (deciso il 7 dicembre 2026,
-  dopo gli Short Talks): link nell'HTML e nel JavaScript, campo `pagina`,
-  anteprime dei link e sitemap senza `.html`, rimandi 301 dai vecchi
-  indirizzi. Il server locale (`storico/strumenti/server.py`) le serve già
-  senza estensione.
+- [ ] Indirizzi senza `.html` (branch `senza-html`, in corso dal 10
+  dicembre 2026): da provare sul deploy di prova e unire. Dopo l'unione,
+  facoltativo: aggiornare i collegamenti nelle mail della web app delle
+  iscrizioni (`google/iscrizioni/`), che funzionano comunque grazie ai 301.
 - [ ] Riprendere la Cortoteca: `storico/2026-11-17-cortoteca-in-pausa.md`.
 - [ ] Short Talks: scegliere dalla gestione le foto del carosello della
   pagina `short-talks.html` (e del blocco in Eventi), oggi scritte
@@ -176,10 +175,25 @@ sistema com'è, spento.
   parametro. Una pagina evento nuova ha bisogno dei suoi tag e della sua
   immagine. I social leggono l'HTML senza JavaScript: i tag non si
   riempiono dal database.
+- **Indirizzi senza estensione** (dal 10 dicembre 2026,
+  `storico/2026-12-10-piano-senza-html.md`): le pagine sono
+  `cdlaps.com/eventi`, `cdlaps.com/short-talks`…, i file restano
+  `eventi.html` ecc. (Netlify e il server locale servono `/eventi` con
+  `eventi.html`). Nell'HTML i collegamenti si scrivono senza `.html`
+  (`href="eventi"`, la home `href="/"`); il JavaScript passa da
+  `indirizzoPagina()` in `dati.js`, perché i dati (le colonne `pagina` di
+  eventi, vetrina e rullino, che i vincoli del database vogliono con
+  `.html`, `PAGINE_SITO`, `PAGINE_SERIE`, `PAGINE_OPERE`) tengono il nome
+  del file. `netlify.toml` rimanda con un 301 ogni `/<pagina>.html` a
+  `/<pagina>` (e `/index.html` a `/`): **una pagina nuova va aggiunta
+  lì**, oltre che in `sitemap.xml`. Non rimandano `evento.html` (serve
+  `/eventi/<codice>` e l'anteprima della gestione), `404.html` e le pagine
+  in pausa. Netlify riscrive comunque nell'HTML pubblicato i collegamenti
+  `x.html` in `/x`.
 - **`sitemap.xml`** (indicata da `robots.txt`, che non blocca nulla) elenca
-  a mano le pagine pubbliche: una pagina evento o una produzione CDL nuova
-  (`opera.html?film=<codice>`, o la sua pagina) va aggiunta lì. I corti
-  della Cortoteca restano fuori finché è in pausa.
+  a mano le pagine pubbliche, senza estensione: una pagina evento o una
+  produzione CDL nuova (`opera?film=<codice>`, o la sua pagina) va aggiunta
+  lì. I corti della Cortoteca restano fuori finché è in pausa.
 - **Immagini**: sempre sotto `assets/img/<categoria>/`, mai nella radice;
   i video (brevi, in loop, senza audio) sotto `assets/video/<categoria>/`.
   Nomi in minuscolo con trattini.
@@ -226,7 +240,8 @@ sistema com'è, spento.
   HTML vanno sempre passati da `esc()`, e i collegamenti da
   `indirizzoSicuro()`. Il campo `pagina` di un evento passa da
   `paginaEvento()`, che accetta solo il nome di un file del sito
-  (`blue-hour.html`): la pagina Eventi lo scarica e ne inserisce il `<main>`.
+  (`blue-hour.html`) e dà l'indirizzo senza estensione (`blue-hour`): la
+  sala lo scarica e ne inserisce il `<main>`.
 - Fra due produzioni CDL dello stesso anno conta come più recente quella
   inserita per ultima (id più alto).
 - `gestione.html` è la pagina dei redattori: accesso con email e password
@@ -530,9 +545,9 @@ sistema com'è, spento.
   più le 4 di OFF) e degli autori coinvolti (registi diversi di tutte le
   edizioni, OFF compreso) sono scritti nell'HTML: vanno aggiornati a mano
   dopo ogni edizione. Netlify riscrive nell'HTML i
-  collegamenti `pagina.html` in `/pagina`: la sala li riporta alla forma
-  `pagina.html` (`indirizzoSala()`), e i passaggi verso le pagine scritte a
-  mano vanno provati sul deploy di prova, non in locale.
+  collegamenti in `/pagina`: la sala li riporta alla forma che conosce,
+  `pagina` (`indirizzoSala()`), e i passaggi verso le pagine scritte a
+  mano vanno provati anche sul deploy di prova, non solo in locale.
 - **La serata del 27 novembre 2026** (`evento-riservato-1.html`; in
   pagina, nelle schede e nella scheda del browser si chiama "Evento
   riservato ai soci"; "A/V LIVE SET" è solo la scritta grafica). Fino al
@@ -558,7 +573,7 @@ sistema com'è, spento.
   nella pagina, nella sala e nel blocco in evidenza. Regole in
   `evento.css` sotto `.evento--evento-riservato-1`.
 - **Corti con una pagina loro.** Di solito un corto si apre in
-  `opera.html?film=<codice>`; un corto in `PAGINE_OPERE` (`dati.js`, codice
+  `opera?film=<codice>` (il file è `opera.html`); un corto in `PAGINE_OPERE` (`dati.js`, codice
   → file) ha invece una pagina scritta a mano, e `indirizzoOpera()` (in
   `dati.js`, lo usa anche la gestione) porta lì da Produzioni, home,
   vetrina, rullino e Dashboard; `opera.html?film=<codice>` rimanda alla

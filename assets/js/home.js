@@ -74,7 +74,7 @@ function ricavaSlide(riga, eventi, opere) {
       colore: evento.colore,
       lettering: letteringEvento(evento),
       carattere: evento.carattere,
-      href: paginaEvento(evento) || 'eventi.html',
+      href: paginaEvento(evento) || 'eventi',
       invito: inArrivo(evento) || evento.data_inizio >= oggi() ? 'Scopri l\'evento' : 'Vai all\'evento',
     };
   }
@@ -94,7 +94,7 @@ function ricavaSlide(riga, eventi, opere) {
   }
   if (!PAGINA_SICURA.test(riga.pagina || '')) return null;
   const pagina = PAGINE_SITO.find((p) => p.pagina === riga.pagina) || { nome: riga.pagina };
-  return { titolo: pagina.nome, testo: '', fondo: pagina.fondo, colore: pagina.colore, testoColore: pagina.colore, lettering: pagina.lettering || null, href: riga.pagina, invito: 'Apri la pagina' };
+  return { titolo: pagina.nome, testo: '', fondo: pagina.fondo, colore: pagina.colore, testoColore: pagina.colore, lettering: pagina.lettering || null, href: indirizzoPagina(riga.pagina), invito: 'Apri la pagina' };
 }
 
 function immagineVetrina(percorso, subito) {
@@ -336,11 +336,11 @@ function elencoBreve(id, voci) {
    gallerie degli eventi sono file del sito (assets/…), le altre stanno
    nello spazio immagini. */
 function indirizzoRullino(foto, eventi, opere) {
-  if (foto.evento_id) return paginaEvento(eventi.find((e) => e.id === foto.evento_id)) || 'eventi.html';
+  if (foto.evento_id) return paginaEvento(eventi.find((e) => e.id === foto.evento_id)) || 'eventi';
   if (foto.opera_id) {
     const opera = opere.find((o) => o.id === foto.opera_id);
     if (opera) return indirizzoOpera(opera);
-    return CORTOTECA_ATTIVA ? 'cortoteca.html' : null;
+    return CORTOTECA_ATTIVA ? 'cortoteca' : null;
   }
   return paginaEvento({ pagina: foto.pagina });
 }
@@ -466,7 +466,7 @@ async function home() {
   const [produzione] = produzioni;
 
   elencoBreve('eventi', eventi.slice(0, 3).map((e) => ({
-    titolo: e.titolo, quando: inArrivo(e) ? 'in arrivo' : meseAnno(e.data_inizio), href: paginaEvento(e) || 'eventi.html',
+    titolo: e.titolo, quando: inArrivo(e) ? 'in arrivo' : meseAnno(e.data_inizio), href: paginaEvento(e) || 'eventi',
   })));
   elencoBreve('produzioni', produzioni.slice(0, 3).map((o) => ({
     titolo: o.titolo, quando: String(o.anno), href: indirizzoOpera(o),
@@ -477,14 +477,14 @@ async function home() {
   if (evento) {
     const quale = inArrivo(evento) || evento.data_inizio >= oggi() ? 'Prossimo evento' : 'Ultimo evento';
     const quando = evento.data_inizio ? `, ${dataLunga(evento.data_inizio)}` : '';
-    voci.push(voceNastro(`${quale}: ${evento.titolo}${quando}`, paginaEvento(evento) || 'eventi.html'));
+    voci.push(voceNastro(`${quale}: ${evento.titolo}${quando}`, paginaEvento(evento) || 'eventi'));
   }
   if (produzione) voci.push(voceNastro(`Ultima produzione: ${produzione.titolo} (${produzione.anno})`, indirizzoOpera(produzione)));
   if (CORTOTECA_ATTIVA && opere.length) {
     const guardabili = opere.filter(streamingDisponibile).length;
-    voci.push(voceNastro(`In Cortoteca ${opere.length} opere, ${guardabili} da guardare ora`, 'cortoteca.html'));
+    voci.push(voceNastro(`In Cortoteca ${opere.length} opere, ${guardabili} da guardare ora`, 'cortoteca'));
   }
-  if (nastro.dataset.quota) voci.push(voceNastro(nastro.dataset.quota, 'vantaggi-tesseramento.html#associati'));
+  if (nastro.dataset.quota) voci.push(voceNastro(nastro.dataset.quota, 'vantaggi-tesseramento#associati'));
 
   nastro.querySelector('.scorre__pista').innerHTML = voci.join('');
   preparaScorre(nastro);

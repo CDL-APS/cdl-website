@@ -3,24 +3,24 @@
      robots.txt). Una pagina evento o una produzione CDL nuova va aggiunta qui. -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://cdlaps.com/</loc></url>
-  <url><loc>https://cdlaps.com/eventi.html</loc></url>
-  <url><loc>https://cdlaps.com/produzioni.html</loc></url>
-  <url><loc>https://cdlaps.com/contatti.html</loc></url>
-  <url><loc>https://cdlaps.com/vantaggi-tesseramento.html</loc></url>
-  <url><loc>https://cdlaps.com/evento-riservato-1.html</loc></url>
-  <url><loc>https://cdlaps.com/longstoryshort.html</loc></url>
-  <url><loc>https://cdlaps.com/cornicenarrativa.html</loc></url>
-  <url><loc>https://cdlaps.com/short-talks.html</loc></url>
+  <url><loc>https://cdlaps.com/eventi</loc></url>
+  <url><loc>https://cdlaps.com/produzioni</loc></url>
+  <url><loc>https://cdlaps.com/contatti</loc></url>
+  <url><loc>https://cdlaps.com/vantaggi-tesseramento</loc></url>
+  <url><loc>https://cdlaps.com/evento-riservato-1</loc></url>
+  <url><loc>https://cdlaps.com/longstoryshort</loc></url>
+  <url><loc>https://cdlaps.com/cornicenarrativa</loc></url>
+  <url><loc>https://cdlaps.com/short-talks</loc></url>
   <url><loc>https://cdlaps.com/eventi/short-talks-al-not-2026</loc></url>
   <url><loc>https://cdlaps.com/eventi/short-talks-3-x-laiff</loc></url>
   <url><loc>https://cdlaps.com/eventi/short-talks-al-not-2025</loc></url>
-  <url><loc>https://cdlaps.com/blue-hour.html</loc></url>
+  <url><loc>https://cdlaps.com/blue-hour</loc></url>
   <url><loc>https://cdlaps.com/eventi/short-talks-off-1</loc></url>
   <url><loc>https://cdlaps.com/eventi/short-talks-2</loc></url>
   <url><loc>https://cdlaps.com/eventi/short-talks-1</loc></url>
-  <url><loc>https://cdlaps.com/la-grande-buca.html</loc></url>
-  <url><loc>https://cdlaps.com/opera.html?film=interzona</loc></url>
-  <url><loc>https://cdlaps.com/opera.html?film=vivarevolution</loc></url>
-  <url><loc>https://cdlaps.com/opera.html?film=quartolivello</loc></url>
-  <url><loc>https://cdlaps.com/opera.html?film=relativita</loc></url>
+  <url><loc>https://cdlaps.com/la-grande-buca</loc></url>
+  <url><loc>https://cdlaps.com/opera?film=interzona</loc></url>
+  <url><loc>https://cdlaps.com/opera?film=vivarevolution</loc></url>
+  <url><loc>https://cdlaps.com/opera?film=quartolivello</loc></url>
+  <url><loc>https://cdlaps.com/opera?film=relativita</loc></url>
 </urlset>

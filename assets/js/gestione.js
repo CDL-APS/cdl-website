@@ -764,12 +764,12 @@ $('elenco').addEventListener('click', async (e) => {
     avviso(messaggioErrore(error), true);
     return;
   }
-  const indirizzo = `${location.origin}/area-socio.html#invito=${segreto}`;
+  const indirizzo = `${location.origin}/area-socio#invito=${segreto}`;
   const messaggio =
     `Ciao ${socio.nome.split(' ')[0]}! Questo è il tuo collegamento personale per l'area socio di CDL, da cui proponi i tuoi corti alla Cortoteca:\n` +
     `${indirizzo}\n` +
     `Aprilo entro ${GIORNI_COLLEGAMENTO} giorni: vale una volta sola e ti fa scegliere una password. ` +
-    `Poi entri da ${location.origin}/area-socio.html con la tua email e la password. ` +
+    `Poi entri da ${location.origin}/area-socio con la tua email e la password. ` +
     'Non girarlo ad altri: è solo tuo.';
   try {
     await navigator.clipboard.writeText(messaggio);
@@ -1509,7 +1509,7 @@ async function decidi(funzione, domanda, esito) {
     location.href = indirizzoPosta(
       proposta.socio_email,
       `Cortoteca: «${titolo}»`,
-      `Ciao ${(proposta.socio_nome || '').split(' ')[0]},\n\nabbiamo guardato «${titolo}».\n\n${nota.trim()}\n\nTrovi tutto nell'area socio: ${location.origin}/area-socio.html (entri con la tua email e la password).\n`
+      `Ciao ${(proposta.socio_nome || '').split(' ')[0]},\n\nabbiamo guardato «${titolo}».\n\n${nota.trim()}\n\nTrovi tutto nell'area socio: ${location.origin}/area-socio (entri con la tua email e la password).\n`
     );
   }
   mostraElenco();
@@ -1562,7 +1562,7 @@ $('modulo-opera').addEventListener('submit', async (e) => {
         location.href = indirizzoPosta(
           proposta.socio_email,
           `«${dati.titolo}» è in Cortoteca`,
-          `Ciao ${(proposta.socio_nome || '').split(' ')[0]},\n\n«${dati.titolo}» è in Cortoteca:\n${location.origin}/opera.html?film=${encodeURIComponent(codice)}\n\nLa ricevuta della licenza resta nell'area socio: ${location.origin}/area-socio.html (entri con la tua email e la password). Da lì puoi anche ritirare il corto quando vuoi.\n`
+          `Ciao ${(proposta.socio_nome || '').split(' ')[0]},\n\n«${dati.titolo}» è in Cortoteca:\n${location.origin}/opera?film=${encodeURIComponent(codice)}\n\nLa ricevuta della licenza resta nell'area socio: ${location.origin}/area-socio (entri con la tua email e la password). Da lì puoi anche ritirare il corto quando vuoi.\n`
         );
       }
       mostraElenco();
