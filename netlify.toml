@@ -27,19 +27,19 @@
 # conserva il #invito=… anche dopo il rimando).
 [[redirects]]
   from = "/cortoteca.html"
-  to = "/produzioni.html"
+  to = "/produzioni"
   status = 302
   force = true
 
 [[redirects]]
   from = "/cortoteca"
-  to = "/produzioni.html"
+  to = "/produzioni"
   status = 302
   force = true
 
 [[redirects]]
   from = "/cortoteca/"
-  to = "/produzioni.html"
+  to = "/produzioni"
   status = 302
   force = true
 
@@ -69,13 +69,13 @@
 
 [[redirects]]
   from = "/cortoteca/info_film2"
-  to = "/opera.html"
+  to = "/opera"
   status = 301
   force = true
 
 [[redirects]]
   from = "/cortoteca/info_film2.html"
-  to = "/opera.html"
+  to = "/opera"
   status = 301
   force = true
 
@@ -85,13 +85,13 @@
 # non punta al nuovo.
 [[redirects]]
   from = "/evento-interzona.html"
-  to = "/evento-riservato-1.html"
+  to = "/evento-riservato-1"
   status = 301
   force = true
 
 [[redirects]]
   from = "/evento-interzona"
-  to = "/evento-riservato-1.html"
+  to = "/evento-riservato-1"
   status = 301
   force = true
 
@@ -134,6 +134,96 @@
   from = "/immagini/*"
   to = "/assets/img/nuvole/:splat"
   status = 301
+
+# ---------------------------------------------------------------------------
+# GLI INDIRIZZI SENZA ".html" (dal 10 dicembre 2026,
+# storico/2026-12-10-piano-senza-html.md)
+#
+# Le pagine si chiamano /eventi, /short-talks…: Netlify serve /eventi con
+# eventi.html. Gli indirizzi vecchi, con l'estensione, rimandano a quelli
+# nuovi (301: i motori di ricerca spostano lì l'indicizzazione; la query
+# string passa da sola, /opera.html?film=x diventa /opera?film=x). force,
+# perché il file esiste. Non rimandano: evento.html (serve /eventi/<codice>
+# e l'anteprima della gestione), 404.html, cortoteca.html e area-socio.html
+# (in pausa, rimandi più sopra). Una pagina nuova va aggiunta qui.
+# ---------------------------------------------------------------------------
+[[redirects]]
+  from = "/index.html"
+  to = "/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/eventi.html"
+  to = "/eventi"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/short-talks.html"
+  to = "/short-talks"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/produzioni.html"
+  to = "/produzioni"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/contatti.html"
+  to = "/contatti"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/vantaggi-tesseramento.html"
+  to = "/vantaggi-tesseramento"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/longstoryshort.html"
+  to = "/longstoryshort"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/cornicenarrativa.html"
+  to = "/cornicenarrativa"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/blue-hour.html"
+  to = "/blue-hour"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/evento-riservato-1.html"
+  to = "/evento-riservato-1"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/la-grande-buca.html"
+  to = "/la-grande-buca"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/opera.html"
+  to = "/opera"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/gestione.html"
+  to = "/gestione"
+  status = 301
+  force = true
 
 # ---------------------------------------------------------------------------
 # GLI EVENTI COMPOSTI DAL DATABASE (dal 7 dicembre 2026: gli Short Talks)
