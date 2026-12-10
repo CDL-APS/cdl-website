@@ -56,10 +56,10 @@ sistema com'è, spento.
   edizioni in sala più le 4 di OFF) e autori coinvolti (oggi 26: registi
   diversi in tutti i programmi, OFF e edizione in arrivo compresi); durata
   (~100') e spettatori (~150) solo se l'utente lo dice.
-- [ ] Indirizzi senza `.html` (branch `senza-html`, in corso dal 10
-  dicembre 2026): da provare sul deploy di prova e unire. Dopo l'unione,
-  facoltativo: aggiornare i collegamenti nelle mail della web app delle
-  iscrizioni (`google/iscrizioni/`), che funzionano comunque grazie ai 301.
+- [ ] Facoltativo: aggiornare senza `.html` i collegamenti nelle mail della
+  web app delle iscrizioni (`google/iscrizioni/`), che funzionano comunque
+  grazie ai 301 (indirizzi senza estensione online dal 10 dicembre 2026,
+  PR #22).
 - [ ] Riprendere la Cortoteca: `storico/2026-11-17-cortoteca-in-pausa.md`.
 - [ ] Short Talks: scegliere dalla gestione le foto del carosello della
   pagina `short-talks.html` (e del blocco in Eventi), oggi scritte
@@ -762,9 +762,9 @@ sistema com'è, spento.
   nel repository** (nemmeno nei commit: restano nella storia); gli
   indirizzi interni (`CLAUDE.md`, `storico/`, `google/`…) sono leggibili su
   GitHub, anche se il sito risponde 404.
-  Si lavora su un branch (il 10 dicembre 2026, unita la PR #21 della
-  pagina Short Talks, è in corso `senza-html`: gli indirizzi senza
-  estensione, `storico/2026-12-10-piano-senza-html.md`), si prova su un deploy di prova e si unisce con una pull
+  Si lavora su un branch (il 10 dicembre 2026, unite le PR #21, pagina
+  Short Talks, e #22, indirizzi senza estensione, nessun lavoro è in
+  corso), si prova su un deploy di prova e si unisce con una pull
   request verso `main` (*Create a merge commit*). Deploy di prova: copiare
   i file del branch in una cartella pulita
   (`git ls-files -z -c -o --exclude-standard | xargs -0 -I{} rsync -R "{}" <cartella>/`),
@@ -778,7 +778,8 @@ sistema com'è, spento.
   interni vanno aggiunti lì.
 - `storico/` raccoglie i passaggi di consegne fra una sessione di lavoro e
   l'altra (handoff e specifiche di design), con la data nel nome. L'ultimo:
-  `storico/2026-12-10-pagina-short-talks.md`.
+  `storico/2026-12-10-piano-senza-html.md` (prima:
+  `storico/2026-12-10-pagina-short-talks.md`).
 - `netlify.toml` mantiene in vita gli indirizzi precedenti alla
   riorganizzazione (in particolare `/cortoteca/info_film2?film=...`, oggi
   `/opera.html?film=...`). Vanno conservati, e con loro i file a cui puntano

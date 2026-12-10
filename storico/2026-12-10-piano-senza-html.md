@@ -1,5 +1,8 @@
 # Piano — gli indirizzi senza `.html` (10 dicembre 2026)
 
+**Unito in `main` il 10 dicembre 2026 (PR #22) e online**: rimandi,
+collegamenti e sale controllati su cdlaps.com dopo l'unione.
+
 Branch `senza-html`, partito da `main` dopo la PR #21 (pagina Short Talks).
 Deciso il 7 dicembre 2026 (da fare in `CLAUDE.md`), avviato su richiesta
 dell'utente il 10 dicembre: le pagine si chiamano `cdlaps.com/eventi`,
