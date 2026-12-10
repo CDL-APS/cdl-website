@@ -72,3 +72,30 @@ dell'utente il 10 dicembre: le pagine si chiamano `cdlaps.com/eventi`,
    deploy di prova di nuovo `curl -I` e le anteprime (`curl … | grep og:`).
 5. `CLAUDE.md` (gli indirizzi, i 301, la funzione nuova; togliere il
    punto dai "Da fare") e pull request.
+
+## Stato (10 dicembre 2026, sera)
+
+Fasi 1–4 fatte sul branch `senza-html`, deploy di prova
+https://senza-html--cdl-aps.netlify.app:
+
+- **301**: ogni indirizzo con `.html` arriva al nuovo con un solo rimando,
+  nessun giro; `/eventi/<codice>`, `/opera?film=…`, i vecchi indirizzi degli
+  Short Talks, la Cortoteca e l'area socio in pausa, i file interni (404),
+  la CSP di `/gestione` e le anteprime dell'edge function provati con
+  `curl`.
+- **Codice**: `indirizzoPagina()` in `dati.js`; `paginaEvento()`,
+  `indirizzoOpera()`, `indirizzoSicuro()` (accetta anche `x.html` nei testi
+  di prima e lo scrive `x`), sala, home, modello evento, Dashboard (gli
+  indirizzi si mostrano senza estensione, i confronti usano il file), area
+  socio, collegamenti mandati ai soci; HTML (barra, piede, rimandi,
+  `action` dei moduli di Contatti `/contatti#grazie`, `og:url`),
+  `sitemap.xml`.
+- **Prove**: uno script ha aperto ogni pagina (in locale e sul deploy) e
+  controllato tutti i collegamenti, anche quelli scritti dal JavaScript:
+  nessun `.html`, nessuno rotto. Sale di Eventi (Short Talks, Blue Hour,
+  LSS) e di Short Talks, in locale e online. Dashboard con la gestione
+  finta (indice e vetrina; la vetrina salva sempre `pagina.html` nel
+  database, come vogliono i vincoli).
+
+Manca: la prova a mano del modulo di Contatti sul deploy di prova (Netlify
+scarta gli invii automatici), poi la pull request.
