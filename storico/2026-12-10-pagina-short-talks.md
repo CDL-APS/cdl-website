@@ -71,7 +71,7 @@ dipende da questo lavoro.
   del PNG: lettere sul bordo sinistro, base di "Short" al fondo del tasto);
   Short Talks col lettering a tutta larghezza, testo e tasto sotto, più
   spazio.
-- Pagina: i numeri sono ora 90–120' (durata), 150 (spettatori in media in
+- Pagina: i numeri sono ora ~100' (durata; prima 90–120', troppo massiccio), 150 (spettatori in media in
   sala), 26 autori (registi diversi in tutti i programmi, OFF e #4 x LAIFF
   compresi: 22 senza OFF; si aggiorna a mano); "Tutte le edizioni";
   "rassegna itinerante".
@@ -80,6 +80,8 @@ dipende da questo lavoro.
 
 - Short Talks OFF #1 resta in "Altri eventi" (serie vuota).
 - "Scopri di più" resta anche su Long Story Short.
+- 26 autori va bene. In Eventi il lettering di Short Talks ha la misura
+  della sua pagina (a tutta larghezza era troppo).
 
 ## Da decidere (superato, vedi sopra)
 
