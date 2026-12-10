@@ -1,6 +1,9 @@
 # Short Talks in una pagina sua (10 dicembre 2026)
 
-Branch `short-talks`. Richiesta dell'utente: Short Talks passa da Eventi a
+**Unito in `main` il 10 dicembre 2026 (PR #21) e online.** Il lavoro
+successivo è `storico/2026-12-10-piano-senza-html.md`.
+
+Branch `short-talks` (PR #21). Richiesta dell'utente: Short Talks passa da Eventi a
 una pagina a sé, come Long Story Short; in Eventi resta un'introduzione che
 porta lì, col lettering che sale al suo posto. Prima impostazione, i
 ritocchi vengono dopo averla vista su un deploy di prova.

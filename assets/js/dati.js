@@ -210,16 +210,29 @@ const COLORI_LETTERING = {
   lagrandebuca: '#a51414',
 };
 
+/* Gli indirizzi delle pagine sono senza ".html" (dal 10 dicembre 2026,
+   storico/2026-12-10-piano-senza-html.md): cdlaps.com/eventi, non
+   eventi.html. I dati (le colonne pagina di eventi, vetrina e rullino,
+   PAGINE_SITO, PAGINE_SERIE) tengono il nome del file, come i vincoli del
+   database; quando il sito scrive un indirizzo passa da qui.
+   "blue-hour.html" → "blue-hour", "index.html" → "/",
+   "vantaggi-tesseramento.html#associati" → "vantaggi-tesseramento#associati".
+   netlify.toml rimanda i vecchi indirizzi con l'estensione ai nuovi. */
+function indirizzoPagina(pagina) {
+  if (!pagina) return pagina;
+  return String(pagina).replace(/^index\.html(?=$|[?#])/, '/').replace(/\.html(?=$|[?#])/, '');
+}
+
 /* I corti con una pagina scritta a mano al posto di opera.html: codice →
-   file. opera.html?film=<codice> rimanda lì (opera.js). */
+   file. opera?film=<codice> rimanda lì (opera.js). */
 const PAGINE_OPERE = {
   lagrandebuca: 'la-grande-buca.html',
 };
 
 /* La pagina di un'opera: la sua, se ne ha una (PAGINE_OPERE), altrimenti
-   opera.html?film=codice */
+   opera?film=codice */
 function indirizzoOpera(opera) {
-  return PAGINE_OPERE[opera.codice] || 'opera.html?film=' + encodeURIComponent(opera.codice);
+  return indirizzoPagina(PAGINE_OPERE[opera.codice]) || 'opera?film=' + encodeURIComponent(opera.codice);
 }
 
 /* Il lettering di un evento o di un corto, se il sito ne ha uno: la
@@ -233,7 +246,7 @@ function letteringEvento(evento) {
   if (evento.logo) return urlImmagineEvento(evento.logo);
   if (evento.serie === 'long-story-short') return 'assets/img/brand/long-story-short.png';
   const pagina = paginaEvento(evento);
-  return pagina && /^[a-z0-9-]+\.html$/.test(pagina) ? `assets/img/eventi/loghi/${pagina.replace(/\.html$/, '')}.png` : null;
+  return pagina && /^[a-z0-9-]+$/.test(pagina) ? `assets/img/eventi/loghi/${pagina}.png` : null;
 }
 
 function letteringOpera(opera) {
@@ -328,12 +341,14 @@ function mostraImmagine(img, percorso) {
   img.src = urlImmagine(percorso);
 }
 
-/* Indirizzo sicuro per un collegamento: una pagina del sito (es.
-   longstoryshort.html) o un indirizzo web. Qualsiasi altra cosa, come un
-   "javascript:", viene scartata. */
+/* Indirizzo sicuro per un collegamento: una pagina del sito
+   (longstoryshort, o longstoryshort.html come nei testi scritti prima del
+   10 dicembre 2026: diventa longstoryshort) o un indirizzo web. Qualsiasi
+   altra cosa, come un "javascript:", viene scartata. */
 function indirizzoSicuro(indirizzo) {
   if (!indirizzo) return null;
-  return /^(https?:\/\/|[a-z0-9-]+\.html(\?.*)?$)/i.test(indirizzo) ? indirizzo : null;
+  if (/^https?:\/\//i.test(indirizzo)) return indirizzo;
+  return /^[a-z0-9-]+(\.html)?([?#].*)?$/i.test(indirizzo) ? indirizzoPagina(indirizzo) : null;
 }
 
 /* Le pagine evento composte dal database (modello-evento.js): dal 7
@@ -389,16 +404,17 @@ function conModello(evento) {
     || (Array.isArray(evento.blocchi) && evento.blocchi.length)));
 }
 
-/* La pagina di un evento: quella composta dal modello (eventi/short-talks-1,
-   che netlify.toml serve con evento.html) o, per gli altri, solo il nome di
-   un file del sito (blue-hour.html), niente indirizzi esterni né
-   parametri. La pagina Eventi scarica quel file e ne inserisce il
-   contenuto: un indirizzo esterno porterebbe dentro il sito una pagina di
-   altri. */
+/* L'indirizzo della pagina di un evento: quella composta dal modello
+   (eventi/short-talks-1, che netlify.toml serve con evento.html) o, per gli
+   altri, una pagina del sito scritta a mano: il campo pagina contiene il
+   nome del file (blue-hour.html), niente indirizzi esterni né parametri, e
+   l'indirizzo è senza estensione (blue-hour). La sala scarica quella
+   pagina e ne inserisce il contenuto: un indirizzo esterno porterebbe
+   dentro il sito una pagina di altri. */
 function paginaEvento(evento) {
   if (conModello(evento)) return 'eventi/' + evento.codice;
   const pagina = (evento && evento.pagina) || '';
-  return /^[a-z0-9-]+\.html$/.test(pagina) ? pagina : null;
+  return /^[a-z0-9-]+\.html$/.test(pagina) ? indirizzoPagina(pagina) : null;
 }
 
 /* Un'immagine di un evento: una copia nel sito (assets/img/eventi/…, le foto
