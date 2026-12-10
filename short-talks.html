@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <!-- Un'edizione si apre qui sopra, nella sala, e l'indirizzo diventa
+         /eventi/<codice>: i percorsi relativi partono comunque dalla radice -->
+    <base href="/">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Short Talks – CDL APS</title>
+    <meta name="description" content="Short Talks, il primo format di CDL APS: cortometraggi indipendenti di giovani autori e chiacchierate con chi li ha realizzati. Tutte le edizioni, dal 2024.">
+    <!-- Anteprima quando il link viene condiviso (WhatsApp, Instagram, Facebook…) -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="CDL APS">
+    <meta property="og:locale" content="it_IT">
+    <meta property="og:title" content="Short Talks">
+    <meta property="og:description" content="Short Talks, il primo format di CDL APS: cortometraggi indipendenti di giovani autori e chiacchierate con chi li ha realizzati. Tutte le edizioni, dal 2024.">
+    <meta property="og:url" content="https://cdlaps.com/short-talks.html">
+    <meta property="og:image" content="https://cdlaps.com/assets/img/condivisione/short-talks.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Il lettering rosso di Short Talks su fondo chiaro">
+    <meta name="twitter:card" content="summary_large_image">
+
+    <link rel="icon" type="image/x-icon" href="favicon.ico">
+    <link rel="icon" type="image/png" href="assets/img/brand/favicon.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700&family=VT323&display=swap">
+    <link rel="stylesheet" href="assets/css/base.css?v=2026-12-10h">
+    <link rel="stylesheet" href="assets/css/components.css?v=2026-12-10h">
+    <link rel="stylesheet" href="assets/css/pages/evento.css?v=2026-12-10h">
+</head>
+<!-- La pagina della serie Short Talks (dal 10 dicembre 2026; prima le
+     edizioni stavano in Eventi). Come Long Story Short: il lettering in cima,
+     il racconto, le foto che scorrono; poi i numeri e tutte le edizioni, che
+     arrivano dal database (short-talks.js). Si apre anche dentro Eventi,
+     nella sala: le sue regole stanno in pages/evento.css, sotto
+     .evento--short-talks, con classi st-… che non toccano le pagine delle
+     edizioni aperte qui sopra. Grafica: quella del deck di presentazione e
+     delle locandine, rosso su carta, Montserrat. -->
+<body class="pagina-evento evento--short-talks">
+
+    <header class="nav">
+        <div class="wrap nav__riga">
+            <a class="skip-link" href="#top">Vai al contenuto</a>
+            <a class="nav__logo" href="index.html" aria-label="CDL, pagina iniziale"><span class="logo"></span></a>
+            <a class="nav__voce nav__voce--eventi" href="eventi.html" aria-current="page">Eventi</a>
+            <a class="nav__voce nav__voce--produzioni" href="produzioni.html">Produzioni</a>
+            <a class="nav__voce nav__voce--contatti" href="contatti.html#contatti">Contatti</a>
+            <a class="btn btn--pieno nav__socio" href="vantaggi-tesseramento.html">Diventa socio</a>
+        </div>
+    </header>
+
+    <main id="top">
+        <section class="hero hero--evento hero--marchio">
+            <div class="wrap">
+                <h1 class="evento-g__marchio" id="titolo-evento"><span class="sr-only">Short Talks</span><span class="marchio-serie marchio-serie--st" data-arrivo aria-hidden="true"></span></h1>
+                <div class="presentazione entra">
+                    <p><strong>Short Talks</strong> &egrave; il primo format firmato CDL: <strong>cortometraggi indipendenti di giovani autori</strong> e chiacchierate con chi li ha realizzati e con gli addetti ai lavori, fra riflessioni, curiosit&agrave; e qualche battuta fuori programma, pi&ugrave; un extra che rende unica ogni serata.</p>
+                    <p>Il nome gioca con l&rsquo;inglese <em>small talk</em>, la <strong>conversazione leggera e informale</strong>, e la porta nel cinema corto: richiama insieme la brevit&agrave; delle opere in programma e lo scambio diretto fra autori e pubblico che accende ogni appuntamento.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="blocco-pagina blocco-pagina--diviso entra st-blocco" aria-label="Galleria">
+            <div class="rullino rullino--evento scorre">
+                <div class="scorre__finestra">
+                    <div class="scorre__pista">
+                        <span class="cornice" style="--rapporto: 675 / 1200"><img src="assets/img/eventi/short-talks-1/foto-2.jpg" alt="La sala del C&rsquo;entro Supercinema col titolo di Short Talks sullo schermo, alla prima edizione" width="675" height="1200" loading="lazy"></span>
+                        <span class="cornice" style="--rapporto: 1200 / 675"><img src="assets/img/eventi/short-talks-1/foto-5.jpg" alt="Gli autori seduti sotto lo schermo, al microfono, alla prima edizione" width="1200" height="675" loading="lazy"></span>
+                        <span class="cornice" style="--rapporto: 1200 / 860"><img src="assets/img/eventi/short-talks-2/foto-4.jpg" alt="Il cartoncino di Short Talks tenuto in mano davanti alle poltrone della sala" width="1200" height="860" loading="lazy"></span>
+                        <span class="cornice" style="--rapporto: 1200 / 800"><img src="assets/img/eventi/short-talks-2/foto-3.jpg" alt="Il dialogo sul palco sotto lo schermo con Quarto Livello, alla seconda edizione" width="1200" height="800" loading="lazy"></span>
+                        <span class="cornice" style="--rapporto: 1200 / 960"><img src="assets/img/eventi/short-talks-off-1/foto-5.jpg" alt="Short Talks OFF a Bologna: il pubblico davanti alla proiezione col titolo della serata" width="1200" height="960" loading="lazy"></span>
+                        <span class="cornice" style="--rapporto: 960 / 1200"><img src="assets/img/eventi/short-talks-off-1/foto-2.jpg" alt="Un autore racconta il suo corto al microfono, a Short Talks OFF" width="960" height="1200" loading="lazy"></span>
+                        <span class="cornice" style="--rapporto: 1200 / 800"><img src="assets/img/eventi/short-talks-al-not-2025/foto-3.jpg" alt="La platea piena per Short Talks al N&ograve;t Film Fest 2025" width="1200" height="800" loading="lazy"></span>
+                        <span class="cornice" style="--rapporto: 1200 / 800"><img src="assets/img/eventi/short-talks-al-not-2025/foto-6.jpg" alt="Il pubblico ride durante un dialogo, al N&ograve;t Film Fest 2025" width="1200" height="800" loading="lazy"></span>
+                        <span class="cornice" style="--rapporto: 1200 / 800"><img src="assets/img/eventi/short-talks-3-x-laiff/foto-1.jpg" alt="Gli autori sul palco davanti alla grafica di Short Talks #3 x LAIFF" width="1200" height="800" loading="lazy"></span>
+                        <span class="cornice" style="--rapporto: 960 / 1200"><img src="assets/img/eventi/short-talks-al-not-2026/foto-2.jpg" alt="Gli autori sul palco davanti alle lettere di Short Talks, al N&ograve;t Film Fest 2026" width="960" height="1200" loading="lazy"></span>
+                        <span class="cornice" style="--rapporto: 960 / 1200"><img src="assets/img/eventi/short-talks-al-not-2026/foto-4.jpg" alt="Il conduttore della serata davanti alle lettere di Short Talks proiettate sullo schermo" width="960" height="1200" loading="lazy"></span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- LA STORIA: dal deck di presentazione sul Drive Eventi ("La storia
+             di Short Talks", "I numeri di Short Talks"). I numeri sono
+             incorniciati dai due quadratini del lettering. -->
+        <section class="blocco-pagina blocco-pagina--diviso entra st-blocco" aria-labelledby="titolo-storia">
+            <div class="wrap">
+                <h2 class="sr-only" id="titolo-storia">La storia di Short Talks</h2>
+                <div class="blocco-testo">
+                    <p>L&rsquo;evento nasce ad <strong>aprile 2024</strong> al <em>C&rsquo;entro Supercinema</em> di Santarcangelo, come occasione per presentare in sala l&rsquo;ultima produzione di CDL e farne un momento di dialogo fra autori e pubblico. Dalla prima serata, a ingresso gratuito, il format diventa in fretta un <strong>evento indipendente</strong>: la seconda edizione, a <strong>dicembre 2024</strong>, riempie la sala di spettatori paganti.</p>
+                    <p>Fra <strong>aprile e maggio 2025</strong> nasce <strong>Short Talks OFF</strong>, lo spin-off dell&rsquo;evento, al <em>Centro Polifunzionale Il Pallone</em> di Bologna: quattro appuntamenti di cinema, musica e condivisione, tutti sold-out.</p>
+                    <p>Poi Short Talks incontra due festival radicati nel territorio: ad <strong>agosto</strong> cura la presentazione della sezione Emilia-Romagna del <em>N&ograve;t Film Fest</em>, a <strong>dicembre</strong> &egrave; la serata conclusiva di <em>Luoghi dell&rsquo;Anima &ndash; Italian Film Festival</em>. Nel 2026 torna a tutti e due.</p>
+                    <p>L&rsquo;ambizione, ora, &egrave; diventare una vera e propria <strong>rassegna itinerante</strong>.</p>
+                </div>
+                <!-- Gli autori sono i registi diversi nei programmi di tutte
+                     le edizioni, Short Talks OFF e quella in arrivo comprese
+                     (26 al 10 dicembre 2026, 22 senza OFF); le serate sono
+                     le 6 edizioni in sala più le 4 di Short Talks OFF, quella
+                     in arrivo compresa. Vanno aggiornati a mano dopo ogni
+                     nuova edizione. -->
+                <ul class="st-numeri">
+                    <li class="st-numero"><span class="st-numero__cifra">~100&rsquo;</span><span class="st-numero__testo">la durata di una serata</span></li>
+                    <li class="st-numero"><span class="st-numero__cifra">10</span><span class="st-numero__testo">serate organizzate</span></li>
+                    <li class="st-numero"><span class="st-numero__cifra">~150</span><span class="st-numero__testo">spettatori in media ad ogni edizione in sala</span></li>
+                    <li class="st-numero"><span class="st-numero__cifra">26</span><span class="st-numero__testo">autori coinvolti</span></li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- LE EDIZIONI: gli eventi con serie short-talks, dalla più recente
+             (short-talks.js, o sala-evento.js nella sala di Eventi). Un
+             nuovo Short Talks creato dalla gestione compare qui da solo. -->
+        <section class="blocco-pagina blocco-pagina--diviso entra st-blocco" aria-labelledby="titolo-edizioni">
+            <div class="wrap">
+                <h2 class="blocco-pagina__testa" id="titolo-edizioni">Tutte le edizioni</h2>
+                <ul class="schede" data-edizioni="short-talks"></ul>
+            </div>
+        </section>
+
+        <section class="blocco-pagina blocco-pagina--diviso entra st-blocco" aria-label="Contatti">
+            <div class="wrap">
+                <ul class="righe-g">
+                    <li><a class="riga-g" href="contatti.html?motivo=short-talks#contatti">
+                        <span class="riga-g__titolo">Porta Short Talks nel tuo cinema</span>
+                        <span class="riga-g__freccia"><svg class="freccia" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15"/><path d="m13 6 6 6-6 6"/></svg></span>
+                    </a></li>
+                </ul>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="piede">
+            <div class="wrap piede__riga">
+                <a href="index.html" aria-label="CDL, pagina iniziale"><span class="logo"></span></a>
+                <ul class="piede__collegamenti">
+                    <li><a href="contatti.html#contatti">Contatti</a></li>
+                    <li><a href="https://instagram.com/cdl_aps" target="_blank" rel="noopener">Instagram <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h6"/></svg></a></li>
+                    <li><a href="https://www.youtube.com/@cdl_aps" target="_blank" rel="noopener">YouTube <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h6"/></svg></a></li>
+                </ul>
+                <p class="piede__dati">CDL APS, 2026<br>
+                Associazione di promozione sociale<br>
+                Sede legale: Viale Laurana 13, 47921 Rimini<br>
+                CF 91200080405</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="assets/js/dati.js?v=2026-12-10h"></script>
+    <script src="assets/js/comune.js?v=2026-12-10h"></script>
+    <script src="assets/js/modello-evento.js?v=2026-12-10h"></script>
+    <script src="assets/js/sala-evento.js?v=2026-12-10h"></script>
+    <script src="assets/js/short-talks.js?v=2026-12-10h"></script>
+</body>
+</html>

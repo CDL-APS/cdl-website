@@ -94,7 +94,7 @@ function ricavaSlide(riga, eventi, opere) {
   }
   if (!PAGINA_SICURA.test(riga.pagina || '')) return null;
   const pagina = PAGINE_SITO.find((p) => p.pagina === riga.pagina) || { nome: riga.pagina };
-  return { titolo: pagina.nome, testo: '', fondo: pagina.fondo, colore: pagina.colore, testoColore: pagina.colore, href: riga.pagina, invito: 'Apri la pagina' };
+  return { titolo: pagina.nome, testo: '', fondo: pagina.fondo, colore: pagina.colore, testoColore: pagina.colore, lettering: pagina.lettering || null, href: riga.pagina, invito: 'Apri la pagina' };
 }
 
 function immagineVetrina(percorso, subito) {

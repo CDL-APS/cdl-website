@@ -1,11 +1,13 @@
 /* ==========================================================================
    EVENTI (eventi.html)
    Blu pieno con le scritte azzurre, come la sezione della home quando ci si
-   passa sopra; anche la barra prende il colore. In evidenza l'ultimo Long
-   Story Short col suo lettering e le fotografie che scorrono, poi Short
-   Talks e gli altri eventi in schede col logo dell'evento.
-   Un evento si apre qui sopra, nella sala: la pagina carica anche
-   pages/evento.css, prima di questo foglio.
+   passa sopra; anche la barra prende il colore. In evidenza un evento nella
+   sua grafica, poi Long Story Short e Short Talks col loro lettering e le
+   fotografie che scorrono, poi gli altri eventi in schede col logo
+   dell'evento.
+   Un evento (e la pagina di Short Talks) si apre qui sopra, nella sala: la
+   pagina carica anche pages/evento.css, prima di questo foglio, dove stanno
+   la sala e le pagine che vi si aprono.
    ========================================================================== */
 .pagina-eventi {
   --fondo: var(--blu); --inchiostro: var(--azzurro); --barra: var(--blu);
@@ -47,34 +49,50 @@ html:has(.pagina-eventi) { background: var(--blu); }
 .evidenza-iz:hover .evidenza__freccia { transform: translate(3px, -3px); }
 .evidenza-iz:focus-visible { outline: 3px solid var(--azzurro); outline-offset: 4px; }
 
-/* Long Story Short: il lettering a sinistra, la breve descrizione a destra
-   (in Inter, il carattere della sua grafica: carattere--inter), e sotto le
-   fotografie che scorrono */
+/* Long Story Short e Short Talks: il lettering fa da titolo del blocco,
+   accanto (LSS) o sotto (Short Talks) la breve descrizione con "Scopri di
+   più", poi le fotografie che scorrono. Tutto il blocco è un collegamento:
+   il tasto si accende passando su tutto il blocco. Long Story Short parla in
+   Inter, il carattere della sua grafica (carattere--inter). */
 .evidenza { align-items: end; }
-.evidenza .marchio-serie--lss { width: 100%; max-width: 600px; }
+/* Il PNG di Long Story Short ha margini trasparenti (su 1777 px di
+   larghezza: 24 a sinistra, 63 sopra, 141 sotto): margini negativi, in
+   percentuale della larghezza come il PNG, li tolgono dall'impaginazione.
+   Così le lettere toccano il bordo sinistro come il resto della pagina e la
+   base di "Short" è alla stessa altezza del fondo del tasto. Il volo verso
+   la sala parte comunque dal riquadro intero, uguale a quello d'arrivo. */
+.evidenza__marchio { display: block; max-width: 600px; }
+.evidenza .marchio-serie--lss { width: 100%; max-width: none; margin: -3.55% 0 -7.93% -1.35%; }
 .evidenza__testo { display: flex; flex-direction: column; align-items: flex-start; gap: 20px; }
+/* Short Talks: il lettering grande quanto nella sua pagina (così al clic
+   sale senza cambiare misura), sotto testo e tasto, con più respiro fra le
+   parti e prima delle foto */
+.evidenza--larga { display: flex; flex-direction: column; align-items: flex-start; gap: clamp(32px, 4vw, 56px); }
+.evidenza--larga .marchio-serie--st { width: clamp(280px, 66vw, 940px); max-width: 100%; }
+.evidenza--larga .evidenza__testo { max-width: 760px; gap: clamp(20px, 2.2vw, 28px); }
+#blocco-short-talks .rullino { margin-top: clamp(32px, 4vw, 56px); }
 .evidenza__descrizione { font-size: clamp(19px, 1.75vw, 26px); font-weight: 600; line-height: 1.3; letter-spacing: -0.01em; }
 .evidenza__descrizione strong { font-weight: 800; }
+/* il tondo con la freccia resta sul blocco in evidenza */
 .evidenza__freccia { display: grid; place-items: center; width: 48px; height: 48px; border: 2px solid currentColor; border-radius: 50%; transition: transform 0.3s var(--ease); }
 .evidenza__freccia .freccia { width: 20px; height: 20px; }
-.evidenza:hover .evidenza__freccia { transform: translate(3px, -3px); }
+.evidenza__invito .freccia { width: 16px; height: 16px; transition: transform 0.3s var(--ease); }
+.evidenza:hover .evidenza__invito { transform: translateY(-1px); border-color: var(--accento-hover); background: var(--accento-hover); color: var(--accento-hover-testo); }
+.evidenza:hover .evidenza__invito .freccia { transform: translateX(3px); }
+.evidenza:focus-visible { outline: 3px solid var(--azzurro); outline-offset: 6px; }
+/* le foto di Short Talks hanno proporzioni diverse (--rapporto nell'HTML) */
+.rullino--serie .cornice { aspect-ratio: var(--rapporto, 4 / 5); }
 
-/* Short Talks: il racconto del format a tutta larghezza, scritto come la
-   presentazione in cima; "Contattaci" porta al modulo di Contatti col
-   motivo già scelto. Sotto le edizioni: le prime tre e il tasto per le altre */
+/* Altri eventi: due righe sul cinema fuori dalla sala, scritte come la
+   presentazione in cima */
 .serie-descrizione { display: grid; gap: 0.8em; margin-bottom: clamp(4px, 1vw, 12px); font-size: clamp(19px, 1.75vw, 26px); font-weight: 600; line-height: 1.3; letter-spacing: -0.01em; }
 .serie-descrizione strong { font-weight: 800; }
-.schede > [hidden] { display: none; }
-.tutte-edizioni__riga { display: flex; justify-content: center; margin-top: clamp(36px, 4.5vw, 64px); }
-.tutte-edizioni { gap: 12px; min-height: 60px; padding: 0 32px; font-size: 18px; }
-.tutte-edizioni svg { width: 18px; height: 18px; transition: transform 0.3s var(--ease); }
-.tutte-edizioni[aria-expanded="true"] svg { transform: rotate(180deg); }
-.rimando-testo { font-weight: 800; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; transition: color 0.2s var(--ease); }
-.rimando-testo:hover { color: var(--chiaro); }
 
 @media (max-width: 1023px) {
-  .evidenza .marchio-serie--lss, .evidenza__testo { grid-column: 1 / -1; }
-  .evidenza .marchio-serie--lss { max-width: 320px; }
+  .evidenza__marchio, .evidenza__testo { grid-column: 1 / -1; }
+  .evidenza__marchio { max-width: 320px; }
+  /* senza i margini del PNG il testo andrebbe a ridosso delle lettere */
+  .evidenza.grid { row-gap: clamp(24px, 4vw, 36px); }
 }
 /* Sul telefono la figura sta in alto a destra e sfuma, la scritta le passa
    sopra, titolo e dati restano sul nero */
@@ -90,35 +108,7 @@ html:has(.pagina-eventi) { background: var(--blu); }
   }
 }
 
-/* --------------------------------------------------------------------------
-   L'evento aperto dentro la pagina Eventi: la pagina dell'evento si apre
-   sopra, su carta, e l'indirizzo diventa il suo. Il lettering di Long Story
-   Short (o il logo della scheda) sale al suo posto e prende il colore
-   dell'evento; la barra passa alla carta.
-   -------------------------------------------------------------------------- */
-.sala-evento {
-  position: fixed; inset: 0; z-index: 9; overflow-y: auto; overscroll-behavior: contain;
-  padding-bottom: clamp(96px, 11vw, 168px);
-  --fondo: var(--chiaro); --inchiostro: var(--nero); --tenue: rgba(29, 29, 27, 0.74);
-  background: var(--fondo); color: var(--inchiostro);
-}
-.sala-evento > section { position: relative; overflow: clip; }
-/* Pronta ma invisibile mentre il passaggio la raggiunge; le entrate aspettano */
-.sala-evento.in-attesa { visibility: hidden; }
-.sala-evento.in-attesa .entra { animation: none; }
-.sala-evento__chiudi {
-  position: fixed; z-index: 3; top: calc(var(--nav) + 40px); right: max(12px, calc(max(var(--gut), (100vw - 1280px) / 2) - 56px));
-  display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%;
-  background: var(--evento); color: var(--chiaro); cursor: pointer;
-  transition: transform 0.15s var(--ease), background-color 0.15s var(--ease);
-}
-.sala-evento__chiudi svg { width: 18px; height: 18px; }
-.sala-evento__chiudi:hover { transform: rotate(90deg); }
-.sala-evento__chiudi:focus-visible { outline: 3px solid var(--nero); outline-offset: 3px; }
-html.evento-aperto { overflow: hidden; }
+/* La sala (l'evento aperto qui sopra) sta in evento.css; qui solo la
+   barra, che passa dal blu alla carta */
 html.evento-aperto .pagina-eventi { --barra: var(--chiaro); }
 html.evento-aperto .pagina-eventi .nav { color: var(--nero); }
-/* Su telefono, come nella sala del corto: la crocetta in basso a destra */
-@media (max-width: 639px) {
-  .sala-evento__chiudi { top: auto; bottom: calc(16px + env(safe-area-inset-bottom)); right: 16px; box-shadow: 0 0 0 3px var(--fondo); }
-}

@@ -50,12 +50,24 @@ sistema com'è, spento.
   nessuno li cancella.
 - [ ] Copia di riserva: quando si crea o si cambia uno Short Talks dalla
   gestione, aggiornare a mano `data/eventi.json` (come per le altre copie).
+- [ ] **A ogni nuova edizione di Short Talks** (e a ogni modifica della
+  pagina `short-talks.html`), richiesta dell'utente: aggiornare a mano i
+  numeri della pagina (`.st-numeri`): serate organizzate (oggi 10: le
+  edizioni in sala più le 4 di OFF) e autori coinvolti (oggi 26: registi
+  diversi in tutti i programmi, OFF e edizione in arrivo compresi); durata
+  (~100') e spettatori (~150) solo se l'utente lo dice.
 - [ ] Togliere `.html` dagli indirizzi del sito (deciso il 7 dicembre 2026,
   dopo gli Short Talks): link nell'HTML e nel JavaScript, campo `pagina`,
   anteprime dei link e sitemap senza `.html`, rimandi 301 dai vecchi
   indirizzi. Il server locale (`storico/strumenti/server.py`) le serve già
   senza estensione.
 - [ ] Riprendere la Cortoteca: `storico/2026-11-17-cortoteca-in-pausa.md`.
+- [ ] Short Talks: scegliere dalla gestione le foto del carosello della
+  pagina `short-talks.html` (e del blocco in Eventi), oggi scritte
+  nell'HTML: serve una tabella (con migrazione e permessi), una sezione in
+  gestione e la lettura nelle due pagine. Finché è a mano: almeno una foto
+  per edizione già avvenuta (niente locandine, scelta dell'utente); dopo il
+  13 dicembre 2026 aggiungere una foto della serata di #4 x LAIFF.
 - [ ] Sostieni: aggiungere la possibilità di fare una donazione, oltre a
   diventare socio (blocco arancio in home, Contatti e Vantaggi). Può usare
   lo stesso conto PayPal della domanda di ammissione (paypal.me senza
@@ -82,6 +94,8 @@ sistema com'è, spento.
   caricano sempre in quest'ordine. Eccezioni: `cortoteca.html` carica anche
   `pages/opera.css` (la sala del corto) ed `eventi.html` anche
   `pages/evento.css` (la sala dell'evento), prima del proprio;
+  `short-talks.html` carica solo `pages/evento.css`, dove stanno anche le
+  sue regole, perché si apre pure nella sala di Eventi;
   `gestione.html` e `area-socio.html` caricano `pages/riservato.css` (barra e
   moduli comuni) prima del proprio. Non reintrodurre blocchi `<style>` nelle
   pagine. Gli attributi `style=` restano solo per i dati di una singola
@@ -99,7 +113,9 @@ sistema com'è, spento.
   passaggi fra le pagine: su tutte le pagine pubbliche, dopo `dati.js` dove
   c'è), `corto.js` (la pagina del corto: `opera.html` e la sala di
   `cortoteca.html`), `modello-evento.js` (la pagina di un evento composta
-  dal database: `evento.html` e la sala di `eventi.html`) e `riservato.js` (parti condivise da `gestione.html` e
+  dal database: `evento.html` e la sala), `sala-evento.js` (la sala
+  dell'evento e le schede degli eventi, per `eventi.html` e
+  `short-talks.html`, dopo `modello-evento.js`) e `riservato.js` (parti condivise da `gestione.html` e
   `area-socio.html`, dopo `dati.js`). La scheda Rullino di gestione sta in
   `gestione-rullino.js`, la pagina dell'evento (logo, colore, blocchi,
   anteprima) in `gestione-eventi.js` e la Dashboard (indice del sito e
@@ -205,7 +221,7 @@ sistema com'è, spento.
   Va applicata solo quando il sito online usa già l'elenco esplicito di
   `dati.js`. Una colonna nuova da mostrare va aggiunta in `dati.js` e con un
   `grant select (colonna)` ad `anon` in una migrazione.
-- Le pagine che leggono i dati (home, cortoteca, produzioni, eventi, opera)
+- Le pagine che leggono i dati (home, cortoteca, produzioni, eventi, short-talks, opera)
   sono gusci riempiti a runtime. I testi arrivano da un modulo: nei modelli
   HTML vanno sempre passati da `esc()`, e i collegamenti da
   `indirizzoSicuro()`. Il campo `pagina` di un evento passa da
@@ -351,7 +367,9 @@ sistema com'è, spento.
   sito ad albero, con "Apri" e "Metti in vetrina": le sezioni (le pagine
   fisse di `PAGINE_SITO` in `dati.js`, dove `dentro` dice in che pagina sta
   una pagina: la domanda di ammissione in Sostieni, la cornice narrativa
-  nella pagina di LSS), dentro Eventi ogni evento, dentro Produzioni i corti
+  nella pagina di LSS, la pagina Short Talks in Eventi), dentro Eventi ogni
+  evento (le edizioni di una serie con una pagina sua, `PAGINE_SERIE`,
+  dentro quella pagina), dentro Produzioni i corti
   di CDL, poi la Cortoteca (in pausa) con gli altri corti. Si appoggia a `caricaFonti()` di `gestione-rullino.js`
   (eventi e opere, anche non pubblicati). Con la Cortoteca accesa sotto
   torna il cruscotto: "Da
@@ -373,12 +391,16 @@ sistema com'è, spento.
   Senza parametro mostra "Opera non trovata".
 - **Le sale** (quella del corto è spenta con la Cortoteca). Un corto si
   apre dentro la Cortoteca e un evento dentro
-  Eventi, sopra la pagina (`apriSala` in `cortoteca.js`, `apriEvento` in
-  `eventi.js`): l'indirizzo diventa quello del corto o dell'evento, e
-  indietro, Esc e la crocetta chiudono. Per questo `cortoteca.html` contiene
+  Eventi o dentro la pagina Short Talks, sopra la pagina (`apriSala` in
+  `cortoteca.js`, `apriEvento` in `sala-evento.js`): l'indirizzo diventa
+  quello del corto o dell'evento, e indietro, Esc e la crocetta chiudono.
+  Per questo `cortoteca.html` contiene
   il modello della pagina del corto (`<template id="modello-corto">`, da
-  tenere allineato a `opera.html`) ed `eventi.html` scarica il `<main>`
-  delle pagine evento. Da Produzioni, il clic su un corto fa volare il
+  tenere allineato a `opera.html`) e la sala degli eventi scarica il
+  `<main>` delle pagine scritte a mano (anche `short-talks.html`, di cui
+  scrive lei le edizioni: `riempiEdizioni`). Un collegamento, nella sala,
+  alla pagina che sta sotto (in un'edizione "Tutte le edizioni di Short
+  Talks") chiude la sala invece di ricaricare. Da Produzioni, il clic su un corto fa volare il
   fotogramma al posto della copertina di `opera.html`
   (`passaggioScheda` in `produzioni.js`, segno `cdl-passaggio-scheda` in
   `sessionStorage`). Dalla home, il clic su Eventi, Produzioni o Cortoteca
@@ -484,8 +506,33 @@ sistema com'è, spento.
   riscrive il blocco). Poi divide gli eventi per `serie` (colonna di
   `eventi`, scelta dal modulo di gestione): l'ultima edizione con
   `long-story-short` ha un blocco suo col lettering e le foto che scorrono
-  (`#blocco-lss`), `short-talks` un altro, gli eventi senza serie finiscono
-  in "Altri eventi".
+  (`#blocco-lss`); Short Talks un blocco uguale scritto nell'HTML
+  (`#blocco-short-talks`: lettering, due righe, foto delle edizioni) che
+  porta alla sua pagina; entrambi senza titolo (fa da titolo il lettering)
+  e con "Scopri di più", e al clic il lettering sale al suo posto nella
+  sala. Gli eventi senza serie finiscono in "Altri eventi".
+- **La pagina Short Talks** (`short-talks.html`, dal 10 dicembre 2026;
+  prima le edizioni stavano in Eventi): come quella di Long Story Short, il
+  lettering (`assets/img/brand/short-talks.png`, `.marchio-serie--st`) e il
+  racconto, le foto che scorrono (scelte fra quelle delle edizioni in
+  `assets/img/eventi/short-talks-*/`), la storia e i numeri (dal deck
+  "Short Talks" sul Drive Eventi), tutte le edizioni (gli eventi con serie
+  `short-talks`, letti dal database: un nuovo Short Talks creato in
+  gestione compare da solo) e "Porta Short Talks nel tuo cinema" verso
+  Contatti. Rosso (`--rosso`, quello del deck e delle prime locandine) su
+  carta, solo Montserrat. Un'edizione si apre lì sopra, nella sala, e la
+  pagina composta di ogni edizione finisce con "Tutte le edizioni di Short
+  Talks" (`rimandoSerie` in `modello-evento.js`, da `PAGINE_SERIE` in
+  `dati.js`). Le regole stanno in `evento.css` su classi `st-…`: le pagine
+  delle edizioni, aperte nella sala dentro il `<body>` della pagina, non
+  devono prenderle. Short Talks OFF #1 ha la serie vuota e resta in "Altri
+  eventi" (scelta dell'utente). I numeri delle serate (le edizioni in sala
+  più le 4 di OFF) e degli autori coinvolti (registi diversi di tutte le
+  edizioni, OFF compreso) sono scritti nell'HTML: vanno aggiornati a mano
+  dopo ogni edizione. Netlify riscrive nell'HTML i
+  collegamenti `pagina.html` in `/pagina`: la sala li riporta alla forma
+  `pagina.html` (`indirizzoSala()`), e i passaggi verso le pagine scritte a
+  mano vanno provati sul deploy di prova, non in locale.
 - **La serata del 27 novembre 2026** (`evento-riservato-1.html`; in
   pagina, nelle schede e nella scheda del browser si chiama "Evento
   riservato ai soci"; "A/V LIVE SET" è solo la scritta grafica). Fino al
@@ -700,9 +747,8 @@ sistema com'è, spento.
   nel repository** (nemmeno nei commit: restano nella storia); gli
   indirizzi interni (`CLAUDE.md`, `storico/`, `google/`…) sono leggibili su
   GitHub, anche se il sito risponde 404.
-  Si lavora su un branch (il 7 dicembre 2026, unita la PR #20 e qualche
-  commit diretto su `main` autorizzato dall'utente, nessun lavoro è in
-  corso), si prova su un deploy di prova e si unisce con una pull
+  Si lavora su un branch (dal 10 dicembre 2026 è in corso `short-talks`,
+  la pagina della serie), si prova su un deploy di prova e si unisce con una pull
   request verso `main` (*Create a merge commit*). Deploy di prova: copiare
   i file del branch in una cartella pulita
   (`git ls-files -z -c -o --exclude-standard | xargs -0 -I{} rsync -R "{}" <cartella>/`),
@@ -716,7 +762,7 @@ sistema com'è, spento.
   interni vanno aggiunti lì.
 - `storico/` raccoglie i passaggi di consegne fra una sessione di lavoro e
   l'altra (handoff e specifiche di design), con la data nel nome. L'ultimo:
-  `storico/2026-12-07-handoff-correzioni-e-short-talks.md`.
+  `storico/2026-12-10-pagina-short-talks.md`.
 - `netlify.toml` mantiene in vita gli indirizzi precedenti alla
   riorganizzazione (in particolare `/cortoteca/info_film2?film=...`, oggi
   `/opera.html?film=...`). Vanno conservati, e con loro i file a cui puntano

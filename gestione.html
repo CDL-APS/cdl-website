@@ -12,10 +12,10 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700&family=VT323&display=swap">
-    <link rel="stylesheet" href="assets/css/base.css?v=2026-12-07f">
-    <link rel="stylesheet" href="assets/css/components.css?v=2026-12-07f">
-    <link rel="stylesheet" href="assets/css/pages/riservato.css?v=2026-12-07f">
-    <link rel="stylesheet" href="assets/css/pages/gestione.css?v=2026-12-07f">
+    <link rel="stylesheet" href="assets/css/base.css?v=2026-12-10h">
+    <link rel="stylesheet" href="assets/css/components.css?v=2026-12-10h">
+    <link rel="stylesheet" href="assets/css/pages/riservato.css?v=2026-12-10h">
+    <link rel="stylesheet" href="assets/css/pages/gestione.css?v=2026-12-10h">
 </head>
 <body class="gestione">
 
@@ -460,8 +460,9 @@
                             <small>Identificativo interno. Si genera dal titolo e non si cambia dopo il primo salvataggio.</small>
                         </label>
                         <!-- La serie non si sceglie: un evento nuovo da qui è uno Short
-                             Talks, gli altri tengono la loro (decide il blocco di
-                             Eventi in cui compaiono) -->
+                             Talks, gli altri tengono la loro (decide dove compaiono:
+                             gli Short Talks nella pagina della serie, short-talks.html,
+                             gli altri in Eventi) -->
                         <div class="g-campo">
                             <span>Serie</span>
                             <p class="g-valore" id="serie-evento">Short Talks</p>
@@ -482,7 +483,7 @@
                         </label>
                         <label class="g-campo--largo g-spunta">
                             <input type="checkbox" name="in_arrivo">
-                            <span>In arrivo <small>(annunciato e non ancora avvenuto: l'etichetta compare sulla scheda in Eventi, nella pagina e in home. Toglila a evento passato.)</small></span>
+                            <span>In arrivo <small>(annunciato e non ancora avvenuto: l'etichetta compare sulla scheda (per gli Short Talks nella pagina Short Talks, per gli altri in Eventi), nella pagina dell'evento e in home. Toglila a evento passato.)</small></span>
                         </label>
                         <!-- Riassunto e miniatura non sono più nel modulo (7 dicembre
                              2026): il sito non li mostra. Le colonne restano. -->
@@ -610,11 +611,11 @@
     <!-- Copia locale di supabase-js 2.117.3: niente codice da server esterni
          in una pagina con accesso (vedi la CSP in netlify.toml) -->
     <script src="assets/js/vendor/supabase-2.117.3.min.js"></script>
-    <script src="assets/js/dati.js?v=2026-12-07f"></script>
-    <script src="assets/js/riservato.js?v=2026-12-07f"></script>
-    <script src="assets/js/gestione.js?v=2026-12-07f"></script>
-    <script src="assets/js/gestione-rullino.js?v=2026-12-07f"></script>
-    <script src="assets/js/gestione-eventi.js?v=2026-12-07f"></script>
-    <script src="assets/js/gestione-indice.js?v=2026-12-07f"></script>
+    <script src="assets/js/dati.js?v=2026-12-10h"></script>
+    <script src="assets/js/riservato.js?v=2026-12-10h"></script>
+    <script src="assets/js/gestione.js?v=2026-12-10h"></script>
+    <script src="assets/js/gestione-rullino.js?v=2026-12-10h"></script>
+    <script src="assets/js/gestione-eventi.js?v=2026-12-10h"></script>
+    <script src="assets/js/gestione-indice.js?v=2026-12-10h"></script>
 </body>
 </html>

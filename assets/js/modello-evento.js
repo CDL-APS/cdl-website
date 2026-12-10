@@ -1,7 +1,8 @@
 /* ==========================================================================
    MODELLO DELLE PAGINE EVENTO — la pagina di un evento composta dal
    database: in cima il logo (o il nome) e la presentazione, sotto i blocchi.
-   Lo usano evento.html (evento.js) e la sala di eventi.html (eventi.js),
+   Lo usano evento.html (evento.js) e la sala di eventi.html e di
+   short-talks.html (sala-evento.js),
    come corto.js per i corti. Disegna con le classi di pages/evento.css, le
    stesse delle pagine evento scritte a mano. Si appoggia a dati.js e
    comune.js.
@@ -270,6 +271,16 @@ function blocchiEvento(evento, opere) {
   return parti.join('');
 }
 
+/* In fondo all'edizione di una serie con una pagina sua (PAGINE_SERIE in
+   dati.js: Short Talks), la riga che porta a tutte le edizioni */
+function rimandoSerie(evento) {
+  const serie = PAGINE_SERIE[evento.serie];
+  if (!serie) return '';
+  return `<section class="blocco-pagina entra" aria-label="${esc(serie.nome)}"><div class="wrap"><ul class="righe-g">`
+    + `<li><a class="riga-g" href="${esc(serie.pagina)}"><span class="riga-g__titolo">Tutte le edizioni di ${esc(serie.nome)}</span>`
+    + `<span class="riga-g__freccia">${FRECCIA}</span></a></li></ul></div></section>`;
+}
+
 /* La pagina dell'evento: il titolo della scheda del browser, il colore e
    l'HTML del contenuto */
 async function componiEvento(evento) {
@@ -277,7 +288,7 @@ async function componiEvento(evento) {
   return {
     titolo: `${evento.titolo} – CDL APS`,
     colore: /^#[0-9a-f]{6}$/i.test(evento.colore || '') ? evento.colore : null,
-    html: testataEvento(evento, logo) + blocchiEvento(evento, opere),
+    html: testataEvento(evento, logo) + blocchiEvento(evento, opere) + rimandoSerie(evento),
   };
 }
 
