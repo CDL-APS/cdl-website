@@ -747,8 +747,9 @@ sistema com'è, spento.
   nel repository** (nemmeno nei commit: restano nella storia); gli
   indirizzi interni (`CLAUDE.md`, `storico/`, `google/`…) sono leggibili su
   GitHub, anche se il sito risponde 404.
-  Si lavora su un branch (dal 10 dicembre 2026 è in corso `short-talks`,
-  la pagina della serie), si prova su un deploy di prova e si unisce con una pull
+  Si lavora su un branch (il 10 dicembre 2026, unita la PR #21 della
+  pagina Short Talks, è in corso `senza-html`: gli indirizzi senza
+  estensione, `storico/2026-12-10-piano-senza-html.md`), si prova su un deploy di prova e si unisce con una pull
   request verso `main` (*Create a merge commit*). Deploy di prova: copiare
   i file del branch in una cartella pulita
   (`git ls-files -z -c -o --exclude-standard | xargs -0 -I{} rsync -R "{}" <cartella>/`),
