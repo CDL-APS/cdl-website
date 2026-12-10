@@ -373,7 +373,7 @@ const SCHEDE = {
   dashboard: ['Dashboard', 'Tutte le pagine del sito, e la vetrina in cima alla home: da qui scegli cosa mettere in evidenza e in che ordine.'],
   proposte: ['Proposte', 'I corti che i soci mandano dalla loro pagina. Si rileggono, si approvano e vanno in Cortoteca.'],
   opere: ['Opere', 'Tutte le opere del sito, pubblicate e non. Le produzioni CDL e i corti dei soci.'],
-  eventi: ['Eventi', 'Gli eventi del sito, pubblicati e non. Gli Short Talks si creano e si modificano da qui, pagina compresa; gli altri eventi hanno una pagina scritta a mano.'],
+  eventi: ['Eventi', 'Gli eventi del sito, pubblicati e non. Gli Short Talks si creano e si modificano da qui, pagina compresa, e compaiono da soli fra le edizioni della pagina Short Talks; gli altri eventi hanno una pagina scritta a mano.'],
   rullino: ['Rullino', 'Le foto che scorrono in home. Sceglile da ogni provenienza: al clic ognuna porta al suo evento, al suo corto o alla pagina indicata.'],
   soci: ['Soci', 'Il libro soci arriva dal foglio Google. Da qui si manda a ciascuno il collegamento personale per la Cortoteca.']
 };

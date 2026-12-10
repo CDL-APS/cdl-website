@@ -90,7 +90,7 @@ function destinazione(riga) {
   const p = PAGINE_SITO.find((x) => x.pagina === riga.pagina) || { nome: riga.pagina };
   return {
     tipo: 'Pagina', nome: p.nome, href: riga.pagina, pubblicata: true,
-    ricavati: { titolo: p.nome, invito: 'Apri la pagina', colore: p.colore, fondo: p.fondo }
+    ricavati: { titolo: p.nome, invito: 'Apri la pagina', colore: p.colore, fondo: p.fondo, lettering: p.lettering }
   };
 }
 
@@ -489,7 +489,21 @@ function alberoSito() {
       delete nodo.collegamento;
       nodo.nota = 'La sala è sempre in vetrina';
     }
-    if (p.pagina === 'eventi.html') nodo.figli = [...eventi, ...orfane, ...nodo.figli];
+    if (p.pagina === 'eventi.html') {
+      // le edizioni di una serie con una pagina sua (Short Talks) stanno
+      // dentro quella pagina, che viene per prima
+      const serieDi = (f) => Object.keys(PAGINE_SERIE).find((k) => PAGINE_SERIE[k].pagina === f.href);
+      nodo.figli.forEach((f) => {
+        const serie = serieDi(f);
+        if (serie) f.figli = [...eventi.filter((n) => n.evento.serie === serie), ...f.figli];
+      });
+      nodo.figli = [
+        ...nodo.figli.filter(serieDi),
+        ...eventi.filter((n) => !PAGINE_SERIE[n.evento.serie]),
+        ...orfane,
+        ...nodo.figli.filter((f) => !serieDi(f)),
+      ];
+    }
     if (p.pagina === 'produzioni.html') nodo.figli = [...produzioni.map(nodoCorto), ...nodo.figli];
     if (p.pagina === 'cortoteca.html') nodo.figli = [...altri.map(nodoCorto), ...nodo.figli];
     return nodo;

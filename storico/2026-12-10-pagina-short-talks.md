@@ -1,0 +1,68 @@
+# Short Talks in una pagina sua (10 dicembre 2026)
+
+Branch `short-talks`. Richiesta dell'utente: Short Talks passa da Eventi a
+una pagina a sé, come Long Story Short; in Eventi resta un'introduzione che
+porta lì, col lettering che sale al suo posto. Prima impostazione, i
+ritocchi vengono dopo averla vista su un deploy di prova.
+
+## Fatto
+
+**Eventi** (`eventi.html`, `eventi.js`, `eventi.css`):
+- in cima, in grassetto "cultura cinematografica locale" e "arte
+  trasversale";
+- tolta l'intestazione "Long Story Short" (fa da titolo il lettering);
+- Short Talks: un blocco come quello di LSS, scritto nell'HTML: lettering
+  (`assets/img/brand/short-talks.png`, già nel sito), due righe sul format,
+  "Scopri di più", foto delle edizioni che scorrono (con le loro
+  proporzioni, `--rapporto`); tutto porta a `short-talks.html`, che si apre
+  nella sala col lettering che vola, come LSS. Le edizioni non sono più in
+  Eventi;
+- anche LSS ha ora "Scopri di più" (tasto al posto del tondo con la
+  freccia), perché i due blocchi stiano insieme: da confermare con
+  l'utente;
+- Altri eventi: "strade alternative" al posto di "trasversali".
+
+**La pagina** `short-talks.html` (+ `short-talks.js`, regole in
+`evento.css` su classi `st-…`): lettering rosso, racconto (cos'è, il nome),
+11 foto delle edizioni, la storia e i numeri (deck "Short Talks" sul Drive
+Eventi: "La storia di Short Talks", "I numeri di Short Talks"), tutte le
+edizioni dal database, "Porta Short Talks nel tuo cinema". Rosso su carta
+come il deck e le prime locandine; i numeri stanno fra i due quadratini
+del lettering. Anteprima dei link: `assets/img/condivisione/short-talks.jpg`
+(lettering rosso su carta). In `sitemap.xml`.
+
+**La sala** è passata da `eventi.js` a `sala-evento.js` (con le schede
+degli eventi), le sue regole da `eventi.css` a `evento.css`: ora si apre
+anche sulla pagina Short Talks. Nella sala di Eventi le edizioni della
+pagina Short Talks le scrive la sala (`riempiEdizioni`). Un collegamento
+alla pagina che sta sotto chiude la sala.
+
+**Il resto del sito**:
+- `PAGINE_SERIE` in `dati.js` (`short-talks` → `short-talks.html`): Eventi
+  non mostra le edizioni, la pagina composta di un'edizione finisce con
+  "Tutte le edizioni di Short Talks" (`rimandoSerie` in
+  `modello-evento.js`), nella Dashboard le edizioni stanno dentro la pagina;
+- `PAGINE_SITO`: la pagina Short Talks (dentro Eventi) col suo lettering,
+  che la slide della vetrina usa al posto del nome (home e anteprima in
+  Dashboard);
+- gestione: testi d'aiuto ("compaiono da soli nella pagina Short Talks").
+  Un nuovo Short Talks creato dalla gestione ha serie `short-talks` e
+  compare da solo fra le edizioni: niente da cambiare nel modulo.
+
+## Provato in locale (Chrome, copie di riserva)
+
+Pagina a 1440 e 375 px; Eventi a 1440 e 375; sala da Eventi (indirizzo,
+titolo, 6 edizioni, Indietro); edizione aperta dalla pagina, "Tutte le
+edizioni" che chiude la sala; indice della Dashboard (gestione finta);
+slide della vetrina verso la pagina. Nessun errore in console.
+`storico/strumenti/gestione-finta.js` si ferma alla scheda Proposte, spenta
+con la Cortoteca dal 17 novembre: lo strumento è rimasto indietro, non
+dipende da questo lavoro.
+
+## Da decidere
+
+- **Short Talks OFF #1** ha la serie vuota nel database: resta in "Altri
+  eventi" e non è fra le edizioni della pagina. Per spostarlo basta
+  `serie = 'short-talks'` (una migrazione).
+- "Scopri di più" anche su Long Story Short.
+- La copia di riserva `data/eventi.json` non cambia.

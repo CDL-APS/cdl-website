@@ -357,10 +357,14 @@ const CORTOTECA_ATTIVA = false;
    rullino). Le sezioni sono quelle della barra, più la home; una pagina che
    sta dentro un'altra lo dice con dentro (la pagina che la contiene: una
    sezione o la pagina di un evento). Le pagine dei corti e degli eventi
-   vengono dal database: stanno dentro Produzioni (o la Cortoteca) e Eventi. */
+   vengono dal database: stanno dentro Produzioni (o la Cortoteca) e Eventi,
+   le edizioni di una serie dentro la sua pagina (PAGINE_SERIE). lettering:
+   il PNG senza fondo che la slide della vetrina mostra al posto del nome,
+   nel colore della pagina. */
 const PAGINE_SITO = [
   { pagina: 'index.html', nome: 'Home', fondo: '#1d1d1b', colore: '#b9bbf8' },
   { pagina: 'eventi.html', nome: 'Eventi', fondo: '#004aad', colore: '#84f1f7' },
+  { pagina: 'short-talks.html', nome: 'Short Talks', dentro: 'eventi.html', fondo: '#f7f7f7', colore: '#ff0000', lettering: 'assets/img/brand/short-talks.png' },
   { pagina: 'produzioni.html', nome: 'Produzioni', fondo: '#b9bbf8', colore: '#1d1d1b' },
   ...(CORTOTECA_ATTIVA ? [{ pagina: 'cortoteca.html', nome: 'Cortoteca', fondo: '#000000', colore: '#ff751f' }] : []),
   { pagina: 'contatti.html', nome: 'Contatti', fondo: '#ff751f', colore: '#1d1d1b' },
@@ -368,6 +372,15 @@ const PAGINE_SITO = [
   { pagina: 'vantaggi-tesseramento.html#associati', nome: 'Domanda di ammissione', dentro: 'vantaggi-tesseramento.html', fondo: '#ff751f', colore: '#1d1d1b' },
   { pagina: 'cornicenarrativa.html', nome: 'Cornice narrativa', dentro: 'longstoryshort.html', fondo: '#1d1d1b', colore: '#f7f7f7' }
 ];
+
+/* Le serie con una pagina loro, che raccoglie tutte le edizioni (dal 10
+   dicembre 2026 Short Talks, short-talks.html): le loro edizioni non stanno
+   fra le schede di Eventi ma in quella pagina (sala-evento.js, data-edizioni),
+   la pagina di un'edizione rimanda lì (modello-evento.js) e nell'indice della
+   Dashboard le edizioni stanno dentro la pagina della serie. */
+const PAGINE_SERIE = {
+  'short-talks': { pagina: 'short-talks.html', nome: 'Short Talks' },
+};
 
 /* Vero se la pagina dell'evento si compone dal database (evento.html, vedi
    modello-evento.js): ha una presentazione o almeno un blocco */

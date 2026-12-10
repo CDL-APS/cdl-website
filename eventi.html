@@ -27,10 +27,10 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700&family=VT323&display=swap">
-    <link rel="stylesheet" href="assets/css/base.css?v=2026-12-07f">
-    <link rel="stylesheet" href="assets/css/components.css?v=2026-12-07f">
-    <link rel="stylesheet" href="assets/css/pages/evento.css?v=2026-12-07f">
-    <link rel="stylesheet" href="assets/css/pages/eventi.css?v=2026-12-07f">
+    <link rel="stylesheet" href="assets/css/base.css?v=2026-12-10">
+    <link rel="stylesheet" href="assets/css/components.css?v=2026-12-10">
+    <link rel="stylesheet" href="assets/css/pages/evento.css?v=2026-12-10">
+    <link rel="stylesheet" href="assets/css/pages/eventi.css?v=2026-12-10">
 </head>
 <body class="pagina-colore pagina-eventi">
 
@@ -49,7 +49,7 @@
         <section class="hero hero--pagina">
             <div class="wrap">
                 <h1 class="parola"><span class="sr-only">Eventi</span><span class="fit" aria-hidden="true"><span class="fit-testo">Eventi</span></span></h1>
-                <div class="presentazione entra"><p>Proponiamo eventi per la valorizzazione della cultura cinematografica locale, in sala e altrove. Il cinema come arte trasversale ha la possibilit&agrave; di raccontare il territorio attraverso i talenti che lo vivono.</p></div>
+                <div class="presentazione entra"><p>Proponiamo eventi per la valorizzazione della <strong>cultura cinematografica locale</strong>, in sala e altrove. Il cinema come <strong>arte trasversale</strong> ha la possibilit&agrave; di raccontare il territorio attraverso i talenti che lo vivono.</p></div>
             </div>
         </section>
 
@@ -79,17 +79,18 @@
             </div>
         </section>
 
-        <!-- LONG STORY SHORT: il lettering su tre righe e la breve descrizione
-             (la mette eventi.js, in Inter come la sua grafica), sotto le
-             fotografie della sua pagina che scorrono -->
-        <section class="blocco-pagina blocco-pagina--diviso entra" id="blocco-lss" aria-labelledby="titolo-lss">
+        <!-- LONG STORY SHORT: il lettering su tre righe (fa da titolo) e la
+             breve descrizione (la mette eventi.js, in Inter come la sua
+             grafica) con "Scopri di più", sotto le fotografie della sua
+             pagina che scorrono. Tutto il blocco porta alla pagina, che si
+             apre qui sopra col lettering che sale al suo posto. -->
+        <section class="blocco-pagina blocco-pagina--diviso entra" id="blocco-lss" aria-label="Long Story Short">
             <div class="wrap">
-                <h2 class="blocco-pagina__testa" id="titolo-lss">Long Story Short</h2>
                 <a class="evidenza grid carattere--inter" id="lss" href="longstoryshort.html">
                     <span class="marchio-serie marchio-serie--lss span-6" role="img" aria-label="Long Story Short"></span>
                     <span class="evidenza__testo span-6 start-7">
                         <span class="evidenza__descrizione" id="lss-descrizione"></span>
-                        <span class="evidenza__freccia"><svg class="freccia" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></span>
+                        <span class="btn btn--pieno evidenza__invito">Scopri di pi&ugrave; <svg class="freccia" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15"/><path d="m13 6 6 6-6 6"/></svg></span>
                     </span>
                 </a>
             </div>
@@ -110,28 +111,48 @@
             </div>
         </section>
 
-        <!-- SHORT TALKS: il titolo, il racconto del format (dal deck di
-             presentazione) e l'invito a portarlo in sala, che porta al modulo di
-             Contatti col motivo già scelto. Sotto le edizioni, dalla più
-             recente: le prime tre, le altre col tasto (eventi.js) -->
-        <section class="blocco-pagina blocco-pagina--diviso entra" id="blocco-short-talks" aria-labelledby="titolo-short-talks" hidden>
+        <!-- SHORT TALKS: come Long Story Short, il lettering (fa da titolo),
+             due righe sul format con "Scopri di più" e le fotografie delle
+             edizioni che scorrono. Tutto porta alla pagina della serie
+             (short-talks.html, con tutte le edizioni), che si apre qui sopra
+             col lettering che sale al suo posto. -->
+        <section class="blocco-pagina blocco-pagina--diviso entra" id="blocco-short-talks" aria-label="Short Talks">
             <div class="wrap">
-                <h2 class="blocco-pagina__testa" id="titolo-short-talks">Short Talks</h2>
-                <div class="serie-descrizione">
-                    <p><strong>Short Talks</strong> &egrave; il primo format firmato CDL. Nasce nell&rsquo;aprile del 2024 per presentare in sala l&rsquo;ultima produzione dell&rsquo;associazione e farne un momento di dialogo fra autori e pubblico. Il nome gioca con l&rsquo;inglese <em>small talk</em>, la conversazione leggera e informale, e richiama insieme la brevit&agrave; delle opere e lo scambio diretto che accende ogni serata.</p>
-                    <p>Ogni appuntamento mette insieme <strong>cortometraggi indipendenti di giovani autori</strong> e chiacchierate con chi li ha realizzati, fra riflessioni, curiosit&agrave; e qualche battuta fuori programma.</p>
-                    <p><a class="rimando-testo" href="contatti.html?motivo=short-talks#contatti">Contattaci</a> per portare Short Talks nel tuo cinema.</p>
+                <a class="evidenza grid" id="short-talks" href="short-talks.html">
+                    <span class="marchio-serie marchio-serie--st span-6" role="img" aria-label="Short Talks"></span>
+                    <span class="evidenza__testo span-6 start-7">
+                        <span class="evidenza__descrizione"><strong>Short Talks</strong> &egrave; il primo format firmato CDL: <strong>cortometraggi indipendenti di giovani autori</strong> e chiacchierate con chi li ha realizzati, fra riflessioni, curiosit&agrave; e qualche battuta fuori programma.</span>
+                        <span class="btn btn--pieno evidenza__invito">Scopri di pi&ugrave; <svg class="freccia" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15"/><path d="m13 6 6 6-6 6"/></svg></span>
+                    </span>
+                </a>
+            </div>
+            <div class="rullino rullino--serie scorre" aria-label="Fotografie di Short Talks">
+                <div class="scorre__finestra">
+                    <div class="scorre__pista">
+                        <a class="cornice" href="short-talks.html" style="--rapporto: 675 / 1200"><img src="assets/img/eventi/short-talks-1/foto-2.jpg" alt="La sala del C&rsquo;entro Supercinema col titolo di Short Talks sullo schermo, alla prima edizione" width="675" height="1200" loading="lazy"></a>
+                        <a class="cornice" href="short-talks.html" style="--rapporto: 1200 / 675"><img src="assets/img/eventi/short-talks-1/foto-5.jpg" alt="Gli autori seduti sotto lo schermo, al microfono, alla prima edizione" width="1200" height="675" loading="lazy"></a>
+                        <a class="cornice" href="short-talks.html" style="--rapporto: 1200 / 860"><img src="assets/img/eventi/short-talks-2/foto-4.jpg" alt="Il cartoncino di Short Talks tenuto in mano davanti alle poltrone della sala" width="1200" height="860" loading="lazy"></a>
+                        <a class="cornice" href="short-talks.html" style="--rapporto: 1200 / 800"><img src="assets/img/eventi/short-talks-2/foto-3.jpg" alt="Il dialogo sul palco sotto lo schermo con Quarto Livello, alla seconda edizione" width="1200" height="800" loading="lazy"></a>
+                        <a class="cornice" href="short-talks.html" style="--rapporto: 1200 / 960"><img src="assets/img/eventi/short-talks-off-1/foto-5.jpg" alt="Short Talks OFF a Bologna: il pubblico davanti alla proiezione col titolo della serata" width="1200" height="960" loading="lazy"></a>
+                        <a class="cornice" href="short-talks.html" style="--rapporto: 960 / 1200"><img src="assets/img/eventi/short-talks-off-1/foto-2.jpg" alt="Un autore racconta il suo corto al microfono, a Short Talks OFF" width="960" height="1200" loading="lazy"></a>
+                        <a class="cornice" href="short-talks.html" style="--rapporto: 1200 / 800"><img src="assets/img/eventi/short-talks-al-not-2025/foto-3.jpg" alt="La platea piena per Short Talks al N&ograve;t Film Fest 2025" width="1200" height="800" loading="lazy"></a>
+                        <a class="cornice" href="short-talks.html" style="--rapporto: 1200 / 800"><img src="assets/img/eventi/short-talks-al-not-2025/foto-6.jpg" alt="Il pubblico ride durante un dialogo, al N&ograve;t Film Fest 2025" width="1200" height="800" loading="lazy"></a>
+                        <a class="cornice" href="short-talks.html" style="--rapporto: 1200 / 800"><img src="assets/img/eventi/short-talks-3-x-laiff/foto-1.jpg" alt="Gli autori sul palco davanti alla grafica di Short Talks #3 x LAIFF" width="1200" height="800" loading="lazy"></a>
+                        <a class="cornice" href="short-talks.html" style="--rapporto: 960 / 1200"><img src="assets/img/eventi/short-talks-al-not-2026/foto-2.jpg" alt="Gli autori sul palco davanti alle lettere di Short Talks, al N&ograve;t Film Fest 2026" width="960" height="1200" loading="lazy"></a>
+                        <a class="cornice" href="short-talks.html" style="--rapporto: 960 / 1200"><img src="assets/img/eventi/short-talks-al-not-2026/foto-4.jpg" alt="Il conduttore della serata davanti alle lettere di Short Talks proiettate sullo schermo" width="960" height="1200" loading="lazy"></a>
+                    </div>
                 </div>
-                <ul class="schede" id="edizioni-short-talks"></ul>
             </div>
         </section>
 
-        <!-- Tutto il resto: gli eventi senza serie, con due righe sul cinema fuori dalla sala -->
+        <!-- Tutto il resto: gli eventi senza serie (né Long Story Short né
+             gli Short Talks, che stanno nella loro pagina), con due righe sul
+             cinema fuori dalla sala -->
         <section class="blocco-pagina blocco-pagina--diviso entra" id="blocco-altri" aria-labelledby="titolo-altri" hidden>
             <div class="wrap">
                 <h2 class="blocco-pagina__testa" id="titolo-altri">Altri eventi</h2>
                 <div class="serie-descrizione">
-                    <p>Il cinema non sta solo in sala. Accanto ai nostri format cerchiamo strade trasversali, portando le nostre iniziative all&rsquo;aperto, in spiaggia o in uno spazio di quartiere, e sperimentando con musica o altre forme d&rsquo;arte.</p>
+                    <p>Il cinema non sta solo in sala. Accanto ai nostri format cerchiamo strade alternative, portando le nostre iniziative all&rsquo;aperto, in spiaggia o in uno spazio di quartiere, e sperimentando con musica o altre forme d&rsquo;arte.</p>
                 </div>
                 <ul class="schede"></ul>
             </div>
@@ -155,9 +176,10 @@
         </div>
     </footer>
 
-    <script src="assets/js/dati.js?v=2026-12-07f"></script>
-    <script src="assets/js/comune.js?v=2026-12-07f"></script>
-    <script src="assets/js/modello-evento.js?v=2026-12-07f"></script>
-    <script src="assets/js/eventi.js?v=2026-12-07f"></script>
+    <script src="assets/js/dati.js?v=2026-12-10"></script>
+    <script src="assets/js/comune.js?v=2026-12-10"></script>
+    <script src="assets/js/modello-evento.js?v=2026-12-10"></script>
+    <script src="assets/js/sala-evento.js?v=2026-12-10"></script>
+    <script src="assets/js/eventi.js?v=2026-12-10"></script>
 </body>
 </html>

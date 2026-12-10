@@ -1,7 +1,9 @@
 /* ==========================================================================
-   LE PAGINE DEGLI EVENTI (longstoryshort.html, blue-hour.html…, e quelle
-   composte dal database, gli Short Talks: evento.html, modello-evento.js;
-   anche la sala di eventi.html carica questo foglio)
+   LE PAGINE DEGLI EVENTI (longstoryshort.html, blue-hour.html…, quelle
+   composte dal database, gli Short Talks: evento.html, modello-evento.js, e
+   la pagina della serie, short-talks.html). Anche eventi.html carica questo
+   foglio, e qui sta la sala (sala-evento.js), dove le pagine si aprono sopra
+   Eventi e sopra la pagina di Short Talks.
    Carta, scritte nere; il colore dell'evento (quello della sua grafica) va
    sulle piccole intestazioni e sui fili, come quello del titolo nella
    pagina del corto. In cima il logo dell'evento nel suo colore, come il
@@ -298,6 +300,77 @@
   .partner img { width: calc(var(--w) * 0.72); }
   /* l'ultimo logo, se resta da solo, prende tutta la riga */
   .partner li:last-child:nth-child(odd) { grid-column: 1 / -1; border-right: 0; }
+}
+
+/* --------------------------------------------------------------------------
+   La sala: l'evento aperto dentro la pagina Eventi o dentro la pagina di
+   Short Talks (sala-evento.js). La pagina dell'evento si apre sopra, su
+   carta, e l'indirizzo diventa il suo. Il lettering (o il logo della
+   scheda) sale al suo posto e prende il colore dell'evento; in Eventi la
+   barra passa alla carta (eventi.css).
+   -------------------------------------------------------------------------- */
+.sala-evento {
+  position: fixed; inset: 0; z-index: 9; overflow-y: auto; overscroll-behavior: contain;
+  padding-bottom: clamp(96px, 11vw, 168px);
+  --fondo: var(--chiaro); --inchiostro: var(--nero); --tenue: rgba(29, 29, 27, 0.74);
+  background: var(--fondo); color: var(--inchiostro);
+}
+.sala-evento > section { position: relative; overflow: clip; }
+/* Pronta ma invisibile mentre il passaggio la raggiunge; le entrate aspettano */
+.sala-evento.in-attesa { visibility: hidden; }
+.sala-evento.in-attesa .entra { animation: none; }
+.sala-evento__chiudi {
+  position: fixed; z-index: 3; top: calc(var(--nav) + 40px); right: max(12px, calc(max(var(--gut), (100vw - 1280px) / 2) - 56px));
+  display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%;
+  background: var(--evento); color: var(--chiaro); cursor: pointer;
+  transition: transform 0.15s var(--ease), background-color 0.15s var(--ease);
+}
+.sala-evento__chiudi svg { width: 18px; height: 18px; }
+.sala-evento__chiudi:hover { transform: rotate(90deg); }
+.sala-evento__chiudi:focus-visible { outline: 3px solid var(--nero); outline-offset: 3px; }
+html.evento-aperto { overflow: hidden; }
+/* Su telefono, come nella sala del corto: la crocetta in basso a destra */
+@media (max-width: 639px) {
+  .sala-evento__chiudi { top: auto; bottom: calc(16px + env(safe-area-inset-bottom)); right: 16px; box-shadow: 0 0 0 3px var(--fondo); }
+}
+
+/* --------------------------------------------------------------------------
+   Short Talks (short-talks.html), la pagina della serie: rosso su carta,
+   come il deck di presentazione e le prime locandine, tutto in Montserrat.
+   In cima il lettering, poi come Long Story Short il racconto, le foto che
+   scorrono e, senza fili fra i blocchi, la storia coi numeri, le edizioni
+   e l'invito a portarlo in sala. La pagina si apre anche nella sala di
+   Eventi (che ne copia le classi del <body>), e sopra di lei si aprono le
+   pagine delle edizioni: per questo le regole stanno su classi st-…, che
+   le edizioni non hanno.
+   -------------------------------------------------------------------------- */
+.pagina-evento.evento--short-talks { --evento: var(--rosso); --filo: rgba(255, 0, 0, 0.3); }
+.evento-g__marchio .marchio-serie--st { width: clamp(280px, 66vw, 940px); max-width: 100%; }
+.st-blocco { margin-top: clamp(56px, 6.5vw, 104px); }
+.st-blocco > .wrap { padding-top: 0; border-top: 0; }
+
+/* I numeri, dal deck: grandi, nel rosso, fra i due quadratini del lettering
+   (in alto a destra e in basso a sinistra) */
+.st-numeri {
+  position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(28px, 3vw, 40px) var(--gap);
+  margin-top: clamp(40px, 5vw, 72px); padding: clamp(32px, 3.6vw, 52px) clamp(18px, 2vw, 28px); list-style: none;
+}
+.st-numeri::before, .st-numeri::after { content: ''; position: absolute; width: 10px; height: 10px; border-radius: 2px; background: var(--evento); }
+.st-numeri::before { top: 0; right: 0; }
+.st-numeri::after { bottom: 0; left: 0; }
+/* la cifra più lunga ("90–120'") è larga 3,2 volte il suo corpo: il corpo
+   non supera un terzo della colonna, così sul telefono non esce */
+.st-numero { display: grid; align-content: start; gap: 12px; container-type: inline-size; }
+.st-numero__cifra {
+  font-family: var(--f-titoli); font-weight: 900; letter-spacing: var(--titoli-spazio); white-space: nowrap;
+  font-size: min(clamp(40px, 5.4vw, 88px), 30cqi); line-height: 0.85; color: var(--evento);
+}
+.st-numero__testo { max-width: 24ch; font-size: clamp(15px, 1.2vw, 18px); font-weight: 600; line-height: 1.35; }
+@media (max-width: 1023px) {
+  .st-numeri { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 639px) {
+  .st-numeri { padding-inline: 12px; }
 }
 
 /* L'anteprima dalla gestione (evento.html?anteprima): una striscia in cima

@@ -448,6 +448,7 @@ a:hover > .cornice img, a.cornice:hover img { transform: scale(1.03); }
   -webkit-mask: var(--marchio) center / contain no-repeat; mask: var(--marchio) center / contain no-repeat;
 }
 .marchio-serie--lss { --marchio: url('../img/brand/long-story-short.png'); aspect-ratio: 1777 / 1263; width: min(100%, 260px); }
+.marchio-serie--st { --marchio: url('../img/brand/short-talks.png'); aspect-ratio: 1000 / 298; width: min(100%, 360px); }
 .marchio-serie--evento { aspect-ratio: var(--ar); }
 
 /* --------------------------------------------------------------------------
@@ -473,7 +474,7 @@ a:hover > .cornice img, a.cornice:hover img { transform: scale(1.03); }
 a.scheda-g:hover .cornice--logo .logo-evento { transform: scale(1.025); }
 /* Un logo caricato dalla gestione: la sagoma del PNG nel colore dell'evento
    (--tinta), come nella sua pagina. L'immagine fa da maschera al proprio
-   fondo e il suo contenuto esce dal riquadro (eventi.js, tintaLogo) */
+   fondo e il suo contenuto esce dal riquadro (sala-evento.js, tintaLogo) */
 .logo-evento--tinta {
   background: var(--tinta); object-position: -100000px 0;
   -webkit-mask: var(--marchio) center / contain no-repeat; mask: var(--marchio) center / contain no-repeat;
