@@ -79,7 +79,30 @@ function riempiEdizioni(radice) {
     lista.replaceChildren(...edizioni.map((e) => schedaG(schedaEvento(e))));
     const blocco = lista.closest('section');
     if (blocco) blocco.hidden = edizioni.length === 0;
+    accostaEdizioni(lista);
   });
+}
+
+/* I loghi delle schede stanno appoggiati al filo, in fondo a un riquadro
+   16:10: sopra il più alto della prima riga resta del vuoto, che sotto il
+   titolo dell'elenco sembra un buco. L'elenco sale di quel vuoto (--su,
+   pages/evento.css), misurato quando arrivano i loghi e quando cambia la
+   larghezza. */
+function accostaEdizioni(lista) {
+  const misura = () => {
+    const cornici = [...lista.querySelectorAll('.cornice')];
+    if (!cornici.length) return;
+    const riga = cornici[0].getBoundingClientRect().top;
+    const vuoti = cornici
+      .filter((c) => Math.abs(c.getBoundingClientRect().top - riga) < 2)
+      .map((c) => {
+        const contenuto = c.querySelector('img');
+        return contenuto ? contenuto.getBoundingClientRect().top - c.getBoundingClientRect().top : 0;
+      });
+    lista.style.setProperty('--su', Math.max(0, Math.min(...vuoti)).toFixed(0) + 'px');
+  };
+  lista.addEventListener('load', misura, true); // i loghi arrivano uno a uno
+  new ResizeObserver(misura).observe(lista);
 }
 
 /* Netlify, pubblicando, riscrive nell'HTML i collegamenti alle pagine

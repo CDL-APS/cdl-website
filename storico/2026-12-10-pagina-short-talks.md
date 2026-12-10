@@ -76,6 +76,11 @@ dipende da questo lavoro.
   compresi: 22 senza OFF; si aggiorna a mano); "Tutte le edizioni";
   "rassegna itinerante".
 
+- Sotto "Tutte le edizioni" c'era troppo spazio (il vuoto sopra i loghi,
+  appoggiati in fondo al riquadro 16:10): `accostaEdizioni()` in
+  `sala-evento.js` misura il vuoto sopra il logo più alto della prima riga
+  e l'elenco sale di tanto (`--su`).
+
 ## Decisioni dell'utente
 
 - Short Talks OFF #1 resta in "Altri eventi" (serie vuota).

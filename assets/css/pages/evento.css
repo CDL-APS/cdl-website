@@ -349,6 +349,13 @@ html.evento-aperto { overflow: hidden; }
 .st-blocco { margin-top: clamp(56px, 6.5vw, 104px); }
 .st-blocco > .wrap { padding-top: 0; border-top: 0; }
 
+/* Tutte le edizioni: sopra i loghi della prima riga, appoggiati al filo
+   in fondo al riquadro, resta del vuoto; l'elenco sale di quanto ne resta
+   sopra il più alto (--su, misurato da sala-evento.js), così il titolo ha
+   sotto lo spazio di sempre. Il titolo resta sopra. */
+.st-blocco .blocco-pagina__testa { position: relative; z-index: 1; }
+.st-blocco .schede[data-edizioni] { margin-top: calc(-1 * var(--su, 0px)); }
+
 /* I numeri, dal deck: grandi, nel rosso, fra i due quadratini del lettering
    (in alto a destra e in basso a sinistra) */
 .st-numeri {
