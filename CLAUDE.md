@@ -62,6 +62,13 @@ sistema com'è, spento.
   indirizzi. Il server locale (`storico/strumenti/server.py`) le serve già
   senza estensione.
 - [ ] Riprendere la Cortoteca: `storico/2026-11-17-cortoteca-in-pausa.md`.
+- [ ] Short Talks: scegliere dalla gestione le foto del carosello della
+  pagina `short-talks.html` (e del blocco in Eventi), oggi scritte
+  nell'HTML: serve una tabella (con migrazione e permessi), una sezione in
+  gestione e la lettura nelle due pagine. Finché è a mano: almeno una foto
+  per edizione; dopo il 13 dicembre 2026 la locandina di #4 x LAIFF
+  (`assets/img/eventi/short-talks-4-x-laiff/locandina.jpg`) va sostituita
+  con una foto della serata.
 - [ ] Sostieni: aggiungere la possibilità di fare una donazione, oltre a
   diventare socio (blocco arancio in home, Contatti e Vantaggi). Può usare
   lo stesso conto PayPal della domanda di ammissione (paypal.me senza
