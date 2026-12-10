@@ -81,9 +81,10 @@ dipende da questo lavoro.
   `sala-evento.js` misura il vuoto sopra il logo più alto della prima riga
   e l'elenco sale di tanto (`--su`).
 
-- Carosello: almeno una foto per edizione; per #4 x LAIFF, non ancora
-  avvenuta, la locandina (da sostituire con una foto della serata). La
-  scelta delle foto dalla gestione è rimandata (Da fare in `CLAUDE.md`).
+- Carosello: almeno una foto per ogni edizione già avvenuta; niente
+  locandina per #4 x LAIFF (scelta dell'utente): dopo il 13 dicembre va
+  aggiunta una foto della serata. La scelta delle foto dalla gestione è
+  rimandata (Da fare in `CLAUDE.md`).
 
 ## Decisioni dell'utente
 
