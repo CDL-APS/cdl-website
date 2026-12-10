@@ -101,7 +101,8 @@ function accostaEdizioni(lista) {
       });
     lista.style.setProperty('--su', Math.max(0, Math.min(...vuoti)).toFixed(0) + 'px');
   };
-  lista.addEventListener('load', misura, true); // i loghi arrivano uno a uno
+  // i loghi entrano nelle schede uno a uno, già caricati (schedaG in comune.js)
+  new MutationObserver(misura).observe(lista, { childList: true, subtree: true });
   new ResizeObserver(misura).observe(lista);
 }
 
