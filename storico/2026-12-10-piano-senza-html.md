@@ -97,5 +97,5 @@ https://senza-html--cdl-aps.netlify.app:
   finta (indice e vetrina; la vetrina salva sempre `pagina.html` nel
   database, come vogliono i vincoli).
 
-Manca: la prova a mano del modulo di Contatti sul deploy di prova (Netlify
-scarta gli invii automatici), poi la pull request.
+Modulo di Contatti provato a mano dall'utente sul deploy di prova: funziona
+(conferma in pagina e mail). Pull request aperta lo stesso giorno.
