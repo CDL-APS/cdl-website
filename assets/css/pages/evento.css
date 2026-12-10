@@ -352,7 +352,7 @@ html.evento-aperto { overflow: hidden; }
 /* I numeri, dal deck: grandi, nel rosso, fra i due quadratini del lettering
    (in alto a destra e in basso a sinistra) */
 .st-numeri {
-  position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(28px, 3vw, 40px) var(--gap);
+  position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(28px, 3vw, 40px) var(--gap);
   margin-top: clamp(40px, 5vw, 72px); padding: clamp(32px, 3.6vw, 52px) clamp(18px, 2vw, 28px); list-style: none;
 }
 .st-numeri::before, .st-numeri::after { content: ''; position: absolute; width: 10px; height: 10px; border-radius: 2px; background: var(--evento); }
@@ -366,11 +366,10 @@ html.evento-aperto { overflow: hidden; }
   font-size: min(clamp(40px, 5.4vw, 88px), 30cqi); line-height: 0.85; color: var(--evento);
 }
 .st-numero__testo { max-width: 24ch; font-size: clamp(15px, 1.2vw, 18px); font-weight: 600; line-height: 1.35; }
-@media (max-width: 1023px) {
-  .st-numeri { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
+/* sul telefono uno sotto l'altro */
 @media (max-width: 639px) {
-  .st-numeri { padding-inline: 12px; }
+  .st-numeri { grid-template-columns: minmax(0, 1fr); padding-inline: 12px; }
+  .st-numero__cifra { font-size: min(64px, 30cqi); }
 }
 
 /* L'anteprima dalla gestione (evento.html?anteprima): una striscia in cima

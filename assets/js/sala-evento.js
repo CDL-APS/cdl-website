@@ -82,6 +82,17 @@ function riempiEdizioni(radice) {
   });
 }
 
+/* Netlify, pubblicando, riscrive nell'HTML i collegamenti alle pagine
+   senza ".html" (href="short-talks.html" diventa href="/short-talks"): qui
+   tornano nella forma che la sala conosce. Senza, in Eventi la pagina di
+   Short Talks si apriva cambiando pagina, senza il volo del lettering
+   (Long Story Short e In evidenza non ne soffrono: eventi.js riscrive il
+   loro indirizzo dal database). */
+function indirizzoSala(href) {
+  const h = String(href || '').replace(/^\//, '');
+  return /^[a-z0-9-]+$/.test(h) ? h + '.html' : h;
+}
+
 // eventi/<codice> → il codice; null per le pagine scritte a mano
 function codiceDelModello(href) {
   const m = /^eventi\/([a-z0-9]+(?:-[a-z0-9]+)*)$/.exec(href);
@@ -159,7 +170,7 @@ function mostraEvento(nuova, ritorno, scriviIndirizzo) {
 
 async function apriEvento(link, sorgente) {
   if (salaEvento) return;
-  const href = link.getAttribute('href');
+  const href = indirizzoSala(link.getAttribute('href'));
   let nuova;
   try {
     nuova = await costruisciEvento(href);
@@ -241,7 +252,7 @@ function chiudiEvento() {
 // il primo elemento trovato fra i selettori, nell'ordine dato.
 function preparaEvento(link, ...selettori) {
   if (!link || !link.getAttribute('href')) return;
-  link.addEventListener('pointerenter', () => leggiEvento(link.getAttribute('href')).catch(() => {}), { once: true });
+  link.addEventListener('pointerenter', () => leggiEvento(indirizzoSala(link.getAttribute('href'))).catch(() => {}), { once: true });
   link.addEventListener('click', (e) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
     e.preventDefault();

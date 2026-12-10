@@ -59,7 +59,29 @@ slide della vetrina verso la pagina. Nessun errore in console.
 con la Cortoteca dal 17 novembre: lo strumento è rimasto indietro, non
 dipende da questo lavoro.
 
-## Da decidere
+## Ritocchi dopo il primo deploy di prova (10 dicembre)
+
+- **Il volo del lettering verso la pagina Short Talks non partiva online**:
+  Netlify, pubblicando, riscrive `href="short-talks.html"` in
+  `href="/short-talks"` e la sala accettava solo `nome.html`, quindi
+  cambiava pagina. `indirizzoSala()` in `sala-evento.js` riporta
+  l'indirizzo alla forma che la sala conosce. In locale non si vede (il
+  server Python non riscrive): va provato sul deploy di prova.
+- Eventi: LSS allineato (margini negativi che tolgono i bordi trasparenti
+  del PNG: lettere sul bordo sinistro, base di "Short" al fondo del tasto);
+  Short Talks col lettering a tutta larghezza, testo e tasto sotto, più
+  spazio.
+- Pagina: i numeri sono ora 90–120' (durata), 150 (spettatori in media in
+  sala), 26 autori (registi diversi in tutti i programmi, OFF e #4 x LAIFF
+  compresi: 22 senza OFF; si aggiorna a mano); "Tutte le edizioni";
+  "rassegna itinerante".
+
+## Decisioni dell'utente
+
+- Short Talks OFF #1 resta in "Altri eventi" (serie vuota).
+- "Scopri di più" resta anche su Long Story Short.
+
+## Da decidere (superato, vedi sopra)
 
 - **Short Talks OFF #1** ha la serie vuota nel database: resta in "Altri
   eventi" e non è fra le edizioni della pagina. Per spostarlo basta

@@ -514,7 +514,12 @@ sistema com'è, spento.
   `dati.js`). Le regole stanno in `evento.css` su classi `st-…`: le pagine
   delle edizioni, aperte nella sala dentro il `<body>` della pagina, non
   devono prenderle. Short Talks OFF #1 ha la serie vuota e resta in "Altri
-  eventi".
+  eventi" (scelta dell'utente). Il numero degli autori coinvolti (registi
+  diversi di tutte le edizioni, OFF compreso) è scritto nell'HTML: va
+  aggiornato a mano dopo ogni edizione. Netlify riscrive nell'HTML i
+  collegamenti `pagina.html` in `/pagina`: la sala li riporta alla forma
+  `pagina.html` (`indirizzoSala()`), e i passaggi verso le pagine scritte a
+  mano vanno provati sul deploy di prova, non in locale.
 - **La serata del 27 novembre 2026** (`evento-riservato-1.html`; in
   pagina, nelle schede e nella scheda del browser si chiama "Evento
   riservato ai soci"; "A/V LIVE SET" è solo la scritta grafica). Fino al

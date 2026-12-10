@@ -49,16 +49,27 @@ html:has(.pagina-eventi) { background: var(--blu); }
 .evidenza-iz:hover .evidenza__freccia { transform: translate(3px, -3px); }
 .evidenza-iz:focus-visible { outline: 3px solid var(--azzurro); outline-offset: 4px; }
 
-/* Long Story Short e Short Talks: il lettering a sinistra (fa da titolo
-   del blocco), la breve descrizione a destra con "Scopri di più", e sotto le
-   fotografie che scorrono. Tutto il blocco è un collegamento: il tasto si
-   accende passando su tutto il blocco. Long Story Short parla in Inter, il
-   carattere della sua grafica (carattere--inter); il lettering di Short
-   Talks è una riga lunga, appoggiata alla base come quello di LSS. */
+/* Long Story Short e Short Talks: il lettering fa da titolo del blocco,
+   accanto (LSS) o sotto (Short Talks) la breve descrizione con "Scopri di
+   più", poi le fotografie che scorrono. Tutto il blocco è un collegamento:
+   il tasto si accende passando su tutto il blocco. Long Story Short parla in
+   Inter, il carattere della sua grafica (carattere--inter). */
 .evidenza { align-items: end; }
-.evidenza .marchio-serie--lss { width: 100%; max-width: 600px; }
-.evidenza .marchio-serie--st { width: 100%; max-width: 620px; }
+/* Il PNG di Long Story Short ha margini trasparenti (su 1777 px di
+   larghezza: 24 a sinistra, 63 sopra, 141 sotto): margini negativi, in
+   percentuale della larghezza come il PNG, li tolgono dall'impaginazione.
+   Così le lettere toccano il bordo sinistro come il resto della pagina e la
+   base di "Short" è alla stessa altezza del fondo del tasto. Il volo verso
+   la sala parte comunque dal riquadro intero, uguale a quello d'arrivo. */
+.evidenza__marchio { display: block; max-width: 600px; }
+.evidenza .marchio-serie--lss { width: 100%; max-width: none; margin: -3.55% 0 -7.93% -1.35%; }
 .evidenza__testo { display: flex; flex-direction: column; align-items: flex-start; gap: 20px; }
+/* Short Talks: il lettering a tutta larghezza, sotto testo e tasto, con
+   più respiro fra le parti e prima delle foto */
+.evidenza--larga { display: flex; flex-direction: column; align-items: stretch; gap: clamp(32px, 4vw, 56px); }
+.evidenza--larga .marchio-serie--st { width: 100%; max-width: none; }
+.evidenza--larga .evidenza__testo { max-width: 760px; gap: clamp(20px, 2.2vw, 28px); }
+#blocco-short-talks .rullino { margin-top: clamp(32px, 4vw, 56px); }
 .evidenza__descrizione { font-size: clamp(19px, 1.75vw, 26px); font-weight: 600; line-height: 1.3; letter-spacing: -0.01em; }
 .evidenza__descrizione strong { font-weight: 800; }
 /* il tondo con la freccia resta sul blocco in evidenza */
@@ -77,9 +88,10 @@ html:has(.pagina-eventi) { background: var(--blu); }
 .serie-descrizione strong { font-weight: 800; }
 
 @media (max-width: 1023px) {
-  .evidenza .marchio-serie--lss, .evidenza .marchio-serie--st, .evidenza__testo { grid-column: 1 / -1; }
-  .evidenza .marchio-serie--lss { max-width: 320px; }
-  .evidenza .marchio-serie--st { max-width: 420px; }
+  .evidenza__marchio, .evidenza__testo { grid-column: 1 / -1; }
+  .evidenza__marchio { max-width: 320px; }
+  /* senza i margini del PNG il testo andrebbe a ridosso delle lettere */
+  .evidenza.grid { row-gap: clamp(24px, 4vw, 36px); }
 }
 /* Sul telefono la figura sta in alto a destra e sfuma, la scritta le passa
    sopra, titolo e dati restano sul nero */
