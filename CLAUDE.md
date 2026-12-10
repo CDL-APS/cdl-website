@@ -50,6 +50,12 @@ sistema com'è, spento.
   nessuno li cancella.
 - [ ] Copia di riserva: quando si crea o si cambia uno Short Talks dalla
   gestione, aggiornare a mano `data/eventi.json` (come per le altre copie).
+- [ ] **A ogni nuova edizione di Short Talks** (e a ogni modifica della
+  pagina `short-talks.html`), richiesta dell'utente: aggiornare a mano i
+  numeri della pagina (`.st-numeri`): serate organizzate (oggi 10: le
+  edizioni in sala più le 4 di OFF) e autori coinvolti (oggi 26: registi
+  diversi in tutti i programmi, OFF e edizione in arrivo compresi); durata
+  (~100') e spettatori (~150) solo se l'utente lo dice.
 - [ ] Togliere `.html` dagli indirizzi del sito (deciso il 7 dicembre 2026,
   dopo gli Short Talks): link nell'HTML e nel JavaScript, campo `pagina`,
   anteprime dei link e sitemap senza `.html`, rimandi 301 dai vecchi
@@ -514,9 +520,10 @@ sistema com'è, spento.
   `dati.js`). Le regole stanno in `evento.css` su classi `st-…`: le pagine
   delle edizioni, aperte nella sala dentro il `<body>` della pagina, non
   devono prenderle. Short Talks OFF #1 ha la serie vuota e resta in "Altri
-  eventi" (scelta dell'utente). Il numero degli autori coinvolti (registi
-  diversi di tutte le edizioni, OFF compreso) è scritto nell'HTML: va
-  aggiornato a mano dopo ogni edizione. Netlify riscrive nell'HTML i
+  eventi" (scelta dell'utente). I numeri delle serate (le edizioni in sala
+  più le 4 di OFF) e degli autori coinvolti (registi diversi di tutte le
+  edizioni, OFF compreso) sono scritti nell'HTML: vanno aggiornati a mano
+  dopo ogni edizione. Netlify riscrive nell'HTML i
   collegamenti `pagina.html` in `/pagina`: la sala li riporta alla forma
   `pagina.html` (`indirizzoSala()`), e i passaggi verso le pagine scritte a
   mano vanno provati sul deploy di prova, non in locale.

@@ -80,6 +80,8 @@ dipende da questo lavoro.
 
 - Short Talks OFF #1 resta in "Altri eventi" (serie vuota).
 - "Scopri di più" resta anche su Long Story Short.
+- Numeri finali: ~100' (durata), 10 serate organizzate (6 in sala, 4 di
+  OFF, quella in arrivo compresa), ~150 spettatori in media, 26 autori.
 - 26 autori va bene. In Eventi il lettering di Short Talks ha la misura
   della sua pagina (a tutta larghezza era troppo).
 
