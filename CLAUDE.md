@@ -71,9 +71,13 @@ sistema com'è, spento.
   2026): quota a 10 € in home (nastro, `data-quota`), Contatti e Sostieni
   ("Campagna associativa 2027: la quota annuale è di 10 €"), modulo
   cartaceo 2027, "Dona con PayPal" (paypal.me/cdlaps, senza importo) nei
-  tre blocchi Sostieni. Il testo in cima alla domanda segue l'anno da solo
-  (`data-quote`: fino al 31 dicembre dice ancora 5 €), la web app pure
-  (proprietà `QUOTE`). Chi rinnova tiene il suo numero di tessera: lo
+  tre blocchi Sostieni. **La campagna apre un giorno di dicembre che decide
+  il direttivo**: da lì domande e rinnovi valgono per il 2027 a 10 €. La
+  data va scritta in due posti, uguale: `data-campagna-dal` del modulo in
+  `vantaggi-tesseramento.html` (il testo della quota) e proprietà
+  `CAMPAGNA_DAL` della web app (la quota vera). Vuota, vale dal 1° gennaio.
+  Ordine di messa online e cosa manca per quel giorno:
+  `storico/2026-12-21-cortoteca-e-campagna.md`. Chi rinnova tiene il suo numero di tessera: lo
   riprende lo script dalla scheda dell'anno prima (stessa email), i nuovi
   soci continuano la numerazione (`google/iscrizioni/README.md`). Nel piede
   c'è ancora "CDL APS, 2026": da portare a 2027 a gennaio.
@@ -300,7 +304,11 @@ sistema com'è, spento.
     `approva_proposta`, `chiedi_modifiche`, `rifiuta_proposta`,
     `ritira_proposta`), mai scrivendo la colonna;
   - `public.licenze` è un registro: nessuno lo modifica dalla Data API, si
-    revoca e basta. Ogni riga ha un `tipo`: `streaming` (la licenza
+    revoca e basta. **Ogni invio di una proposta chiede l'accettazione**,
+    anche dopo "Chiedi modifiche": la licenza di prima si chiude e una
+    proposta ne ha al massimo una attiva (indice unico). `motivo_chiusura`
+    dice perché una riga non è più attiva (revocata, ritirata, rifiutata,
+    sostituita). Ogni riga ha un `tipo`: `streaming` (la licenza
     completa) o `scheda` (l'autorizzazione breve). Un'opera con il video ha
     bisogno di una licenza `streaming`; senza video ne basta una qualsiasi
     (`privato.licenza_valida()`), e `approva_proposta` rifiuta il video se il
@@ -325,8 +333,18 @@ sistema com'è, spento.
     `TESSERATI <anno>`. Lo script `supabase/foglio/sincronizza-soci.gs`,
     incollato nel foglio, manda sei colonne a `public.sincronizza_soci()`
     con una chiave che sta solo nelle proprietà dello script (nel database
-    c'è l'impronta). "In regola" = quota dell'anno pagata, o di quello
-    prima fino al sessantesimo giorno (`privato.giorni_tolleranza()`);
+    c'è l'impronta). "In regola" = quota dell'anno pagata, o del
+    prossimo (chi paga a dicembre nella campagna nuova è socio da subito), o
+    di quello prima fino al sessantesimo giorno
+    (`privato.giorni_tolleranza()`). Lo script parte a ogni modifica a mano,
+    ogni dieci minuti se qualcosa è cambiato (le righe scritte dalla web app
+    non fanno partire `onEdit`) e di notte; un errore in una scheda ferma
+    solo quella e compare in Dashboard (`segnala_errore_sync`) e per mail;
+  - un socio che **cambia email** nel foglio: le sue opere seguono da sole il
+    nuovo indirizzo, l'account quando apre un collegamento nuovo. In Soci la
+    riga dice "prima …" e "Copia il collegamento" chiede se è la stessa
+    persona (`crea_invito` con `p_sposta`; lo spostamento lo fa la Edge
+    Function). Il suggerimento si basa sul nome: decide il redattore;
   - le opere di un socio che non rinnova non spariscono da sole: compaiono
     in "Da sistemare" in gestione e un redattore le nasconde
     (`nascondi_per_quota`), poi le ripubblica al rinnovo;
@@ -786,8 +804,8 @@ sistema com'è, spento.
   interni vanno aggiunti lì.
 - `storico/` raccoglie i passaggi di consegne fra una sessione di lavoro e
   l'altra (handoff e specifiche di design), con la data nel nome. L'ultimo:
-  `storico/2026-12-21-privacy-e-quota-2027.md` (prima:
-  `storico/2026-12-10-piano-senza-html.md`).
+  `storico/2026-12-21-cortoteca-e-campagna.md` (prima:
+  `storico/2026-12-21-privacy-e-quota-2027.md`).
 - `netlify.toml` mantiene in vita gli indirizzi precedenti alla
   riorganizzazione (in particolare `/cortoteca/info_film2?film=...`, oggi
   `/opera.html?film=...`). Vanno conservati, e con loro i file a cui puntano

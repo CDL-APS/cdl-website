@@ -52,6 +52,16 @@ function euro(importo) {
   return Number(importo).toLocaleString('it-IT', { minimumFractionDigits: Number.isInteger(Number(importo)) ? 0 : 2 }) + ' €';
 }
 
+/* L'anno a cui vale una domanda di oggi: dal giorno data-campagna-dal (la
+   stessa data della proprietà CAMPAGNA_DAL della web app) è già quello dopo */
+function annoDellaDomanda(campagnaDal, adesso = new Date()) {
+  const oggi = adesso.toLocaleDateString('sv-SE', { timeZone: 'Europe/Rome' }); // AAAA-MM-GG
+  const anno = Number(oggi.slice(0, 4));
+  const aperta = /^\d{4}-\d{2}-\d{2}$/.test(campagnaDal || '')
+    && campagnaDal.slice(0, 4) === oggi.slice(0, 4) && oggi >= campagnaDal;
+  return aperta ? anno + 1 : anno;
+}
+
 /* Il testo della quota in cima è scritto nell'HTML per l'anno di
    data-quota-testo; in un altro anno si riscrive da data-quote. È solo
    un'indicazione: la quota vera la decide la web app */
@@ -59,7 +69,7 @@ function scriviQuota(modulo) {
   const testo = document.querySelector('[data-quota-testo]');
   let quote = {};
   try { quote = JSON.parse(modulo.dataset.quote || '{}'); } catch { return; }
-  const anno = new Date().getFullYear();
+  const anno = annoDellaDomanda(modulo.dataset.campagnaDal);
   if (testo && String(anno) !== testo.dataset.quotaTesto && quote[anno]) {
     testo.textContent = `per il ${anno} è di ${euro(quote[anno])}`;
   }

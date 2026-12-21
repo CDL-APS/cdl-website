@@ -16,6 +16,11 @@ da "Come partire", qui sotto. Il progetto completo della Cortoteca resta in
 `storico/2026-11-11-cortoteca-infrastruttura.md`, e in `CLAUDE.md` alla
 voce "Cortoteca, proposte dei soci".
 
+> **Aggiornamento, 21 dicembre 2026**: la ripresa si prepara sul branch
+> `quota-2027`, per essere pronta il giorno in cui apre la campagna 2027.
+> Correzioni fatte, ordine di messa online e cose che mancano:
+> `storico/2026-12-21-cortoteca-e-campagna.md`. Si legge quello, poi questo.
+
 ## Come partire
 
 Stato al 19 novembre 2026: il redesign è unito in `main` e online, il
@@ -134,8 +139,8 @@ dalla gestione, perché le usa anche `area-socio.js`.
   sincronizzazione salta le righe senza `#`, quindi in Supabase arrivano
   solo i soci che hanno pagato.
 - `email_in_regola` guarda l'anno della scheda e `pagato`, non la data di
-  pagamento: da ricontrollare alla ripresa insieme al cambio d'anno della
-  domanda online (dal 1° gennaio).
+  pagamento. Ricontrollato il 21 dicembre 2026: vale anche la quota
+  dell'anno prossimo (`20261221120000_cortoteca_prima_della_ripresa.sql`).
 - Le righe della domanda online hanno nelle Note `Sito D26-…`: la
   sincronizzazione non le legge, ma non vanno cambiate a mano (la web app
   ritrova la riga da lì). I numeri di tessera li assegna solo la web app,

@@ -41,7 +41,8 @@ modificare il foglio e la cartella "Domande di ammissione"):
    | `PAYPAL_ME` | `https://paypal.me/cdlaps` (verificato il 18 novembre 2026) |
    | `IBAN` | l'IBAN di CDL APS (quello della domanda ufficiale) |
    | `BENEFICIARIO` | `CDL APS` (facoltativa) |
-   | `QUOTE` | `{"2026":5,"2027":10}`: l'anno è quello del giorno della domanda |
+   | `QUOTE` | `{"2026":5,"2027":10}`: l'anno è quello del giorno della domanda, o il successivo da `CAMPAGNA_DAL` in poi |
+   | `CAMPAGNA_DAL` | facoltativa, `AAAA-MM-GG` (per esempio `2026-12-27`): il giorno di dicembre, deciso dal direttivo, da cui domande e rinnovi valgono per l'anno dopo. Vuota: dal 1° gennaio |
    | `STATUTO` | `statuto-cdl-aps-v1`: uguale a `data-versione` della casella dello statuto in `vantaggi-tesseramento.html` |
    | `INFORMATIVA` | `informativa-soci-v1`: uguale a `data-versione` della casella dell'informativa |
    | `STATUTO_URL` | `https://cdlaps.com/assets/doc/statuto-cdl-aps-v1.pdf` (per le prove, l'indirizzo del deploy di prova) |
@@ -91,6 +92,16 @@ pagine le vede solo ciao@).
 - **Anno nuovo**: niente da fare. Alla prima domanda dell'anno lo script
   crea `TESSERATI <anno>` copiando intestazioni, formati e menu dell'anno
   prima, senza i dati.
+- **Campagna che apre a dicembre** (decisione del 21 dicembre 2026): si
+  scrive la data in `CAMPAGNA_DAL` e, uguale, in `data-campagna-dal` del
+  modulo in `vantaggi-tesseramento.html` (lì è solo per il testo della
+  quota). Da quel giorno, senza altro da fare: la scheda dell'anno nuovo
+  compare da sola in un minuto, le domande dal sito prendono la quota e il
+  codice dell'anno nuovo (`D27-001`), i rinnovi scritti a mano nella scheda
+  nuova ricevono il loro numero. `verifica` dice per che anno varrebbe una
+  domanda di oggi. Le domande arrivate prima restano dell'anno vecchio anche
+  se pagate dopo; a gennaio e febbraio lo script dà ancora il numero alle
+  righe della scheda dell'anno prima. Passato l'anno la data non conta più.
 
 ## Se le domande non arrivano
 
@@ -162,3 +173,6 @@ pagine le vede solo ciao@).
   email, cerca lo stesso nome e cognome). Un socio nuovo prende il numero
   dopo il più alto mai usato, in tutte le schede `TESSERATI`: i numeri non
   ripartono da 001 ogni anno.
+- **Chi rinnova con un'altra email**: lo script lo crederebbe un socio
+  nuovo. In quel caso scrivi tu nel `#` il numero dell'anno prima (un numero
+  scritto a mano lo script non lo cambia).

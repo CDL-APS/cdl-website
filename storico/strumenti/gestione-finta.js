@@ -39,14 +39,14 @@ const iso = (giorni) => new Date(Date.now() - giorni * 864e5).toISOString();
 const soci = [
   { numero: 1, anno: 2026, nome: 'Francesco Pasquinelli', email: 'francesco@example.org', pagato: true, data_pagamento: '2026-01-12', in_regola: true, ultimo_accesso: iso(3), invito_creato_il: iso(20) },
   { numero: 2, anno: 2026, nome: 'Gabriele Rattini', email: 'gabriele@example.org', pagato: false, in_regola: false, invito_creato_il: iso(40) },
-  { numero: 3, anno: 2026, nome: 'Alessandra Maria Giovanna Bartolomei-Castiglioni', email: 'alessandra.bartolomei.castiglioni@example.org', pagato: true, data_pagamento: '2026-02-01', in_regola: true },
+  { numero: 3, anno: 2026, nome: 'Alessandra Maria Giovanna Bartolomei-Castiglioni', email: 'alessandra.bartolomei.castiglioni@example.org', pagato: true, data_pagamento: '2026-02-01', in_regola: true, email_precedente: 'alessandra.vecchia@example.org' },
   { numero: 4, anno: 2026, nome: 'Socio senza email', email: null, pagato: true, in_regola: true },
 ];
 const RPC = {
   sono_redattore: true,
   avvisi: {
     proposte_in_attesa: [{ id: 1 }],
-    sincronizzazione: { quando: iso(9), vecchia: true, righe: 42, anno: 2026, senza_email: ['Socio senza email'] },
+    sincronizzazione: { quando: iso(9), vecchia: true, righe: 42, anno: 2026, senza_email: ['Socio senza email'], errori: [{ anno: 2026, messaggio: 'Nella scheda "TESSERATI 2026" il numero 012 compare due volte.', quando: iso(1) }], anni: { 2026: { anno: 2026, righe: 42, senza_email: ['Socio senza email'] }, 2027: { anno: 2027, righe: 3, senza_email: [] } } },
     non_in_regola: [{ titolo: 'Andrea', socio: 'Gabriele Rattini', opera_id: opere[2].id }],
     da_ripubblicare: [{ titolo: 'Lupara verde', socio: 'Francesco Pasquinelli', opera_id: opere[3].id }],
     senza_licenza: [{ titolo: 'Verso mare', socio: 'Francesco Pasquinelli', opera_id: opere[4].id, serve: 'streaming' }],

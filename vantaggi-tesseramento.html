@@ -133,7 +133,10 @@
              (google/iscrizioni/), che scrive nel libro soci e manda le mail.
              data-indirizzo: l'indirizzo della web app (vuoto: modulo non ancora
              attivo). data-quote: le quote per anno, solo per il testo in cima; quelle
-             che contano sono nelle impostazioni dello script. IBAN e PayPal arrivano
+             che contano sono nelle impostazioni dello script. data-campagna-dal:
+             il giorno di dicembre (AAAA-MM-GG, deciso dal direttivo) da cui le
+             domande valgono per l'anno dopo, uguale a CAMPAGNA_DAL dello script;
+             vuoto, dal 1° gennaio. IBAN e PayPal arrivano
              solo con la risposta, mai nella pagina: nessuno paga senza domanda. -->
         <section class="blocco-pagina comparsa-blocco domanda" id="associati" aria-labelledby="titolo-domanda">
             <div class="wrap">
@@ -154,7 +157,7 @@
 
                     <noscript><p class="domanda__avviso">Per inviare la domanda dal sito serve JavaScript. Puoi usare il <a href="/assets/doc/domanda-ammissione-socio-2027.pdf">modulo cartaceo</a> o scriverci a <a href="mailto:ciao@cdlaps.com">ciao@cdlaps.com</a>.</p></noscript>
 
-                    <form class="modulo domanda__modulo" id="domanda" novalidate data-indirizzo="https://script.google.com/macros/s/AKfycbzJ9KBC4Y5vPm8e-D8utk15CfMAP99YGKdzRRDV4N1dOTW04qyC5g4Ee0a3YjSPazziAg/exec" data-quote='{"2026":5,"2027":10}'>
+                    <form class="modulo domanda__modulo" id="domanda" novalidate data-indirizzo="https://script.google.com/macros/s/AKfycbzJ9KBC4Y5vPm8e-D8utk15CfMAP99YGKdzRRDV4N1dOTW04qyC5g4Ee0a3YjSPazziAg/exec" data-quote='{"2026":5,"2027":10}' data-campagna-dal="">
                         <p class="sr-only"><label>Non compilare questo campo: <input name="trappola" tabindex="-1" autocomplete="off"></label></p>
 
                         <fieldset class="modulo__gruppo">

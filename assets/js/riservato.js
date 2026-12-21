@@ -177,6 +177,15 @@ function attenzioniRisposte(r) {
   return punti;
 }
 
+/* Perché una licenza non è più attiva (licenze.motivo_chiusura) */
+function chiusuraLicenza(licenza) {
+  return {
+    sostituita: 'Sostituita da una nuova accettazione',
+    rifiutata: 'Chiusa con la proposta non accolta',
+    ritirata: 'Chiusa col ritiro della proposta'
+  }[licenza.motivo_chiusura] || 'Revocata';
+}
+
 /* Testo della ricevuta che il socio scarica e il redattore può rileggere */
 function testoRicevuta(licenza, testoLicenza) {
   const tipo = TIPI_LICENZA[licenza.tipo] || TIPI_LICENZA.streaming;
@@ -193,7 +202,7 @@ function testoRicevuta(licenza, testoLicenza) {
     `Testo accettato: versione ${licenza.versione_testo}`,
     `Impronta SHA-256 del testo: ${licenza.sha256_testo}`,
     `Uso promozionale (art. 3): ${licenza.uso_promozionale ? 'autorizzato' : 'non autorizzato'}`,
-    licenza.revocata_il ? `REVOCATA il: ${formattaDataOra(licenza.revocata_il)}` : null,
+    licenza.revocata_il ? `${chiusuraLicenza(licenza).toUpperCase()} il: ${formattaDataOra(licenza.revocata_il)}` : null,
     '',
     'Risposte al questionario sui diritti:',
     risposte,

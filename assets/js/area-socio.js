@@ -18,7 +18,7 @@
 
    Usa da dati.js: SUPABASE_URL, SUPABASE_CHIAVE, getEmbedUrl, esc.
    Usa da riservato.js: creaClient, $, mostraVista, avviso, messaggioErrore,
-   formattaData, formattaDataOra, ridimensiona, aggiungiInterprete,
+   formattaData, formattaDataOra, chiusuraLicenza, ridimensiona, aggiungiInterprete,
    leggiInterpreti, aggiungiRuolo, leggiRuoli, riconosciFileTitolo,
    mimeDaPercorso, descriviRisposte, testoRicevuta, scaricaTesto, TIPI_LICENZA.
    ========================================================================== */
@@ -521,36 +521,19 @@ function conFont() {
   return Boolean(!stato.opera && stato.proposta?.dati.titolo_font);
 }
 
-/* Licenza già accettata per questa proposta che vale ancora: stesso tipo,
-   testo in vigore e, se c'è un carattere, la dichiarazione sulla sua licenza */
-function licenzaGiaValida(tipo) {
-  if (!stato.proposta || !tipo) return null;
-  return licenzaAttiva((l) =>
-    l.proposta_id === stato.proposta.id &&
-    l.tipo === tipo &&
-    l.versione_testo === stato.testi[tipo]?.versione &&
-    (!conFont() || l.risposte?.font_web === true));
-}
-
 function preparaDiritti() {
   const tipo = tipoDiritti();
   $('diritti-scegli').hidden = Boolean(tipo);
-  $('licenza-gia-accettata').hidden = true;
+  // Un corto corretto si autorizza di nuovo: la licenza di prima parlava
+  // della versione di prima (invia_proposta la chiude). Le risposte al
+  // questionario restano quelle già date
+  const rinvio = Boolean(stato.proposta?.inviata_il);
+  $('licenza-da-rifare').hidden = !rinvio || !tipo;
   $('blocco-diritti').hidden = !tipo;
   $('invia').textContent = stato.opera
     ? `Accetta ${(TIPI_LICENZA[tipo] || TIPI_LICENZA.streaming).nome}`
-    : 'Invia la proposta';
+    : rinvio ? 'Rinvia la proposta' : 'Invia la proposta';
   if (!tipo) return;
-
-  const gia = licenzaGiaValida(tipo);
-  if (gia) {
-    $('licenza-gia-accettata').textContent =
-      `Hai già accettato ${TIPI_LICENZA[tipo].nome} il ${formattaDataOra(gia.accettata_il)}: non serve rifarlo. Controlla le correzioni e rinvia.`;
-    $('licenza-gia-accettata').hidden = false;
-    $('blocco-diritti').hidden = true;
-    $('invia').textContent = 'Rinvia la proposta';
-    return;
-  }
 
   modulo.querySelectorAll('[data-per]').forEach((d) => { d.hidden = d.dataset.per !== tipo; });
   $('domanda-font').hidden = !conFont();
@@ -876,7 +859,7 @@ $('togli-titolo').addEventListener('click', async () => {
    -------------------------------------------------------------------------- */
 
 /* Restituisce [passo, messaggio] del primo dato mancante, o null */
-function primoProblema(dati, conDiritti) {
+function primoProblema(dati) {
   if (stato.proposta) {
     if (!dati.titolo) return [1, 'Manca il titolo.'];
     if (!dati.anno || dati.anno < 1900 || dati.anno > 2100) return [1, 'Indica l\'anno del corto.'];
@@ -892,7 +875,6 @@ function primoProblema(dati, conDiritti) {
       }
     }
   }
-  if (!conDiritti) return null;
 
   const tipo = tipoDiritti();
   const q = leggiQuestionario(tipo);
@@ -922,9 +904,8 @@ modulo.addEventListener('submit', async (e) => {
   nascondiAvviso();
 
   if (stato.passo === 4) preparaDiritti();
-  const conDiritti = !$('blocco-diritti').hidden;
   const dati = stato.proposta ? leggiDati() : {};
-  const problema = primoProblema(dati, conDiritti);
+  const problema = primoProblema(dati);
   if (problema) {
     if (!stato.opera) mostraPasso(problema[0]);
     avviso(problema[1], true);
@@ -937,19 +918,17 @@ modulo.addEventListener('submit', async (e) => {
   pulsanteInvio.textContent = 'Invio…';
 
   try {
-    const diritti = conDiritti
-      ? {
-          p_nome: modulo.a_nome.value.trim(),
-          p_risposte: leggiQuestionario(),
-          p_consensi: {
-            licenza: modulo.a_licenza.checked,
-            dichiarazioni: modulo.a_dichiarazioni.checked,
-            informativa: modulo.a_informativa.checked,
-            promozionale: modulo.a_promozionale.checked
-          },
-          p_versione: stato.testi[tipoDiritti()]?.versione || null
-        }
-      : {};
+    const diritti = {
+      p_nome: modulo.a_nome.value.trim(),
+      p_risposte: leggiQuestionario(),
+      p_consensi: {
+        licenza: modulo.a_licenza.checked,
+        dichiarazioni: modulo.a_dichiarazioni.checked,
+        informativa: modulo.a_informativa.checked,
+        promozionale: modulo.a_promozionale.checked
+      },
+      p_versione: stato.testi[tipoDiritti()]?.versione || null
+    };
 
     let licenzaId;
     if (stato.opera) {
@@ -1003,7 +982,7 @@ function mostraRicevuta(licenza, appenaInviata) {
     ['Uso promozionale', licenza.uso_promozionale ? 'autorizzato' : 'non autorizzato'],
     ...descriviRisposte(licenza.risposte)
   ];
-  if (licenza.revocata_il) righe.push(['Revocata il', formattaDataOra(licenza.revocata_il)]);
+  if (licenza.revocata_il) righe.push([chiusuraLicenza(licenza) + ' il', formattaDataOra(licenza.revocata_il)]);
 
   $('ricevuta-dati').innerHTML = righe
     .map(([nome, valore]) => `<div><dt>${esc(nome)}</dt><dd>${esc(valore)}</dd></div>`)

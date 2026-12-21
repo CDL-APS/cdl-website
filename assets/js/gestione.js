@@ -246,6 +246,11 @@ async function caricaAvvisi() {
   } else if (sync.vecchia) {
     voce(`Il foglio dei soci non si aggiorna dal ${formattaDataOra(sync.quando)}.`, 'soci', 'Vai a Soci');
   }
+  // Una scheda del foglio che lo script non riesce a leggere: i suoi soci qui
+  // restano com'erano finché non è corretta
+  (sync.errori || []).forEach((e) => {
+    voce(`La scheda TESSERATI ${e.anno} del foglio soci non si sincronizza dal ${formattaDataOra(e.quando)}. ${e.messaggio}`, 'soci', 'Vai a Soci');
+  });
   data.non_in_regola.forEach((o) => {
     voce(`«${o.titolo}» è online, ma ${o.socio} non ha rinnovato la quota.`, 'nascondi', 'Nascondi', o.opera_id);
   });
@@ -697,13 +702,19 @@ function statoCollegamento(s) {
 async function elencoSoci() {
   const elenco = $('elenco');
   const sync = stato.avvisi?.sincronizzazione || {};
-  $('stato-sync').textContent = sync.quando
-    ? `${sync.righe} soci del ${sync.anno}, aggiornati dal foglio il ${formattaDataOra(sync.quando)}.`
+  // A cavallo dell'anno le schede vive sono due (chi ha pagato già per l'anno
+  // dopo sta in quella nuova)
+  const oggi = new Date().getFullYear();
+  const schede = Object.values(sync.anni || (sync.quando ? { [sync.anno]: sync } : {}))
+    .filter((s) => Math.abs(s.anno - oggi) <= 1)
+    .sort((a, b) => b.anno - a.anno);
+  $('stato-sync').textContent = schede.length
+    ? schede.map((s) => `${s.righe} soci del ${s.anno}`).join(' e ') + `, aggiornati dal foglio il ${formattaDataOra(sync.quando)}.`
     : 'Il foglio dei soci non è ancora collegato.';
   $('collega-foglio').open = !sync.quando;
   // Una nota, non una cosa da sistemare: senza email il socio non riceve il
   // collegamento, ma serve solo a chi vuole proporre un corto
-  const senzaEmail = sync.senza_email || [];
+  const senzaEmail = [...new Set(schede.flatMap((s) => s.senza_email || []))];
   $('soci-senza-email').hidden = !senzaEmail.length;
   $('soci-senza-email').textContent = senzaEmail.length
     ? `Senza email nel foglio: ${senzaEmail.join(', ')}. Non possono ricevere il collegamento personale; serve solo a chi vuole proporre un corto alla Cortoteca.`
@@ -727,7 +738,8 @@ async function elencoSoci() {
       ? 'quota ' + s.anno + (s.data_pagamento ? ' pagata il ' + formattaData(s.data_pagamento) : ' pagata')
       : 'quota ' + s.anno + ' non pagata';
     const accesso = statoCollegamento(s);
-    const dati = ['n. ' + s.numero, s.email || 'senza email', quota, accesso].filter(Boolean).map(esc).join(' · ');
+    const cambio = s.email_precedente ? 'prima ' + s.email_precedente : '';
+    const dati = ['n. ' + s.numero, s.email || 'senza email', cambio, quota, accesso].filter(Boolean).map(esc).join(' · ');
     return `
       <li>
         <div class="g-riga g-riga--ferma">
@@ -759,7 +771,15 @@ $('elenco').addEventListener('click', async (e) => {
     return;
   }
 
-  const { data: segreto, error } = await client.rpc('crea_invito', { p_email: socio.email });
+  // Stesso nome, email nuova: il collegamento può portarsi dietro l'account di
+  // prima. Lo decide chi conosce il socio, perché il nome non basta a dirlo
+  let sposta = false;
+  if (socio.email_precedente) {
+    sposta = confirm(`${socio.nome} prima usava ${socio.email_precedente}, e lì ci sono ancora il suo accesso o i suoi corti.\n\nOK: è la stessa persona. Con questo collegamento proposte, licenze e corti passano a ${socio.email}, e il vecchio indirizzo non entra più.\n\nAnnulla: è un'altra persona, o non lo so.`);
+    if (!sposta && !confirm(`Allora ${socio.email} avrà un accesso nuovo e vuoto, e i corti di ${socio.email_precedente} resteranno dove sono. Creo il collegamento così?`)) return;
+  }
+
+  const { data: segreto, error } = await client.rpc('crea_invito', { p_email: socio.email, p_sposta: sposta });
   if (error) {
     avviso(messaggioErrore(error), true);
     return;

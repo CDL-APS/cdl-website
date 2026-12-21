@@ -9,7 +9,19 @@
    Primo avvio: menu Cortoteca → Collega al sito. Lo script crea una chiave,
    la tiene nelle proprie proprietà e ne mostra l'impronta, da incollare in
    gestione.html (scheda Soci). Da quel momento sincronizza a ogni modifica
-   delle schede TESSERATI e una volta per notte.
+   delle schede TESSERATI, ogni dieci minuti se qualcosa è cambiato, e una
+   volta per notte. I dieci minuti servono alle righe scritte dalla web app
+   delle iscrizioni: ciò che scrive uno script non fa partire onEdit.
+
+   Aggiornando questo file in un foglio già collegato: menu Cortoteca → Rifai
+   gli avvii automatici (non "Collega al sito", che cambierebbe la chiave),
+   con lo stesso account che l'ha collegato.
+
+   Un errore in una scheda (un numero doppio, una colonna rinominata) ferma
+   solo quella: le altre si sincronizzano, i suoi soci sul sito restano
+   com'erano. L'errore compare nella Dashboard di gestione e arriva una volta
+   per email ai destinatari degli avvisi o, se non ce ne sono, a chi ha
+   collegato il foglio.
 
    Avvisi al direttivo: facoltativi. Menu Cortoteca → Destinatari degli
    avvisi. Parte un'email, dall'account di chi ha collegato il foglio, solo
@@ -40,6 +52,7 @@ function onOpen() {
     .addItem('Sincronizza soci ora', 'sincronizzaDalMenu')
     .addItem('Destinatari degli avvisi', 'impostaDestinatari')
     .addSeparator()
+    .addItem('Rifai gli avvii automatici', 'rifaiAvvii')
     .addItem('Collega al sito', 'collegaAlSito')
     .addToUi();
 }
@@ -67,10 +80,7 @@ function collegaAlSito() {
   proprieta.setProperty('CHIAVE', chiave);
   const impronta = esadecimale(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, chiave));
 
-  // Avvii automatici: si ricreano da capo per non averne di doppi
-  ScriptApp.getProjectTriggers().forEach((t) => ScriptApp.deleteTrigger(t));
-  ScriptApp.newTrigger('alModifica').forSpreadsheet(SpreadsheetApp.getActive()).onEdit().create();
-  ScriptApp.newTrigger('ogniNotte').timeBased().everyDays(1).atHour(4).create();
+  creaAvvii();
 
   ui.alert(
     'Collegamento creato',
@@ -79,6 +89,20 @@ function collegaAlSito() {
       '\n\nPoi torna qui e scegli Cortoteca → Sincronizza soci ora.',
     ui.ButtonSet.OK
   );
+}
+
+// Si ricreano da capo per non averne di doppi. Ognuno vede e toglie solo i
+// propri: li rifà lo stesso account che ha collegato il foglio
+function creaAvvii() {
+  ScriptApp.getProjectTriggers().forEach((t) => ScriptApp.deleteTrigger(t));
+  ScriptApp.newTrigger('alModifica').forSpreadsheet(SpreadsheetApp.getActive()).onEdit().create();
+  ScriptApp.newTrigger('ogniDieciMinuti').timeBased().everyMinutes(10).create();
+  ScriptApp.newTrigger('ogniNotte').timeBased().everyDays(1).atHour(4).create();
+}
+
+function rifaiAvvii() {
+  creaAvvii();
+  SpreadsheetApp.getUi().alert('Fatto: il foglio si sincronizza a ogni modifica, ogni dieci minuti se qualcosa è cambiato, e ogni notte.');
 }
 
 function impostaDestinatari() {
@@ -102,8 +126,12 @@ function impostaDestinatari() {
 function sincronizzaDalMenu() {
   const ui = SpreadsheetApp.getUi();
   try {
-    const esiti = sincronizzaSoci();
-    ui.alert('Soci sincronizzati', esiti.map(descriviEsito).join('\n\n'), ui.ButtonSet.OK);
+    const { esiti, errori } = sincronizzaSoci();
+    ui.alert(
+      errori.length ? 'Sincronizzazione da sistemare' : 'Soci sincronizzati',
+      esiti.map(descriviEsito).concat(errori.map((e) => e.anno + ', NON sincronizzata: ' + e.messaggio)).join('\n\n'),
+      ui.ButtonSet.OK
+    );
   } catch (errore) {
     ui.alert('Sincronizzazione non riuscita', String(errore.message || errore), ui.ButtonSet.OK);
   }
@@ -119,37 +147,120 @@ function alModifica(e) {
   memoria.put('ultima_modifica', segno, 120);
   Utilities.sleep(20000);
   if (memoria.get('ultima_modifica') !== segno) return;
-  sincronizzaSoci();
+  // Un errore qui può essere una riga ancora a metà: se resta, lo segnala
+  // il giro dei dieci minuti
+  sincronizzaSoci(true);
+}
+
+/* Le righe scritte dalla web app delle iscrizioni (numero di tessera,
+   pagamento) arrivano sul sito da qui. Manda solo le schede cambiate. */
+function ogniDieciMinuti() {
+  segnalaErrori(sincronizzaSoci(true), false);
 }
 
 function ogniNotte() {
-  const esiti = sincronizzaSoci();
-  mandaAvvisi(esiti);
+  const esito = sincronizzaSoci();
+  segnalaErrori(esito, true);
+  mandaAvvisi(esito.esiti);
 }
 
 /* --------------------------------------------------------------------------
    Sincronizzazione
    -------------------------------------------------------------------------- */
-function sincronizzaSoci() {
-  const chiave = PropertiesService.getScriptProperties().getProperty('CHIAVE');
+
+/* Restituisce { esiti, errori, provate }: una scheda con un errore non ferma le
+   altre. Con soloCambiate salta quelle uguali all'ultima volta (l'impronta
+   delle righe sta nelle proprietà dello script). */
+function sincronizzaSoci(soloCambiate) {
+  const proprieta = PropertiesService.getScriptProperties();
+  const chiave = proprieta.getProperty('CHIAVE');
   if (!chiave) throw new Error('Il foglio non è collegato: usa Cortoteca → Collega al sito.');
 
-  const quest = new Date().getFullYear();
-  const esiti = [];
+  // Un giro alla volta: due insieme potrebbero scrivere prima il nuovo e poi
+  // il vecchio
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(30000)) {
+    if (soloCambiate) return { esiti: [], errori: [], provate: [] };
+    throw new Error('Un\'altra sincronizzazione è in corso: riprova fra un minuto.');
+  }
+  try {
+    const quest = new Date().getFullYear();
+    const esito = { esiti: [], errori: [], provate: [] };
+    let conRighe = 0;
 
-  SpreadsheetApp.getActive().getSheets().forEach((scheda) => {
-    const trovato = scheda.getName().match(SCHEDA_SOCI);
-    if (!trovato) return;
-    const anno = Number(trovato[1]);
-    if (Math.abs(anno - quest) > 1) return;
+    SpreadsheetApp.getActive().getSheets().forEach((scheda) => {
+      const trovato = scheda.getName().match(SCHEDA_SOCI);
+      if (!trovato) return;
+      const anno = Number(trovato[1]);
+      if (Math.abs(anno - quest) > 1) return;
 
-    const righe = leggiScheda(scheda);
-    if (!righe.length) return;
-    esiti.push(chiama('sincronizza_soci', { p_chiave: chiave, p_anno: anno, p_righe: righe }));
+      esito.provate.push(anno);
+      try {
+        const righe = leggiScheda(scheda);
+        if (!righe.length) return;
+        conRighe += 1;
+        const impronta = improntaDi(JSON.stringify(righe));
+        if (soloCambiate && proprieta.getProperty('IMPRONTA_' + anno) === impronta) return;
+        esito.esiti.push(chiama('sincronizza_soci', { p_chiave: chiave, p_anno: anno, p_righe: righe }));
+        proprieta.setProperty('IMPRONTA_' + anno, impronta);
+      } catch (errore) {
+        console.error(anno + ': ' + errore);
+        esito.errori.push({ anno: anno, messaggio: String(errore.message || errore) });
+      }
+    });
+
+    if (!conRighe && !esito.errori.length) throw new Error('Nessuna scheda "TESSERATI <anno>" con righe da sincronizzare.');
+    return esito;
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/* Dice alla gestione e, per email, a chi se ne occupa che una scheda non si
+   sincronizza. Un errore vale dal secondo giro di fila (nel primo qualcuno
+   può star scrivendo) o subito di notte, e la mail parte una volta sola
+   finché il messaggio non cambia. */
+function segnalaErrori(esito, subito) {
+  const proprieta = PropertiesService.getScriptProperties();
+  const daScrivere = [];
+
+  esito.provate.forEach((anno) => {
+    const nome = 'ERRORE_' + anno;
+    const errore = esito.errori.find((e) => e.anno === anno);
+    const prima = JSON.parse(proprieta.getProperty(nome) || 'null');
+    if (!errore) {
+      if (!prima) return;
+      proprieta.deleteProperty(nome);
+      // Tornata com'era prima dell'errore: l'impronta è uguale e il giro la
+      // salta, ma il sito mostra ancora l'errore. La si rimanda al prossimo
+      if (!esito.esiti.some((e) => e.anno === anno)) proprieta.deleteProperty('IMPRONTA_' + anno);
+      return;
+    }
+    const stesso = prima && prima.messaggio === errore.messaggio;
+    const ora = { messaggio: errore.messaggio, detto: Boolean(stesso && prima.detto) };
+    if (!ora.detto && (stesso || subito)) {
+      ora.detto = true;
+      daScrivere.push(errore);
+      try {
+        chiama('segnala_errore_sync', {
+          p_chiave: proprieta.getProperty('CHIAVE'), p_anno: anno, p_messaggio: errore.messaggio
+        });
+      } catch (e) {
+        console.error('Errore non segnalato al sito: ' + e); // resta la mail
+      }
+    }
+    proprieta.setProperty(nome, JSON.stringify(ora));
   });
 
-  if (!esiti.length) throw new Error('Nessuna scheda "TESSERATI <anno>" con righe da sincronizzare.');
-  return esiti;
+  if (!daScrivere.length) return;
+  const destinatari = (proprieta.getProperty('AVVISI_A') || '').trim() || Session.getEffectiveUser().getEmail();
+  MailApp.sendEmail(
+    destinatari,
+    'Libro soci: una scheda non si sincronizza col sito',
+    daScrivere.map((e) => 'TESSERATI ' + e.anno + ': ' + e.messaggio).join('\n\n') +
+      '\n\nFinché non è a posto, sul sito i soci di quella scheda restano com\'erano: chi si iscrive o rinnova adesso non risulta in regola. ' +
+      'Corretto il foglio, si riaggiorna da solo in pochi minuti.\n\n' + SpreadsheetApp.getActive().getUrl() + '\n'
+  );
 }
 
 function leggiScheda(scheda) {
@@ -256,6 +367,10 @@ function mandaAvvisi(esiti) {
     testo + '\n\nSi sistemano da https://cdlaps.com/gestione.html\n'
   );
   proprieta.setProperty('AVVISI_ULTIMI', firma);
+}
+
+function improntaDi(testo) {
+  return esadecimale(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, testo, Utilities.Charset.UTF_8));
 }
 
 function esadecimale(byte) {

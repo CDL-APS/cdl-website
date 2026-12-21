@@ -30,6 +30,10 @@
    da far decadere, quelle pagate e non ancora ratificate, gli errori, i
    numeri di tessera doppi.
 
+   L'anno di una domanda è quello del giorno in cui arriva; dal giorno in cui
+   apre la campagna dell'anno dopo (proprietà CAMPAGNA_DAL, deciso dal
+   direttivo) è l'anno dopo: quota, scheda, codice e numeri (annoSociale).
+
    È un progetto AUTONOMO (script.google.com → Nuovo progetto), non lo
    script del foglio: "Collega al sito" di sincronizza-soci.gs cancella
    tutti i trigger del suo progetto. Installazione, impostazioni e
@@ -81,7 +85,7 @@ const FUSO = 'Europe/Rome';
 // Da cambiare a ogni modifica: la mostrano la pagina della conferma e
 // l'indirizzo della web app aperto senza parametri, per sapere quale
 // versione serve ciascun deployment
-const VERSIONE = '2026-11-27a';
+const VERSIONE = '2026-12-21a';
 const GENERICO = 'La domanda non è stata registrata. Riprova tra poco, o scrivici a ciao@cdlaps.com.';
 
 class Rifiuto extends Error {}
@@ -95,6 +99,10 @@ function impostazioni() {
     'QUOTE', 'INFORMATIVA', 'STATUTO', 'STATUTO_URL'];
   const mancanti = obbligatorie.filter((k) => !p[k]);
   if (mancanti.length) throw new Error('Impostazioni mancanti: ' + mancanti.join(', '));
+  const campagnaDal = (p.CAMPAGNA_DAL || '').trim();
+  if (campagnaDal && !/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(campagnaDal)) {
+    throw new Error('CAMPAGNA_DAL va scritta anno-mese-giorno, per esempio 2026-12-27: ora è "' + campagnaDal + '"');
+  }
   return {
     attivo: p.ATTIVO === 'si',
     foglio: p.FOGLIO_ID,
@@ -104,6 +112,8 @@ function impostazioni() {
     iban: p.IBAN,
     beneficiario: p.BENEFICIARIO || 'CDL APS',
     quote: JSON.parse(p.QUOTE),
+    // Facoltativa: vuota, l'anno nuovo comincia il 1° gennaio
+    campagnaDal: campagnaDal,
     informativa: p.INFORMATIVA,
     statuto: p.STATUTO,
     statutoUrl: p.STATUTO_URL,
@@ -111,6 +121,32 @@ function impostazioni() {
     // la mail a ciao@ non ha il tasto
     urlConferma: p.URL_CONFERMA || ''
   };
+}
+
+/* L'anno a cui vale una domanda o un rinnovo di oggi: quello del calendario
+   o, dal giorno CAMPAGNA_DAL a fine dicembre, il successivo. La data vale solo
+   per il suo anno: passata la fine dell'anno non serve toglierla. */
+function annoSolare(quando) {
+  return Number(Utilities.formatDate(quando || new Date(), FUSO, 'yyyy'));
+}
+
+function annoSociale(imp, quando) {
+  const oggi = Utilities.formatDate(quando || new Date(), FUSO, 'yyyy-MM-dd');
+  const anno = Number(oggi.slice(0, 4));
+  const aperta = imp.campagnaDal && imp.campagnaDal.slice(0, 4) === oggi.slice(0, 4) && oggi >= imp.campagnaDal;
+  return aperta ? anno + 1 : anno;
+}
+
+/* Le schede in cui oggi può arrivare un pagamento: quella dell'anno, quella
+   della campagna già aperta e, a gennaio e febbraio, quella dell'anno prima
+   (una domanda di dicembre pagata a gennaio) */
+function anniAperti(imp, quando) {
+  const adesso = quando || new Date();
+  const anno = annoSolare(adesso);
+  const anni = [anno];
+  if (annoSociale(imp, adesso) !== anno) anni.push(anno + 1);
+  if (Number(Utilities.formatDate(adesso, FUSO, 'MM')) <= 2) anni.push(anno - 1);
+  return anni;
 }
 
 /* --------------------------------------------------------------------------
@@ -249,7 +285,7 @@ function riceviDomanda(e) {
     controllaLimiti(v.email);
 
     const adesso = new Date();
-    const anno = Number(Utilities.formatDate(adesso, FUSO, 'yyyy'));
+    const anno = annoSociale(imp, adesso);
     const importo = imp.quote[anno];
     if (!importo) throw new Error('Nessuna quota per il ' + anno + ' nelle impostazioni (QUOTE)');
 
@@ -950,6 +986,7 @@ function giroPagamenti() {
   const imp = impostazioni();
   const aperte = registro.domande().filter((d) => d.stato === 'da pagare');
   const foglio = SpreadsheetApp.openById(imp.foglio);
+  preparaSchedaCampagna(foglio, imp);
 
   aperte.forEach((domanda) => {
     try {
@@ -992,9 +1029,26 @@ function giroPagamenti() {
   });
 
   try {
-    numeraRigheCartacee(foglio, aperte.map((d) => d.codice));
+    numeraRigheCartacee(foglio, aperte.map((d) => d.codice), anniAperti(imp));
   } catch (errore) {
     console.error('Domande cartacee: ' + errore);
+  }
+}
+
+/* Il giorno in cui apre la campagna la scheda dell'anno nuovo deve già
+   esserci, anche senza domande dal sito: i rinnovi si scrivono lì a mano */
+function preparaSchedaCampagna(foglio, imp) {
+  const anno = annoSociale(imp);
+  if (anno === annoSolare() || foglio.getSheetByName('TESSERATI ' + anno)) return;
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(30000)) return;
+  try {
+    schedaAnno(foglio, anno);
+    SpreadsheetApp.flush();
+  } catch (errore) {
+    console.error('Scheda della campagna: ' + errore);
+  } finally {
+    lock.releaseLock();
   }
 }
 
@@ -1005,9 +1059,24 @@ function giroPagamenti() {
    registraQuota, con la mail): prende il suo numero di prima, se rinnova,
    o il successivo (numeroPerRiga). Niente mail (non c'è un indirizzo
    sicuro a cui scrivere). Un numero scritto a mano non viene toccato.
-   Solo la scheda dell'anno in corso. */
-function numeraRigheCartacee(foglio, codiciAperti) {
-  const anno = Number(Utilities.formatDate(new Date(), FUSO, 'yyyy'));
+   Solo le schede in cui può ancora arrivare un pagamento (anniAperti). */
+function numeraRigheCartacee(foglio, codiciAperti, anni) {
+  // Le attese di schede non più aperte non servono
+  const props = PropertiesService.getScriptProperties();
+  Object.keys(props.getProperties())
+    .filter((k) => k.startsWith('carta:') && !anni.some((a) => k.startsWith('carta:' + a + ':')))
+    .forEach((k) => props.deleteProperty(k));
+  anni.forEach((anno) => {
+    // Un problema in una scheda non ferma le altre
+    try {
+      numeraScheda(foglio, codiciAperti, anno);
+    } catch (errore) {
+      console.error('Domande cartacee ' + anno + ': ' + errore);
+    }
+  });
+}
+
+function numeraScheda(foglio, codiciAperti, anno) {
   const scheda = foglio.getSheetByName('TESSERATI ' + anno);
   if (!scheda) return;
   const col = colonne(scheda);
@@ -1032,7 +1101,7 @@ function numeraRigheCartacee(foglio, codiciAperti) {
 
   // Un Sì tolto, o una riga numerata: l'attesa ricomincia da capo
   Object.keys(props.getProperties())
-    .filter((k) => k.startsWith('carta:') && !visti[k])
+    .filter((k) => k.startsWith('carta:' + anno + ':') && !visti[k])
     .forEach((k) => props.deleteProperty(k));
   if (!daNumerare.length) return;
 
@@ -1189,12 +1258,15 @@ function riepilogoQuotidiano() {
     if (giorni(JSON.parse(tutte[k]).quando) > 7) registro.togli(k);
   });
 
-  // Numeri di tessera doppi nella scheda dell'anno (scritti a mano)
-  const schedaOggi = foglio.getSheetByName('TESSERATI ' + Utilities.formatDate(new Date(), FUSO, 'yyyy'));
-  const doppi = schedaOggi ? numeriDoppi(schedaOggi, colonne(schedaOggi)) : [];
+  // Numeri di tessera doppi nelle schede aperte (scritti a mano)
+  const doppi = [];
+  anniAperti(imp).forEach((anno) => {
+    const scheda = foglio.getSheetByName('TESSERATI ' + anno);
+    if (scheda) numeriDoppi(scheda, colonne(scheda)).forEach((d) => doppi.push('TESSERATI ' + anno + ': ' + d));
+  });
 
   const parti = [];
-  if (doppi.length) parti.push('Numeri di tessera usati due volte in ' + schedaOggi.getName() + '. Cancella il # sbagliato e lascia "Pagato?" = Sì: in pochi minuti lo script gli dà quello giusto.\n' + doppi.join('\n'));
+  if (doppi.length) parti.push('Numeri di tessera usati due volte. Cancella il # sbagliato e lascia "Pagato?" = Sì: in pochi minuti lo script gli dà quello giusto.\n' + doppi.join('\n'));
   if (sezioni.decadute.length) parti.push('Non pagate da più di ' + LIMITI.decadenza + ' giorni, quindi decadute. Togli la riga dal foglio e sposta il PDF: dal giorno dopo spariscono da qui.\n' + sezioni.decadute.join('\n'));
   if (sezioni.promemoria.length) parti.push('Ancora da pagare dopo ' + LIMITI.promemoria + ' giorni. Mandiamo un promemoria?\n' + sezioni.promemoria.join('\n'));
   if (sezioni.ratifica.length) parti.push('Nuovi soci da far ratificare al direttivo, che ha 30 giorni di tempo. Dopo la riunione metti "DD?" = Sì.\n' + sezioni.ratifica.join('\n'));
@@ -1228,7 +1300,7 @@ function installa() {
 // Controlla impostazioni, foglio, colonne, cartella e quota delle mail
 function verifica() {
   const imp = impostazioni();
-  const anno = Number(Utilities.formatDate(new Date(), FUSO, 'yyyy'));
+  const anno = annoSociale(imp);
   const foglio = SpreadsheetApp.openById(imp.foglio);
   const scheda = foglio.getSheetByName('TESSERATI ' + anno);
   if (scheda) colonne(scheda);
@@ -1238,7 +1310,8 @@ function verifica() {
   console.log([
     'Statuto: ' + (statuto === 200 ? 'raggiungibile' : 'NON raggiungibile (risposta ' + statuto + '), controlla STATUTO_URL'),
     'Foglio: ' + foglio.getName() + (scheda ? ', scheda ' + scheda.getName() + ' con tutte le colonne' : ', manca TESSERATI ' + anno + ' (la crea alla prima domanda)'),
-    'Quota ' + anno + ': ' + (imp.quote[anno] || 'MANCA'),
+    'Una domanda di oggi vale per il ' + anno + ', quota ' + (imp.quote[anno] || 'MANCANTE') + ' euro',
+    'Campagna dell\'anno dopo: ' + (imp.campagnaDal ? 'dal ' + imp.campagnaDal : 'dal 1° gennaio (CAMPAGNA_DAL vuota)'),
     'Modulo ' + (imp.attivo ? 'aperto' : 'chiuso (ATTIVO non è "si")'),
     'Mail ancora disponibili oggi: ' + MailApp.getRemainingDailyQuota(),
     'Domande nel registro: ' + registro.domande().length
