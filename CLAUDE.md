@@ -75,17 +75,12 @@ sistema com'è, spento.
   data va scritta in due posti, uguale: `data-campagna-dal` del modulo in
   `vantaggi-tesseramento.html` (il testo della quota) e proprietà
   `CAMPAGNA_DAL` della web app (la quota vera). Vuota, vale dal 1° gennaio.
-  Per lo stesso giorno servono il rinnovo online e la Cortoteca accesa: piano,
-  stato e decisioni in
+  Il rinnovo online è pronto sul branch; per lo stesso giorno serve la
+  Cortoteca accesa: piano, stato e decisioni in
   `storico/2026-12-21-cortoteca-e-campagna.md`. Chi rinnova tiene il suo numero di tessera: lo
   riprende lo script dalla scheda dell'anno prima (stessa email), i nuovi
   soci continuano la numerazione (`google/iscrizioni/README.md`). Nel piede
   c'è ancora "CDL APS, 2026": da portare a 2027 a gennaio.
-- [ ] Rinnovo online per chi è già socio: per l'art. 3 dello statuto lo
-  status di socio è permanente, quindi non serve una nuova domanda, basta
-  pagare la quota dell'anno. La domanda di ammissione online è solo per i
-  nuovi soci; il rinnovo potrebbe usare la stessa web app con un modulo
-  ridotto (nome, email, modalità di pagamento).
 
 ## Convenzioni
 
@@ -637,9 +632,9 @@ sistema com'è, spento.
 - **Sostieni** (`vantaggi-tesseramento.html`, il nome del file è rimasto
   quello di prima; dal 19 novembre 2026 al posto di "Vantaggi per i soci"):
   in cima l'invito arancio di Sostieni, lo stesso che chiude home e
-  Contatti, con la frase sui vantaggi riservati ai soci; sotto, due sezioni
-  a comparsa uguali, "Tutti i vantaggi per i soci" (`#vantaggi`) e la
-  domanda di ammissione (`#associati`), che si aprono da sole su quegli
+  Contatti, con la frase sui vantaggi riservati ai soci; sotto, tre sezioni
+  a comparsa uguali, "Tutti i vantaggi per i soci" (`#vantaggi`), la
+  domanda di ammissione (`#associati`) e il rinnovo (`#rinnovo`), che si aprono da sole su quegli
   indirizzi. Fra i vantaggi c'è la Cortoteca, con "coming soon" finché è
   in pausa. Il piede è quello semplice. Dal 21 dicembre 2026 l'invito ha
   due tasti, Diventa socio e Dona con PayPal (in home e Contatti c'è anche
@@ -771,6 +766,14 @@ sistema com'è, spento.
   pagina la domanda è una sezione a comparsa (`<details>`), aperta da sola
   su `#associati`; il modulo cartaceo è
   `assets/doc/domanda-ammissione-socio-<anno>.pdf`.
+  **Rinnovo** (`#rinnovo`, `riceviRinnovo` in `Codice.gs`): per l'art. 3 dello
+  statuto lo status di socio è permanente, quindi bastano nome, email e modo di
+  pagamento, niente statuto né ratifica. Va alla stessa web app con
+  `tipo: 'rinnovo'`; il socio si riconosce dall'email e tiene il suo numero.
+  La pagina risponde uguale a tutti e le istruzioni per pagare vanno solo per
+  mail, perché nessuno scopra dalla pagina chi è socio. Prima di
+  `data-campagna-dal` ciò che ha `data-rinnovo` è nascosto, e la web app
+  rifiuta.
   IBAN e PayPal ("amici e familiari") compaiono solo dopo la risposta della
   web app. Quote (`QUOTE`) e versioni dei documenti stanno nelle proprietà
   dello script; `data-versione` delle caselle deve coincidere. Progetto,

@@ -2,8 +2,9 @@
    SOSTIENI (vantaggi-tesseramento.html)
    La meta di "Diventa socio" nella barra. In cima l'invito arancio di
    Sostieni (lo stesso che chiude home e Contatti, components.css), con la
-   tessera; sotto, due sezioni a comparsa uguali, ognuna col suo filo nero
-   sopra: i vantaggi (#vantaggi) e la domanda di ammissione (#associati).
+   tessera; sotto, tre sezioni a comparsa uguali, ognuna col suo filo nero
+   sopra: i vantaggi (#vantaggi), la domanda di ammissione (#associati) e il
+   rinnovo (#rinnovo), nascosto finché non apre la campagna.
    I vantaggi stanno in tre gruppi, ognuno una riga di voci col filo sopra,
    come le schede. Il piede è quello semplice: Sostieni è già in cima.
    ========================================================================== */
@@ -13,7 +14,7 @@
 .hero--sostieni { background: var(--fondo); color: var(--inchiostro); padding-bottom: var(--padb, clamp(48px, 6vw, 88px)); }
 .hero--sostieni .sostieni__frase + .sostieni__frase { margin-top: 0.6em; }
 
-/* Le due sezioni a comparsa: il titolo è il tasto che apre, il cerchio col
+/* Le sezioni a comparsa: il titolo è il tasto che apre, il cerchio col
    + diventa una × */
 .comparsa-blocco { padding-top: var(--passo); scroll-margin-top: var(--nav); }
 .comparsa-blocco + .comparsa-blocco { padding-top: calc(var(--passo) * 0.75); }
@@ -55,7 +56,7 @@ a.vantaggio-g:hover .vantaggio-g__freccia { transform: translate(3px, -3px); bac
    dopo l'invio, la conferma con il codice e i dati per pagare
    -------------------------------------------------------------------------- */
 .domanda__intro { display: grid; gap: 10px; max-width: 62ch; font-size: clamp(17px, 1.4vw, 19px); font-weight: 600; line-height: 1.5; }
-.domanda__intro a, .domanda__avviso a { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 2px; }
+.domanda__intro a, .domanda__nota a, .domanda__avviso a { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 2px; }
 .domanda__modulo, .domanda__conferma { max-width: 880px; margin-top: clamp(32px, 4vw, 48px); }
 .domanda__nota { font-size: 15px; font-weight: 500; line-height: 1.45; color: var(--tenue); }
 /* "Indirizzo di residenza" dentro "Chi sei": come un'etichetta più forte,

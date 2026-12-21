@@ -167,8 +167,19 @@ pagine le vede solo ciao@).
 - **Mittente**: tutte le mail partono a nome "CDL APS". Nella casella di
   ciao@ quelle mandate a ciao@ stesso compaiono comunque come "io": Gmail
   fa così con i messaggi che un account manda a se stesso.
-- **Chi rinnova tiene il suo numero** (decisione del 18 novembre 2026):
-  scrivi la riga nella scheda dell'anno nuovo senza `#`, con la stessa
+- **Rinnovi dal sito** (`vantaggi-tesseramento.html#rinnovo`, dal 25
+  dicembre 2026): arrivano a ciao@ come le domande, con un codice che comincia
+  con `R` (`R27-001`), e si confermano allo stesso modo, col tasto della mail
+  o con `Pagato? = Sì`. Lo script rimette il numero di prima e manda la mail
+  del rinnovo. Niente PDF né ratifica: `DD?` resta com'era l'anno prima. Le
+  istruzioni per pagare il socio le riceve solo per mail. Se l'email non è nel
+  libro soci lo script non scrive niente: avvisa la persona di non pagare e
+  manda a ciao@ "Rinnovo da controllare", col numero probabile se c'è un nome
+  uguale. Una domanda di ammissione mandata da chi è già socio (stessa email e
+  stesso nome) vale come rinnovo. Limite: 60 rinnovi all'ora
+  (`rinnoviAllOra`), 3 al giorno per email.
+- **Chi rinnova tiene il suo numero** (decisione del 18 novembre 2026). Per un
+  rinnovo a mano: scrivi la riga nella scheda dell'anno nuovo senza `#`, con la stessa
   email dell'anno prima; al "Sì" lo script riprende il suo numero (senza
   email, cerca lo stesso nome e cognome). Un socio nuovo prende il numero
   dopo il più alto mai usato, in tutte le schede `TESSERATI`: i numeri non

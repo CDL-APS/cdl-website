@@ -30,6 +30,17 @@
    da far decadere, quelle pagate e non ancora ratificate, gli errori, i
    numeri di tessera doppi.
 
+   RINNOVO (vantaggi-tesseramento.html#rinnovo, riceviRinnovo): chi è già
+   socio manda solo nome, email e modo di pagamento. Niente PDF, statuto o
+   ratifica: lo status di socio è permanente (art. 3 dello statuto). Il socio
+   si riconosce dall'email nelle schede TESSERATI degli anni prima e tiene il
+   suo numero di tessera. La pagina risponde a tutti allo stesso modo, e
+   tutto il resto (come pagare, "sei già in regola", "non ti troviamo") va per
+   mail: così nessuno scopre dalla pagina chi è socio, e nessuno paga per
+   niente. Riga nel foglio, tasto della mail e Sì funzionano come per le
+   domande; il codice comincia con R (R27-001). Una domanda di ammissione
+   mandata da chi è già socio vale come rinnovo.
+
    L'anno di una domanda è quello del giorno in cui arriva; dal giorno in cui
    apre la campagna dell'anno dopo (proprietà CAMPAGNA_DAL, deciso dal
    direttivo) è l'anno dopo: quota, scheda, codice e numeri (annoSociale).
@@ -65,6 +76,7 @@ const LIMITI = {
   corpo: 10000,          // caratteri della richiesta
   tempoMinimo: 4000,     // ms fra l'apertura della pagina e l'invio
   allOra: 10,            // domande nuove all'ora, da chiunque
+  rinnoviAllOra: 60,     // rinnovi: arrivano tutti insieme, dopo la mail ai soci
   perEmail: 3,           // domande nuove al giorno con la stessa email
   attesaSi: 2 * 60000,   // un Sì vale dopo che è rimasto almeno questo
   promemoria: 7,         // giorni senza pagamento prima del riepilogo
@@ -85,7 +97,9 @@ const FUSO = 'Europe/Rome';
 // Da cambiare a ogni modifica: la mostrano la pagina della conferma e
 // l'indirizzo della web app aperto senza parametri, per sapere quale
 // versione serve ciascun deployment
-const VERSIONE = '2026-12-21a';
+const VERSIONE = '2026-12-21b';
+const GENERICO_RINNOVO = 'Il rinnovo non è stato registrato. Riprova tra poco, o scrivici a ciao@cdlaps.com.';
+const PAGINA = 'https://cdlaps.com/vantaggi-tesseramento';
 const GENERICO = 'La domanda non è stata registrata. Riprova tra poco, o scrivici a ciao@cdlaps.com.';
 
 class Rifiuto extends Error {}
@@ -135,6 +149,13 @@ function annoSociale(imp, quando) {
   const anno = Number(oggi.slice(0, 4));
   const aperta = imp.campagnaDal && imp.campagnaDal.slice(0, 4) === oggi.slice(0, 4) && oggi >= imp.campagnaDal;
   return aperta ? anno + 1 : anno;
+}
+
+/* I rinnovi aspettano l'apertura della campagna: prima, chi è socio ha già
+   pagato l'anno in corso */
+function rinnoviAperti(imp, quando) {
+  const oggi = Utilities.formatDate(quando || new Date(), FUSO, 'yyyy-MM-dd');
+  return !(imp.campagnaDal && imp.campagnaDal.slice(0, 4) === oggi.slice(0, 4) && oggi < imp.campagnaDal);
 }
 
 /* Le schede in cui oggi può arrivare un pagamento: quella dell'anno, quella
@@ -255,7 +276,7 @@ function risposta(oggetto) {
 
 function riceviDomanda(e) {
   const imp = impostazioni();
-  if (!imp.attivo) throw new Rifiuto('La domanda dal sito per ora è chiusa: scrivici a ciao@cdlaps.com.');
+  if (!imp.attivo) throw new Rifiuto('Il modulo dal sito per ora è chiuso: scrivici a ciao@cdlaps.com.');
 
   const corpo = (e && e.postData && e.postData.contents) || '';
   if (corpo.length > LIMITI.corpo) throw new Rifiuto(GENERICO);
@@ -272,6 +293,8 @@ function riceviDomanda(e) {
   // Stessa chiave: la pagina riprova dopo una risposta persa
   const giaData = registro.leggi('chiave:' + chiave);
   if (giaData) return giaData.risposta;
+
+  if (d.tipo === 'rinnovo') return riceviRinnovo(d, imp, chiave);
 
   const v = valida(d, imp);
 
@@ -298,33 +321,26 @@ function riceviDomanda(e) {
     const col = colonne(scheda);
     const segni = [];
     if (cercaEmail(scheda, col, v.email)) segni.push('possibile doppione (email già in questa scheda)');
-    const prima = foglio.getSheetByName('TESSERATI ' + (anno - 1));
-    let colPrima = null;
-    try { colPrima = prima && colonne(prima, ['email']); } catch (_) { /* scheda vecchia senza Email */ }
-    if (colPrima && cercaEmail(prima, colPrima, v.email)) segni.push('email presente anche in TESSERATI ' + (anno - 1));
+    // Chi è già socio e compila la domanda per sbaglio sta rinnovando: tiene
+    // il suo numero e non va ratificato di nuovo
+    const prima = socioPrecedente(foglio, anno, v.email, v.nome + ' ' + v.cognome);
+    const rinnovo = !!prima && stessaPersona(prima.nome, v.nome + ' ' + v.cognome);
+    if (prima && !rinnovo) segni.push('in TESSERATI ' + prima.anno + ' questa email è di ' + prima.nome);
 
     const quando = Utilities.formatDate(adesso, FUSO, "dd/MM/yyyy 'alle' HH:mm");
     // Corte: data e ora stanno in "Data tesseramento" e nel registro, le
     // versioni di statuto e informativa nel PDF
     const note = [
       'Sito ' + codice,
+      rinnovo ? 'rinnovo' : '',
       v.chi_paga ? 'paga: ' + v.chi_paga : '',
       v.cellulare ? 'cell. ' + v.cellulare : ''
     ].concat(segni).filter(Boolean).join(' · ');
 
-    const riga = primaRigaLibera(scheda, col);
-    if (riga > scheda.getMaxRows()) scheda.insertRowsAfter(scheda.getMaxRows(), 20);
-    const scrivi = (campo, valore) => scheda.getRange(riga, col[campo]).setValue(valore);
-    scrivi('numero', '');
-    scrivi('nome', testo(v.nome + ' ' + v.cognome));
-    scrivi('data', giornoSenzaOra(adesso));
-    scheda.getRange(riga, col.data).setNumberFormat('dd/mm/yyyy');
-    scrivi('conferma', 'No');
-    scrivi('pagato', 'No');
-    scrivi('modalita', MODALITA[v.pagamento]);
-    scrivi('email', testo(v.email));
-    scrivi('note', testo(note));
-    SpreadsheetApp.flush();
+    scriviRiga(scheda, col, {
+      nome: v.nome + ' ' + v.cognome, quando: adesso, conferma: rinnovo ? prima.conferma : 'No',
+      pagamento: v.pagamento, email: v.email, note: note
+    });
 
     const causale = 'Quota associativa ' + anno + ' ' + v.cognome + ' ' + v.nome + ' ' + codice;
     esito = {
@@ -347,6 +363,8 @@ function riceviDomanda(e) {
       importo: importo,
       causale: causale,
       segni: segni,
+      rinnovo: rinnovo,
+      numeroPrima: rinnovo ? prima.numero : '',
       // i dati servono a rifare PDF e mail se falliscono: si tolgono appena
       // la quota è registrata
       dati: v,
@@ -371,33 +389,303 @@ function riceviDomanda(e) {
   return esito;
 }
 
+// Una riga nuova nella scheda, senza numero e da pagare
+function scriviRiga(scheda, col, r) {
+  const riga = primaRigaLibera(scheda, col);
+  if (riga > scheda.getMaxRows()) scheda.insertRowsAfter(scheda.getMaxRows(), 20);
+  const scrivi = (campo, valore) => scheda.getRange(riga, col[campo]).setValue(valore);
+  scrivi('numero', '');
+  scrivi('nome', testo(r.nome));
+  scrivi('data', giornoSenzaOra(r.quando));
+  scheda.getRange(riga, col.data).setNumberFormat('dd/mm/yyyy');
+  scrivi('conferma', r.conferma);
+  scrivi('pagato', 'No');
+  scrivi('modalita', MODALITA[r.pagamento]);
+  scrivi('email', testo(r.email));
+  scrivi('note', testo(r.note));
+  SpreadsheetApp.flush();
+}
+
+/* --------------------------------------------------------------------------
+   Il rinnovo di chi è già socio
+   -------------------------------------------------------------------------- */
+/* La risposta alla pagina è sempre la stessa. Quattro casi:
+   - socio di un anno prima, trovato dall'email: riga nuova e mail con i dati
+     per pagare;
+   - rinnovo già chiesto e non pagato: niente seconda riga, si aggiorna il
+     modo di pagamento e riparte la mail con i dati per pagare;
+   - già in regola per quest'anno: glielo diciamo per mail;
+   - email che non risulta: glielo diciamo per mail, e a ciao@ va il nome
+     simile, se c'è. Il numero di un altro indirizzo non si dà da soli: chiunque
+     potrebbe scrivere il nome di un socio. */
+function riceviRinnovo(d, imp, chiave) {
+  const v = validaPersona(d);
+  if (!rinnoviAperti(imp)) {
+    throw new Rifiuto('I rinnovi per il ' + (annoSolare() + 1) + ' aprono il ' + imp.campagnaDal.split('-').reverse().join('/') + '.');
+  }
+  const risposta = { ok: true, tipo: 'rinnovo', email: v.email };
+  const completo = v.nome + ' ' + v.cognome;
+  const nota = (x) => registro.scrivi('chiave:' + chiave, { quando: Date.now(), risposta: x });
+
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(30000)) throw new Rifiuto(GENERICO_RINNOVO);
+  let codice = '';
+  let avviso = null; // la mail dei casi senza riga, da mandare fuori dal lock
+  try {
+    const ripetuta = registro.leggi('chiave:' + chiave);
+    if (ripetuta) return ripetuta.risposta;
+    controllaLimiti(v.email, true);
+
+    const adesso = new Date();
+    const anno = annoSociale(imp, adesso);
+    const importo = imp.quote[anno];
+    if (!importo) throw new Error('Nessuna quota per il ' + anno + ' nelle impostazioni (QUOTE)');
+    const foglio = SpreadsheetApp.openById(imp.foglio);
+    const scheda = schedaAnno(foglio, anno);
+    const col = colonne(scheda);
+    const socio = socioPrecedente(foglio, anno, v.email, completo);
+    const qui = righeEmail(scheda, col, v.email);
+
+    let aperta = socio && registro.domande().find((x) => x.stato === 'da pagare' && x.anno === anno
+      && x.dati.email === v.email && x.numeroPrima === socio.numero);
+    const rigaAperta = aperta ? rigaDomanda(scheda, col, aperta.codice) : 0;
+    if (aperta && !rigaAperta) {
+      // La riga è stata tolta dal foglio: si ricomincia
+      registro.togli('domanda:' + aperta.codice);
+      aperta = null;
+    }
+    const giaFatto = qui.find((r) => (r.numero || r.pagato)
+      && (!socio || !r.numero || Number(r.numero) === Number(socio.numero) || stessaPersona(r.nome, completo)));
+
+    if (giaFatto) {
+      avviso = () => mandaMailInRegola(v, anno, giaFatto.numero, imp);
+    } else if (aperta) {
+      codice = aperta.codice;
+      aperta.dati.pagamento = v.pagamento;
+      aperta.dati.chi_paga = v.chi_paga;
+      aperta.mailCandidato = false;
+      aperta.tentativi = 0;
+      scheda.getRange(rigaAperta, col.modalita).setValue(MODALITA[v.pagamento]);
+      SpreadsheetApp.flush();
+      registro.scrivi('domanda:' + codice, aperta);
+      nota(risposta);
+    } else if (!socio) {
+      const simili = sociPrecedenti(foglio, anno).filter((s) => stessaPersona(s.nome, completo));
+      avviso = () => mandaMailNonTrovato(v, anno, simili[0], imp);
+    } else {
+      const contatore = (registro.leggi('contatore:rinnovi:' + anno) || 0) + 1;
+      registro.scrivi('contatore:rinnovi:' + anno, contatore);
+      codice = 'R' + String(anno).slice(2) + '-' + String(contatore).padStart(3, '0');
+      const segni = [];
+      if (!stessaPersona(socio.nome, completo)) segni.push('nel modulo ha scritto ' + completo);
+      if (qui.length) segni.push('possibile doppione (email già in questa scheda, riga ' + qui[0].riga + ')');
+      // Il nome è quello del libro soci, e "DD?" resta com'era: chi rinnova
+      // non va ratificato di nuovo
+      scriviRiga(scheda, col, {
+        nome: socio.nome, quando: adesso, conferma: socio.conferma, pagamento: v.pagamento, email: v.email,
+        note: ['Sito ' + codice, 'rinnovo', v.chi_paga ? 'paga: ' + v.chi_paga : ''].concat(segni).filter(Boolean).join(' · ')
+      });
+      registro.scrivi('domanda:' + codice, {
+        codice: codice,
+        anno: anno,
+        ricevuta: adesso.getTime(),
+        quando: Utilities.formatDate(adesso, FUSO, "dd/MM/yyyy 'alle' HH:mm"),
+        importo: importo,
+        causale: 'Rinnovo quota associativa ' + anno + ' ' + socio.nome + ' ' + codice,
+        segni: segni,
+        rinnovo: true,
+        senzaPdf: true,
+        numeroPrima: socio.numero,
+        nomeSocio: socio.nome,
+        dati: v,
+        stato: 'da pagare',
+        pdf: '',
+        mailNoi: false,
+        mailCandidato: false,
+        tentativi: 0,
+        errore: '',
+        siDal: 0
+      });
+      nota(risposta);
+    }
+    contaDomanda(v.email, true);
+  } finally {
+    lock.releaseLock();
+  }
+
+  if (codice) {
+    completaDomanda(codice, imp); // se le mail falliscono riprova controllaPagamenti
+  } else {
+    // Qui non resta niente nel registro: se la mail non parte lo si dice, e
+    // riprovando si ricomincia
+    try {
+      avviso();
+    } catch (errore) {
+      console.error(errore);
+      throw new Rifiuto(GENERICO_RINNOVO);
+    }
+    nota(risposta);
+  }
+  return risposta;
+}
+
+/* I soci con un numero di tessera nelle schede degli anni prima, dalla più
+   recente. Le schede senza le colonne che servono si saltano. */
+function sociPrecedenti(foglio, anno) {
+  const annoDi = (s) => Number(s.getName().slice(-4));
+  const soci = [];
+  schedeTesserati(foglio).filter((s) => annoDi(s) < anno).sort((a, b) => annoDi(b) - annoDi(a)).forEach((s) => {
+    let c;
+    try { c = colonne(s, ['numero', 'nome', 'email']); } catch (_) { return; }
+    try { c.conferma = colonne(s, ['conferma']).conferma; } catch (_) { c.conferma = 0; }
+    const nomi = valoriColonna(s, c.nome);
+    const emails = valoriColonna(s, c.email);
+    const conferme = c.conferma ? valoriColonna(s, c.conferma) : [];
+    numeriUsati(s, c).forEach((u) => {
+      const i = u.riga - 2;
+      soci.push({
+        anno: annoDi(s), numero: u.numero, nome: nomi[i], email: normalizza(emails[i]),
+        conferma: /^s[iì]$/i.test(conferme[i] || '') ? 'Sì' : 'No'
+      });
+    });
+  });
+  return soci;
+}
+
+// Il socio con quell'email. Due persone con la stessa (genitore e figlio):
+// quella che ha anche il nome giusto
+function socioPrecedente(foglio, anno, email, nome) {
+  const suoi = sociPrecedenti(foglio, anno).filter((s) => s.email === email);
+  return suoi.find((s) => stessaPersona(s.nome, nome)) || suoi[0] || null;
+}
+
+function righeEmail(scheda, col, email) {
+  const nomi = valoriColonna(scheda, col.nome);
+  const numeri = valoriColonna(scheda, col.numero);
+  const pagati = valoriColonna(scheda, col.pagato);
+  return valoriColonna(scheda, col.email)
+    .map((e, i) => (normalizza(e) === email && nomi[i]
+      ? { riga: i + 2, nome: nomi[i], numero: numeri[i], pagato: /^s[iì]$/i.test(pagati[i]) } : null))
+    .filter(Boolean);
+}
+
+// Stesso nome e cognome, in qualsiasi ordine, senza badare a maiuscole,
+// accenti e apostrofi
+function stessaPersona(uno, altro) {
+  const parole = (n) => String(n || '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+    .replace(/[\u2018\u2019\u02BC'`´]/g, '').split(/[^\p{L}]+/u).filter(Boolean).sort().join(' ');
+  return parole(uno) !== '' && parole(uno) === parole(altro);
+}
+
+function scriviA(d, imp, oggetto, righe) {
+  MailApp.sendEmail({ to: d.email, replyTo: imp.destinatario, name: 'CDL APS', subject: oggetto, body: righe.join('\n') });
+}
+const FIRMA = ['', 'A presto!', 'CDL APS', 'cdlaps.com'];
+
+function mandaMailInRegola(v, anno, numero, imp) {
+  scriviA(v, imp, 'La tua tessera CDL APS è già valida per il ' + anno, [
+    'Ciao ' + v.nome + ',',
+    '',
+    'ci hai chiesto di rinnovare, ma la tua quota per il ' + anno + ' risulta già pagata: non devi fare niente.',
+    numero ? 'Il tuo numero di tessera è ' + numero + '.' : '',
+    '',
+    'Se qualcosa non ti torna, rispondi pure a questa mail.'
+  ].concat(FIRMA));
+}
+
+function mandaMailNonTrovato(v, anno, simile, imp) {
+  if (MailApp.getRemainingDailyQuota() < 3) throw new Error('Quota giornaliera delle mail quasi finita');
+  scriviA(v, imp, 'Il tuo rinnovo CDL APS: non troviamo la tua email', [
+    'Ciao ' + v.nome + ',',
+    '',
+    'ci hai chiesto di rinnovare la tessera, ma con questo indirizzo (' + v.email + ') non ne troviamo nessuna. '
+      + 'Per ora non abbiamo registrato niente: aspetta a pagare.',
+    '',
+    '- Hai fatto la tessera con un\'altra email? Rinnova con quella: ' + PAGINA + '#rinnovo',
+    '- Non la usi più, o non ricordi quale fosse? Rispondi a questa mail e ci pensiamo noi.',
+    '- Non hai ancora una tessera? La domanda per diventare socio è qui: ' + PAGINA + '#associati',
+    '',
+    'Non hai chiesto tu il rinnovo? Ignora pure questa mail.'
+  ].concat(FIRMA));
+  // Al socio è già stato risposto: se questa non parte non si ricomincia
+  try {
+    MailApp.sendEmail({
+      to: imp.destinatario,
+      replyTo: v.email,
+      name: 'CDL APS',
+      subject: '[Sito CDL] Rinnovo da controllare – ' + v.nome + ' ' + v.cognome,
+      body: [
+        v.nome + ' ' + v.cognome + ' ha chiesto il rinnovo ' + anno + ' con un\'email che non è nel libro soci: ' + v.email + '.',
+        'Nel foglio non ho scritto niente, e gli abbiamo chiesto di riprovare con l\'email della tessera o di risponderci.',
+        '',
+        simile
+          ? 'Con lo stesso nome c\'è la tessera ' + simile.numero + ' in TESSERATI ' + simile.anno + ' (' + (simile.email || 'senza email')
+            + '). Se è la stessa persona e ha cambiato email, scrivi tu la riga in TESSERATI ' + anno + ' con # ' + simile.numero
+            + ' e l\'email nuova. "Pagato?" = Sì quando arriva la quota (' + imp.quote[anno] + ' euro).'
+          : 'Non c\'è nessuno con lo stesso nome: forse non è mai stato socio, e allora serve la domanda di ammissione.'
+      ].join('\n')
+    });
+  } catch (errore) {
+    console.error(errore);
+  }
+}
+
+function mandaMailRinnovo(domanda, imp) {
+  scriviA(domanda.dati, imp, 'Il tuo rinnovo CDL APS per il ' + domanda.anno + ' (' + domanda.codice + ')', [
+    'Ciao ' + domanda.dati.nome + ',',
+    '',
+    'grazie per voler restare con noi! La quota per il ' + domanda.anno + ' è di ' + domanda.importo + ' euro.',
+    istruzioniPagamento(domanda, imp),
+    '',
+    'Appena ci arriva ti scriviamo. Il tuo numero di tessera resta lo stesso, ' + domanda.numeroPrima + ': il codice '
+      + domanda.codice + ' serve solo a riconoscere il pagamento.',
+    '',
+    'Se hai cambiato email, o per qualsiasi dubbio, rispondi pure a questa mail.',
+    'Non hai chiesto tu il rinnovo? Ignorala: senza pagamento non succede niente.'
+  ].concat(FIRMA));
+}
+
 /* --------------------------------------------------------------------------
    Controlli
    -------------------------------------------------------------------------- */
-function valida(d, imp) {
+const NOME_PROPRIO = /^[\p{L}\p{M}][\p{L}\p{M}' .-]*$/u;
+
+function pulisci(d, campi) {
   const v = {};
-  Object.keys(LUNGHEZZE).forEach((campo) => {
+  campi.forEach((campo) => {
     // L'apostrofo tipografico (’), che iPhone e Mac mettono da soli, vale come '
     const valore = String(d[campo] == null ? '' : d[campo]).replace(/[\u2018\u2019\u02BC`´]/g, "'").replace(/\s+/g, ' ').trim();
     if (valore.length > LUNGHEZZE[campo]) throw new Rifiuto('Un campo è troppo lungo: ricontrollalo.');
     v[campo] = valore;
   });
-  const nomeProprio = /^[\p{L}\p{M}][\p{L}\p{M}' .-]*$/u;
-  const luogo = /^[\p{L}\p{M}][\p{L}\p{M}' .()\/-]*$/u;
-  const libero = /^[^<>\p{Cc}]+$/u;
-  if (!nomeProprio.test(v.nome) || !nomeProprio.test(v.cognome)) throw new Rifiuto('Controlla nome e cognome: solo lettere, spazi, apostrofi e trattini.');
-  if (!luogo.test(v.luogo_nascita)) throw new Rifiuto('Controlla il luogo di nascita.');
-  if (!libero.test(v.via) || !luogo.test(v.comune)) throw new Rifiuto('Controlla l\'indirizzo.');
-  if (!/^[A-Za-z]{2}$/.test(v.provincia)) throw new Rifiuto('La provincia va scritta con la sigla di due lettere.');
-  v.provincia = v.provincia.toUpperCase();
-  if (!/^\d{5}$/.test(v.cap)) throw new Rifiuto('Il CAP ha cinque cifre.');
+  return v;
+}
+
+// Quello che domanda e rinnovo hanno in comune: chi è e come paga
+function validaPersona(d) {
+  const v = pulisci(d, ['nome', 'cognome', 'email', 'chi_paga']);
+  if (!NOME_PROPRIO.test(v.nome) || !NOME_PROPRIO.test(v.cognome)) throw new Rifiuto('Controlla nome e cognome: solo lettere, spazi, apostrofi e trattini.');
   // Niente punti all'inizio, alla fine o doppi: MailApp rifiuterebbe l'indirizzo
   if (!/^[^\s@<>()"',;:]+@[^\s@<>()"',;:]+\.[A-Za-z]{2,}$/.test(v.email) || /\.\.|^\.|\.@|@\./.test(v.email)) {
     throw new Rifiuto('Controlla l\'indirizzo email.');
   }
   v.email = v.email.toLowerCase();
+  if (v.chi_paga && !NOME_PROPRIO.test(v.chi_paga)) throw new Rifiuto('Controlla il nome di chi paga.');
+  if (!Object.prototype.hasOwnProperty.call(MODALITA, d.pagamento)) throw new Rifiuto('Scegli come paghi la quota.');
+  v.pagamento = d.pagamento;
+  return v;
+}
+
+function valida(d, imp) {
+  const v = Object.assign(pulisci(d, Object.keys(LUNGHEZZE)), validaPersona(d));
+  const luogo = /^[\p{L}\p{M}][\p{L}\p{M}' .()\/-]*$/u;
+  const libero = /^[^<>\p{Cc}]+$/u;
+  if (!luogo.test(v.luogo_nascita)) throw new Rifiuto('Controlla il luogo di nascita.');
+  if (!libero.test(v.via) || !luogo.test(v.comune)) throw new Rifiuto('Controlla l\'indirizzo.');
+  if (!/^[A-Za-z]{2}$/.test(v.provincia)) throw new Rifiuto('La provincia va scritta con la sigla di due lettere.');
+  v.provincia = v.provincia.toUpperCase();
+  if (!/^\d{5}$/.test(v.cap)) throw new Rifiuto('Il CAP ha cinque cifre.');
   if (v.cellulare && !/^[0-9+ ]{6,20}$/.test(v.cellulare)) throw new Rifiuto('Controlla il numero di cellulare.');
-  if (v.chi_paga && !nomeProprio.test(v.chi_paga)) throw new Rifiuto('Controlla il nome di chi paga.');
 
   const nascita = String(d.data_nascita || '');
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(nascita);
@@ -410,8 +698,6 @@ function valida(d, imp) {
   if (eta > 120 || mese < 1 || mese > 12 || giorno < 1 || giorno > 31) throw new Rifiuto('Controlla la data di nascita.');
   v.data_nascita = String(giorno).padStart(2, '0') + '/' + String(mese).padStart(2, '0') + '/' + anno;
 
-  if (!Object.prototype.hasOwnProperty.call(MODALITA, d.pagamento)) throw new Rifiuto('Scegli come paghi la quota.');
-  v.pagamento = d.pagamento;
   if (d.ammissione !== true || d.maggiorenne !== true) throw new Rifiuto('Mancano le dichiarazioni.');
   if (d.statuto !== imp.statuto || d.informativa !== imp.informativa) {
     throw new Rifiuto('I documenti sono stati aggiornati: ricarica la pagina, riaprili e invia di nuovo.');
@@ -427,25 +713,27 @@ function valida(d, imp) {
 // la scrittura): un tentativo fallito per un errore nostro non consuma il
 // limite di chi riprova (successo il 27 novembre 2026, con una colonna del
 // foglio rinominata)
-function chiaviLimiti(email) {
+// I rinnovi contano a parte: dopo la mail ai soci ne arrivano molti insieme
+function chiaviLimiti(email, rinnovo) {
   const adesso = new Date();
+  const p = rinnovo ? 'rinnovo:' : '';
   return {
-    ora: 'ora:' + Utilities.formatDate(adesso, FUSO, 'yyyyMMddHH'),
-    giorno: 'email:' + impronta(email) + ':' + Utilities.formatDate(adesso, FUSO, 'yyyyMMdd')
+    ora: p + 'ora:' + Utilities.formatDate(adesso, FUSO, 'yyyyMMddHH'),
+    giorno: p + 'email:' + impronta(email) + ':' + Utilities.formatDate(adesso, FUSO, 'yyyyMMdd')
   };
 }
 
-function controllaLimiti(email) {
+function controllaLimiti(email, rinnovo) {
   const cache = CacheService.getScriptCache();
-  const k = chiaviLimiti(email);
-  if (Number(cache.get(k.ora) || 0) >= LIMITI.allOra) throw new Rifiuto('In questo momento arrivano troppe domande: riprova fra un\'ora, o scrivici a ciao@cdlaps.com.');
-  if (Number(cache.get(k.giorno) || 0) >= LIMITI.perEmail) throw new Rifiuto('Con questa email sono già arrivate alcune domande oggi: se serve, scrivici a ciao@cdlaps.com.');
+  const k = chiaviLimiti(email, rinnovo);
+  if (Number(cache.get(k.ora) || 0) >= (rinnovo ? LIMITI.rinnoviAllOra : LIMITI.allOra)) throw new Rifiuto('In questo momento arrivano troppe richieste: riprova fra un\'ora, o scrivici a ciao@cdlaps.com.');
+  if (Number(cache.get(k.giorno) || 0) >= LIMITI.perEmail) throw new Rifiuto('Con questa email sono già arrivate alcune richieste oggi: se serve, scrivici a ciao@cdlaps.com.');
 }
 
 // Sotto il lock, appena la domanda è scritta
-function contaDomanda(email) {
+function contaDomanda(email, rinnovo) {
   const cache = CacheService.getScriptCache();
-  const k = chiaviLimiti(email);
+  const k = chiaviLimiti(email, rinnovo);
   cache.put(k.ora, String(Number(cache.get(k.ora) || 0) + 1), 3600);
   cache.put(k.giorno, String(Number(cache.get(k.giorno) || 0) + 1), 86400);
 }
@@ -457,7 +745,8 @@ function sbloccaEmail() {
   const email = '';
   if (!email) throw new Error('Scrivi l\'email fra le virgolette in sbloccaEmail, poi esegui di nuovo');
   const k = chiaviLimiti(email.trim().toLowerCase());
-  CacheService.getScriptCache().removeAll([k.ora, k.giorno]);
+  const r = chiaviLimiti(email.trim().toLowerCase(), true);
+  CacheService.getScriptCache().removeAll([k.ora, k.giorno, r.ora, r.giorno]);
   console.log('Limite azzerato per oggi: ' + email.trim().toLowerCase());
 }
 
@@ -602,11 +891,13 @@ function indiceTesserati(scheda, col) {
 
 // Il numero per una riga (vedi sopra). Con più righe da numerare si passa
 // lo stesso indice: tiene conto dei numeri appena dati.
-function numeroPerRiga(scheda, col, riga, indice) {
+// prima: il numero che aveva, per un rinnovo dal sito (vale anche se nel
+// frattempo l'email della riga è stata corretta).
+function numeroPerRiga(scheda, col, riga, indice, prima) {
   indice = indice || indiceTesserati(scheda, col);
   const email = normalizza(scheda.getRange(riga, col.email).getDisplayValue());
   const nome = normalizza(scheda.getRange(riga, col.nome).getDisplayValue());
-  const ripreso = email ? indice.perEmail[email] : indice.perNome[nome];
+  const ripreso = prima || (email ? indice.perEmail[email] : indice.perNome[nome]);
   if (ripreso && !indice.giaQui[parseInt(ripreso, 10)]) {
     indice.giaQui[parseInt(ripreso, 10)] = true;
     return ripreso;
@@ -654,7 +945,7 @@ function completaDomanda(codice, imp) {
     ['pdf', 'mailNoi', 'mailCandidato', 'tentativi', 'provata', 'errore'].forEach((k) => { x[k] = domanda[k]; });
   });
   try {
-    if (!domanda.pdf) {
+    if (!domanda.pdf && !domanda.senzaPdf) {
       const modello = HtmlService.createTemplateFromFile('domanda');
       modello.d = domanda.dati;
       modello.domanda = domanda;
@@ -671,14 +962,15 @@ function completaDomanda(codice, imp) {
     }
     if (!domanda.mailNoi || !domanda.mailCandidato) {
       if (MailApp.getRemainingDailyQuota() < 3) throw new Error('Quota giornaliera delle mail quasi finita');
-      const pdf = DriveApp.getFileById(domanda.pdf).getBlob();
+      const pdf = domanda.pdf ? DriveApp.getFileById(domanda.pdf).getBlob() : null;
       if (!domanda.mailNoi) {
         mandaMailNoi(domanda, imp, pdf);
         domanda.mailNoi = true;
         salva();
       }
       if (!domanda.mailCandidato) {
-        mandaMailCandidato(domanda, imp, pdf);
+        if (domanda.senzaPdf) mandaMailRinnovo(domanda, imp);
+        else mandaMailCandidato(domanda, imp, pdf);
         domanda.mailCandidato = true;
         salva();
       }
@@ -714,19 +1006,23 @@ function istruzioniPagamento(domanda, imp) {
     ].join('\n');
   }
   return 'Per pagare in contanti rispondi a questa mail e ci mettiamo d\'accordo: ci vediamo di persona '
-    + 'o al prossimo evento. Il codice della tua domanda è ' + domanda.codice + '.';
+    + 'o al prossimo evento. Il codice ' + (domanda.senzaPdf ? 'del tuo rinnovo' : 'della tua domanda') + ' è ' + domanda.codice + '.';
 }
 
 function mandaMailNoi(domanda, imp, pdf) {
   const d = domanda.dati;
-  const nomeCompleto = d.nome + ' ' + d.cognome;
+  const soloRinnovo = !!domanda.senzaPdf;
+  const nomeCompleto = domanda.nomeSocio || d.nome + ' ' + d.cognome;
 
   const perNoi = [
-    nomeCompleto + ' ha fatto domanda di ammissione dal sito (' + domanda.codice + ', ' + domanda.quando + ').',
+    nomeCompleto + (soloRinnovo ? ' rinnova la tessera dal sito (' : ' ha fatto domanda di ammissione dal sito (')
+      + domanda.codice + ', ' + domanda.quando + ').',
+    domanda.rinnovo ? (soloRinnovo ? 'Tiene' : 'È già fra i soci, quindi vale come rinnovo: tiene') + ' il suo numero, '
+      + domanda.numeroPrima + '.' : '',
     '',
     'Nome: ' + nomeCompleto,
-    'Nato/a a ' + d.luogo_nascita + ' il ' + d.data_nascita,
-    'Residenza: ' + d.via + ', ' + d.cap + ' ' + d.comune + ' (' + d.provincia + ')',
+    soloRinnovo ? '' : 'Nato/a a ' + d.luogo_nascita + ' il ' + d.data_nascita,
+    soloRinnovo ? '' : 'Residenza: ' + d.via + ', ' + d.cap + ' ' + d.comune + ' (' + d.provincia + ')',
     'Email: ' + d.email,
     d.cellulare ? 'Cellulare: ' + d.cellulare : '',
     'Pagamento: ' + NOMI_MODALITA[d.pagamento] + ', ' + domanda.importo + ' euro per il ' + domanda.anno,
@@ -734,35 +1030,39 @@ function mandaMailNoi(domanda, imp, pdf) {
     'Causale: ' + domanda.causale,
     domanda.segni.length ? '\nDa controllare: ' + domanda.segni.join('; ') : '',
     '',
-    'La trovi nella scheda TESSERATI ' + domanda.anno + ', ancora senza numero di tessera.'
+    'La riga è nella scheda TESSERATI ' + domanda.anno + (domanda.rinnovo ? ': il numero ci torna alla conferma.' : ', ancora senza numero di tessera.')
   ].filter((r) => r !== '');
   const link = imp.urlConferma ? imp.urlConferma + '?codice=' + encodeURIComponent(domanda.codice) : '';
+  const fine = domanda.rinnovo
+    ? { mostra: 'Ti mostra il numero di tessera, e con "Conferma" il rinnovo è fatto: lo script aggiorna il foglio e lo scrive a ' + d.nome + '.',
+      foglio: 'rimette il numero di tessera, aggiorna il foglio e lo scrive a ' + d.nome + '.', tasto: 'Quota arrivata: conferma il rinnovo' }
+    : { mostra: 'Ti mostra il numero da scrivere sulla tessera, e con "Conferma" la domanda è accolta: lo script aggiorna il '
+        + 'foglio, rinomina il PDF e manda il benvenuto a ' + d.nome + '.',
+      foglio: 'dà il numero di tessera, aggiorna il foglio, rinomina il PDF e manda il benvenuto a ' + d.nome + '.',
+      tasto: 'Quota arrivata: accogli la domanda' };
   const comeAccogliere = link
-    ? ['Quando arriva la quota, apri il link qui sotto con l\'account ' + imp.destinatario + '. Ti mostra il numero '
-      + 'da scrivere sulla tessera, e con "Conferma" la domanda è accolta: lo script aggiorna il foglio, rinomina il PDF '
-      + 'e manda il benvenuto a ' + d.nome + '.',
+    ? ['Quando arriva la quota, apri il link qui sotto con l\'account ' + imp.destinatario + '. ' + fine.mostra,
       'Se preferisci, puoi anche mettere "Pagato?" = Sì nel foglio: ci pensa lo script in tre o quattro minuti.']
-    : ['Quando arriva la quota, metti "Pagato?" = Sì nel foglio: in tre o quattro minuti lo script dà il numero di '
-      + 'tessera, aggiorna il foglio, rinomina il PDF e manda il benvenuto a ' + d.nome + '.'];
-  const chiusura = 'Il PDF della domanda è allegato. Se rispondi a questa mail, scrivi direttamente a ' + d.nome + '.';
+    : ['Quando arriva la quota, metti "Pagato?" = Sì nel foglio: in tre o quattro minuti lo script ' + fine.foglio];
+  const chiusura = (pdf ? 'Il PDF della domanda è allegato. ' : '') + 'Se rispondi a questa mail, scrivi direttamente a ' + d.nome + '.';
   const body = perNoi.concat([''], comeAccogliere.slice(0, 1), link ? [link] : [], comeAccogliere.slice(1), ['', chiusura]).join('\n');
   const paragrafo = (righe) => '<p>' + righe.map(html).join('<br>') + '</p>';
   const htmlBody = '<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;color:#111">'
     + paragrafo(perNoi)
     + paragrafo(comeAccogliere.slice(0, 1))
     + (link ? '<p><a href="' + html(link) + '" style="display:inline-block;background:#f26b21;color:#111;'
-      + 'font-weight:bold;text-decoration:none;padding:12px 20px;border-radius:12px">Quota arrivata: accogli la domanda</a></p>' : '')
+      + 'font-weight:bold;text-decoration:none;padding:12px 20px;border-radius:12px">' + html(fine.tasto) + '</a></p>' : '')
     + comeAccogliere.slice(1).map((r) => paragrafo([r])).join('')
     + paragrafo([chiusura]) + '</div>';
   MailApp.sendEmail({
     to: imp.destinatario,
     replyTo: d.email,
     name: 'CDL APS',
-    subject: '[Sito CDL] Domanda di ammissione – ' + nomeCompleto + ' – ' + MODALITA[d.pagamento] + ', da pagare'
+    subject: '[Sito CDL] ' + (soloRinnovo ? 'Rinnovo' : 'Domanda di ammissione') + ' – ' + nomeCompleto + ' – ' + MODALITA[d.pagamento] + ', da pagare'
       + (domanda.segni.length ? ' – da controllare' : ''),
     body: body,
     htmlBody: htmlBody,
-    attachments: [pdf]
+    attachments: pdf ? [pdf] : []
   });
 }
 
@@ -783,21 +1083,21 @@ function mostraConferma(codice, imp, avviso) {
   const domanda = registro.leggi('domanda:' + codice);
   if (!domanda) {
     return paginaConferma({
-      titolo: 'Domanda ' + codice + ' non trovata',
-      testo: 'Questa domanda non c\'è più: forse è scaduta, o la riga è stata tolta dal foglio. Se la quota è '
+      titolo: 'Richiesta ' + codice + ' non trovata',
+      testo: 'Questa richiesta non c\'è più: forse è scaduta, o la riga è stata tolta dal foglio. Se la quota è '
         + 'arrivata, scrivi la riga a mano e metti "Pagato?" = Sì, e il numero lo dà lo script.'
     });
   }
   if (domanda.stato === 'pagata') {
     return paginaConferma({
-      titolo: 'Domanda già accolta',
+      titolo: domanda.rinnovo ? 'Rinnovo già confermato' : 'Domanda già accolta',
       numero: domanda.numero,
       etichettaNumero: 'Numero di tessera',
       righe: [['Socio', domanda.nome], ['Domanda', domanda.codice]],
       avviso: avviso,
       testo: domanda.mailBenvenuto === false
-        ? 'La quota è registrata, ma la mail di benvenuto non era partita: scrivi tu a ' + domanda.nome + '.'
-        : 'La quota è registrata e la mail di benvenuto è già partita.'
+        ? 'La quota è registrata, ma la mail al socio non era partita: scrivi tu a ' + domanda.nome + '.'
+        : 'La quota è registrata e la mail al socio è già partita.'
     });
   }
   const scheda = SpreadsheetApp.openById(imp.foglio).getSheetByName('TESSERATI ' + domanda.anno);
@@ -810,14 +1110,14 @@ function mostraConferma(codice, imp, avviso) {
         + codice + '": dai un\'occhiata al foglio.'
     });
   }
-  const numero = scheda.getRange(riga, col.numero).getDisplayValue().trim() || numeroPerRiga(scheda, col, riga);
+  const numero = scheda.getRange(riga, col.numero).getDisplayValue().trim() || numeroPerRiga(scheda, col, riga, null, domanda.numeroPrima);
   const chiave = Utilities.getUuid();
   CacheService.getScriptCache().put('conferma:' + chiave, JSON.stringify({ codice: codice, numero: numero }), 1800);
   const d = domanda.dati;
   return paginaConferma({
-    titolo: d.nome + ' ' + d.cognome,
+    titolo: domanda.nomeSocio || d.nome + ' ' + d.cognome,
     numero: numero,
-    etichettaNumero: 'Numero da scrivere sulla tessera',
+    etichettaNumero: domanda.rinnovo ? 'Rinnovo: numero di tessera' : 'Numero da scrivere sulla tessera',
     righe: [
       ['Domanda', domanda.codice + ', ' + domanda.quando],
       ['Quota', domanda.importo + ' euro per il ' + domanda.anno],
@@ -825,9 +1125,14 @@ function mostraConferma(codice, imp, avviso) {
       ['Causale', domanda.causale],
       ['Email', d.email]
     ],
-    avviso: avviso || (domanda.segni.length ? 'Da controllare: ' + domanda.segni.join('; ') : ''),
-    testo: 'Premi "Conferma" solo quando la quota è arrivata tutta. Il numero diventa definitivo, il foglio si '
-      + 'aggiorna e a ' + d.nome + ' arriva la mail di benvenuto.',
+    avviso: avviso || [
+      domanda.segni.length ? 'Da controllare: ' + domanda.segni.join('; ') + '.' : '',
+      domanda.rinnovo && Number(numero) !== Number(domanda.numeroPrima) ? 'L\'anno prima aveva il ' + domanda.numeroPrima
+        + ', che in questa scheda è già di un\'altra riga: controlla il foglio prima di confermare.' : ''
+    ].filter(Boolean).join(' '),
+    testo: 'Premi "Conferma" solo quando la quota è arrivata tutta. ' + (domanda.rinnovo ? 'Il foglio si '
+      + 'aggiorna e a ' + d.nome + ' arriva la mail del rinnovo.' : 'Il numero diventa definitivo, il foglio si '
+      + 'aggiorna e a ' + d.nome + ' arriva la mail di benvenuto.'),
     tasto: { etichetta: 'Quota arrivata: conferma', url: indirizzoConferma(imp) + '?codice=' + encodeURIComponent(codice) + '&t=' + chiave },
     pdf: domanda.pdf ? 'https://drive.google.com/file/d/' + domanda.pdf + '/view' : ''
   });
@@ -860,7 +1165,7 @@ function confermaQuota(codice, chiave, imp) {
   }
   const cambiato = dopo.numero !== visto.numero;
   return paginaConferma({
-    titolo: 'Domanda accolta',
+    titolo: dopo.rinnovo ? 'Rinnovo confermato' : 'Domanda accolta',
     numero: dopo.numero,
     etichettaNumero: 'Numero di tessera',
     righe: [['Socio', dopo.nome], ['Domanda', dopo.codice]],
@@ -870,8 +1175,8 @@ function confermaQuota(codice, chiave, imp) {
       dopo.errore ? 'Da sistemare: ' + dopo.errore + '.' : ''
     ].filter(Boolean).join(' '),
     testo: 'Fatto! Il foglio è aggiornato'
-      + (dopo.mailBenvenuto === false ? '.' : ' e la mail di benvenuto è partita.')
-      + ' Resta solo la ratifica del direttivo, entro 30 giorni: dopo la riunione metti "DD?" = Sì.'
+      + (dopo.mailBenvenuto === false ? '.' : ' e la mail è partita.')
+      + (dopo.rinnovo ? '' : ' Resta solo la ratifica del direttivo, entro 30 giorni: dopo la riunione metti "DD?" = Sì.')
   });
 }
 
@@ -909,7 +1214,7 @@ function paginaConferma(dati) {
   if (v.pdf) parti.push('<p><a class="pdf" href="' + html(v.pdf) + '" target="_blank" rel="noopener">Apri il PDF della domanda</a></p>');
   parti.push('<p class="versione">Versione ' + VERSIONE + '</p></main></body></html>');
   return HtmlService.createHtmlOutput(parti.join(''))
-    .setTitle('Domanda di ammissione – CDL APS')
+    .setTitle('Conferma della quota – CDL APS')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1');
 }
 
@@ -935,6 +1240,7 @@ function mandaMailCandidato(domanda, imp, pdf) {
     'Ciao ' + d.nome + ',',
     '',
     'grazie per la tua domanda di ammissione a CDL APS! In allegato trovi il riepilogo e lo statuto.',
+    domanda.rinnovo ? 'Sei già fra i nostri soci, quindi vale come rinnovo: il tuo numero di tessera resta ' + domanda.numeroPrima + '.' : '',
     '',
     'Se hai già pagato la quota sei a posto: appena ci arriva ti scriviamo con il tuo numero di tessera.',
     '',
@@ -990,7 +1296,7 @@ function giroPagamenti() {
 
   aperte.forEach((domanda) => {
     try {
-      const incompleta = !domanda.pdf || !domanda.mailNoi || !domanda.mailCandidato;
+      const incompleta = (!domanda.pdf && !domanda.senzaPdf) || !domanda.mailNoi || !domanda.mailCandidato;
       if (incompleta) {
         // Appena arrivata: ci sta ancora lavorando doPost
         if (Date.now() - domanda.ricevuta < LIMITI.attesaNuova) return;
@@ -1140,14 +1446,16 @@ function registraQuota(domanda, scheda, col, riga, imp, segnaPagato) {
     if (!riga) return attuale;
     if (segnaPagato) scheda.getRange(riga, col.pagato).setValue('Sì');
     const problemi = [];
-    if (!attuale.pdf) problemi.push('il PDF della domanda non è mai stato creato');
-    if (!attuale.mailCandidato) problemi.push('la mail con il riepilogo e lo statuto non era partita');
+    if (!attuale.pdf && !attuale.senzaPdf) problemi.push('il PDF della domanda non è mai stato creato');
+    if (!attuale.mailCandidato) problemi.push(attuale.senzaPdf ? 'la mail con i dati per pagare non era partita' : 'la mail con il riepilogo e lo statuto non era partita');
 
     let numero = scheda.getRange(riga, col.numero).getDisplayValue().trim();
     if (!numero) {
-      numero = numeroPerRiga(scheda, col, riga);
+      numero = numeroPerRiga(scheda, col, riga, null, attuale.numeroPrima);
       scheda.getRange(riga, col.numero).setValue(testo(numero));
     }
+    const numeroSuo = !attuale.rinnovo || Number(numero) === Number(attuale.numeroPrima);
+    if (!numeroSuo) problemi.push('rinnovo con un numero diverso da quello di prima: aveva ' + attuale.numeroPrima + ', ora ha ' + numero);
     const cellaData = scheda.getRange(riga, col.dataPagamento);
     if (!cellaData.getDisplayValue().trim()) {
       cellaData.setValue(giornoSenzaOra(new Date())).setNumberFormat('dd/mm/yyyy');
@@ -1174,8 +1482,17 @@ function registraQuota(domanda, scheda, col, riga, imp, segnaPagato) {
       bcc: imp.destinatario,
       replyTo: imp.destinatario,
       name: 'CDL APS',
-      subject: 'Ti diamo il benvenuto in CDL APS (tessera n. ' + numero + ')',
-      body: [
+      subject: attuale.rinnovo ? 'Tessera CDL APS rinnovata per il ' + attuale.anno + ' (n. ' + numero + ')'
+        : 'Ti diamo il benvenuto in CDL APS (tessera n. ' + numero + ')',
+      body: (attuale.rinnovo ? [
+        'Ciao ' + d.nome + ',',
+        '',
+        'abbiamo ricevuto la tua quota: la tua tessera è rinnovata per tutto il ' + attuale.anno + '. Grazie!',
+        '',
+        numeroSuo ? 'Il tuo numero di tessera resta ' + numero + '.' : 'Il tuo numero di tessera è ' + numero + '.',
+        '',
+        'Ti scriveremo per i prossimi eventi e per le assemblee dei soci.'
+      ].concat(FIRMA) : [
         'Ciao ' + d.nome + ',',
         '',
         'abbiamo ricevuto la tua quota per il ' + attuale.anno + ': da adesso fai parte di CDL APS!',
@@ -1188,20 +1505,20 @@ function registraQuota(domanda, scheda, col, riga, imp, segnaPagato) {
         'A presto!',
         'CDL APS',
         'cdlaps.com'
-      ].join('\n')
+      ]).join('\n')
     });
       attuale.mailBenvenuto = true;
     } catch (errore) {
       console.error(errore);
       attuale.mailBenvenuto = false;
-      problemi.push('mail di benvenuto non partita (' + (errore.message || errore) + '): scrivi tu al socio, numero ' + numero);
+      problemi.push('mail al socio non partita (' + (errore.message || errore) + '): scrivi tu al socio, numero ' + numero);
     }
     attuale.errore = problemi.join('; ');
 
     attuale.stato = 'pagata';
     attuale.numero = numero;
     attuale.pagata = Date.now();
-    attuale.nome = d.nome + ' ' + d.cognome;
+    attuale.nome = attuale.nomeSocio || d.nome + ' ' + d.cognome;
     delete attuale.dati; // i dati ora stanno nel libro soci e nel PDF
     registro.scrivi('domanda:' + attuale.codice, attuale);
     return attuale;
@@ -1218,7 +1535,7 @@ function riepilogoQuotidiano() {
   const foglio = SpreadsheetApp.openById(imp.foglio);
   const ora = Date.now();
   const giorni = (da) => Math.floor((ora - da) / 86400000);
-  const nome = (d) => (d.dati ? d.dati.nome + ' ' + d.dati.cognome : d.nome || '');
+  const nome = (d) => (d.nomeSocio || (d.dati ? d.dati.nome + ' ' + d.dati.cognome : d.nome || '')) + (d.rinnovo ? ' (rinnovo)' : '');
   const sezioni = { promemoria: [], decadute: [], ratifica: [], errori: [], sparite: [] };
 
   registro.domande().forEach((d) => {
@@ -1242,6 +1559,9 @@ function riepilogoQuotidiano() {
       const n = giorni(d.ricevuta);
       if (n >= LIMITI.decadenza) sezioni.decadute.push(d.codice + ' ' + nome(d) + ', ' + d.dati.pagamento + ', da ' + n + ' giorni');
       else if (n >= LIMITI.promemoria) sezioni.promemoria.push(d.codice + ' ' + nome(d) + ', ' + d.dati.pagamento + ', da ' + n + ' giorni');
+    } else if (d.stato === 'pagata' && d.rinnovo) {
+      // Chi rinnova è già stato ratificato
+      if (giorni(d.pagata) > 90) registro.togli('domanda:' + d.codice);
     } else if (d.stato === 'pagata' && riga) {
       const ratificata = /^s[iì]$/i.test(scheda.getRange(riga, col.conferma).getDisplayValue().trim());
       if (!ratificata && giorni(d.pagata) >= LIMITI.ratifica) {
@@ -1267,7 +1587,7 @@ function riepilogoQuotidiano() {
 
   const parti = [];
   if (doppi.length) parti.push('Numeri di tessera usati due volte. Cancella il # sbagliato e lascia "Pagato?" = Sì: in pochi minuti lo script gli dà quello giusto.\n' + doppi.join('\n'));
-  if (sezioni.decadute.length) parti.push('Non pagate da più di ' + LIMITI.decadenza + ' giorni, quindi decadute. Togli la riga dal foglio e sposta il PDF: dal giorno dopo spariscono da qui.\n' + sezioni.decadute.join('\n'));
+  if (sezioni.decadute.length) parti.push('Non pagate da più di ' + LIMITI.decadenza + ' giorni, quindi decadute. Togli la riga dal foglio e sposta il PDF (i rinnovi non ce l\'hanno): dal giorno dopo spariscono da qui.\n' + sezioni.decadute.join('\n'));
   if (sezioni.promemoria.length) parti.push('Ancora da pagare dopo ' + LIMITI.promemoria + ' giorni. Mandiamo un promemoria?\n' + sezioni.promemoria.join('\n'));
   if (sezioni.ratifica.length) parti.push('Nuovi soci da far ratificare al direttivo, che ha 30 giorni di tempo. Dopo la riunione metti "DD?" = Sì.\n' + sezioni.ratifica.join('\n'));
   if (sezioni.errori.length) parti.push('PDF o mail non riusciti. Lo script riprova ogni 10 minuti per un\'ora, poi si ferma: controlla l\'indirizzo e scrivi tu alla persona.\n' + sezioni.errori.join('\n'));
@@ -1277,7 +1597,7 @@ function riepilogoQuotidiano() {
   MailApp.sendEmail({
     to: imp.destinatario,
     name: 'CDL APS',
-    subject: '[Sito CDL] Domande di ammissione: da fare oggi',
+    subject: '[Sito CDL] Domande e rinnovi: da fare oggi',
     body: parti.join('\n\n') + '\n\nIl libro soci: ' + foglio.getUrl()
   });
 }
@@ -1312,6 +1632,7 @@ function verifica() {
     'Foglio: ' + foglio.getName() + (scheda ? ', scheda ' + scheda.getName() + ' con tutte le colonne' : ', manca TESSERATI ' + anno + ' (la crea alla prima domanda)'),
     'Una domanda di oggi vale per il ' + anno + ', quota ' + (imp.quote[anno] || 'MANCANTE') + ' euro',
     'Campagna dell\'anno dopo: ' + (imp.campagnaDal ? 'dal ' + imp.campagnaDal : 'dal 1° gennaio (CAMPAGNA_DAL vuota)'),
+    'Rinnovi dal sito: ' + (rinnoviAperti(imp) ? 'aperti' : 'chiusi fino al ' + imp.campagnaDal),
     'Modulo ' + (imp.attivo ? 'aperto' : 'chiuso (ATTIVO non è "si")'),
     'Mail ancora disponibili oggi: ' + MailApp.getRemainingDailyQuota(),
     'Domande nel registro: ' + registro.domande().length

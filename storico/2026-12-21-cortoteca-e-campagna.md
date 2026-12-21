@@ -68,23 +68,19 @@ Dal 25 dicembre 2026 (deciso il 21): domande e rinnovi valgono per il 2027 a
 rinnova tiene il numero di tessera dell'anno prima.** La grafica della
 Cortoteca è un lavoro a parte: qui solo il funzionamento.
 
-### 1. Rinnovo online (Claude)
+### 1. Rinnovo online: fatto (commit sul branch, non ancora online)
 
-- In Sostieni, accanto alla domanda di ammissione, "Sei già socio? Rinnova":
-  nome e cognome, email, modo di pagamento, informativa. Niente statuto,
-  dati anagrafici o ratifica: per l'articolo 3 lo status è permanente.
-- Stessa web app e stesso giro del tesoriere: riga in `TESSERATI 2027` senza
-  `#` e con `Pagato? = No`, mail a ciao@ col tasto di conferma; alla conferma
-  lo script rimette il numero dell'anno prima e manda al socio una mail di
-  rinnovo, non quella di benvenuto.
-- Il socio si riconosce dall'email (i 63 soci del 2026 ce l'hanno tutti, e
-  tutte diverse). Email non trovata: la pagina risponde allo stesso modo, per
-  non dire a chiunque chi è socio, e la mail a ciao@ lo segnala con il numero
-  probabile, cercato per nome.
-- Un socio che compila per sbaglio la domanda di ammissione viene trattato
-  come un rinnovo. Chi ha già rinnovato non crea una seconda riga.
-- Prima del 25 il rinnovo non si vede e la web app lo rifiuta.
-- Da controllare: che `informativa-soci-v1` copra anche il rinnovo.
+Sezione `#rinnovo` in Sostieni e `riceviRinnovo` in `Codice.gs`
+(versione `2026-12-21b`, da incollare). Come funziona: `CLAUDE.md` e
+`google/iscrizioni/README.md`. Due scelte prese scrivendolo:
+
+- le istruzioni per pagare arrivano solo per mail, non sulla pagina;
+- `DD?` si copia dall'anno prima, perché chi rinnova non va ratificato di
+  nuovo.
+
+Provato con servizi finti (37 prove, più le 29 di prima) e in Chrome, anche a
+375 px. **Mai provato con la web app vera**: serve dopo che il codice è stato
+incollato, meglio sulla copia di prova del foglio.
 
 ### 2. Cortoteca accesa (Claude)
 
@@ -96,7 +92,24 @@ Cortoteca è un lavoro a parte: qui solo il funzionamento.
 - Versione 2 di licenza e autorizzazione (articolo 10: si entra con la
   password), da far rileggere prima di metterla in vigore.
 
-### 3. Prove sul deploy di prova (Claude, poi l'utente)
+- Informativa per i soci, versione 2: la 1 non nomina **Supabase**, dove dal
+  novembre 2026 sta una copia del libro soci e dove finiscono i dati delle
+  proposte. Cambia anche la proprietà `INFORMATIVA` della web app: va decisa
+  prima che l'utente incolli gli script.
+
+### 3. Prove sul deploy di prova (Claude, poi l'utente con i soci)
+
+Decisione del 21 dicembre: nei giorni prima del 25 alcuni soci fidati provano
+la piattaforma sul deploy di prova e caricano lì i loro corti veri.
+
+- Il deploy usa **lo stesso database del sito vero**: password, bozze,
+  fotogrammi e licenze restano. Il collegamento personale va creato dalla
+  gestione del deploy (contiene il suo indirizzo); dopo il 25 si entra da
+  cdlaps.com con la stessa password.
+- Una licenza firmata lì è firmata davvero: finché i testi sono bozze, i soci
+  compilano e si fermano prima dell'invio (interruttore del punto 2).
+- La domanda di ammissione del deploy scrive nel libro soci vero.
+- I soci devono essere nel libro soci con un'email che non sia di un redattore.
 
 Rinnovo e domanda prima e dopo la data; giro completo di un socio di prova
 (serve un indirizzo che non sia di un redattore); pagine a 375 px.
@@ -128,8 +141,9 @@ come adesso (2026, 5 €).
 - **Tre corti di soci già pubblicati senza autorizzazione** (senza video, la
   sola scheda): alla riaccensione tornano nella galleria. Farli autorizzare
   appena si può firmare, o nasconderli fino ad allora.
-- **Delibera del direttivo** su data ed effetto: chi paga dal 25 dicembre è
-  socio da subito e la quota copre tutto il 2027.
+
+La delibera del direttivo sulla raccolta delle quote dal 25 dicembre è già
+stata fatta (detto dall'utente il 21).
 
 ## Debolezze minori, non corrette
 

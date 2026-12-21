@@ -152,6 +152,7 @@
                         <!-- data-quota-testo: l'anno del testo scritto qui; in un altro
                              anno vantaggi-tesseramento.js lo riscrive da data-quote -->
                         <p>Compila la domanda di ammissione: ci vogliono due minuti. La quota associativa <span data-quota-testo="2027">per il 2027 &egrave; di 10 &euro;</span>, e la puoi pagare con PayPal, con un bonifico istantaneo o in contanti.</p>
+                        <p data-rinnovo>Sei gi&agrave; socio? Non serve una nuova domanda: <a href="#rinnovo">rinnova qui</a>.</p>
                         <p class="domanda__nota">Se qualcosa va storto o la domanda dovesse essere respinta, la quota ti sar&agrave; rimborsata.<br>Sei minorenne? Usa il <a href="/assets/doc/domanda-ammissione-socio-2027.pdf" target="_blank" rel="noopener">modulo cartaceo</a>, da firmare insieme a un genitore.</p>
                     </div>
 
@@ -262,6 +263,74 @@
                     <!-- La conferma: la riempie vantaggi-tesseramento.js con la risposta
                          della web app (codice, quota, istruzioni per pagare) -->
                     <div class="domanda__conferma" id="domanda-conferma" tabindex="-1" hidden></div>
+                </details>
+            </div>
+        </section>
+        <!-- IL RINNOVO di chi è già socio: stessa web app della domanda
+             (data-indirizzo del modulo #domanda), con tipo "rinnovo". Le
+             istruzioni per pagare arrivano solo per mail, così la pagina non
+             dice a nessuno chi è socio. Prima di data-campagna-dal tutto ciò
+             che ha data-rinnovo è nascosto (vantaggi-tesseramento.js). -->
+        <section class="blocco-pagina comparsa-blocco domanda" id="rinnovo" data-rinnovo aria-labelledby="titolo-rinnovo">
+            <div class="wrap">
+                <details class="comparsa" id="rinnovo-apri">
+                    <summary class="comparsa__testa">
+                        <h2 class="blocco-pagina__testa" id="titolo-rinnovo">Sei gi&agrave; socio? Rinnova</h2>
+                        <span class="comparsa__segno" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg></span>
+                    </summary>
+
+                    <div class="domanda__intro">
+                        <p>Bastano il tuo nome e l&rsquo;email con cui hai fatto la tessera. La quota associativa <span data-quota-testo="2027">per il 2027 &egrave; di 10 &euro;</span>, e il tuo numero di tessera resta lo stesso.</p>
+                        <p class="domanda__nota">Ti mandiamo per mail le istruzioni per pagare con PayPal, con un bonifico istantaneo o in contanti.</p>
+                    </div>
+
+                    <noscript><p class="domanda__avviso">Per rinnovare dal sito serve JavaScript. Puoi scriverci a <a href="mailto:ciao@cdlaps.com">ciao@cdlaps.com</a>.</p></noscript>
+
+                    <form class="modulo domanda__modulo" id="modulo-rinnovo" novalidate>
+                        <p class="sr-only"><label>Non compilare questo campo: <input name="trappola" tabindex="-1" autocomplete="off"></label></p>
+
+                        <fieldset class="modulo__gruppo">
+                            <legend class="sr-only">Chi sei</legend>
+                            <div class="modulo__griglia">
+                                <label class="modulo__campo">
+                                    <span>Nome</span>
+                                    <input type="text" name="nome" autocomplete="given-name" maxlength="60" required>
+                                </label>
+                                <label class="modulo__campo">
+                                    <span>Cognome</span>
+                                    <input type="text" name="cognome" autocomplete="family-name" maxlength="60" required>
+                                </label>
+                                <label class="modulo__campo modulo__campo--largo">
+                                    <span>Email della tessera</span>
+                                    <input type="email" name="email" autocomplete="email" maxlength="120" required>
+                                </label>
+                            </div>
+                        </fieldset>
+
+                        <fieldset class="modulo__gruppo">
+                            <legend>Metodo di pagamento</legend>
+                            <div class="modulo__motivi">
+                                <input type="radio" name="pagamento" id="rinnovo-paypal" value="paypal" required>
+                                <label for="rinnovo-paypal" class="scelta">PayPal</label>
+                                <input type="radio" name="pagamento" id="rinnovo-bonifico" value="bonifico">
+                                <label for="rinnovo-bonifico" class="scelta">Bonifico istantaneo</label>
+                                <input type="radio" name="pagamento" id="rinnovo-contanti" value="contanti">
+                                <label for="rinnovo-contanti" class="scelta">Contanti</label>
+                            </div>
+                            <label class="modulo__campo domanda__chi-paga">
+                                <span>Paga un&rsquo;altra persona? Scrivi il suo nome (facoltativo)</span>
+                                <input type="text" name="chi_paga" maxlength="80">
+                            </label>
+                        </fieldset>
+
+                        <p class="domanda__nota">Usiamo questi dati solo per il rinnovo, come spiega l&rsquo;<a href="/assets/doc/informativa-soci-v1.pdf" target="_blank" rel="noopener">informativa per i soci</a>.</p>
+                        <p class="domanda__errore" role="alert" hidden></p>
+                        <div class="modulo__piede">
+                            <button class="btn btn--pieno" type="submit">Rinnova <svg class="freccia" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15"/><path d="m13 6 6 6-6 6"/></svg></button>
+                        </div>
+                    </form>
+
+                    <div class="domanda__conferma" id="rinnovo-conferma" tabindex="-1" hidden></div>
                 </details>
             </div>
         </section>
