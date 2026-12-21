@@ -224,12 +224,18 @@ a:hover > .cornice img, a.cornice:hover img { transform: scale(1.03); }
 
 .avviso { padding: 24px 0; font-weight: 700; }
 
+/* Sotto un video di YouTube o Vimeo, che si carica solo al clic: che cosa
+   succede premendo (pagina del corto, La Grande Buca) */
+.nota-video { max-width: 70ch; margin-top: 10px; font-size: 13px; font-weight: 500; line-height: 1.45; opacity: 0.72; }
+.nota-video a { text-decoration: underline; text-underline-offset: 2px; }
+
 /* --------------------------------------------------------------------------
    Sostieni: l'invito ad associarsi, in arancio. In home e Contatti chiude
    la pagina e contiene il piede; nella pagina Sostieni
-   (vantaggi-tesseramento.html) apre la pagina, senza tasti, con una frase
-   in più (pages/vantaggi.css). Il nome; sotto, a sinistra, la quota
-   ridotta, la frase larga, i tasti e il rimando ai vantaggi; a destra la
+   (vantaggi-tesseramento.html) apre la pagina, con una frase in più e
+   senza il rimando ai vantaggi (pages/vantaggi.css). Il nome; sotto, a
+   sinistra, la campagna associativa, la frase larga, i tasti (Diventa
+   socio, Dona con PayPal) e il rimando ai vantaggi; a destra la
    tessera, centrata sulla colonna di sinistra.
    -------------------------------------------------------------------------- */
 .closing { display: flex; flex-direction: column; padding-bottom: 0; scroll-margin-top: 0; }
@@ -245,6 +251,11 @@ a:hover > .cornice img, a.cornice:hover img { transform: scale(1.03); }
 .rec { width: 10px; height: 10px; flex: 0 0 auto; border-radius: 50%; background: var(--rec, var(--rosso)); animation: pulsa 1.5s infinite; }
 @keyframes pulsa { 50% { opacity: 0.35; transform: scale(1.25); } }
 .sostieni .btn-riga { margin-top: clamp(22px, 2.4vw, 32px); }
+/* Sul telefono i tre tasti (Diventa socio, Dona, Contattaci) vanno uno per
+   riga: tutti larghi uguale, come quelli in cima alle pagine */
+@media (max-width: 639px) {
+  .sostieni .btn-riga .btn { flex: 1 1 100%; }
+}
 .sostieni .link { margin-top: 12px; }
 /* La fotografia mostra già le due tessere inclinate: il riquadro resta dritto, nella sua colonna */
 .sostieni__tessera { display: block; width: 100%; max-width: 360px; margin-left: auto; transition: transform 0.18s var(--ease); }

@@ -87,6 +87,12 @@ function lettore(schermo, embed, titolo, ritardo = null) {
   schermo.setAttribute('aria-label', 'Guarda ' + titolo);
   schermo.dataset.cursore = 'Guarda';
   schermo.insertAdjacentHTML('beforeend', `<span class="disco schermo__play" aria-hidden="true">${PLAY}Guarda</span>`);
+  // Il video di un altro servizio si carica solo al clic: chi clicca deve
+  // sapere che cosa succede (informativa del sito)
+  const servizio = embed.includes('vimeo') ? 'Vimeo' : 'YouTube';
+  if (!schermo.nextElementSibling?.classList.contains('nota-video')) {
+    schermo.insertAdjacentHTML('afterend', `<p class="nota-video">Il video arriva da ${servizio}: premendo Guarda, ${servizio} riceve l’indirizzo IP del tuo dispositivo e può salvare dati nel browser. <a href="/assets/doc/informativa-sito-v1.pdf" target="_blank" rel="noopener">Privacy</a></p>`);
+  }
 
   let partito = false;
   const avvia = () => {

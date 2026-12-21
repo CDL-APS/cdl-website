@@ -21,12 +21,11 @@
     <link rel="icon" type="image/x-icon" href="favicon.ico">
     <link rel="icon" type="image/png" href="assets/img/brand/favicon.png">
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700&family=VT323&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap">
-    <link rel="stylesheet" href="assets/css/base.css?v=2026-12-10i">
-    <link rel="stylesheet" href="assets/css/components.css?v=2026-12-10i">
-    <link rel="stylesheet" href="assets/css/pages/la-grande-buca.css?v=2026-12-10i">
+    <link rel="preload" href="assets/fonts/montserrat/montserrat-500-900-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="assets/css/caratteri.css?v=2026-12-21">
+    <link rel="stylesheet" href="assets/css/base.css?v=2026-12-21">
+    <link rel="stylesheet" href="assets/css/components.css?v=2026-12-21">
+    <link rel="stylesheet" href="assets/css/pages/la-grande-buca.css?v=2026-12-21">
     <link rel="preload" as="image" href="assets/img/film/titoli/lagrandebuca-crema.png">
     <link rel="preload" as="image" href="assets/img/film/la-grande-buca/passaggio.jpg" imagesrcset="assets/img/film/la-grande-buca/passaggio-1200.jpg 1200w, assets/img/film/la-grande-buca/passaggio.jpg 2400w" imagesizes="100vw">
 </head>
@@ -74,6 +73,9 @@
                     <img src="assets/img/film/la-grande-buca/torre-1200.jpg" srcset="assets/img/film/la-grande-buca/torre-1200.jpg 1200w, assets/img/film/la-grande-buca/torre.jpg 1976w" sizes="(max-width: 1023px) 100vw, 70vw" alt="" width="1200" height="874" loading="lazy" decoding="async">
                     <span class="lgb-schermo__play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7.8 6v12l10-6z" fill="currentColor" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg></span>
                 </button>
+                <!-- Il video di un altro servizio si carica solo al clic, e
+                     chi clicca deve sapere che cosa succede (privacy) -->
+                <p class="nota-video">Il video arriva da YouTube: premendo il tasto, YouTube riceve l&rsquo;indirizzo IP del tuo dispositivo e pu&ograve; salvare dati nel browser. <a href="/assets/doc/informativa-sito-v1.pdf" target="_blank" rel="noopener">Privacy</a></p>
             </div>
         </section>
 
@@ -134,6 +136,7 @@
                     <li><a href="contatti#contatti">Contatti</a></li>
                     <li><a href="https://instagram.com/cdl_aps" target="_blank" rel="noopener">Instagram <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h6"/></svg></a></li>
                     <li><a href="https://www.youtube.com/@cdl_aps" target="_blank" rel="noopener">YouTube <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h6"/></svg></a></li>
+                    <li><a href="/assets/doc/informativa-sito-v1.pdf" target="_blank" rel="noopener">Privacy</a></li>
                 </ul>
                 <p class="piede__dati">CDL APS, 2026<br>
                 Associazione di promozione sociale<br>
@@ -143,7 +146,7 @@
         </div>
     </footer>
 
-    <script src="assets/js/comune.js?v=2026-12-10i"></script>
-    <script src="assets/js/la-grande-buca.js?v=2026-12-10i"></script>
+    <script src="assets/js/comune.js?v=2026-12-21"></script>
+    <script src="assets/js/la-grande-buca.js?v=2026-12-21"></script>
 </body>
 </html>

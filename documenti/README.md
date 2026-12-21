@@ -7,7 +7,9 @@ I PDF in `assets/doc/` nascono da questi file HTML (stile comune in
 |---|---|---|
 | `informativa-contatti-v1.html` | `assets/doc/informativa-contatti-v1.pdf` | modulo di Contatti |
 | `informativa-soci-v1.html` | `assets/doc/informativa-soci-v1.pdf` | domanda di ammissione (e copiata nel modulo cartaceo) |
-| `domanda-ammissione-socio-2026.html` | `assets/doc/domanda-ammissione-socio-2026.pdf` | modulo cartaceo, link nella domanda |
+| `informativa-sito-v1.html` | `assets/doc/informativa-sito-v1.pdf` | "Privacy" nel piede di tutte le pagine, nota sotto i video |
+| `domanda-ammissione-socio-2026.html` | `assets/doc/domanda-ammissione-socio-2026.pdf` | modulo cartaceo del 2026 (non più collegato) |
+| `domanda-ammissione-socio-2027.html` | `assets/doc/domanda-ammissione-socio-2027.pdf` | modulo cartaceo, link nella domanda |
 | `statuto-cdl-aps-v1.html` | `assets/doc/statuto-cdl-aps-v1.pdf` | domanda di ammissione (link e allegato alla mail) |
 
 Il modulo cartaceo (per i minorenni, o per chi non usa il sito) è
@@ -21,12 +23,14 @@ copia dell'informativa per i soci, da tenere uguale a
 modifica, controlla il numero di pagine del PDF. Ogni anno (o quota) nuovo: file nuovo e link
 nuovo in `vantaggi-tesseramento.html`.
 
-Per rifare un PDF, dalla cartella del progetto (serve Google Chrome):
+Per rifare un PDF, dalla cartella del progetto (serve Google Chrome; i
+caratteri arrivano da `assets/fonts/` tramite `../assets/css/caratteri.css`,
+e `--allow-file-access-from-files` permette a Chrome di leggerli da disco):
 
 ```bash
 C="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 f=informativa-soci-v1
-"$C" --headless=new --no-pdf-header-footer --virtual-time-budget=8000 \
+"$C" --headless=new --no-pdf-header-footer --allow-file-access-from-files --virtual-time-budget=8000 \
   --print-to-pdf="assets/doc/$f.pdf" "file://$PWD/documenti/$f.html"
 ```
 

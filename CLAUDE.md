@@ -67,19 +67,16 @@ sistema com'è, spento.
   gestione e la lettura nelle due pagine. Finché è a mano: almeno una foto
   per edizione già avvenuta (niente locandine, scelta dell'utente); dopo il
   13 dicembre 2026 aggiungere una foto della serata di #4 x LAIFF.
-- [ ] Sostieni: aggiungere la possibilità di fare una donazione, oltre a
-  diventare socio (blocco arancio in home, Contatti e Vantaggi). Può usare
-  lo stesso conto PayPal della domanda di ammissione (paypal.me senza
-  importo).
-- [ ] **Dal 1° gennaio 2027** (quota a 10 €): modulo cartaceo nuovo
-  (`documenti/domanda-ammissione-socio-2027.html`, da quello del 2026, e
-  link in `vantaggi-tesseramento.html`); togliere la quota ridotta dal
-  nastro della home (`data-quota` in `index.html`) e da Sostieni ("La
-  quota associativa è stata ridotta…" in home, Contatti e Vantaggi). Il
-  testo in cima alla domanda si aggiorna da solo (`data-quote`), la web app
-  pure (proprietà `QUOTE`). Chi rinnova tiene il suo numero di tessera: lo
+- [ ] **Campagna associativa 2027** (branch `quota-2027`, 21 dicembre
+  2026): quota a 10 € in home (nastro, `data-quota`), Contatti e Sostieni
+  ("Campagna associativa 2027: la quota annuale è di 10 €"), modulo
+  cartaceo 2027, "Dona con PayPal" (paypal.me/cdlaps, senza importo) nei
+  tre blocchi Sostieni. Il testo in cima alla domanda segue l'anno da solo
+  (`data-quote`: fino al 31 dicembre dice ancora 5 €), la web app pure
+  (proprietà `QUOTE`). Chi rinnova tiene il suo numero di tessera: lo
   riprende lo script dalla scheda dell'anno prima (stessa email), i nuovi
-  soci continuano la numerazione (`google/iscrizioni/README.md`).
+  soci continuano la numerazione (`google/iscrizioni/README.md`). Nel piede
+  c'è ancora "CDL APS, 2026": da portare a 2027 a gennaio.
 - [ ] Rinnovo online per chi è già socio: per l'art. 3 dello statuto lo
   status di socio è permanente, quindi non serve una nuova domanda, basta
   pagare la quota dell'anno. La domanda di ammissione online è solo per i
@@ -132,11 +129,18 @@ sistema com'è, spento.
   `<main>` della sua pagina (la sala di Eventi la riprende), sulla sua slide
   della vetrina (`home.js`, dalla colonna `carattere`), sul suo blocco in
   Eventi. Negli elenchi parla il sito, in Montserrat; barra e piede restano
-  Montserrat. Tutte le pagine hanno lo stesso `<link>` a Google Fonts con
-  Montserrat, Inter e VT323 (il browser scarica un carattere solo se una
-  scritta lo usa). Un carattere nuovo: la classe, il nome in `CARATTERI`
-  (`dati.js`, che dà il menu della Dashboard), la famiglia nel `<link>` di
-  tutte le pagine, il vincolo della colonna. Allo stesso modo i crediti della pagina
+  Montserrat. **I caratteri li serve il sito** (dal 21 dicembre 2026, mai
+  più Google Fonts: vedi "Privacy, cookie e servizi esterni"): file in
+  `assets/fonts/<famiglia>/` con la loro licenza (`OFL.txt`), dichiarati in
+  `assets/css/caratteri.css`, che tutte le pagine caricano per primo (il
+  browser scarica un carattere solo se una scritta lo usa). Un carattere
+  nuovo: solo con una licenza che permetta di ridistribuirlo (SIL OFL,
+  Apache, MIT; attenzione al "Reserved Font Name" dell'OFL, che vieta di
+  pubblicare col suo nome una versione ridotta: in quel caso i file
+  interi, come Libre Baskerville), i file (`woff2`, alfabeti latin e
+  latin-ext) con la licenza accanto, il blocco in `caratteri.css`; per un
+  evento anche la classe, il nome in `CARATTERI` (`dati.js`, che dà il
+  menu della Dashboard) e il vincolo della colonna. Allo stesso modo i crediti della pagina
   della Grande Buca sono in Baskerville (Libre Baskerville), come i titoli
   di coda del corto; titoli 900
   maiuscoli e stretti, spesso a tutta larghezza (`.fit`); carta `#f7f7f7`.
@@ -148,8 +152,9 @@ sistema com'è, spento.
   chiuse da un filo. **Mai eyebrow**: nessuna etichetta piccola in maiuscolo
   sopra un titolo. Etichette mai sotto gli 11 px, aree toccabili di almeno
   44 px. Tailwind e Lucide restano solo su `cornicenarrativa.html`, perché
-  `cornice.js` costruisce i blocchi con quelle classi; altrove le icone sono
-  SVG scritte nell'HTML.
+  `cornice.js` costruisce i blocchi con quelle classi, copiati in
+  `assets/js/vendor/` (non più dalle CDN); altrove le icone sono SVG
+  scritte nell'HTML.
 - **Barra e piede** sono ripetuti in ogni pagina: una modifica va portata su
   tutti i file HTML. La voce della pagina corrente ha `aria-current="page"`
   (le pagine evento e la cornice narrativa accendono Eventi); il pallino
@@ -396,7 +401,7 @@ sistema com'è, spento.
 - **Header di sicurezza.** `netlify.toml` dà a `gestione.html` e
   `area-socio.html` (e agli stessi indirizzi senza `.html`) una
   Content-Security-Policy: solo script del sito, solo connessioni verso il
-  progetto Supabase, stili dal sito e da Google Fonts. Uno script, un font o
+  progetto Supabase, stili e caratteri dal sito. Uno script, un font o
   un'immagine da un altro indirizzo in quelle pagine va aggiunto anche lì.
 - `supabase/config.toml` tiene `verify_jwt = false` per `accesso-socio`:
   una pubblicazione dalla CLI non deve riattivare la verifica.
@@ -618,7 +623,10 @@ sistema com'è, spento.
   a comparsa uguali, "Tutti i vantaggi per i soci" (`#vantaggi`) e la
   domanda di ammissione (`#associati`), che si aprono da sole su quegli
   indirizzi. Fra i vantaggi c'è la Cortoteca, con "coming soon" finché è
-  in pausa. Il piede è quello semplice.
+  in pausa. Il piede è quello semplice. Dal 21 dicembre 2026 l'invito ha
+  due tasti, Diventa socio e Dona con PayPal (in home e Contatti c'è anche
+  Contattaci): la donazione è un link a paypal.me/cdlaps senza importo,
+  niente pagamenti sul sito.
 - Eventi, Produzioni, Cortoteca e 404 aprono con il nome della
   pagina a tutta larghezza (`.parola` con `.fit`, misurato da `adatta()`) e
   una presentazione (`.presentazione`) chiusa da un filo.
@@ -631,8 +639,8 @@ sistema com'è, spento.
   si allarga alla misura della testata; al passaggio prendono il colore della sezione e, tranne la
   Cortoteca, mostrano i tre più recenti e "Vedi tutti…");
   il rullino di fotografie, senza titolo; Sostieni in arancio. Nastro,
-  elenchi e rullino li riempie `home.js`; il testo della quota ridotta del
-  nastro sta in `data-quota`, nell'HTML.
+  elenchi e rullino li riempie `home.js`; il testo della campagna
+  associativa del nastro sta in `data-quota`, nell'HTML.
 - **La vetrina della home**: il primo blocco scorre in orizzontale, una
   slide per schermo (`scroll-snap`): col dito, coi segmenti in basso (uno
   per slide, solo la linea, senza scritte), con le frecce della tastiera e
@@ -778,8 +786,8 @@ sistema com'è, spento.
   interni vanno aggiunti lì.
 - `storico/` raccoglie i passaggi di consegne fra una sessione di lavoro e
   l'altra (handoff e specifiche di design), con la data nel nome. L'ultimo:
-  `storico/2026-12-10-piano-senza-html.md` (prima:
-  `storico/2026-12-10-pagina-short-talks.md`).
+  `storico/2026-12-21-privacy-e-quota-2027.md` (prima:
+  `storico/2026-12-10-piano-senza-html.md`).
 - `netlify.toml` mantiene in vita gli indirizzi precedenti alla
   riorganizzazione (in particolare `/cortoteca/info_film2?film=...`, oggi
   `/opera.html?film=...`). Vanno conservati, e con loro i file a cui puntano
@@ -799,6 +807,49 @@ sistema com'è, spento.
   attributi `onclick` nell'HTML — vanno mantenute globali. La pagina ha barra
   e piede del sito; il suo `<body>` ha la classe `pagina-cornice` (non
   `cornice`, che nel sito è la cornice delle immagini).
+
+## Privacy, cookie e servizi esterni
+
+Controllo del 21 dicembre 2026 (`storico/2026-12-21-privacy-e-quota-2027.md`).
+Stato: il sito non ha statistiche, pixel, pulsanti social caricati né
+cookie di profilazione; nel browser salva solo dati tecnici
+(`sessionStorage` per il passaggio fra le pagine, la sessione di Supabase
+nelle pagine riservate, un segno in `localStorage` nell'area socio). Per
+questi strumenti tecnici non serve il consenso (art. 122 Codice privacy,
+Linee guida del Garante sui cookie del 10 giugno 2021): **niente banner**.
+L'informativa generale è `assets/doc/informativa-sito-v1.pdf` (sorgente in
+`documenti/`), collegata da "Privacy" nel piede di ogni pagina e dalla nota
+sotto i video; accanto ai moduli restano le informative dedicate (Contatti,
+soci). **Prima di aggiungere qualcosa, controllare:**
+
+- **Niente risorse da altri server al caricamento della pagina**: caratteri,
+  script, fogli di stile, icone, immagini stanno nel sito (`assets/`,
+  librerie in `assets/js/vendor/`). Un `<link>` o uno `<script>` verso Google
+  Fonts, unpkg, jsDelivr, cdnjs e simili manda l'IP del visitatore a terzi
+  senza consenso (LG München I, 20 gennaio 2022, per Google Fonts). Le
+  eccezioni ammesse sono i servizi che fanno funzionare il sito per nostro
+  conto (Supabase, in Irlanda; Netlify; la web app di Google della domanda,
+  solo all'invio), elencati nell'informativa.
+- **Contenuti incorporati di altri servizi** (video, mappe, post social,
+  moduli esterni): si caricano solo dopo un clic, con accanto una riga che
+  dice che cosa succede e il link "Privacy" (`.nota-video` in
+  `components.css`); YouTube da `youtube-nocookie.com`, Vimeo con `dnt=1`
+  (`getEmbedUrl()` in `dati.js`). Mai un `<iframe>` che parte da solo.
+- **Statistiche, pixel, cookie non tecnici**: non si aggiungono senza un
+  banner di consenso vero (rifiuto facile quanto l'accettazione, nessun
+  caricamento prima della scelta). Uno strumento di statistica senza cookie
+  e senza dati personali (aggregato, IP non salvato) può farne a meno, ma
+  va descritto nell'informativa.
+- **Moduli nuovi o dati nuovi** (anche una casella in più, un servizio di
+  pagamento, una newsletter): informativa aggiornata o dedicata, collegata
+  accanto al modulo.
+- **L'informativa si aggiorna prima di pubblicare** una di queste novità:
+  versione nuova col nome nuovo (`informativa-sito-v2`, vedi
+  `documenti/README.md`) e link aggiornato nel piede di tutte le pagine,
+  in `corto.js` e in `la-grande-buca.html`.
+- **Licenze**: caratteri, librerie e immagini di altri si copiano nel sito
+  solo con una licenza che lo permette, con il testo della licenza accanto
+  ai file quando la licenza lo chiede (OFL, MIT).
 
 ## Verifica prima di pubblicare
 
