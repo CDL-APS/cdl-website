@@ -20,6 +20,7 @@ html:has(.fondo-sala) { background: var(--nero-sala); }
    Testata e strumenti: ricerca, vista, ordine
    -------------------------------------------------------------------------- */
 .hero--cortoteca .presentazione { color: var(--inchiostro); }
+.invito-soci { margin-top: 14px; }
 .strumenti { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .hero--cortoteca .strumenti { margin-top: clamp(28px, 3.4vw, 48px); }
 .campo {

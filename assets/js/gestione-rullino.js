@@ -23,7 +23,7 @@
 const PROVENIENZE = {
   eventi: ['Eventi', 'Le foto delle gallerie delle pagine evento, più copertina e miniatura di ogni evento. Al clic portano all\'evento. Una galleria nuova compare da sola appena la pagina dell\'evento è nel sito.'],
   // la chiave resta "cortoteca", ma sono i fotogrammi di tutte le opere,
-  // produzioni comprese (e la Cortoteca è in pausa dal 17 novembre 2026)
+  // produzioni comprese
   cortoteca: ['Fotogrammi delle opere', 'Il fotogramma di ogni corto. Al clic porta alla pagina del corto.'],
   altre: ['Altre foto', 'Foto caricate apposta per il rullino: backstage, associazione, serate senza pagina. Per ognuna scegli dove porta. Un clic su una foto già caricata la rimette nel rullino.']
 };

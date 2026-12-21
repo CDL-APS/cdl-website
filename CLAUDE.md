@@ -11,24 +11,23 @@ per fermarlo). Dentro Claude Code: `! python3 storico/strumenti/server.py`.
 nelle prove: `/eventi/<codice>` risponde con `evento.html` e le pagine
 rispondono anche senza `.html` (`python3 -m http.server` non le conosce).
 
-## Cortoteca in pausa (dal 17 novembre 2026)
+## Cortoteca accesa sul branch `quota-2027` (21 dicembre 2026)
 
-Galleria pubblica, area socio, proposte, licenze e le schede Proposte e
-Soci della gestione sono spente (la Dashboard dal 21 novembre 2026 è
-l'indice del sito; il suo cruscotto della Cortoteca torna con
-l'interruttore); database, Edge Function e
-sincronizzazione del foglio restano accesi. `opera.html` (la pagina del
-corto) resta pubblica: la usano Produzioni, il rullino e le pagine evento.
-Interruttori: `CORTOTECA_ATTIVA` in `dati.js` (lo leggono anche
-`gestione.js` e `gestione-rullino.js`), `SCHEDE_IN_SVILUPPO` in
-`gestione.js`, i redirect 302 in `netlify.toml`, le voci tolte dall'HTML
-(barra, indice della home, Contatti; in Sostieni la voce è senza link). Tutto, compreso come
-riprendere e il da fare congelato (ordinamenti e ricerca globale della
-Cortoteca, titoli grafici da ricaricare, collegamenti dei soci da
-rigenerare, prove di area socio e proposte), è in
-`storico/2026-11-17-cortoteca-in-pausa.md`: è il punto di partenza del
-branch della ripresa. Le sezioni sulla Cortoteca più sotto descrivono il
-sistema com'è, spento.
+In pausa dal 17 novembre 2026, riaccesa per intero sul branch `quota-2027`:
+galleria, area socio, proposte con la firma, schede Proposte e Soci in
+gestione. **Su `main`, e quindi su cdlaps.com, è ancora spenta** fino
+all'unione, prevista il 25 dicembre 2026. L'utente ha scelto di aprire anche
+l'invio delle proposte, senza un interruttore a parte: lo provano prima
+alcuni soci fidati sul deploy di prova, che usa **il database vero**
+(password, proposte e licenze restano).
+
+L'interruttore è `CORTOTECA_ATTIVA` in `dati.js`; per rispegnerla vanno
+anche tolte le voci dall'HTML e rimessi i rimandi in `netlify.toml`
+(`storico/2026-11-17-cortoteca-in-pausa.md`, dove sta anche il da fare
+congelato: ordinamenti e ricerca globale, titoli grafici da ricaricare).
+All'area socio si arriva da "Sei socio? Proponi il tuo corto" nella
+Cortoteca. Piano fino al 25 e cose aperte:
+`storico/2026-12-21-cortoteca-e-campagna.md`.
 
 ## Da fare più avanti (non prioritario)
 
@@ -60,7 +59,7 @@ sistema com'è, spento.
   web app delle iscrizioni (`google/iscrizioni/`), che funzionano comunque
   grazie ai 301 (indirizzi senza estensione online dal 10 dicembre 2026,
   PR #22).
-- [ ] Riprendere la Cortoteca: `storico/2026-11-17-cortoteca-in-pausa.md`.
+- [ ] Cortoteca, il da fare rimasto: `storico/2026-11-17-cortoteca-in-pausa.md`.
 - [ ] Short Talks: scegliere dalla gestione le foto del carosello della
   pagina `short-talks.html` (e del blocco in Eventi), oggi scritte
   nell'HTML: serve una tabella (con migrazione e permessi), una sezione in
@@ -158,10 +157,9 @@ sistema com'è, spento.
   tutti i file HTML. La voce della pagina corrente ha `aria-current="page"`
   (le pagine evento e la cornice narrativa accendono Eventi); il pallino
   colorato di una voce è una classe (`nav__voce--eventi`, `--produzioni`,
-  `--contatti`). Con la Cortoteca in pausa la barra non ha la pillola
-  Cortoteca e le pagine dei corti non accendono nessuna voce; alla ripresa,
-  le pagine dei corti accendono Cortoteca, che ha la barra ridotta (solo
-  Diventa socio) e il piede arancio.
+  `--contatti`). A destra la pillola nera Cortoteca e Diventa socio. Le
+  pagine dei corti (`opera.html`, La Grande Buca) accendono Cortoteca; la
+  galleria ha la barra ridotta (solo Diventa socio) e il piede arancio.
 - **Frecce**: ↗ per aprire un contenuto, → per andare a un elenco o a
   un'altra pagina del sito, l'icona del link esterno solo per ciò che porta
   fuori (Instagram e YouTube nel piede, i tag Instagram nelle pagine evento).
@@ -197,7 +195,7 @@ sistema com'è, spento.
 - **`sitemap.xml`** (indicata da `robots.txt`, che non blocca nulla) elenca
   a mano le pagine pubbliche, senza estensione: una pagina evento o una
   produzione CDL nuova (`opera?film=<codice>`, o la sua pagina) va aggiunta
-  lì. I corti della Cortoteca restano fuori finché è in pausa.
+  lì, e così un corto della Cortoteca quando si pubblica.
 - **Immagini**: sempre sotto `assets/img/<categoria>/`, mai nella radice;
   i video (brevi, in loop, senza audio) sotto `assets/video/<categoria>/`.
   Nomi in minuscolo con trattini.
@@ -267,9 +265,7 @@ sistema com'è, spento.
   (`20261113170000_inviti_non_per_redattori.sql`), perché da quella sessione
   si potrebbe impostare una password e arrivare alla gestione. Un redattore
   che vuole proporre corti come socio usa un altro indirizzo nel libro soci.
-- **Cortoteca, proposte dei soci** (in pausa dal 17 novembre 2026, vedi
-  "Cortoteca in pausa" in cima: tutto quanto segue è spento, non
-  cancellato). Progetto e motivazioni in
+- **Cortoteca, proposte dei soci.** Progetto e motivazioni in
   `storico/2026-11-11-cortoteca-infrastruttura.md`; regolamento, licenza e
   delibera sono bozze per il Consiglio direttivo. In breve:
   - il socio entra nell'**area socio** (`area-socio.html`, fino al 13
@@ -403,7 +399,7 @@ sistema com'è, spento.
   nella pagina di LSS, la pagina Short Talks in Eventi), dentro Eventi ogni
   evento (le edizioni di una serie con una pagina sua, `PAGINE_SERIE`,
   dentro quella pagina), dentro Produzioni i corti
-  di CDL, poi la Cortoteca (in pausa) con gli altri corti. Si appoggia a `caricaFonti()` di `gestione-rullino.js`
+  di CDL, poi la Cortoteca con gli altri corti. Si appoggia a `caricaFonti()` di `gestione-rullino.js`
   (eventi e opere, anche non pubblicati). Con la Cortoteca accesa sotto
   torna il cruscotto: "Da
   sistemare" compare solo lì e contiene solo ciò che chiede un'azione: le
@@ -646,7 +642,7 @@ sistema com'è, spento.
 - La home ha quattro parti: la **vetrina** (sotto), con al piede il nastro
   delle ultime notizie ("Prossimo evento" se la data è futura, "Ultimo
   evento" altrimenti);
-  l'indice (Eventi e Produzioni, più la Cortoteca quando non è in pausa, tutti dello stesso corpo, centrati
+  l'indice (Eventi e Produzioni, la Cortoteca, tutti dello stesso corpo, centrati
   e misurati sul disegno delle lettere con `data-preciso` e `data-uguali`:
   il nome più lungo tocca i margini; nel cambio di pagina il nome
   si allarga alla misura della testata; al passaggio prendono il colore della sezione e, tranne la

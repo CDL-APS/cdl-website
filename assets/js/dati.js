@@ -360,13 +360,13 @@ function indirizzoSicuro(indirizzo) {
    pagina, che per gli Short Talks non c'è più. */
 const MODELLO_EVENTI = true;
 
-/* La Cortoteca è in pausa (17 novembre 2026). Spento: la voce del nastro
-   della home, "Streaming in arrivo" sulle pagine dei corti, ogni rimando a
-   cortoteca.html; in gestione le schede Dashboard, Proposte e Soci e il
-   titolare delle opere. Le voci di barra e indice sono tolte dall'HTML e
-   netlify.toml rimanda galleria e area socio. Come riprendere:
-   storico/2026-11-17-cortoteca-in-pausa.md. */
-const CORTOTECA_ATTIVA = false;
+/* L'interruttore della Cortoteca: in pausa dal 17 novembre 2026, riaccesa
+   il 21 dicembre 2026. Spento (false) toglie la voce del nastro della home,
+   "Streaming in arrivo" sulle pagine dei corti, i rimandi alla galleria; in
+   gestione le schede Proposte e Soci, il cruscotto e il titolare delle
+   opere. Per spegnerla davvero vanno tolte anche le voci nell'HTML e messi
+   i rimandi in netlify.toml: storico/2026-11-17-cortoteca-in-pausa.md. */
+const CORTOTECA_ATTIVA = true;
 
 /* Le pagine fisse del sito, con il nome e i colori della loro sezione
    (fondo e scritte): le usano la vetrina della home (una slide che porta a

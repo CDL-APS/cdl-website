@@ -77,11 +77,9 @@ main > section,
 
 /* --------------------------------------------------------------------------
    Barra: chiara, il marchio a sinistra con Eventi, Produzioni e Contatti
-   (ognuna col pallino del colore della sua sezione); a destra l'invito ai
-   soci, pillola arancio. La voce della pagina corrente ha aria-current.
-   Con la Cortoteca in pausa (dal 17 novembre 2026) la sua pillola, nera
-   con la scritta arancio, non c'è nelle pagine: le regole .nav__cortoteca
-   restano per la ripresa.
+   (ognuna col pallino del colore della sua sezione); a destra Cortoteca,
+   pillola nera con la scritta nel colore della Cortoteca, e l'invito ai soci,
+   pillola arancio. La voce della pagina corrente ha aria-current.
    -------------------------------------------------------------------------- */
 .nav { position: fixed; inset: 0 0 auto 0; z-index: 10; height: var(--nav); background: var(--barra); color: var(--nero); }
 .nav__riga { height: 100%; display: flex; align-items: center; gap: clamp(4px, 1.4vw, 20px); }
@@ -123,10 +121,20 @@ main > section,
 .nav__cortoteca[aria-current] { border-color: var(--cortoteca); }
 .nav__cortoteca:active { transform: translateY(1px) scale(0.985); }
 
-/* Diventa socio: arancio col bordino nero, in fondo a destra (dopo la
-   pillola della Cortoteca, quando c'è, il margine non conta) */
+/* Diventa socio: arancio col bordino nero, in fondo a destra, accanto alla
+   pillola della Cortoteca dove c'è */
 .nav .nav__socio { position: relative; min-height: 44px; margin-left: auto; padding: 0 20px; font-size: 15px; border-color: var(--nero); background: var(--arancio); color: var(--nero); }
+.nav .nav__cortoteca + .nav__socio { margin-left: 0; }
 .nav .nav__socio:hover { border-color: var(--nero); background: var(--giallo); color: var(--nero); }
+
+/* Sui tablet le tre voci e le due pillole stanno strette: meno aria dentro */
+@media (max-width: 859px) {
+  .nav__riga { gap: 4px; }
+  .nav__voce { padding: 0 6px; gap: 6px; }
+  .nav__voce::after { left: 22px; right: 6px; }
+  .nav__cortoteca { padding: 0 14px 0 12px; }
+  .nav .nav__socio { padding: 0 14px; }
+}
 
 @media (max-width: 759px) {
   .nav .nav__socio { display: none; } /* più forte di .btn, che viene dopo */
@@ -145,9 +153,8 @@ main > section,
   .nav__cortoteca::after, .nav .nav__socio::after { content: ''; position: absolute; inset: -4px -2px; }
 }
 
-/* Sotto i 360 px restano Eventi e Produzioni; Contatti è nel piede.
-   (Con la Cortoteca la soglia era 520 px: alla ripresa va rimessa.) */
-@media (max-width: 359px) {
+/* Sotto i 520 px restano Eventi, Produzioni e Cortoteca; Contatti è nel piede */
+@media (max-width: 519px) {
   .nav__voce--contatti { display: none; }
 }
 

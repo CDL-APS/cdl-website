@@ -358,9 +358,9 @@ document.querySelectorAll('.g-scheda').forEach((b) => {
 /* Schede ferme "in sviluppo": si vedono nella barra con l'etichetta, ma al
    posto dell'elenco c'è un avviso e i moduli non si aprono. Eventi è stata
    ferma dal 13 novembre al 7 dicembre 2026 (ora ci si creano gli Short
-   Talks: storico/2026-12-07-piano-short-talks.md). Proposte e Soci sono ferme con la Cortoteca (CORTOTECA_ATTIVA in
-   dati.js, 17 novembre 2026): per riaccenderle basta l'interruttore, più
-   le etichette in gestione.html. La Dashboard è accesa dal 21 novembre
+   Talks: storico/2026-12-07-piano-short-talks.md). Proposte e Soci seguono la
+   Cortoteca (CORTOTECA_ATTIVA in dati.js): accese dal 21 dicembre 2026. La
+   Dashboard è accesa dal 21 novembre
    2026 come indice del sito e vetrina della home (gestione-indice.js); il
    cruscotto della Cortoteca le torna sotto con l'interruttore. */
 const SCHEDE_CORTOTECA = ['proposte', 'soci'];

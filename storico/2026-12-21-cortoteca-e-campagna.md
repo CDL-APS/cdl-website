@@ -82,13 +82,16 @@ Provato con servizi finti (37 prove, più le 29 di prima) e in Chrome, anche a
 375 px. **Mai provato con la web app vera**: serve dopo che il codice è stato
 incollato, meglio sulla copia di prova del foglio.
 
-### 2. Cortoteca accesa (Claude)
+### 2. Cortoteca accesa: fatto sul branch
 
-- "Da fare alla ripresa" in `storico/2026-11-17-cortoteca-in-pausa.md`, punti
-  1-3 e 5, sullo stesso branch.
-- Interruttore per l'**invio delle proposte**, separato da quello della
-  Cortoteca e controllato anche dal database: il socio entra e prepara la
-  bozza, l'invio con la firma si apre quando i testi sono approvati.
+Accesa per intero, **compreso l'invio delle proposte** (deciso dall'utente la
+sera del 21: lo provano prima i soci fidati), quindi senza un interruttore a
+parte. In più rispetto a prima della pausa: il collegamento all'area socio
+nella Cortoteca (prima non c'era in nessuna pagina), la barra più stretta sui
+tablet, i tag di anteprima della galleria.
+
+Restano, da far rileggere all'utente:
+
 - Versione 2 di licenza e autorizzazione (articolo 10: si entra con la
   password), da far rileggere prima di metterla in vigore.
 
@@ -106,8 +109,9 @@ la piattaforma sul deploy di prova e caricano lì i loro corti veri.
   fotogrammi e licenze restano. Il collegamento personale va creato dalla
   gestione del deploy (contiene il suo indirizzo); dopo il 25 si entra da
   cdlaps.com con la stessa password.
-- Una licenza firmata lì è firmata davvero: finché i testi sono bozze, i soci
-  compilano e si fermano prima dell'invio (interruttore del punto 2).
+- Una licenza firmata lì è firmata davvero, sul testo in vigore quel giorno:
+  se poi cambia la versione, quella firmata vale finché il socio non accetta
+  la nuova (articolo 12). Ai soci della prova si può chiedere di rifirmare.
 - La domanda di ammissione del deploy scrive nel libro soci vero.
 - I soci devono essere nel libro soci con un'email che non sia di un redattore.
 
@@ -135,9 +139,10 @@ come adesso (2026, 5 €).
 - **Invio delle proposte.** Per gli articoli 7 e 8 dello statuto il
   regolamento lo approva l'assemblea, convocata con almeno 10 giorni di
   anticipo: convocata il 22 dicembre, non prima del 1° gennaio. La licenza
-  rimanda al regolamento (articolo 7). Proposta: il 25 si apre tutto tranne
-  l'invio. In alternativa il direttivo adotta i testi in via provvisoria, se
-  chi li verifica dice che basta.
+  rimanda al regolamento (articolo 7). Il 21 l'utente ha scelto di aprire
+  l'invio per la prova con i soci fidati; resta da decidere come adottare i
+  testi (assemblea, o in via provvisoria il direttivo) prima di aprirlo a
+  tutti il 25.
 - **Tre corti di soci già pubblicati senza autorizzazione** (senza video, la
   sola scheda): alla riaccensione tornano nella galleria. Farli autorizzare
   appena si può firmare, o nasconderli fino ad allora.
