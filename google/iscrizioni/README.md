@@ -117,7 +117,9 @@ pagine le vede solo ciao@).
 - **Limite per email**: 3 domande registrate al giorno con la stessa email,
   10 all'ora in tutto (`LIMITI`). Per sbloccare una persona oggi: scrivi la
   sua email in `sbloccaEmail`, esegui dall'editor, poi rimetti le virgolette
-  vuote. Non serve aggiornare i deployment.
+  vuote. Non serve aggiornare i deployment. Il tetto di 10 è basso per i
+  giorni di campagna: va alzato prima del 25 dicembre 2026
+  (`storico/2026-12-22-handoff-verso-il-25-dicembre.md`, punto 1).
 
 ## Cosa fa il tesoriere
 

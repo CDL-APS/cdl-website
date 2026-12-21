@@ -26,8 +26,8 @@ anche tolte le voci dall'HTML e rimessi i rimandi in `netlify.toml`
 (`storico/2026-11-17-cortoteca-in-pausa.md`, dove sta anche il da fare
 congelato: ordinamenti e ricerca globale, titoli grafici da ricaricare).
 All'area socio si arriva da "Sei socio? Proponi il tuo corto" nella
-Cortoteca. Piano fino al 25 e cose aperte:
-`storico/2026-12-21-cortoteca-e-campagna.md`.
+Cortoteca. **Che cosa resta da fare, in ordine:
+`storico/2026-12-22-handoff-verso-il-25-dicembre.md`** (si riparte da lì).
 
 ## Da fare più avanti (non prioritario)
 
@@ -74,9 +74,10 @@ Cortoteca. Piano fino al 25 e cose aperte:
   data va scritta in due posti, uguale: `data-campagna-dal` del modulo in
   `vantaggi-tesseramento.html` (il testo della quota) e proprietà
   `CAMPAGNA_DAL` della web app (la quota vera). Vuota, vale dal 1° gennaio.
-  Il rinnovo online è pronto sul branch; per lo stesso giorno serve la
-  Cortoteca accesa: piano, stato e decisioni in
-  `storico/2026-12-21-cortoteca-e-campagna.md`. Chi rinnova tiene il suo numero di tessera: lo
+  Rinnovo online e Cortoteca sono pronti sul branch, non ancora online.
+  Prima del 25: limiti della web app da alzare, informativa soci v2, script
+  di Google da incollare, mail ai soci da scrivere
+  (`storico/2026-12-22-handoff-verso-il-25-dicembre.md`). Chi rinnova tiene il suo numero di tessera: lo
   riprende lo script dalla scheda dell'anno prima (stessa email), i nuovi
   soci continuano la numerazione (`google/iscrizioni/README.md`). Nel piede
   c'è ancora "CDL APS, 2026": da portare a 2027 a gennaio.
@@ -803,8 +804,8 @@ Cortoteca. Piano fino al 25 e cose aperte:
   interni vanno aggiunti lì.
 - `storico/` raccoglie i passaggi di consegne fra una sessione di lavoro e
   l'altra (handoff e specifiche di design), con la data nel nome. L'ultimo:
-  `storico/2026-12-21-cortoteca-e-campagna.md` (prima:
-  `storico/2026-12-21-privacy-e-quota-2027.md`).
+  `storico/2026-12-22-handoff-verso-il-25-dicembre.md` (prima:
+  `storico/2026-12-21-cortoteca-e-campagna.md`).
 - `netlify.toml` mantiene in vita gli indirizzi precedenti alla
   riorganizzazione (in particolare `/cortoteca/info_film2?film=...`, oggi
   `/opera.html?film=...`). Vanno conservati, e con loro i file a cui puntano

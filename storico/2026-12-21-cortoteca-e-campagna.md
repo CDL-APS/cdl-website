@@ -3,6 +3,9 @@
 Branch `quota-2027`, insieme alla quota e alla privacy
 (`storico/2026-12-21-privacy-e-quota-2027.md`).
 
+> **Che cosa resta da fare, aggiornato al 22 dicembre:**
+> `storico/2026-12-22-handoff-verso-il-25-dicembre.md`. Si parte da quello.
+
 ## Decisioni dell'utente
 
 - Le domande di ammissione valgono per il 2027 **dal 25 dicembre
@@ -56,7 +59,7 @@ in fondo a `storico/2026-11-17-cortoteca-in-pausa.md`).
 - Edge Function `accesso-socio`, versione 3, sempre con `verify_jwt = false`.
 - `data-campagna-dal="2026-12-25"` nella pagina Sostieni (sul branch).
 
-Il sito online è quello di prima. Il branch non è pubblicato e i due script
+Il sito online è quello di prima. Il branch è solo sul deploy di prova e i due script
 di Google sono ancora le versioni vecchie. La sincronizzazione notturna col
 database nuovo va guardata il 22 dicembre (`sync_soci` in
 `privato.impostazioni`).
@@ -131,7 +134,8 @@ Cortoteca → **Rifai gli avvii automatici** (non "Collega al sito"), con
 l'account che l'ha collegato. Per la web app delle iscrizioni: incollare
 `google/iscrizioni/Codice.gs`, `CAMPAGNA_DAL` = `2026-12-25`, aggiornare **i
 due deployment**, eseguire `verifica`. `Codice.gs` cambia ancora col rinnovo:
-si incolla una volta sola, alla fine del punto 1. Prima del 25 si comporta
+si incolla una volta sola, dopo i limiti e l'informativa (handoff del 22
+dicembre). Prima del 25 si comporta
 come adesso (2026, 5 €).
 
 ## Da decidere
