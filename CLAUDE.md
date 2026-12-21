@@ -71,12 +71,12 @@ sistema com'è, spento.
   2026): quota a 10 € in home (nastro, `data-quota`), Contatti e Sostieni
   ("Campagna associativa 2027: la quota annuale è di 10 €"), modulo
   cartaceo 2027, "Dona con PayPal" (paypal.me/cdlaps, senza importo) nei
-  tre blocchi Sostieni. **La campagna apre un giorno di dicembre che decide
-  il direttivo**: da lì domande e rinnovi valgono per il 2027 a 10 €. La
+  tre blocchi Sostieni. **La campagna apre il 25 dicembre 2026**: da lì domande e rinnovi valgono per il 2027 a 10 €. La
   data va scritta in due posti, uguale: `data-campagna-dal` del modulo in
   `vantaggi-tesseramento.html` (il testo della quota) e proprietà
   `CAMPAGNA_DAL` della web app (la quota vera). Vuota, vale dal 1° gennaio.
-  Ordine di messa online e cosa manca per quel giorno:
+  Per lo stesso giorno servono il rinnovo online e la Cortoteca accesa: piano,
+  stato e decisioni in
   `storico/2026-12-21-cortoteca-e-campagna.md`. Chi rinnova tiene il suo numero di tessera: lo
   riprende lo script dalla scheda dell'anno prima (stessa email), i nuovi
   soci continuano la numerazione (`google/iscrizioni/README.md`). Nel piede

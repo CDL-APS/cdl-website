@@ -18,7 +18,7 @@ voce "Cortoteca, proposte dei soci".
 
 > **Aggiornamento, 21 dicembre 2026**: la ripresa si prepara sul branch
 > `quota-2027`, per essere pronta il giorno in cui apre la campagna 2027.
-> Correzioni fatte, ordine di messa online e cose che mancano:
+> Si apre il 25 dicembre 2026. Correzioni fatte, piano e decisioni:
 > `storico/2026-12-21-cortoteca-e-campagna.md`. Si legge quello, poi questo.
 
 ## Come partire
