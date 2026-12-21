@@ -21,12 +21,11 @@
     <link rel="icon" type="image/x-icon" href="favicon.ico">
     <link rel="icon" type="image/png" href="assets/img/brand/favicon.png">
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700&family=VT323&display=swap">
-    <link rel="stylesheet" href="assets/css/base.css?v=2026-12-10i">
-    <link rel="stylesheet" href="assets/css/components.css?v=2026-12-10i">
-    <link rel="stylesheet" href="assets/css/pages/vantaggi.css?v=2026-12-10i">
+    <link rel="preload" href="assets/fonts/montserrat/montserrat-500-900-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="assets/css/caratteri.css?v=2026-12-21">
+    <link rel="stylesheet" href="assets/css/base.css?v=2026-12-21">
+    <link rel="stylesheet" href="assets/css/components.css?v=2026-12-21">
+    <link rel="stylesheet" href="assets/css/pages/vantaggi.css?v=2026-12-21">
 </head>
 <body class="pagina-vantaggi">
 
@@ -43,7 +42,8 @@
 
     <main id="top">
         <!-- In cima l'invito di Sostieni, lo stesso che chiude home e Contatti
-             (components.css), con una frase in più sui vantaggi. Sotto, due
+             (components.css), con una frase in più sui vantaggi e i due tasti
+             per associarsi e per donare (PayPal, senza importo). Sotto, due
              sezioni a comparsa equivalenti: i vantaggi (#vantaggi) e la domanda
              di ammissione (#associati), che si aprono da sole su quegli indirizzi -->
         <section class="hero hero--sostieni fondo-arancio">
@@ -54,9 +54,13 @@
                 </h1>
                 <div class="grid sostieni__corpo">
                     <div class="span-8">
-                        <p class="sostieni__stato"><span class="rec"></span>La quota associativa &egrave; stata ridotta per gli ultimi mesi del 2026.</p>
+                        <p class="sostieni__stato"><span class="rec"></span>Campagna associativa 2027: la quota annuale &egrave; di 10 &euro;.</p>
                         <p class="sostieni__frase">Associarti a CDL significa contribuire attivamente al nostro progetto di diffusione della cultura cinematografica indipendente.</p>
                         <p class="sostieni__frase">Riserviamo ai nostri soci alcuni servizi e vantaggi in continuo aggiornamento.</p>
+                        <div class="btn-riga">
+                            <a class="btn btn--socio" href="#associati">Diventa socio</a>
+                            <a class="btn" href="https://paypal.me/cdlaps" target="_blank" rel="noopener">Dona con PayPal <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h6"/></svg></a>
+                        </div>
                     </div>
                     <div class="span-4 start-9 sostieni__tessera">
                         <img src="assets/img/partner/tessera-cdl-720.webp" alt="" width="720" height="720">
@@ -144,11 +148,11 @@
                     <div class="domanda__intro">
                         <!-- data-quota-testo: l'anno del testo scritto qui; in un altro
                              anno vantaggi-tesseramento.js lo riscrive da data-quote -->
-                        <p>Compila la domanda di ammissione: ci vogliono due minuti. La quota associativa <span data-quota-testo="2026">per gli ultimi mesi del 2026 &egrave; di 5 &euro;</span>, e la puoi pagare con PayPal, con un bonifico istantaneo o in contanti.</p>
-                        <p class="domanda__nota">Se qualcosa va storto o la domanda dovesse essere respinta, la quota ti sar&agrave; rimborsata.<br>Sei minorenne? Usa il <a href="/assets/doc/domanda-ammissione-socio-2026.pdf" target="_blank" rel="noopener">modulo cartaceo</a>, da firmare insieme a un genitore.</p>
+                        <p>Compila la domanda di ammissione: ci vogliono due minuti. La quota associativa <span data-quota-testo="2027">per il 2027 &egrave; di 10 &euro;</span>, e la puoi pagare con PayPal, con un bonifico istantaneo o in contanti.</p>
+                        <p class="domanda__nota">Se qualcosa va storto o la domanda dovesse essere respinta, la quota ti sar&agrave; rimborsata.<br>Sei minorenne? Usa il <a href="/assets/doc/domanda-ammissione-socio-2027.pdf" target="_blank" rel="noopener">modulo cartaceo</a>, da firmare insieme a un genitore.</p>
                     </div>
 
-                    <noscript><p class="domanda__avviso">Per inviare la domanda dal sito serve JavaScript. Puoi usare il <a href="/assets/doc/domanda-ammissione-socio-2026.pdf">modulo cartaceo</a> o scriverci a <a href="mailto:ciao@cdlaps.com">ciao@cdlaps.com</a>.</p></noscript>
+                    <noscript><p class="domanda__avviso">Per inviare la domanda dal sito serve JavaScript. Puoi usare il <a href="/assets/doc/domanda-ammissione-socio-2027.pdf">modulo cartaceo</a> o scriverci a <a href="mailto:ciao@cdlaps.com">ciao@cdlaps.com</a>.</p></noscript>
 
                     <form class="modulo domanda__modulo" id="domanda" novalidate data-indirizzo="https://script.google.com/macros/s/AKfycbzJ9KBC4Y5vPm8e-D8utk15CfMAP99YGKdzRRDV4N1dOTW04qyC5g4Ee0a3YjSPazziAg/exec" data-quote='{"2026":5,"2027":10}'>
                         <p class="sr-only"><label>Non compilare questo campo: <input name="trappola" tabindex="-1" autocomplete="off"></label></p>
@@ -268,6 +272,7 @@
                     <li><a href="contatti#contatti">Contatti</a></li>
                     <li><a href="https://instagram.com/cdl_aps" target="_blank" rel="noopener">Instagram <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h6"/></svg></a></li>
                     <li><a href="https://www.youtube.com/@cdl_aps" target="_blank" rel="noopener">YouTube <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h6"/></svg></a></li>
+                    <li><a href="/assets/doc/informativa-sito-v1.pdf" target="_blank" rel="noopener">Privacy</a></li>
                 </ul>
                 <p class="piede__dati">CDL APS, 2026<br>
                 Associazione di promozione sociale<br>
@@ -277,7 +282,7 @@
         </div>
     </footer>
 
-    <script src="assets/js/comune.js?v=2026-12-10i"></script>
-    <script src="assets/js/vantaggi-tesseramento.js?v=2026-12-10i"></script>
+    <script src="assets/js/comune.js?v=2026-12-21"></script>
+    <script src="assets/js/vantaggi-tesseramento.js?v=2026-12-21"></script>
 </body>
 </html>
