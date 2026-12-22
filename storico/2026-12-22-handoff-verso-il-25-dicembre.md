@@ -70,9 +70,14 @@ Da fare:
 - **Informativa per i soci, versione 2**: la 1 non nomina Supabase (copia del
   libro soci, dati delle proposte). Nome nuovo del PDF, `data-versione` delle
   caselle, proprietà `INFORMATIVA` della web app, copia nel modulo cartaceo.
-- **Licenza e autorizzazione della Cortoteca, versione 2**: l'articolo 10 dice
-  che si entra col collegamento personale, oggi c'è la password. Con una
-  migrazione, meglio prima delle prime firme.
+- **Licenza e autorizzazione della Cortoteca, versione 2: fatto il 22
+  dicembre**, in vigore nel database (`20261222120000_licenze_v2.sql`,
+  `supabase/licenze/*-v2.txt`), prima di qualunque firma. Accesso con la
+  password (art. 10); i casi in cui CDL nasconde un'opera stanno nel testo,
+  senza rimandare al regolamento non ancora adottato (art. 7); video non in
+  elenco (art. 1), video su canali altrui (art. 6 e 8 g), festival che
+  chiedono un'opera mai diffusa online (art. 8 e). Il testo non è stato visto
+  da un legale.
 
 ### 3. Script di Google (utente, entro il 24)
 
@@ -126,8 +131,8 @@ pagina `/eventi/<codice>`.
 
 - **Andrea, Lupara Verde e Verso Mare**: di nuovo in galleria senza
   autorizzazione firmata. Lasciarli o nasconderli finché non firmano?
-- **Testi della Cortoteca**: licenza e regolamento sono bozze; la licenza
-  rimanda al regolamento. Come adottarli prima di aprire a tutti (assemblea, o
+- **Testi della Cortoteca**: licenza e regolamento sono bozze; dalla versione
+  2 la licenza non rimanda più al regolamento. Come adottarli prima di aprire a tutti (assemblea, o
   direttivo in via provvisoria)? Se cambiano, far rifirmare i soci della prova.
 
 ## Dopo il 25

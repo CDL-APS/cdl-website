@@ -2,7 +2,7 @@
    CORTOTECA (cortoteca.html) — le opere dei soci in due viste, galleria e
    lista, con ricerca e ordine; il corto si apre nella sala, sopra la
    galleria, con la pagina del corto (corto.js). Si appoggia a dati.js,
-   comune.js e corto.js.
+   comune.js, corto.js e occhi.js.
    La vista si può scegliere anche dall'indirizzo (?vista=galleria,
    ?vista=lista).
    ========================================================================== */
@@ -59,8 +59,8 @@ function listaConPalco(scelte, contenitore) {
     const guardabile = streamingDisponibile(o);
     elenco.querySelectorAll('.riga').forEach((r, n) => r.classList.toggle('is-attiva', n === i));
     palco.innerHTML = `
-      <a class="cornice palco__schermo" href="${esc(indirizzoOpera(o))}" tabindex="-1" aria-hidden="true"></a>
-      <a class="palco__azione" href="${esc(indirizzoOpera(o))}">
+      <a class="cornice palco__schermo" href="${esc(schedaCortoteca(o))}" tabindex="-1" aria-hidden="true"></a>
+      <a class="palco__azione" href="${esc(schedaCortoteca(o))}">
         ${guardabile ? PLAY + 'Guarda' : 'Informazioni' + FRECCIA_SU}
         <span class="sr-only">: ${esc(o.titolo)}</span>
       </a>`;
@@ -72,7 +72,7 @@ function listaConPalco(scelte, contenitore) {
     const dati = [o.regista, generePrincipale(o), durata(o), o.anno].filter(Boolean).join(' · ');
     const li = document.createElement('li');
     li.innerHTML = `
-      <a class="riga" href="${esc(indirizzoOpera(o))}">
+      <a class="riga" href="${esc(schedaCortoteca(o))}">
         <span class="riga__mini"></span>
         ${guardabile ? PLAY.replace('<svg', '<svg class="riga__play"') : '<span class="riga__play"></span>'}
         <span class="riga__titolo">${esc(o.titolo)}</span>
@@ -98,7 +98,7 @@ function galleriaAFuoco(scelte, contenitore) {
     const guardabile = streamingDisponibile(o);
     const li = document.createElement('li');
     li.innerHTML = `
-      <a class="still" href="${esc(indirizzoOpera(o))}">
+      <a class="still" href="${esc(schedaCortoteca(o))}">
         <span class="cornice"></span>
         <span class="targa"></span>
         <span class="sr-only">${esc([o.regista, o.anno].filter(Boolean).join(', '))}${guardabile ? ', da guardare in streaming' : ''}</span>
@@ -117,11 +117,11 @@ function galleriaAFuoco(scelte, contenitore) {
   const vuoto = document.createElement('li');
   vuoto.className = 'galleria__vuoto';
   vuoto.setAttribute('aria-hidden', 'true');
-  vuoto.innerHTML = '<span class="occhio" style="--x:38%;--y:46%;--d:19%"><span class="pupilla"></span></span>'
-    + '<span class="occhio" style="--x:63%;--y:60%;--d:12%"><span class="pupilla"></span></span>';
+  vuoto.innerHTML = '<span class="occhio-vivo" style="--x:38%;--y:46%;--d:19%"></span>'
+    + '<span class="occhio-vivo" style="--x:63%;--y:60%;--d:12%"></span>';
   griglia.append(vuoto);
   contenitore.append(griglia);
-  avviaOcchiNuovi(vuoto);
+  accendiOcchiVivi(vuoto);
 
   const riposo = () => {
     griglia.classList.remove('ha-fuoco');
@@ -180,9 +180,8 @@ function passaggioCorto(still, allaFine) {
 
 /* ---- La sala: il corto aperto dentro la Cortoteca ----
    Invece di cambiare pagina, la Cortoteca mostra la pagina del corto sopra
-   la galleria, dove il passaggio ha lasciato il fotogramma. Così il clic
-   sulla still è lo stesso gesto che fa partire il video, e il browser lo
-   lascia partire con l'audio. L'indirizzo diventa quello del corto (si può
+   la galleria, dove il passaggio ha lasciato il fotogramma. Il video
+   parte solo col tasto play (corto.js). L'indirizzo diventa quello del corto (si può
    condividere e ricaricare); "indietro", la crocetta o Esc tornano alla
    galleria. */
 let sala = null;
@@ -195,9 +194,9 @@ function apriSala(o, still, pulisci = () => {}, scriviIndirizzo = true) {
   sala.ritorno = still;
   document.body.append(sala);
   document.documentElement.classList.add('sala-aperta');
-  mostraCorto(o, sala, 450);
+  mostraCorto(o, sala);
   sala.querySelector('.sala-corto__chiudi').addEventListener('click', () => history.back());
-  if (scriviIndirizzo) history.pushState({ sala: o.codice }, '', indirizzoOpera(o));
+  if (scriviIndirizzo) history.pushState({ sala: o.codice }, '', schedaCortoteca(o));
 
   // Il fotogramma ingrandito resta sopra finché lo schermo della sala non è pronto
   const img = sala.querySelector('.schermo .cornice img');

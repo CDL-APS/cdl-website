@@ -232,8 +232,8 @@ a:hover > .cornice img, a.cornice:hover img { transform: scale(1.03); }
 .avviso { padding: 24px 0; font-weight: 700; }
 
 /* Sotto un video di YouTube o Vimeo, che si carica solo al clic: che cosa
-   succede premendo (pagina del corto, La Grande Buca) */
-.nota-video { max-width: 70ch; margin-top: 10px; font-size: 13px; font-weight: 500; line-height: 1.45; opacity: 0.72; }
+   succede premendo (pagina del corto) */
+.nota-video { margin-top: 10px; font-size: 13px; font-weight: 500; line-height: 1.45; opacity: 0.72; }
 .nota-video a { text-decoration: underline; text-underline-offset: 2px; }
 
 /* --------------------------------------------------------------------------
@@ -294,20 +294,6 @@ a:hover > .cornice img, a.cornice:hover img { transform: scale(1.03); }
 
 
 /* --------------------------------------------------------------------------
-   Il disco che accompagna il puntatore sulle immagini che fanno qualcosa al
-   clic (data-cursore): dice che cosa. Solo con un puntatore vero.
-   -------------------------------------------------------------------------- */
-.cursore {
-  position: fixed; left: 0; top: 0; z-index: 30; pointer-events: none;
-  display: grid; place-items: center; width: 88px; height: 88px; margin: -44px 0 0 -44px;
-  border: 2px solid var(--cortoteca); border-radius: 50%; background: var(--nero); color: var(--cortoteca);
-  font-size: 14px; font-weight: 700;
-  translate: var(--cx, -200px) var(--cy, -200px); scale: 0;
-  transition: scale 0.2s var(--ease);
-}
-.cursore.is-visibile { scale: 1; }
-
-/* --------------------------------------------------------------------------
    Scelte a pillole (vista e ordine della Cortoteca, motivo del modulo di
    Contatti): radio veri, nascosti, con l'etichetta come pillola
    -------------------------------------------------------------------------- */
@@ -323,6 +309,31 @@ a:hover > .cornice img, a.cornice:hover img { transform: scale(1.03); }
 .scelta svg { width: 15px; height: 15px; }
 .scelte input:checked + .scelta { background: var(--inchiostro); color: var(--fondo); }
 .scelte input:focus-visible + .scelta { outline: 3px solid var(--inchiostro); outline-offset: 3px; }
+
+/* La pillola che scivola (preparaScelte in comune.js): sopra le scelte c'è
+   una loro copia a colori invertiti, e la pillola è il ritaglio che la
+   scopre. Il bordo davanti parte subito, quello dietro lo raggiunge, così
+   la pillola si allunga e si ritira; la scritta cambia colore lungo il
+   bordo. Senza JavaScript resta la pillola ferma qui sopra. */
+@property --pillola-sx { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --pillola-dx { syntax: "<length>"; inherits: false; initial-value: 0px; }
+.scelte.con-pillola { position: relative; }
+.scelte.con-pillola input:checked + .scelta { background: none; color: inherit; }
+.scelte__pillola {
+  position: absolute; inset: 3px; display: flex; gap: 3px;
+  background: var(--inchiostro); color: var(--fondo); pointer-events: none;
+  clip-path: inset(0 var(--pillola-dx) 0 var(--pillola-sx) round 999px);
+}
+.scelte__pillola .scelta { transition: none; }
+.scelte__pillola.verso-destra {
+  transition: --pillola-dx 480ms cubic-bezier(.22, .8, .2, 1), --pillola-sx 620ms cubic-bezier(.5, 0, .1, 1);
+}
+.scelte__pillola.verso-sinistra {
+  transition: --pillola-sx 480ms cubic-bezier(.22, .8, .2, 1), --pillola-dx 620ms cubic-bezier(.5, 0, .1, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .scelte__pillola { transition: none !important; }
+}
 
 /* --------------------------------------------------------------------------
    I moduli delle pagine pubbliche (Contatti, domanda di ammissione in

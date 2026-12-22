@@ -1,7 +1,7 @@
 /* ==========================================================================
    COMUNE — funzioni che servono a tutte le pagine pubbliche: scritte
-   adattate alla larghezza, occhi che seguono il puntatore, disco del
-   puntatore, strisce che scorrono, schede, titolo grafico delle opere,
+   adattate alla larghezza, occhi che seguono il puntatore,
+   strisce che scorrono, schede, titolo grafico delle opere,
    passaggi animati fra una pagina e l'altra, strisce di foto delle serate.
 
    Va caricato dopo dati.js e prima dello script della pagina, che ne usa
@@ -18,7 +18,7 @@ const CHIUDI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
 
 // Movimento ridotto: niente passaggi animati, rullini fermi
 const FERMO = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-// Un puntatore vero (mouse o trackpad): solo lì il disco che lo accompagna
+// Un puntatore vero (mouse o trackpad): senza, gli occhi seguono lo scorrimento
 const PUNTATORE = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 // La curva e la durata di tutti i passaggi fra le pagine
 const CURVA_PASSAGGIO = 'cubic-bezier(0.65, 0, 0.25, 1)';
@@ -105,7 +105,8 @@ function uguaglia(gruppo) {
   });
 }
 
-/* ---- Occhi: la pupilla va verso il punto guardato; ogni tanto un battito ---- */
+/* ---- Occhi di home e 404: la pupilla va verso il punto guardato; ogni tanto
+   un battito. Quelli della Cortoteca stanno in occhi.js. ---- */
 function guarda(x, y) {
   document.querySelectorAll('.occhio').forEach((occhio) => {
     const r = occhio.getBoundingClientRect();
@@ -155,30 +156,6 @@ function battito(occhio) {
     setTimeout(batti, 4500 + Math.random() * 7000);
   };
   setTimeout(batti, 3000 + Math.random() * 7000);
-}
-
-// Gli occhi aggiunti dopo il caricamento (quelli della galleria) vanno accesi a parte
-function avviaOcchiNuovi(contenitore) {
-  guarda(window.innerWidth * 0.5, window.innerHeight * 0.5);
-  contenitore.querySelectorAll('.occhio').forEach(battito);
-}
-
-/* ---- Disco del puntatore: sulle immagini con data-cursore dice che cosa
-   succede al clic ("Guarda") ---- */
-function accendiCursore() {
-  if (!PUNTATORE || FERMO) return;
-  const disco = document.createElement('div');
-  disco.className = 'cursore';
-  disco.setAttribute('aria-hidden', 'true');
-  document.body.append(disco);
-  window.addEventListener('pointermove', (e) => {
-    const bersaglio = e.target.closest ? e.target.closest('[data-cursore]') : null;
-    disco.style.setProperty('--cx', e.clientX + 'px');
-    disco.style.setProperty('--cy', e.clientY + 'px');
-    if (bersaglio) disco.textContent = bersaglio.dataset.cursore;
-    disco.classList.toggle('is-visibile', Boolean(bersaglio));
-  });
-  document.addEventListener('pointerleave', () => disco.classList.remove('is-visibile'));
 }
 
 /* ---- Strisce che scorrono: il contenuto è raddoppiato perché il giro non
@@ -231,6 +208,22 @@ function dataBreve(giorno) {
 function durata(opera) {
   const minuti = Number(opera.durata);
   return minuti > 0 ? `${minuti} min` : '';
+}
+
+/* ---- La tagline in righe: gli a capo sono quelli scritti in gestione (Invio
+   nel campo). Senza, si divide da sola dopo la prima virgola, se la virgola
+   divide la frase in due ("Non c'eri per l'inizio, / non ci sarai per la
+   fine."): non se prima una frase è già finita ("Andiamo al mare. Sì, …").
+   Restituisce HTML già sicuro. ---- */
+function taglineInRighe(tagline) {
+  let righe = String(tagline || '').split(/\r?\n/).map((r) => r.trim()).filter(Boolean);
+  if (righe.length === 1) {
+    const virgola = righe[0].search(/,\s/);
+    if (virgola > 0 && !/[.!?…]\s/.test(righe[0].slice(0, virgola))) {
+      righe = [righe[0].slice(0, virgola + 1), righe[0].slice(virgola + 1).trim()];
+    }
+  }
+  return righe.map(esc).join('<br>');
 }
 
 /* ---- Il titolo grafico di un'opera, nell'ordine:
@@ -651,13 +644,60 @@ function preparaVideo(radice) {
   });
 }
 
+/* ---- Scelte a pillole (.scelte: vista e ordine della Cortoteca): la
+   pillola scivola dalla scelta di prima a quella nuova. Sopra le scelte va
+   una loro copia a colori invertiti (aria-hidden, senza clic), ritagliata
+   con clip-path sulla scelta accesa; le regole in components.css. ---- */
+function preparaScelte(radice = document) {
+  radice.querySelectorAll('.scelte').forEach((gruppo) => {
+    if (gruppo.classList.contains('con-pillola')) return;
+    const etichette = [...gruppo.querySelectorAll(':scope > .scelta')];
+    const radio = etichette.map((e) => document.getElementById(e.htmlFor));
+    if (!etichette.length || radio.some((r) => !r)) return;
+    const pillola = document.createElement('div');
+    pillola.className = 'scelte__pillola';
+    pillola.setAttribute('aria-hidden', 'true');
+    etichette.forEach((e) => {
+      const copia = document.createElement('span');
+      copia.className = e.className;
+      copia.innerHTML = e.innerHTML;
+      pillola.append(copia);
+    });
+    gruppo.append(pillola);
+    gruppo.classList.add('con-pillola');
+
+    let attuale = -1;
+    const posa = (anima) => {
+      const i = radio.findIndex((r) => r.checked);
+      if (i < 0) return;
+      if (!anima) pillola.classList.remove('verso-destra', 'verso-sinistra');
+      else if (i !== attuale) {
+        pillola.classList.toggle('verso-destra', i > attuale);
+        pillola.classList.toggle('verso-sinistra', i < attuale);
+      }
+      attuale = i;
+      const box = pillola.getBoundingClientRect();
+      const r = etichette[i].getBoundingClientRect();
+      if (!box.width) return; // gruppo nascosto: ci pensa l'osservatore quando ricompare
+      pillola.style.setProperty('--pillola-sx', r.left - box.left + 'px');
+      pillola.style.setProperty('--pillola-dx', box.right - r.right + 'px');
+    };
+    gruppo.addEventListener('change', () => posa(true));
+    // carattere arrivato, finestra cambiata, scelta rimessa dal browser
+    // (indietro, ?vista= nell'indirizzo): la pillola si posa senza scivolare
+    new ResizeObserver(() => posa(false)).observe(gruppo);
+    window.addEventListener('pageshow', () => posa(false));
+    posa(false);
+  });
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   adatta();
+  preparaScelte();
   window.addEventListener('resize', adatta);
   window.addEventListener('load', adatta);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(adatta);
   accendiOcchi();
-  accendiCursore();
   // Pagina di un evento aperta da sola: la galleria scorre di continuo,
   // come quando si apre dentro Eventi
   if (document.body.classList.contains('pagina-evento')) {

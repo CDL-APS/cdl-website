@@ -223,16 +223,22 @@ function indirizzoPagina(pagina) {
   return String(pagina).replace(/^index\.html(?=$|[?#])/, '/').replace(/\.html(?=$|[?#])/, '');
 }
 
-/* I corti con una pagina scritta a mano al posto di opera.html: codice →
-   file. opera?film=<codice> rimanda lì (opera.js). */
+/* I corti presentati da una pagina scritta a mano (in Produzioni, home,
+   vetrina, rullino): codice → file. La presentazione non ha lo streaming:
+   quello sta nella scheda in Cortoteca (schedaCortoteca). */
 const PAGINE_OPERE = {
   lagrandebuca: 'la-grande-buca.html',
 };
 
-/* La pagina di un'opera: la sua, se ne ha una (PAGINE_OPERE), altrimenti
-   opera?film=codice */
+/* La pagina che presenta un'opera: la sua, se ne ha una (PAGINE_OPERE),
+   altrimenti la scheda in Cortoteca */
 function indirizzoOpera(opera) {
-  return indirizzoPagina(PAGINE_OPERE[opera.codice]) || 'opera?film=' + encodeURIComponent(opera.codice);
+  return indirizzoPagina(PAGINE_OPERE[opera.codice]) || schedaCortoteca(opera);
+}
+
+/* La scheda di un corto in Cortoteca, col lettore: per tutti opera?film=codice */
+function schedaCortoteca(opera) {
+  return 'opera?film=' + encodeURIComponent(opera.codice);
 }
 
 /* Il lettering di un evento o di un corto, se il sito ne ha uno: la
@@ -295,7 +301,10 @@ function getEmbedUrl(url) {
 
   const vimeoRegex = /(?:vimeo\.com\/|player\.vimeo\.com\/video\/)([0-9]+)/i;
   const vimeoMatch = url.match(vimeoRegex);
-  if (vimeoMatch) return `https://player.vimeo.com/video/${vimeoMatch[1]}?badge=0&autopause=0&player_id=0&app_id=58479&dnt=1`;
+  // Un video Vimeo non in elenco ha un codice in più (vimeo.com/<id>/<codice>
+  // oppure ?h=<codice>): senza, il lettore lo rifiuta
+  const codice = url.match(/vimeo\.com\/(?:video\/)?[0-9]+(?:\/|\?(?:.*&)?h=)([0-9a-f]{6,})/i);
+  if (vimeoMatch) return `https://player.vimeo.com/video/${vimeoMatch[1]}?${codice ? 'h=' + codice[1] + '&' : ''}badge=0&autopause=0&player_id=0&app_id=58479&dnt=1`;
 
   return null;
 }

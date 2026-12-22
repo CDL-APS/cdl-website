@@ -24,14 +24,15 @@
     <link rel="preload" href="assets/fonts/montserrat/montserrat-500-900-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="assets/css/caratteri.css?v=2026-12-21">
     <link rel="stylesheet" href="assets/css/base.css?v=2026-12-21">
-    <link rel="stylesheet" href="assets/css/components.css?v=2026-12-21">
-    <link rel="stylesheet" href="assets/css/pages/la-grande-buca.css?v=2026-12-21">
+    <link rel="stylesheet" href="assets/css/components.css?v=2026-12-22c">
+    <link rel="stylesheet" href="assets/css/pages/la-grande-buca.css?v=2026-12-22">
     <link rel="preload" as="image" href="assets/img/film/titoli/lagrandebuca-crema.png">
     <link rel="preload" as="image" href="assets/img/film/la-grande-buca/passaggio.jpg" imagesrcset="assets/img/film/la-grande-buca/passaggio-1200.jpg 1200w, assets/img/film/la-grande-buca/passaggio.jpg 2400w" imagesizes="100vw">
 </head>
 <!-- La Grande Buca (CDL e I Le Lucertole, 2026). Una pagina scritta a mano,
-     al posto di opera.html (PAGINE_OPERE in dati.js): il lettering fermo
-     sopra le still che scorrono, il corto (YouTube), i crediti. -->
+     che presenta il lavoro in Produzioni (PAGINE_OPERE in dati.js): il
+     lettering fermo sopra le still che scorrono, i crediti, il rimando alla
+     Cortoteca. Lo streaming sta solo lì (opera?film=lagrandebuca). -->
 <body class="pagina-lgb">
 
     <header class="nav">
@@ -41,7 +42,7 @@
             <a class="nav__voce nav__voce--eventi" href="eventi">Eventi</a>
             <a class="nav__voce nav__voce--produzioni" href="produzioni" aria-current="page">Produzioni</a>
             <a class="nav__voce nav__voce--contatti" href="contatti#contatti">Contatti</a>
-            <a class="nav__cortoteca" href="cortoteca" aria-current="page"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72L19 12 8 5.14Z"/></svg>Cortoteca</a>
+            <a class="nav__cortoteca" href="cortoteca"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72L19 12 8 5.14Z"/></svg>Cortoteca</a>
             <a class="btn btn--pieno nav__socio" href="vantaggi-tesseramento">Diventa socio</a>
         </div>
     </header>
@@ -62,21 +63,6 @@
                 <img class="lgb-still--bambini" src="assets/img/film/la-grande-buca/bambini.jpg" srcset="assets/img/film/la-grande-buca/bambini-1200.jpg 1200w, assets/img/film/la-grande-buca/bambini.jpg 2400w" sizes="100vw" alt="Tre bambini si sporgono da un muro di pietra" width="2400" height="1694" loading="lazy" decoding="async">
                 <img src="assets/img/film/la-grande-buca/terrazza.jpg" srcset="assets/img/film/la-grande-buca/terrazza-1200.jpg 1200w, assets/img/film/la-grande-buca/terrazza.jpg 2400w" sizes="100vw" alt="Un uomo in tuta gialla, di spalle, davanti al cielo" width="2400" height="1694" loading="lazy" decoding="async">
                 <img src="assets/img/film/la-grande-buca/festa.jpg" srcset="assets/img/film/la-grande-buca/festa-1200.jpg 1200w, assets/img/film/la-grande-buca/festa.jpg 2400w" sizes="100vw" alt="Una festa all'aperto: contrabbasso, chitarra, chi balla e chi beve" width="2400" height="1694" loading="lazy" decoding="async">
-            </div>
-        </section>
-
-        <!-- Il corto, su YouTube: la copertina è la torre, il video si
-             carica solo al clic (la-grande-buca.js). L'indirizzo è anche nel
-             database (video_url), per il tasto Guarda di Produzioni -->
-        <section class="lgb-film" aria-label="Il corto">
-            <div class="wrap">
-                <button class="lgb-schermo" type="button" data-youtube="1McsKZzPRTw" aria-label="Guarda La Grande Buca">
-                    <img src="assets/img/film/la-grande-buca/torre-1200.jpg" srcset="assets/img/film/la-grande-buca/torre-1200.jpg 1200w, assets/img/film/la-grande-buca/torre.jpg 1976w" sizes="(max-width: 1023px) 100vw, 70vw" alt="" width="1200" height="874" loading="lazy" decoding="async">
-                    <span class="lgb-schermo__play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7.8 6v12l10-6z" fill="currentColor" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg></span>
-                </button>
-                <!-- Il video di un altro servizio si carica solo al clic, e
-                     chi clicca deve sapere che cosa succede (privacy) -->
-                <p class="nota-video">Il video arriva da YouTube: premendo il tasto, YouTube riceve l&rsquo;indirizzo IP del tuo dispositivo e pu&ograve; salvare dati nel browser. <a href="/assets/doc/informativa-sito-v1.pdf" target="_blank" rel="noopener">Privacy</a></p>
             </div>
         </section>
 
@@ -127,6 +113,15 @@
             </div>
         </section>
 
+        <!-- In fondo il rimando allo streaming: la scheda del corto in Cortoteca -->
+        <section class="lgb-cortoteca" aria-labelledby="lgb-cortoteca">
+            <div class="wrap">
+                <img src="assets/img/film/la-grande-buca/torre-1200.jpg" srcset="assets/img/film/la-grande-buca/torre-1200.jpg 1200w, assets/img/film/la-grande-buca/torre.jpg 1976w" sizes="(max-width: 799px) 100vw, 760px" alt="" width="1200" height="874" loading="lazy" decoding="async">
+                <h2 id="lgb-cortoteca">Il corto &egrave; in Cortoteca</h2>
+                <a class="btn lgb-cortoteca__tasto" href="opera?film=lagrandebuca">Guardalo in streaming <svg class="freccia" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15"/><path d="m13 6 6 6-6 6"/></svg></a>
+            </div>
+        </section>
+
     </main>
 
     <footer>
@@ -147,7 +142,7 @@
         </div>
     </footer>
 
-    <script src="assets/js/comune.js?v=2026-12-21"></script>
-    <script src="assets/js/la-grande-buca.js?v=2026-12-21"></script>
+    <script src="assets/js/comune.js?v=2026-12-22b"></script>
+    <script src="assets/js/la-grande-buca.js?v=2026-12-22"></script>
 </body>
 </html>

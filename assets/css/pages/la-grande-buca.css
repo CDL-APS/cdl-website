@@ -2,7 +2,8 @@
    LA GRANDE BUCA (la-grande-buca.html) — la pagina del corto di CDL e
    I Le Lucertole. In cima il lettering resta fermo al centro dello schermo
    mentre sotto scorrono le still, a schermo pieno e senza spazi fra l'una e
-   l'altra; poi, sul nero, il corto e i crediti come titoli di coda.
+   l'altra; poi, sulla carta, i crediti come titoli di coda, e in fondo il
+   rimando alla Cortoteca, dove il corto si guarda.
    Il lettering si scrive all'apertura; con "riduci movimento" (base.css) è
    subito intero.
    ========================================================================== */
@@ -49,44 +50,6 @@
 .lgb-attesa .lgb-still img:first-child { opacity: 0; }
 .lgb-attesa .lgb-titolo img { animation-play-state: paused; }
 
-/* ---- Il corto: sulla carta del sito, come i crediti (scelta dell'utente),
-   uno schermo con le proporzioni del video su YouTube (988×720), largo
-   quanto i margini finché sta nello schermo. Prima del clic la copertina,
-   appena abbassata, e al centro un disco chiaro col triangolo nel rosso del
-   lettering; al passaggio la copertina si schiarisce e i colori del tasto si
-   scambiano. Al clic il video prende il suo posto ---- */
-.pagina-lgb .lgb-film {
-  display: grid; align-items: center; min-height: 100svh;
-  padding: clamp(48px, 7vw, 112px) 0;
-  background: var(--chiaro); color: var(--lgb-rosso);
-}
-.lgb-schermo {
-  position: relative; display: block; overflow: hidden;
-  width: min(100%, (100svh - 2 * clamp(48px, 7vw, 112px)) * 988 / 720); aspect-ratio: 988 / 720; margin-inline: auto;
-  padding: 0; border: 0; background: var(--nero-sala); cursor: pointer;
-}
-.lgb-schermo img {
-  width: 100%; height: 100%; object-fit: cover;
-  filter: brightness(0.72); transition: transform 0.6s var(--ease), filter 0.4s var(--ease);
-}
-.lgb-schermo iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-/* la nota sulla privacy del video (components.css), larga quanto lo schermo */
-.lgb-film .nota-video { width: min(100%, (100svh - 2 * clamp(48px, 7vw, 112px)) * 988 / 720); max-width: none; margin-inline: auto; }
-.lgb-schermo__play {
-  position: absolute; left: 50%; top: 50%; translate: -50% -50%;
-  display: grid; place-items: center; width: clamp(72px, 7vw, 104px); aspect-ratio: 1; border-radius: 50%;
-  background: var(--chiaro); color: var(--lgb-rosso);
-  transition: scale 0.25s var(--ease), background-color 0.25s var(--ease), color 0.25s var(--ease);
-}
-/* il triangolo è disegnato già centrato nel suo riquadro (appena a destra,
-   per l'occhio): niente spostamenti */
-.lgb-schermo__play svg { width: 36%; }
-.lgb-schermo:hover img { transform: scale(1.025); filter: brightness(0.85); }
-.lgb-schermo:hover .lgb-schermo__play { scale: 1.06; background-color: var(--lgb-rosso); color: var(--chiaro); }
-.lgb-schermo:active .lgb-schermo__play { scale: 0.96; }
-.lgb-schermo:focus-visible { outline: 3px solid var(--lgb-rosso); outline-offset: 4px; }
-.lgb-schermo.is-in-onda { cursor: auto; }
-
 /* ---- I crediti, come titoli di coda, nel rosso del lettering sulla carta
    (il rosso sul nero non si leggerebbe). Ruolo a sinistra e nome a destra
    dell'asse centrale; sul telefono uno sotto l'altro ---- */
@@ -109,9 +72,16 @@
 .lgb-parte { margin: clamp(64px, 8vw, 104px) 0 24px; font-family: inherit; font-size: clamp(22px, 2vw, 28px); font-style: italic; font-weight: 400; letter-spacing: 0; text-transform: none; }
 .lgb-grazie { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; font-size: clamp(17px, 1.45vw, 21px); font-weight: 700; line-height: 1.5; }
 
-@media (max-width: 1023px) {
-  .pagina-lgb .lgb-film { min-height: 0; }
-}
+/* ---- In fondo, il rimando alla Cortoteca: sulla carta come i crediti
+   (tutto chiaro sotto le still), la torre e il tasto nei colori della
+   Cortoteca. Niente tasto play sulla foto: qui il corto non parte ---- */
+.pagina-lgb .lgb-cortoteca { padding: 0 0 clamp(96px, 12vw, 160px); background: var(--chiaro); color: var(--lgb-rosso); text-align: center; }
+.lgb-cortoteca img { width: min(100%, 760px); height: auto; aspect-ratio: 16 / 9; object-fit: cover; margin-inline: auto; }
+.lgb-cortoteca h2 { margin: clamp(28px, 3.4vw, 48px) 0 clamp(20px, 2.2vw, 30px); font-size: clamp(32px, 4.2vw, 56px); line-height: 0.95; text-wrap: balance; }
+.lgb-cortoteca__tasto { border-color: var(--nero); background: var(--nero); color: var(--cortoteca); }
+.lgb-cortoteca__tasto:hover { border-color: var(--nero); background: var(--cortoteca); color: var(--nero); }
+.lgb-cortoteca__tasto:focus-visible { outline: 3px solid var(--lgb-rosso); outline-offset: 4px; }
+
 @media (max-width: 639px) {
   .lgb-righe { gap: 14px; }
   .lgb-righe > .lgb-gruppo { margin-top: 18px; }

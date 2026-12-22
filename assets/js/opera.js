@@ -19,8 +19,6 @@
 
 async function paginaCorto() {
   const codice = new URLSearchParams(location.search).get('film');
-  // un corto con la sua pagina scritta a mano (PAGINE_OPERE, dati.js)
-  if (Object.hasOwn(PAGINE_OPERE, codice || '')) { location.replace(indirizzoPagina(PAGINE_OPERE[codice])); return; }
   let o = null;
   try {
     o = codice ? await caricaOpera(codice) : null;

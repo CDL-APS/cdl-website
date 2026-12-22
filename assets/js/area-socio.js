@@ -742,7 +742,7 @@ function aggiornaEsitoVideo() {
   if (!indirizzo) {
     esito.textContent = TESTO_VIDEO;
   } else if (getEmbedUrl(indirizzo)) {
-    esito.textContent = 'Collegamento riconosciuto: il corto si vedrà direttamente in Cortoteca.';
+    esito.textContent = 'Collegamento riconosciuto: il corto si vedrà direttamente in Cortoteca. Se il video non è in elenco, da lì chiunque potrà vederlo e risalire al suo collegamento.';
     esito.classList.add('p-ok');
   } else {
     esito.textContent = 'Non riconosco questo collegamento: servono indirizzi di YouTube o di Vimeo.';

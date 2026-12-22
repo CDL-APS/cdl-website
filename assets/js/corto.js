@@ -61,7 +61,7 @@ function contrastoColNero(hex) {
    della sala): la colonna colore scelta in gestione; se manca, il colore
    del titolo grafico locale; se manca anche quello, il colore della Cortoteca del foglio.
    Un colore troppo scuro sul nero non si leggerebbe: diventa il chiaro.
-   Sui pieni nel colore del corto (Guarda, il pulsante, la crocetta della
+   Sui pieni nel colore del corto (il tasto play, i pulsanti, la crocetta della
    sala) la scritta è nera, o chiara se col nero il contrasto è troppo
    basso (--sul-titolo). */
 function coloraCorto(o, radice) {
@@ -75,23 +75,25 @@ function coloraCorto(o, radice) {
   else if (!o.titolo_png && !o.titolo_font && /\.svg$/.test(TITOLI_GRAFICI.get(o.codice) || '')) coloreTitolo(o.codice).then(applica).catch(console.error);
 }
 
-/* Lo schermo del corto come lettore. Il fotogramma fa da copertina; toccando lo schermo (o con Invio) il video parte e la
-   copertina si dissolve. Arrivando dalla Cortoteca col passaggio parte da
-   solo, appena ricomparso il titolo: dove il browser non lascia partire un
-   video con l'audio senza un tocco su questa pagina, resta il lettore
-   pronto col suo tasto di avvio. */
-function lettore(schermo, embed, titolo, ritardo = null) {
+// Il triangolo del tasto, dagli angoli morbidi, come nella pagina della Grande Buca
+const PLAY_TONDO = '<svg viewBox="0 0 24 24"><path d="M7.8 6v12l10-6z" fill="currentColor" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg>';
+
+/* Lo schermo del corto come lettore. Il fotogramma fa da copertina, col tasto
+   play al centro; toccando lo schermo (o con Invio) il video parte e la
+   copertina si dissolve. Non parte mai da solo, nemmeno aperto dalla
+   Cortoteca: l'informativa dice che il video si carica solo premendo Guarda. */
+function lettore(schermo, embed, titolo) {
   schermo.classList.add('schermo--lettore');
   schermo.setAttribute('role', 'button');
   schermo.setAttribute('tabindex', '0');
   schermo.setAttribute('aria-label', 'Guarda ' + titolo);
-  schermo.dataset.cursore = 'Guarda';
-  schermo.insertAdjacentHTML('beforeend', `<span class="disco schermo__play" aria-hidden="true">${PLAY}Guarda</span>`);
+  // Un solo invito, il tasto al centro
+  schermo.insertAdjacentHTML('beforeend', `<span class="schermo__play" aria-hidden="true">${PLAY_TONDO}</span>`);
   // Il video di un altro servizio si carica solo al clic: chi clicca deve
   // sapere che cosa succede (informativa del sito)
   const servizio = embed.includes('vimeo') ? 'Vimeo' : 'YouTube';
   if (!schermo.nextElementSibling?.classList.contains('nota-video')) {
-    schermo.insertAdjacentHTML('afterend', `<p class="nota-video">Il video arriva da ${servizio}: premendo Guarda, ${servizio} riceve l’indirizzo IP del tuo dispositivo e può salvare dati nel browser. <a href="/assets/doc/informativa-sito-v1.pdf" target="_blank" rel="noopener">Privacy</a></p>`);
+    schermo.insertAdjacentHTML('afterend', `<p class="nota-video">Il video arriva da ${servizio}: premendo il tasto, ${servizio} riceve l’indirizzo IP del tuo dispositivo e può salvare dati nel browser. <a href="/assets/doc/informativa-sito-v1.pdf" target="_blank" rel="noopener">Privacy</a></p>`);
   }
 
   let partito = false;
@@ -111,13 +113,11 @@ function lettore(schermo, embed, titolo, ritardo = null) {
     schermo.removeAttribute('role');
     schermo.removeAttribute('tabindex');
     schermo.removeAttribute('aria-label');
-    delete schermo.dataset.cursore;
   };
   schermo.addEventListener('click', avvia);
   schermo.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); avvia(); }
   });
-  if (ritardo !== null) setTimeout(avvia, FERMO ? 0 : ritardo);
 }
 
 /* La produzione nei dati del corto: dove c'è CDL (da sola, o fra più
@@ -136,9 +136,8 @@ const MARCHIO_LETTERBOXD = '<svg class="marchio-servizio" viewBox="0 0 46 18" ar
 const MARCHIO_IMDB = '<svg class="marchio-servizio marchio-servizio--imdb" viewBox="0 0 64 32" aria-hidden="true"><rect width="64" height="32" rx="5" fill="#f5c518"/><text x="32" y="23" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="900" letter-spacing="-0.5" fill="#000">IMDb</text></svg>';
 
 /* Riempie la pagina del corto. radice è dove si posa il colore del corto
-   (il body della pagina, o la sala aperta dentro la Cortoteca); con
-   ritardoAvvio il video parte da solo dopo quel tempo. */
-function mostraCorto(o, radice, ritardoAvvio = null) {
+   (il body della pagina, o la sala aperta dentro la Cortoteca). */
+function mostraCorto(o, radice) {
   document.title = `${o.titolo} – CDL APS`;
   coloraCorto(o, radice);
 
@@ -158,21 +157,14 @@ function mostraCorto(o, radice, ritardoAvvio = null) {
   else titolo.textContent = o.titolo;
   titolo.classList.toggle('corto__titolo--grafico', Boolean(grafica));
 
-  // La tagline va a capo dopo la prima virgola quando la virgola divide la
-  // frase in due ("Non c'eri per l'inizio, / non ci sarai per la fine."):
-  // non se prima della virgola una frase è già finita ("Andiamo al mare. Sì, …")
-  const frase = document.getElementById('corto-frase');
-  const virgola = (o.tagline || '').search(/,\s/);
-  if (virgola > 0 && !/[.!?…]\s/.test(o.tagline.slice(0, virgola))) {
-    frase.replaceChildren(o.tagline.slice(0, virgola + 1), document.createElement('br'), o.tagline.slice(virgola + 1).trim());
-  } else frase.textContent = o.tagline || '';
+  document.getElementById('corto-frase').innerHTML = taglineInRighe(o.tagline);
   document.getElementById('corto-sinossi').textContent = o.sinossi || '';
 
   // In streaming lo schermo è già il lettore; senza video lo schermo resta
   // un'immagine, e dice "Streaming in arrivo" solo se il socio non ha
   // scelto la sola scheda (e mai con la Cortoteca in pausa)
   const embed = getEmbedUrl(o.video_url);
-  if (embed) lettore(schermo, embed, o.titolo, ritardoAvvio);
+  if (embed) lettore(schermo, embed, o.titolo);
   else if (CORTOTECA_ATTIVA && !o.solo_scheda) schermo.insertAdjacentHTML('beforeend', '<span class="disco schermo__attesa">Streaming in arrivo</span>');
 
   // Letterboxd e IMDb, coi loro marchi: solo indirizzi web veri (IMDb solo

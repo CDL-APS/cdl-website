@@ -19,6 +19,14 @@ html:has(.fondo-sala) { background: var(--nero-sala); }
 /* --------------------------------------------------------------------------
    Testata e strumenti: ricerca, vista, ordine
    -------------------------------------------------------------------------- */
+/* Il lettering, in prova al posto del nome in Montserrat: li tiene tutti e
+   due l'HTML, e con parola--lettering si vede questo. Le due O sono occhi */
+.lettering { display: none; }
+.parola--lettering { margin-left: 0; }
+.parola--lettering .fit { display: none; }
+.parola--lettering .lettering { display: block; width: 100%; height: auto; overflow: visible; fill: var(--cortoteca); touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.da-passaggio .lettering { animation: lettering 0.35s var(--ease) both; }
+@keyframes lettering { from { opacity: 0; } }
 .hero--cortoteca .presentazione { color: var(--inchiostro); }
 .invito-soci { margin-top: 14px; }
 .strumenti { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
@@ -107,16 +115,39 @@ html:has(.fondo-sala) { background: var(--nero-sala); }
    davvero un vuoto; in chiusura spuntano da dietro il piede. */
 .galleria__vuoto { position: relative; grid-column-end: -1; aspect-ratio: 16 / 9; }
 .occhi-chiusura { position: relative; align-self: stretch; min-height: 150px; }
-.occhi-chiusura .occhio, .galleria__vuoto .occhio { position: absolute; left: var(--x); top: var(--y); width: var(--d); translate: -50% -50%; }
+.occhi-chiusura .occhio-vivo, .galleria__vuoto .occhio-vivo { position: absolute; left: var(--x); top: var(--y); width: var(--d); translate: -50% -50%; }
 .galleria__vuoto:nth-child(3n + 1) { display: none; }
 @media (max-width: 1023px) {
   .occhi-chiusura { min-height: 96px; max-width: 260px; }
 }
 
+/* Il disegno degli occhi (occhi.js): bulbo bianco, palpebra nel colore della
+   Cortoteca, feritoia del logo CDL quando sono chiusi. Rosso solo per cuori
+   e vena; vena e Z escono dall'occhio. */
+span.occhio-vivo { display: block; aspect-ratio: 1; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+span.occhio-vivo::before { content: ''; position: absolute; inset: min(0px, (100% - 44px) / 2); border-radius: 50%; }
+span.occhio-vivo > svg { display: block; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.occhio-vivo { --rosso-occhi: #e8112d; }
+.ov-disco { fill: var(--cortoteca); }
+.ov-feritoia { fill: var(--nero-sala); visibility: hidden; }
+.ov-pupilla circle { fill: #000; }
+.ov-cuore path:first-child { fill: var(--rosso-occhi); stroke: var(--rosso-occhi); stroke-width: 10; stroke-linejoin: round; }
+.ov-vena { fill: none; stroke-linecap: round; pointer-events: none; }
+.ov-vena__rosso { stroke: var(--rosso-occhi); }
+.ov-zeta { fill: var(--chiaro); opacity: 0; transition: opacity 0.5s; pointer-events: none; }
+.ov-zeta.is-visibile { opacity: 1; }
+.ov-zeta path { animation: ov-zeta 2.7s ease-in-out infinite both; }
+.ov-tocco { cursor: pointer; }
+@keyframes ov-zeta {
+  0%, 100% { opacity: 0; translate: -14px 26px; }
+  35%, 70% { opacity: 1; translate: 0 0; }
+}
+@media (prefers-reduced-motion: reduce) { .ov-zeta path { animation: none; } }
+
 .closing--breve { min-height: 0; padding-top: clamp(48px, 7vw, 96px); }
 .closing--occhi { padding-top: clamp(64px, 8vw, 120px); }
 .occhi-chiusura--piede { align-self: end; min-height: 0; height: 0; }
-.occhi-chiusura--piede .occhio { top: calc(var(--padb) + var(--y)); }
+.occhi-chiusura--piede .occhio-vivo { top: calc(var(--padb) + var(--y)); }
 .stanza .piede { position: relative; z-index: 1; }
 
 /* Il piede nel colore della Cortoteca: chiude la pagina scura */

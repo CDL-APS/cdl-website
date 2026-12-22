@@ -60,6 +60,26 @@ Cortoteca. **Che cosa resta da fare, in ordine:
   grazie ai 301 (indirizzi senza estensione online dal 10 dicembre 2026,
   PR #22).
 - [ ] Cortoteca, il da fare rimasto: `storico/2026-11-17-cortoteca-in-pausa.md`.
+- [ ] **I due clic per guardare un corto** (chiesto dall'utente il 22
+  dicembre 2026). Il primo, sul nostro tasto, serve: solo da lì il sito
+  contatta YouTube o Vimeo (informativa, punto 4). Il secondo, sul play del
+  loro lettore, l'informativa non lo chiede: `lettore()` in `corto.js`
+  domanda già l'avvio automatico dopo il nostro clic (`autoplay=1`), quindi
+  se compare è probabilmente il browser che lo blocca (da verificare).
+  Da fare: capire su quali browser e telefoni succede (Safari e iPhone per
+  primi) e se si può evitare, per esempio con le API dei due lettori, che
+  sono script di terzi: mai caricarli prima del nostro clic. Da allineare
+  anche le parole: l'informativa dice "quando premi Guarda", ma il tasto
+  ora ha solo l'icona.
+- [ ] **Gli occhi della Cortoteca reagiscono al genere del corto** (idea
+  dell'utente, 22 dicembre 2026; prima serve un piano, da fare insieme):
+  passando col cursore su un corto della galleria, gli occhi sparsi lì
+  attorno fanno un'animazione secondo il suo genere (per esempio, su un
+  thriller si spaventano); se i generi sono più d'uno, alcuni occhi fanno
+  una cosa e altri un'altra. Si parte da `occhi.js` e dalla colonna
+  `generi` di `opere`. Da decidere nel piano: quale reazione per ogni
+  genere, che cosa succede di notte, quando gli occhi dormono, e sul
+  telefono, dove il cursore non c'è.
 - [ ] Short Talks: scegliere dalla gestione le foto del carosello della
   pagina `short-talks.html` (e del blocco in Eventi), oggi scritte
   nell'HTML: serve una tabella (con migrazione e permessi), una sezione in
@@ -107,7 +127,8 @@ Cortoteca. **Che cosa resta da fare, in ordine:
   (scritte a tutta larghezza, occhi, rullini, schede, titolo grafico,
   passaggi fra le pagine: su tutte le pagine pubbliche, dopo `dati.js` dove
   c'è), `corto.js` (la pagina del corto: `opera.html` e la sala di
-  `cortoteca.html`), `modello-evento.js` (la pagina di un evento composta
+  `cortoteca.html`), `occhi.js` (gli occhi della Cortoteca, solo in
+  `cortoteca.html`, prima di `cortoteca.js`), `modello-evento.js` (la pagina di un evento composta
   dal database: `evento.html` e la sala), `sala-evento.js` (la sala
   dell'evento e le schede degli eventi, per `eventi.html` e
   `short-talks.html`, dopo `modello-evento.js`) e `riservato.js` (parti condivise da `gestione.html` e
@@ -159,7 +180,8 @@ Cortoteca. **Che cosa resta da fare, in ordine:
   (le pagine evento e la cornice narrativa accendono Eventi); il pallino
   colorato di una voce è una classe (`nav__voce--eventi`, `--produzioni`,
   `--contatti`). A destra la pillola nera Cortoteca e Diventa socio. Le
-  pagine dei corti (`opera.html`, La Grande Buca) accendono Cortoteca; la
+  pagine dei corti (`opera.html`) accendono Cortoteca, la presentazione
+  della Grande Buca accende Produzioni; la
   galleria ha la barra ridotta (solo Diventa socio) e il piede arancio.
 - **Frecce**: ↗ per aprire un contenuto, → per andare a un elenco o a
   un'altra pagina del sito, l'icona del link esterno solo per ciò che porta
@@ -384,11 +406,31 @@ Cortoteca. **Che cosa resta da fare, in ordine:
   - la **pagina del corto**: copertina pulita (il fotogramma, senza
     scritte), sotto titolo, tagline e logline (la colonna `sinossi`), a
     destra i dati; dove la produzione è CDL c'è il marchio, alto quanto le
-    maiuscole. La tagline va a capo dopo la prima virgola, se prima non
-    finisce già una frase. Note di regia su tutta la larghezza; poi il Cast
+    maiuscole. La tagline va a capo dove in gestione si è premuto Invio;
+    scritta su una riga sola, dopo la prima virgola, se prima non finisce
+    già una frase (`taglineInRighe()` in `comune.js`, anche in Produzioni).
+    Il video parte da un solo tasto play al centro, nel colore del corto
+    (niente disco al posto del puntatore, niente pillola "Guarda": scelta
+    dell'utente, 22 dicembre 2026), e mai da solo, nemmeno aperto dalla
+    Cortoteca: l'informativa dice che si carica solo premendo Guarda. Note di regia su tutta la larghezza; poi il Cast
     (attore e personaggio, da `interpreti`) e i Crediti della troupe, un nome
     per riga (i valori separati da virgole diventano un elenco). Un titolo
     grafico scuro diventa bianco, uno con `colore` prende `--titolo`.
+- **Gli occhi della Cortoteca** (`occhi.js`, classe `.occhio-vivo`, dal 22
+  dicembre 2026; quelli di home e 404 restano `.occhio`, in `comune.js`):
+  le due O del lettering, i due nel posto vuoto della galleria, i tre dietro
+  il piede. Orari di chi guarda (`FASCE`): infastiditi 7-9 e 23-2 (le 23
+  sono una scelta dell'utente), curiosi 9-23, dormono 2-7; reagiscono a
+  puntatore, tocchi, clic su un punto vuoto e 90 secondi di inattività.
+  `?ora=23` nell'indirizzo finge un'ora, per le prove. Disegni e tempi
+  vengono dal pacchetto "Cortoteca_per_il_sito", di cui l'utente ha voluto
+  solo gli occhi e il lettering (niente player, avatar, idee).
+- **Lettering della Cortoteca, in prova** (22 dicembre 2026): in
+  `cortoteca.html` l'`h1` contiene il lettering su una riga (SVG) e il nome
+  in Montserrat, e si vede il primo per la classe `parola--lettering`:
+  tolta quella torna il Montserrat. Finché l'utente non decide, tenerli
+  tutti e due. Il lettering è un disegno: non si deforma e gli spazi fra le
+  lettere non si toccano.
 - **Dashboard di gestione**: la prima scheda di `gestione.html`, dove la
   gestione si apre. Dal 21 novembre 2026 è l'indice del sito
   (`gestione-indice.js`): in cima la **vetrina della home** (le slide, il
@@ -587,36 +629,34 @@ Cortoteca. **Che cosa resta da fare, in ordine:
   video in loop fermi con "riduci movimento" (`preparaVideo`) partono
   nella pagina, nella sala e nel blocco in evidenza. Regole in
   `evento.css` sotto `.evento--evento-riservato-1`.
-- **Corti con una pagina loro.** Di solito un corto si apre in
-  `opera?film=<codice>` (il file è `opera.html`); un corto in `PAGINE_OPERE` (`dati.js`, codice
-  → file) ha invece una pagina scritta a mano, e `indirizzoOpera()` (in
-  `dati.js`, lo usa anche la gestione) porta lì da Produzioni, home,
-  vetrina, rullino e Dashboard; `opera.html?film=<codice>` rimanda alla
-  pagina e Produzioni non fa il volo del fotogramma verso di lei. Finora
-  uno: **La Grande Buca** (`la-grande-buca.html`, codice `lagrandebuca`,
+- **Corti con una pagina di presentazione.** Ogni corto ha la sua scheda
+  in Cortoteca, `opera?film=<codice>` (il file è `opera.html`), col lettore:
+  ci portano la Cortoteca e i programmi degli eventi (`schedaCortoteca()` in
+  `dati.js`). Un corto in `PAGINE_OPERE` (`dati.js`, codice → file) ha in
+  più una pagina scritta a mano che presenta il lavoro, **senza streaming**
+  (scelta dell'utente, 22 dicembre 2026: il video sta solo in Cortoteca), e
+  `indirizzoOpera()` (lo usa anche la gestione) porta lì da Produzioni,
+  home, vetrina, rullino e Dashboard; in Produzioni il tasto dice "Scopri di
+  più" e il fotogramma non fa il volo. Finora uno: **La Grande Buca** (`la-grande-buca.html`, codice `lagrandebuca`,
   produzione CDL con I Le Lucertole, 2026). Disegno chiesto dall'utente il
   4 dicembre 2026: il lettering (`assets/img/film/titoli/lagrandebuca-crema.png`,
   nei suoi colori, con "La Rabbia" in crema come nella miniatura di
   YouTube, perché in rosso sulle foto non si leggeva) resta fermo al centro
   (sticky) mentre sotto scorrono quattro still a schermo pieno, attaccate,
   senza spazi; all'apertura si scrive da sinistra a destra. Poi, sulla
-  carta (tutto chiaro sotto le still, scelta dell'utente), il corto (YouTube, uscito il 4 dicembre 2026 alle 14: copertina con la
-  torre e tasto tondo, il video da `youtube-nocookie.com` si carica solo al
-  clic, `la-grande-buca.js`; disco chiaro col triangolo rosso; schermo
-  nelle proporzioni del video, 988×720)
-  e in fondo i crediti come titoli di coda, nel rosso del lettering
+  carta (tutto chiaro sotto le still, scelta dell'utente), i crediti come
+  titoli di coda, nel rosso del lettering
   (`--lgb-rosso`; sul nero non si leggerebbe), scritti nell'HTML dai titoli
   del corto sul Drive (gli stessi sono nel database, `opere` e
   `interpreti`), in Baskerville: ruoli in corsivo, nomi in grassetto, come
-  nei titoli. Il titolo grafico ha due file: `lagrandebuca-crema.png`, con
+  nei titoli; in fondo la torre e "Guardalo in streaming", verso la
+  scheda in Cortoteca. Il titolo grafico ha due file: `lagrandebuca-crema.png`, con
   "La Rabbia", nella pagina; `lagrandebuca-titolo.png`, senza, per la slide
   della home e Produzioni (`TITOLI_GRAFICI`). `COLORI_LETTERING` (`dati.js`)
   tiene il suo lettering nei suoi colori anche in Produzioni (gli altri
   titoli lì diventano neri) e dà il rosso del corto al tasto della slide al
   passaggio. Foto in `assets/img/film/la-grande-buca/`, ognuna anche
-  a 1200 px. L'indirizzo del video sta nell'HTML (`data-youtube`) e in
-  `video_url`, che dà a Produzioni il tasto Guarda: se cambia, va cambiato
-  in tutti e due. YouTube rifiuta gli embed senza Referer (errore 153): il
+  a 1200 px. L'indirizzo del video sta solo in `video_url`. YouTube rifiuta gli embed senza Referer (errore 153): il
   sito manda `strict-origin-when-cross-origin` (`netlify.toml`), non va
   stretto. Il fotogramma `opere/lagrandebuca.jpg` non è nello spazio
   immagini: lo serve la copia locale (`IMMAGINI_LOCALI`).
@@ -864,7 +904,7 @@ soci). **Prima di aggiungere qualcosa, controllare:**
 - **L'informativa si aggiorna prima di pubblicare** una di queste novità:
   versione nuova col nome nuovo (`informativa-sito-v2`, vedi
   `documenti/README.md`) e link aggiornato nel piede di tutte le pagine,
-  in `corto.js` e in `la-grande-buca.html`.
+  e in `corto.js`.
 - **Licenze**: caratteri, librerie e immagini di altri si copiano nel sito
   solo con una licenza che lo permette, con il testo della licenza accanto
   ai file quando la licenza lo chiede (OFL, MIT).
