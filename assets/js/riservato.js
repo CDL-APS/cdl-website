@@ -177,12 +177,68 @@ function attenzioniRisposte(r) {
   return punti;
 }
 
+/* --------------------------------------------------------------------------
+   Che cosa cambia in una scheda corretta: lo stesso confronto serve al
+   socio, mentre compila, e al redattore, quando la rilegge. "base" è la
+   scheda di partenza (proposte.base), "dati" quella corretta.
+   -------------------------------------------------------------------------- */
+const VOCI_SCHEDA = {
+  titolo: 'Titolo', anno: 'Anno', durata: 'Durata', regista: 'Regia', generi: 'Generi',
+  produzione: 'Casa di produzione', tagline: 'Tagline', sinossi: 'Sinossi', note_regia: 'Note di regia',
+  fotografia: 'Fotografia', sceneggiatura: 'Sceneggiatura', montaggio: 'Montaggio', produttore: 'Produttore',
+  colonna_sonora: 'Colonna sonora', scenografia: 'Scenografia', suono: 'Suono', costumi: 'Costumi',
+  altri_ruoli: 'Altri ruoli', interpreti: 'Cast',
+  modalita: 'Visione in Cortoteca', video_url: 'Collegamento al video', file_url: 'File del video',
+  fotogramma: 'Fotogramma', titolo_grafico: 'Titolo grafico', letterboxd_url: 'Letterboxd', imdb_url: 'IMDb'
+};
+
+/* Una voce come testo, da confrontare e da mostrare. Per le immagini è il
+   percorso del file: si confronta, non si mostra. */
+function valoreScheda(campo, dati) {
+  if (campo === 'titolo_grafico') return dati.titolo_png || dati.titolo_font || '';
+  const valore = dati[campo];
+  if (campo === 'interpreti') return (valore || []).map((i) => i.nome + (i.ruolo ? ` (${i.ruolo})` : '')).join('\n');
+  if (campo === 'altri_ruoli') return (valore || []).map((r) => `${r.ruolo}: ${r.nome}`).join('\n');
+  if (campo === 'generi') return (valore || []).join(', ');
+  if (campo === 'modalita') return { streaming: 'In streaming', scheda: 'Solo la scheda' }[valore] || '';
+  return String(valore ?? '').replace(/\r\n?/g, '\n').trim();
+}
+
+/* [{ campo, nome, prima, dopo }] delle sole voci cambiate */
+function differenze(base, dati) {
+  if (!base) return [];
+  return Object.entries(VOCI_SCHEDA)
+    .map(([campo, nome]) => ({ campo, nome, prima: valoreScheda(campo, base), dopo: valoreScheda(campo, dati) }))
+    .filter((v) => v.prima !== v.dopo)
+    .map((v) => (['fotogramma', 'titolo_grafico'].includes(v.campo)
+      ? { ...v, prima: v.prima ? 'quello di prima' : '', dopo: v.dopo ? 'un file nuovo' : '' }
+      : v));
+}
+
+/* Prima e dopo, per gli elenchi delle modifiche */
+function primaEDopo(v) {
+  return `<span class="r-prima"><b>Prima</b> ${esc(v.prima || 'vuoto')}</span><span class="r-dopo"><b>Dopo</b> ${esc(v.dopo || 'vuoto')}</span>`;
+}
+
+/* La modifica di un corto pubblicato chiede una firma solo se cambia il
+   video, o se dalla sola scheda si passa allo streaming. La regola che conta
+   è nel database (privato.serve_firma): qui la stessa, per il modulo. */
+function serveFirma(base, dati) {
+  const video = (dati.video_url || '').trim();
+  return dati.modalita === 'streaming' && (
+    base?.modalita !== 'streaming'
+    || Boolean((dati.file_url || '').trim())
+    || Boolean(video && video !== (base?.video_url || '').trim())
+  );
+}
+
 /* Perché una licenza non è più attiva (licenze.motivo_chiusura) */
 function chiusuraLicenza(licenza) {
   return {
     sostituita: 'Sostituita da una nuova accettazione',
     rifiutata: 'Chiusa con la proposta non accolta',
-    ritirata: 'Chiusa col ritiro della proposta'
+    ritirata: 'Chiusa col ritiro della proposta',
+    ripresa: 'Chiusa per modificare la proposta'
   }[licenza.motivo_chiusura] || 'Revocata';
 }
 

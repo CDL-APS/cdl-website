@@ -52,6 +52,47 @@ const stato = {
 
 const modulo = $('modulo-proposta');
 
+/* Una modifica parte da un corto già in Cortoteca (proponi_modifica): online
+   resta com'è finché un redattore non l'approva */
+function inModifica() {
+  return stato.proposta?.tipo === 'modifica';
+}
+
+/* I file caricati da qui stanno nello spazio privato, in una cartella col
+   codice dell'utente; quelli già online nello spazio immagini */
+function filePrivato(percorso) {
+  return /^[0-9a-f-]{36}\//.test(percorso || '');
+}
+
+/* Toglie i file sostituiti, tranne quelli della scheda di partenza: servono
+   a "Ripristina" */
+function togliFile(percorsi) {
+  const base = stato.proposta?.base || {};
+  const daTogliere = percorsi.filter((p) => filePrivato(p)
+    && ![base.fotogramma, base.titolo_png, base.titolo_font].includes(p));
+  if (daTogliere.length) client.storage.from(SPAZIO_PROPOSTE).remove(daTogliere);
+}
+
+/* Mostra un file in un <img>: scaricato dallo spazio privato, o preso da
+   quello pubblico (con la copia locale di riserva) */
+async function mostraFile(img, percorso, ancoraValido) {
+  if (filePrivato(percorso)) {
+    const { data, error } = await client.storage.from(SPAZIO_PROPOSTE).download(percorso);
+    if (error || !ancoraValido()) return;
+    img.onerror = null;
+    img.src = URL.createObjectURL(data);
+  } else {
+    const locale = urlImmagineLocale(percorso);
+    img.onerror = () => {
+      img.onerror = null;
+      if (locale) img.src = locale;
+      else img.hidden = true;
+    };
+    img.src = urlImmagine(percorso);
+  }
+  img.hidden = false;
+}
+
 /* --------------------------------------------------------------------------
    Accesso
    -------------------------------------------------------------------------- */
@@ -236,7 +277,7 @@ async function mostraCasa() {
 
   const [proposte, licenze, opere] = await Promise.all([
     client.from('proposte')
-      .select('id, stato, dati, nota_revisione, opera_id, inviata_il, decisa_il, modificato_il')
+      .select('id, tipo, stato, dati, base, nota_revisione, opera_id, inviata_il, decisa_il, modificato_il')
       .eq('autore', stato.utente.id)
       .order('modificato_il', { ascending: false }),
     client.from('licenze').select('*').eq('user_id', stato.utente.id).order('accettata_il', { ascending: false }),
@@ -280,9 +321,52 @@ function pulsante(testo, azione, id, pieno = false) {
   return `<button type="button" class="btn${pieno ? ' btn--pieno' : ''}" data-azione="${azione}" data-id="${id}">${esc(testo)}</button>`;
 }
 
+/* La modifica di un corto pubblicato, sotto la sua riga: quella aperta, o
+   l'ultima se non è stata accolta. "libero" dice se se ne può aprire una. */
+function statoModifica(operaId) {
+  const ultima = stato.proposte.find((p) => p.tipo === 'modifica' && p.opera_id === operaId);
+  const aperta = stato.proposte.find((p) => p.tipo === 'modifica' && p.opera_id === operaId
+    && ['bozza', 'inviata', 'da_rivedere'].includes(p.stato));
+  const m = aperta || (ultima?.stato === 'rifiutata' ? ultima : null);
+  if (!m) return { libero: true, html: '' };
+
+  let riga = 'La tua ultima modifica non è stata accolta:';
+  let azioni = '';
+  if (m.stato === 'bozza') {
+    riga = 'Modifica da finire: il direttivo la vede solo quando la invii.';
+    azioni = pulsante('Continua la modifica', 'apri', m.id, true) + pulsante('Elimina la modifica', 'elimina', m.id);
+  } else if (m.stato === 'inviata') {
+    riga = `Modifica inviata il ${formattaData(m.inviata_il)}, in attesa. Online resta la versione attuale.`;
+    azioni = pulsante('Correggi la modifica', 'riprendi', m.id) + pulsante('Ritira la modifica', 'ritira', m.id);
+  } else if (m.stato === 'da_rivedere') {
+    riga = 'Il direttivo chiede di rivedere la modifica:';
+    azioni = pulsante('Correggi e rinvia', 'apri', m.id, true) + pulsante('Ritira la modifica', 'ritira', m.id);
+  }
+  return {
+    libero: !aperta,
+    html: `
+        <div class="p-modifica">
+          <div class="p-voce-testo">
+            <span class="g-riga-dati">${esc(riga)}</span>
+            ${m.nota_revisione ? `<p class="p-richiamo">${esc(m.nota_revisione)}</p>` : ''}
+          </div>
+          ${azioni ? `<div class="p-voce-azioni">${azioni}</div>` : ''}
+        </div>`
+  };
+}
+
+function tastoVedi(opera) {
+  return opera?.pubblicata
+    ? `<a class="btn" href="opera?film=${encodeURIComponent(opera.codice)}" target="_blank" rel="noopener">Vedi ↗</a>` : '';
+}
+
+function tastoModifica(operaId, modifica) {
+  return modifica.libero && stato.socio.in_regola ? pulsante('Proponi una modifica', 'modifica-opera', operaId) : '';
+}
+
 /* Corti già online attribuiti al socio e non nati da una sua proposta */
 function scriviOpere() {
-  const daProposte = new Set(stato.proposte.map((p) => p.opera_id).filter(Boolean));
+  const daProposte = new Set(stato.proposte.filter((p) => p.tipo !== 'modifica').map((p) => p.opera_id).filter(Boolean));
   const opere = stato.opere.filter((o) => !daProposte.has(o.opera_id));
   $('blocco-opere').hidden = !opere.length;
 
@@ -291,8 +375,9 @@ function scriviOpere() {
     // ha il video, anche solo per la scheda se non lo ha
     const licenza = o.licenza_id ? stato.licenze.find((l) => l.id === o.licenza_id) : null;
     const documento = TIPI_LICENZA[o.serve] || TIPI_LICENZA.streaming;
+    const modifica = licenza ? statoModifica(o.opera_id) : { html: '' };
     const azioni = licenza
-      ? pulsante('Ricevuta', 'ricevuta', licenza.id) + pulsante('Ritira dalla Cortoteca', 'revoca', licenza.id)
+      ? tastoVedi(o) + tastoModifica(o.opera_id, modifica) + pulsante('Ricevuta', 'ricevuta', licenza.id) + pulsante('Ritira dalla Cortoteca', 'revoca', licenza.id)
       : pulsante(`Conferma ${documento.nome}`, 'licenza-opera', o.opera_id, true);
     const riga = licenza
       ? `${o.pubblicata ? 'In Cortoteca' : 'Non visibile'} · ${TIPI_LICENZA[licenza.tipo]?.breve || 'licenza'} del ${esc(formattaData(licenza.accettata_il))}`
@@ -303,41 +388,50 @@ function scriviOpere() {
           <span class="g-riga-titolo">${esc(o.titolo)}</span>
           <span class="g-riga-dati">${esc(o.anno)} · ${riga}</span>
         </div>
-        <div class="p-voce-azioni">${azioni}</div>
+        <div class="p-voce-azioni">${azioni}</div>${modifica.html}
       </li>`;
   }).join('');
 }
 
 function scriviProposte() {
   const elenco = $('elenco-proposte');
-  if (!stato.proposte.length) {
+  // le modifiche ai corti pubblicati stanno sotto la riga del loro corto
+  const nuove = stato.proposte.filter((p) => p.tipo !== 'modifica');
+  if (!nuove.length) {
     elenco.innerHTML = '<li class="g-vuoto">Ancora nessuna proposta.</li>';
     return;
   }
 
-  elenco.innerHTML = stato.proposte.map((p) => {
+  elenco.innerHTML = nuove.map((p) => {
     const titolo = p.dati.titolo || 'Senza titolo';
-    const licenza = licenzaAttiva((l) => l.proposta_id === p.id);
     const opera = stato.opere.find((o) => o.opera_id === p.opera_id);
+    // dopo una modifica col video nuovo la licenza che vale è quella
+    const licenza = licenzaAttiva((l) => (p.stato === 'approvata' ? l.opera_id === p.opera_id : l.proposta_id === p.id));
+    let modifica = { html: '' };
     let riga = '';
     let azioni = '';
     let nota = '';
 
     const soloScheda = p.dati.modalita === 'scheda' ? ' · solo scheda' : '';
     if (p.stato === 'bozza') {
-      riga = `Bozza, salvata il ${formattaData(p.modificato_il)}`;
+      // una bozza già inviata una volta è stata ripresa per correggerla
+      riga = p.inviata_il
+        ? 'In modifica: il direttivo non la vede finché non la rinvii.'
+        : `Bozza, salvata il ${formattaData(p.modificato_il)}`;
       azioni = pulsante('Continua', 'apri', p.id, true) + pulsante('Elimina', 'elimina', p.id);
     } else if (p.stato === 'inviata') {
       riga = `Inviata il ${formattaData(p.inviata_il)}${soloScheda}. In attesa di revisione.`;
-      azioni = (licenza ? pulsante('Ricevuta', 'ricevuta', licenza.id) : '') + pulsante('Ritira', 'ritira', p.id);
+      azioni = pulsante('Modifica', 'riprendi', p.id) + (licenza ? pulsante('Ricevuta', 'ricevuta', licenza.id) : '') + pulsante('Ritira', 'ritira', p.id);
     } else if (p.stato === 'da_rivedere') {
       riga = 'Il direttivo chiede una modifica:';
       nota = p.nota_revisione;
       azioni = pulsante('Correggi e rinvia', 'apri', p.id, true) + pulsante('Ritira', 'ritira', p.id);
     } else if (p.stato === 'approvata') {
       riga = `In Cortoteca dal ${formattaData(p.decisa_il)}${soloScheda}`;
+      if (opera && licenza) modifica = statoModifica(p.opera_id);
       azioni =
-        (opera ? `<a class="btn" href="opera?film=${encodeURIComponent(opera.codice)}" target="_blank" rel="noopener">Vedi ↗</a>` : '') +
+        tastoVedi(opera) +
+        (opera && licenza ? tastoModifica(p.opera_id, modifica) : '') +
         (licenza ? pulsante('Ricevuta', 'ricevuta', licenza.id) + pulsante('Ritira dalla Cortoteca', 'revoca', licenza.id) : '');
     } else if (p.stato === 'rifiutata') {
       riga = 'Non accolta:';
@@ -353,7 +447,7 @@ function scriviProposte() {
           <span class="g-riga-dati">${esc(riga)}</span>
           ${nota ? `<p class="p-richiamo">${esc(nota)}</p>` : ''}
         </div>
-        <div class="p-voce-azioni">${azioni}</div>
+        <div class="p-voce-azioni">${azioni}</div>${modifica.html}
       </li>`;
   }).join('');
 }
@@ -365,25 +459,43 @@ document.querySelector('[data-vista="casa"]').addEventListener('click', async (e
   const id = Number(b.dataset.id);
   const azione = b.dataset.azione;
 
+  const eModifica = azione !== 'modifica-opera' && stato.proposte.find((p) => p.id === id)?.tipo === 'modifica';
+
   if (azione === 'apri') {
     apriProposta(stato.proposte.find((p) => p.id === id));
+  } else if (azione === 'modifica-opera') {
+    b.disabled = true;
+    const { data, error } = await client.rpc('proponi_modifica', { p_opera_id: id });
+    b.disabled = false;
+    if (error) avviso(messaggioErrore(error), true);
+    // già inviata da un'altra finestra: si riparte dall'elenco aggiornato
+    else if (!['bozza', 'da_rivedere'].includes(data.stato)) mostraCasa();
+    else apriProposta(data);
   } else if (azione === 'licenza-opera') {
     apriLicenzaOpera(stato.opere.find((o) => o.opera_id === id));
   } else if (azione === 'ricevuta') {
     mostraRicevuta(stato.licenze.find((l) => l.id === id), false);
   } else if (azione === 'elimina') {
-    if (!confirm('Eliminare questa bozza?')) return;
+    if (!confirm(eModifica ? 'Eliminare questa modifica? Il corto online resta com\'è.' : 'Eliminare questa bozza?')) return;
     const proposta = stato.proposte.find((p) => p.id === id);
-    const file = [proposta?.dati.fotogramma, proposta?.dati.titolo_png, proposta?.dati.titolo_font].filter(Boolean);
+    const file = [proposta?.dati.fotogramma, proposta?.dati.titolo_png, proposta?.dati.titolo_font].filter(filePrivato);
     if (file.length) await client.storage.from(SPAZIO_PROPOSTE).remove(file);
     const { error } = await client.from('proposte').delete().eq('id', id);
     if (error) avviso(messaggioErrore(error), true);
     mostraCasa();
+  } else if (azione === 'riprendi') {
+    if (!confirm(eModifica
+      ? 'Correggere la modifica? Torna in bozza e il direttivo non la vede finché non la rinvii.'
+      : 'Modificare la proposta? Torna in bozza e il direttivo non la vede finché non la rinvii. Per rinviarla servirà di nuovo la tua firma.')) return;
+    const { error } = await client.rpc('riprendi_proposta', { p_id: id });
+    if (error) avviso(messaggioErrore(error), true);
+    await mostraCasa();
+    if (!error) apriProposta(stato.proposte.find((p) => p.id === id));
   } else if (azione === 'ritira') {
-    if (!confirm('Ritirare la proposta? Non verrà pubblicata.')) return;
+    if (!confirm(eModifica ? 'Ritirare la modifica? Il corto online resta com\'è.' : 'Ritirare la proposta? Non verrà pubblicata.')) return;
     const { error } = await client.rpc('ritira_proposta', { p_id: id });
     if (error) avviso(messaggioErrore(error), true);
-    else avviso('Proposta ritirata.');
+    else avviso(eModifica ? 'Modifica ritirata.' : 'Proposta ritirata.');
     mostraCasa();
   } else if (azione === 'revoca') {
     if (!confirm('Ritirare il corto dalla Cortoteca? La licenza viene revocata e il corto non sarà più visibile. Per rimetterlo servirà una nuova proposta.')) return;
@@ -411,6 +523,7 @@ function preparaModulo() {
   $('interpreti').innerHTML = '';
   $('altri-ruoli').innerHTML = '';
   $('nota-revisione').hidden = true;
+  $('nota-modifica').hidden = true;
   $('salvataggio').textContent = '';
   $('anteprima-fotogramma').hidden = true;
   $('file-fotogramma').value = '';
@@ -453,9 +566,118 @@ function apriProposta(proposta) {
     $('nota-revisione').hidden = false;
   }
 
+  if (proposta.base) {
+    $('nota-modifica').textContent = inModifica()
+      ? 'Stai proponendo una modifica. Online resta la versione attuale finché il direttivo non la approva. Quello che cambi porta il segno «Modificato».'
+      : 'Quello che cambi rispetto alla versione che avevi inviato porta il segno «Modificato».';
+    $('nota-modifica').hidden = false;
+  }
+
   mostraPasso(1);
+  segnaCambi();
   mostraVista('modulo');
 }
+
+/* --------------------------------------------------------------------------
+   Modulo: che cosa è cambiato rispetto alla scheda di partenza
+   -------------------------------------------------------------------------- */
+
+/* Il riquadro di una voce, e dove va il segno "Modificato" */
+function riquadroVoce(campo) {
+  if (campo === 'altri_ruoli') return $('altri-ruoli').closest('fieldset');
+  if (campo === 'interpreti') return $('interpreti').closest('fieldset');
+  if (campo === 'fotogramma') return $('anteprima-fotogramma').closest('.g-campo');
+  if (campo === 'titolo_grafico') return $('anteprima-titolo').closest('.g-campo');
+  if (campo === 'modalita') return $('d-modalita').closest('.p-domanda');
+  return modulo[campo]?.closest('.g-campo') || null;
+}
+
+/* Una voce già scritta com'era, su una riga o due */
+function accorcia(testo, lunghezza = 160) {
+  const riga = testo.replace(/\s*\n\s*/g, ' / ');
+  return riga.length > lunghezza ? riga.slice(0, lunghezza).trimEnd() + '…' : riga;
+}
+
+/* Le voci cambiate si segnano mentre si compila: accanto al nome del campo,
+   con com'era prima, e col numero sul passo in cui stanno */
+function segnaCambi() {
+  const cambi = stato.proposta?.base ? differenze(stato.proposta.base, leggiDati()) : [];
+  modulo.querySelectorAll('.p-cambiato, .p-prima').forEach((el) => el.remove());
+  const perPasso = {};
+
+  cambi.forEach((v) => {
+    const riquadro = riquadroVoce(v.campo);
+    if (!riquadro) return;
+    const passo = riquadro.closest('[data-pannello]').dataset.pannello;
+    perPasso[passo] = (perPasso[passo] || 0) + 1;
+
+    const segno = document.createElement('span');
+    segno.className = 'p-cambiato';
+    segno.textContent = 'Modificato';
+    riquadro.firstElementChild.append(' ', segno);
+    if (['fotogramma', 'titolo_grafico'].includes(v.campo)) return;
+    const prima = document.createElement('small');
+    prima.className = 'p-prima';
+    prima.textContent = v.prima ? 'Prima: ' + accorcia(v.prima) : 'Prima era vuoto';
+    riquadro.append(prima);
+  });
+
+  $('passi').querySelectorAll('[data-passo]').forEach((b) => {
+    b.querySelector('.p-conta')?.remove();
+    const quanti = perPasso[b.dataset.passo];
+    if (!quanti) return;
+    const conta = document.createElement('span');
+    conta.className = 'p-conta';
+    conta.textContent = quanti;
+    conta.setAttribute('aria-label', quanti === 1 ? 'una voce modificata' : quanti + ' voci modificate');
+    b.append(' ', conta);
+  });
+
+  $('riepilogo-modifiche').hidden = !stato.proposta?.base;
+  $('nessuna-modifica').hidden = cambi.length > 0;
+  $('elenco-modifiche').innerHTML = cambi.map((v) => `
+      <li>
+        <div><b class="p-modifiche-nome">${esc(v.nome)}</b>${primaEDopo(v)}</div>
+        <button type="button" class="btn" data-ripristina="${v.campo}" aria-label="Ripristina ${esc(v.nome)}">Ripristina</button>
+      </li>`).join('');
+}
+
+/* Rimette una voce com'era nella scheda di partenza */
+$('elenco-modifiche').addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-ripristina]');
+  const proposta = stato.proposta;
+  if (!b || !proposta?.base) return;
+  const { base, dati } = proposta;
+  const campo = b.dataset.ripristina;
+
+  if (campo === 'fotogramma') {
+    const nuovo = dati.fotogramma;
+    dati.fotogramma = base.fotogramma || null;
+    mostraFotogramma(dati.fotogramma);
+    togliFile([nuovo]);
+  } else if (campo === 'titolo_grafico') {
+    const nuovi = [dati.titolo_png, dati.titolo_font];
+    ['titolo_png', 'titolo_font', 'titolo_font_nome'].forEach((k) => { dati[k] = base[k] || null; });
+    mostraTitoloGrafico();
+    togliFile(nuovi);
+  } else if (campo === 'interpreti') {
+    $('interpreti').innerHTML = '';
+    (base.interpreti || []).forEach((i) => aggiungiInterprete(i, programmaSalvataggio));
+  } else if (campo === 'altri_ruoli') {
+    $('altri-ruoli').innerHTML = '';
+    (base.altri_ruoli || []).forEach((r) => aggiungiRuolo(r, programmaSalvataggio));
+  } else if (campo === 'modalita') {
+    const scelta = modulo.querySelector(`[name="modalita"][value="${base.modalita}"]`);
+    if (scelta) scelta.checked = true;
+    aggiornaModalita();
+  } else {
+    modulo[campo].value = valoreScheda(campo, base);
+    if (campo === 'video_url') aggiornaEsitoVideo();
+  }
+  await salvaSubito();
+  segnaCambi();
+  mostraPasso(4);
+});
 
 /* Opera già online: si accetta solo la licenza, senza rifare la scheda */
 function apriLicenzaOpera(opera) {
@@ -500,7 +722,7 @@ function mostraPasso(n) {
   $('indietro').hidden = soloLicenza || n === 1;
   $('avanti').hidden = soloLicenza || n === 4;
   if (n === 4) preparaDiritti();
-  $('invia').hidden = n !== 4 || !tipoDiritti();
+  $('invia').hidden = n !== 4 || !(tipoDiritti() || senzaFirma());
   window.scrollTo(0, 0);
 }
 
@@ -517,23 +739,34 @@ function tipoDiritti() {
   return stato.opera ? stato.opera.serve : modalitaScelta();
 }
 
+/* La modifica di un corto pubblicato che non tocca il video: niente firma */
+function senzaFirma() {
+  return inModifica() && !serveFirma(stato.proposta.base, leggiDati());
+}
+
 function conFont() {
-  return Boolean(!stato.opera && stato.proposta?.dati.titolo_font);
+  const font = !stato.opera && stato.proposta?.dati.titolo_font;
+  return Boolean(font && !(inModifica() && font === stato.proposta.base.titolo_font));
 }
 
 function preparaDiritti() {
   const tipo = tipoDiritti();
-  $('diritti-scegli').hidden = Boolean(tipo);
+  const soloConferma = senzaFirma();
+  $('blocco-conferma').hidden = !soloConferma;
+  $('diritti-scegli').hidden = Boolean(tipo) || soloConferma;
   // Un corto corretto si autorizza di nuovo: la licenza di prima parlava
   // della versione di prima (invia_proposta la chiude). Le risposte al
   // questionario restano quelle già date
   const rinvio = Boolean(stato.proposta?.inviata_il);
-  $('licenza-da-rifare').hidden = !rinvio || !tipo;
-  $('blocco-diritti').hidden = !tipo;
+  $('licenza-da-rifare').textContent = inModifica()
+    ? 'Cambi il video, quindi serve di nuovo la tua firma: ricontrolla le risposte, che trovi già compilate, controlla il tuo nome e accetta. Finché la modifica non è approvata vale la licenza di prima.'
+    : 'Hai corretto la proposta, quindi serve di nuovo la tua firma: ricontrolla le risposte, che trovi già compilate, controlla il tuo nome e accetta. L\'accettazione di prima viene sostituita da questa.';
+  $('licenza-da-rifare').hidden = soloConferma || !tipo || !(rinvio || inModifica());
+  $('blocco-diritti').hidden = !tipo || soloConferma;
   $('invia').textContent = stato.opera
     ? `Accetta ${(TIPI_LICENZA[tipo] || TIPI_LICENZA.streaming).nome}`
-    : rinvio ? 'Rinvia la proposta' : 'Invia la proposta';
-  if (!tipo) return;
+    : inModifica() ? 'Invia la modifica' : rinvio ? 'Rinvia la proposta' : 'Invia la proposta';
+  if (!tipo || soloConferma) return;
 
   modulo.querySelectorAll('[data-per]').forEach((d) => { d.hidden = d.dataset.per !== tipo; });
   $('domanda-font').hidden = !conFont();
@@ -669,6 +902,7 @@ let salvataggioInCorso = Promise.resolve();
 function programmaSalvataggio() {
   if (!stato.proposta) return;
   $('salvataggio').textContent = 'Modifiche da salvare…';
+  segnaCambi();
   clearTimeout(timerSalvataggio);
   timerSalvataggio = setTimeout(salvaSubito, ATTESA_SALVATAGGIO);
 }
@@ -756,10 +990,7 @@ async function mostraFotogramma(percorso) {
     img.hidden = true;
     return;
   }
-  const { data, error } = await client.storage.from(SPAZIO_PROPOSTE).download(percorso);
-  if (error || stato.proposta?.dati.fotogramma !== percorso) return;
-  img.src = URL.createObjectURL(data);
-  img.hidden = false;
+  await mostraFile(img, percorso, () => stato.proposta?.dati.fotogramma === percorso);
 }
 
 $('file-fotogramma').addEventListener('change', async (e) => {
@@ -782,7 +1013,8 @@ $('file-fotogramma').addEventListener('change', async (e) => {
     $('anteprima-fotogramma').src = URL.createObjectURL(blob);
     $('anteprima-fotogramma').hidden = false;
     await salvaSubito();
-    if (precedente) client.storage.from(SPAZIO_PROPOSTE).remove([precedente]);
+    segnaCambi();
+    togliFile([precedente]);
   } catch (errore) {
     console.error(errore);
     $('salvataggio').textContent = '';
@@ -803,10 +1035,7 @@ async function mostraTitoloGrafico() {
   $('togli-titolo').hidden = !(dati.titolo_png || dati.titolo_font);
   if (!dati.titolo_png) return;
   const percorso = dati.titolo_png;
-  const { data, error } = await client.storage.from(SPAZIO_PROPOSTE).download(percorso);
-  if (error || stato.proposta?.dati.titolo_png !== percorso) return;
-  img.src = URL.createObjectURL(data);
-  img.hidden = false;
+  await mostraFile(img, percorso, () => stato.proposta?.dati.titolo_png === percorso);
 }
 
 $('file-titolo').addEventListener('change', async (e) => {
@@ -831,7 +1060,8 @@ $('file-titolo').addEventListener('change', async (e) => {
     proposta.dati.titolo_font_nome = tipo.tipo === 'font' ? file.name.slice(0, 200) : null;
     await salvaSubito();
     mostraTitoloGrafico();
-    if (precedenti.length) client.storage.from(SPAZIO_PROPOSTE).remove(precedenti);
+    segnaCambi();
+    togliFile(precedenti);
   } catch (errore) {
     console.error(errore);
     $('salvataggio').textContent = '';
@@ -851,7 +1081,8 @@ $('togli-titolo').addEventListener('click', async () => {
   modulo.q_font.checked = false;
   await salvaSubito();
   mostraTitoloGrafico();
-  if (precedenti.length) client.storage.from(SPAZIO_PROPOSTE).remove(precedenti);
+  segnaCambi();
+  togliFile(precedenti);
 });
 
 /* --------------------------------------------------------------------------
@@ -863,17 +1094,23 @@ function primoProblema(dati) {
   if (stato.proposta) {
     if (!dati.titolo) return [1, 'Manca il titolo.'];
     if (!dati.anno || dati.anno < 1900 || dati.anno > 2100) return [1, 'Indica l\'anno del corto.'];
-    if (!dati.durata || dati.durata < 1 || dati.durata > 600) return [1, 'Indica la durata del corto, in minuti.'];
+    // Un corto pubblicato può non avere durata, sinossi o fotogramma: una
+    // modifica non è obbligata ad aggiungerli, ma non li toglie
+    const serve = (campo) => !inModifica() || Boolean(stato.proposta.base[campo]);
+    if ((serve('durata') && !dati.durata) || (dati.durata && (dati.durata < 1 || dati.durata > 600))) return [1, 'Indica la durata del corto, in minuti.'];
     if (!dati.regista) return [1, 'Indica la regia.'];
-    if (!dati.sinossi) return [1, 'Scrivi la sinossi.'];
+    if (serve('sinossi') && !dati.sinossi) return [1, 'Scrivi la sinossi.'];
     if (!dati.modalita) return [3, 'Scegli se il corto si potrà guardare in Cortoteca o se proponi la sola scheda.'];
-    if (!dati.fotogramma) return [3, 'Carica un fotogramma del corto.'];
+    if (serve('fotogramma') && !dati.fotogramma) return [3, 'Carica un fotogramma del corto.'];
     if (dati.modalita === 'streaming') {
       if (dati.video_url && !getEmbedUrl(dati.video_url)) return [3, 'Il collegamento al video deve essere di YouTube o di Vimeo.'];
-      if (!dati.video_url && !/^https?:\/\//i.test(dati.file_url || '')) {
+      const senzaVideoAncheOra = inModifica() && stato.proposta.base.modalita === 'streaming' && !stato.proposta.base.video_url;
+      if (!dati.video_url && !/^https?:\/\//i.test(dati.file_url || '') && !senzaVideoAncheOra) {
         return [3, 'Per lo streaming incolla il collegamento al video, oppure quello da cui scaricare il file.'];
       }
     }
+    if (inModifica() && !differenze(stato.proposta.base, dati).length) return [4, 'Non hai ancora cambiato nulla.'];
+    if (senzaFirma()) return modulo.a_conferma.checked ? null : [4, 'Spunta la conferma sui diritti per inviare la modifica.'];
   }
 
   const tipo = tipoDiritti();
@@ -918,6 +1155,18 @@ modulo.addEventListener('submit', async (e) => {
   pulsanteInvio.textContent = 'Invio…';
 
   try {
+    // Modifica senza firma: niente licenza e niente ricevuta
+    if (senzaFirma()) {
+      if (!(await salvaSubito())) throw new Error('Non riesco a salvare la scheda: controlla la connessione e riprova.');
+      const { error } = await client.rpc('invia_modifica', { p_id: stato.proposta.id, p_conferma: true });
+      if (error) throw error;
+      stato.proposta.stato = 'inviata';
+      await mostraCasa();
+      avviso('Modifica inviata. Il direttivo la guarda; fino ad allora online resta la versione attuale.');
+      window.scrollTo(0, 0);
+      return;
+    }
+
     const diritti = {
       p_nome: modulo.a_nome.value.trim(),
       p_risposte: leggiQuestionario(),
@@ -937,7 +1186,7 @@ modulo.addEventListener('submit', async (e) => {
       licenzaId = data;
     } else {
       if (!(await salvaSubito())) throw new Error('Non riesco a salvare la scheda: controlla la connessione e riprova.');
-      const { data, error } = await client.rpc('invia_proposta', { p_id: stato.proposta.id, ...diritti });
+      const { data, error } = await client.rpc(inModifica() ? 'invia_modifica' : 'invia_proposta', { p_id: stato.proposta.id, ...diritti });
       if (error) throw error;
       licenzaId = data.licenza_id;
       stato.proposta.stato = 'inviata';
@@ -962,11 +1211,12 @@ modulo.addEventListener('submit', async (e) => {
 function mostraRicevuta(licenza, appenaInviata) {
   if (!licenza) return;
   stato.ricevuta = licenza;
+  const modifica = inModifica();
   stato.proposta = null;
 
   const documento = TIPI_LICENZA[licenza.tipo] || TIPI_LICENZA.streaming;
   $('ricevuta-titolo').textContent = appenaInviata
-    ? (licenza.proposta_id ? 'Proposta inviata' : documento.titolo + ' accettata')
+    ? (modifica ? 'Modifica inviata' : licenza.proposta_id ? 'Proposta inviata' : documento.titolo + ' accettata')
     : 'Ricevuta';
   $('ricevuta-testo').textContent = appenaInviata && licenza.proposta_id
     ? `Il direttivo la esamina e ti fa sapere. Qui sotto la ricevuta del${licenza.tipo === 'scheda' ? 'l\'autorizzazione' : 'la licenza'} che hai accettato: la ritrovi sempre in questa pagina.`

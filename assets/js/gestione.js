@@ -629,13 +629,20 @@ async function elencoProposte() {
   }
 
   elenco.innerHTML = data.map((p) => {
-    const [etichetta, classe] = STATI_PROPOSTA[p.stato] || [p.stato, ''];
+    let [etichetta, classe] = STATI_PROPOSTA[p.stato] || [p.stato, ''];
+    const modifica = p.tipo === 'modifica';
+    if (modifica && p.stato === 'approvata') etichetta = 'Modifica pubblicata';
+    // Una correzione si riconosce già dall'elenco, con le voci che cambiano
+    const cambi = p.stato === 'inviata' ? differenze(p.base, p.dati) : [];
+    const correzione = modifica ? 'Modifica a un corto in Cortoteca' : p.stato === 'inviata' && p.base ? 'Rinviata con correzioni' : '';
     const apribile = p.stato === 'inviata' || (p.stato === 'approvata' && p.opera_id);
     const dati = [
       p.socio_nome || p.socio_email,
-      p.inviata_il ? 'inviata il ' + formattaData(p.inviata_il) : ''
+      p.inviata_il ? 'inviata il ' + formattaData(p.inviata_il) : '',
+      cambi.length ? 'cambia: ' + cambi.map((v) => v.nome).join(', ') : ''
     ].filter(Boolean).map(esc).join(' · ');
     const segni =
+      (correzione ? `<span class="g-segno g-segno--modifica">${esc(correzione)}</span>` : '') +
       (p.stato === 'inviata' && !p.socio_in_regola ? '<span class="g-segno g-segno--allarme">Quota non in regola</span>' : '') +
       `<span class="g-segno ${classe}">${esc(etichetta)}</span>`;
     const contenuto = `
@@ -1259,6 +1266,7 @@ function moduloOperaNormale(modulo) {
   modulo.video_url.disabled = false;
   modulo.solo_scheda.disabled = false;
   $('revisione').hidden = true;
+  $('revisione-modifiche').hidden = true;
   $('gruppo-socio').hidden = !CORTOTECA_ATTIVA;
   $('salva-opera').textContent = 'Salva';
   $('chiedi-modifiche').hidden = true;
@@ -1368,8 +1376,57 @@ async function apriOpera(id) {
 
 /* --------------------------------------------------------------------------
    Revisione di una proposta: lo stesso modulo dell'opera, già compilato con
-   ciò che ha scritto il socio, più il riquadro con socio, quota e licenza
+   ciò che ha scritto il socio, più il riquadro con socio, quota e licenza.
+   Per la modifica di un corto già in Cortoteca il modulo parte dalla scheda
+   com'è adesso, con sopra le sole voci cambiate dal socio.
    -------------------------------------------------------------------------- */
+async function leggiOperaModificata(proposta, cambi) {
+  const { data: opera, error } = await client
+    .from('opere')
+    .select('*, interpreti(posizione, nome, ruolo)')
+    .eq('id', proposta.opera_id)
+    .single();
+  if (error) throw error;
+  opera.interpreti.sort((a, b) => a.posizione - b.posizione);
+
+  // La scheda di adesso nella forma di quella del socio, dove il trucco è
+  // uno degli altri ruoli: serve a vedere se qui è cambiata nel frattempo
+  const adesso = { ...opera, altri_ruoli: [...(opera.altri_ruoli || [])] };
+  if (opera.trucco && !adesso.altri_ruoli.some((r) => /trucco/i.test(r.ruolo))) {
+    adesso.altri_ruoli.unshift({ ruolo: 'Trucco', nome: opera.trucco });
+  }
+  const scontri = cambi.filter((v) => !['modalita', 'file_url'].includes(v.campo)
+    && valoreScheda(v.campo, adesso) !== valoreScheda(v.campo, proposta.base)
+    && valoreScheda(v.campo, adesso) !== valoreScheda(v.campo, proposta.dati));
+
+  const riga = { ...opera };
+  cambi.forEach(({ campo }) => {
+    if (campo === 'titolo_grafico') { riga.titolo_png = ''; riga.titolo_font = ''; }
+    else if (campo === 'fotogramma') riga.fotogramma = '';
+    else if (campo === 'modalita') riga.solo_scheda = proposta.dati.modalita === 'scheda';
+    else if (campo !== 'file_url') riga[campo] = proposta.dati[campo];
+    if (campo === 'altri_ruoli') riga.trucco = '';
+  });
+  return { riga, scontri };
+}
+
+/* Che cosa cambia, voce per voce, in cima alla revisione */
+function scriviModifiche(proposta, cambi) {
+  const modifica = proposta.tipo === 'modifica';
+  const quante = cambi.length === 1 ? 'una voce' : `${cambi.length} voci`;
+  $('revisione-modifiche').hidden = !proposta.base;
+  if (!proposta.base) return;
+  $('revisione-modifiche-titolo').textContent = modifica
+    ? `Modifica a un corto già in Cortoteca: cambia ${quante}`
+    : `Proposta rinviata con correzioni: cambia ${quante}`;
+  $('revisione-modifiche-nota').textContent = modifica
+    ? 'Il modulo parte dalla scheda di adesso, con le voci qui sotto già corrette. Online non cambia nulla finché non approvi.'
+    : 'Il confronto è con la versione che il socio aveva inviato prima.';
+  $('revisione-modifiche-elenco').innerHTML = cambi
+    .map((v) => `<li><b>${esc(v.nome)}</b>${primaEDopo(v)}</li>`)
+    .join('');
+}
+
 function indirizzoPosta(email, oggetto, testo) {
   return `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(oggetto)}&body=${encodeURIComponent(testo)}`;
 }
@@ -1380,18 +1437,33 @@ async function apriRevisione(proposta) {
   mostraVista('caricamento');
   const modulo = $('modulo-opera');
   const dati = proposta.dati || {};
-  const licenza = proposta.licenza;
+  const modifica = proposta.tipo === 'modifica';
+  const cambi = differenze(proposta.base, dati);
+  const cambia = (campo) => !modifica || cambi.some((v) => v.campo === campo);
+  // Una modifica può essere stata inviata prima con la firma e poi senza
+  const licenza = modifica && proposta.licenza?.revocata_il ? null : proposta.licenza;
+
+  let attuale = null;
+  if (modifica) {
+    try {
+      attuale = await leggiOperaModificata(proposta, cambi);
+    } catch (errore) {
+      avviso(messaggioErrore(errore), true);
+      mostraElenco();
+      return;
+    }
+  }
 
   // Fotogramma: dallo spazio privato delle proposte. Al salvataggio viene
   // caricato in quello pubblico come qualsiasi immagine scelta a mano.
   const iniziali = {};
-  if (dati.fotogramma) {
+  if (dati.fotogramma && cambia('fotogramma')) {
     const { data: blob } = await client.storage.from(SPAZIO_PROPOSTE).download(dati.fotogramma);
     if (blob) iniziali.fotogramma = blob;
   }
   // Titolo grafico: anche lui dallo spazio privato, copiato così com'è
   let titolo = null;
-  const percorsoTitolo = dati.titolo_png || dati.titolo_font;
+  const percorsoTitolo = cambia('titolo_grafico') ? dati.titolo_png || dati.titolo_font : null;
   if (percorsoTitolo) {
     const { data: blob } = await client.storage.from(SPAZIO_PROPOSTE).download(percorsoTitolo);
     if (blob) {
@@ -1414,7 +1486,10 @@ async function apriRevisione(proposta) {
   stato.proposta = proposta;
   modulo.dataset.proposta = proposta.id;
 
-  compilaModulo(modulo, {
+  compilaModulo(modulo, modifica ? {
+    ...attuale.riga,
+    video_url: soloScheda ? '' : attuale.riga.video_url
+  } : {
     ...dati,
     codice: codiceDaTitolo(dati.titolo || ''),
     fotogramma: '',
@@ -1427,7 +1502,7 @@ async function apriRevisione(proposta) {
     pubblicata: true
   });
   allineaColore();
-  preparaCodice(modulo, true);
+  preparaCodice(modulo, !modifica);
   preparaImmagini(modulo, iniziali);
   preparaTitolo(modulo, titolo);
   // Con la sola scheda autorizzata il video non si può aggiungere; la
@@ -1436,39 +1511,43 @@ async function apriRevisione(proposta) {
   modulo.solo_scheda.disabled = true;
 
   $('interpreti').innerHTML = '';
-  (dati.interpreti || []).forEach((i) => aggiungiInterprete(i, segnaModificato));
+  ((attuale?.riga || dati).interpreti || []).forEach((i) => aggiungiInterprete(i, segnaModificato));
   $('altri-ruoli').innerHTML = '';
-  (dati.altri_ruoli || []).forEach((r) => aggiungiRuolo(r, segnaModificato));
+  ((attuale?.riga || dati).altri_ruoli || []).forEach((r) => aggiungiRuolo(r, segnaModificato));
 
   // Riquadro di revisione
+  scriviModifiche(proposta, cambi);
+  const senzaFirma = modifica && !licenza;
   const righe = [
     ['Socio', `${proposta.socio_nome || 'non trovato nel foglio'}${proposta.socio_numero ? `, tessera n. ${proposta.socio_numero} del ${proposta.socio_anno}` : ''} — ${proposta.socio_email}`],
     ['Quota', proposta.socio_in_regola
       ? 'in regola' + (proposta.socio_pagato_il ? `, pagata il ${formattaData(proposta.socio_pagato_il)}` : '')
       : 'NON in regola'],
     ['Pubblicazione', soloScheda ? 'solo la scheda, senza video' : 'scheda e streaming'],
+    ...(senzaFirma ? [['Licenza', `vale quella già accettata: il video non cambia. Diritti su ciò che aggiunge confermati il ${formattaDataOra(proposta.conferma_diritti_il)}`]] : [
     [licenza?.tipo === 'scheda' ? 'Autorizzazione' : 'Licenza', licenza && !licenza.revocata_il
       ? `accettata il ${formattaDataOra(licenza.accettata_il)} da ${licenza.nome_dichiarato}, versione ${licenza.versione_testo}, registrazione n. ${licenza.id}`
       : 'mancante'],
-    ['Uso promozionale', licenza?.uso_promozionale ? 'autorizzato' : 'non autorizzato'],
+    ['Uso promozionale', licenza?.uso_promozionale ? 'autorizzato' : 'non autorizzato']]),
     ...descriviRisposte(licenza?.risposte)
   ];
   $('revisione-dati').innerHTML = righe
     .map(([nome, valore]) => `<div><dt>${esc(nome)}</dt><dd>${esc(valore)}</dd></div>`)
     .join('');
 
-  const attenzioni = attenzioniRisposte(licenza?.risposte);
+  const attenzioni = senzaFirma ? [] : attenzioniRisposte(licenza?.risposte);
+  if (attuale?.scontri.length) attenzioni.unshift(`Dopo che il socio ha aperto la modifica, in gestione è cambiato anche: ${attuale.scontri.map((v) => v.nome).join(', ')}. Qui sotto c'è la versione del socio: controlla prima di approvare.`);
   if (!proposta.socio_in_regola) attenzioni.unshift('Il socio non è in regola con la quota: finché il foglio non dice il contrario, la proposta non si può pubblicare.');
-  if (dati.fotogramma && !iniziali.fotogramma) attenzioni.push('Non sono riuscito a leggere il fotogramma: caricane uno a mano.');
+  if (dati.fotogramma && cambia('fotogramma') && !iniziali.fotogramma) attenzioni.push('Non sono riuscito a leggere il fotogramma: caricane uno a mano.');
   if (percorsoTitolo && !titolo) attenzioni.push('Non sono riuscito a leggere il titolo grafico: chiedilo al socio.');
-  if (dati.titolo_font) attenzioni.push('Il titolo arriva come carattere tipografico: il socio dichiara che la sua licenza ne consente l\'uso sul web.');
-  if (soloScheda) attenzioni.push('Il socio ha autorizzato solo la scheda: niente video. Per lo streaming dovrà accettare la licenza completa.');
+  if (dati.titolo_font && cambia('titolo_grafico')) attenzioni.push('Il titolo arriva come carattere tipografico: il socio dichiara che la sua licenza ne consente l\'uso sul web.');
+  if (soloScheda && !modifica) attenzioni.push('Il socio ha autorizzato solo la scheda: niente video. Per lo streaming dovrà accettare la licenza completa.');
   const elencoAttenzioni = $('revisione-attenzioni');
   elencoAttenzioni.innerHTML = attenzioni.map((a) => `<li>${esc(a)}</li>`).join('');
   const file = indirizzoSicuro(dati.file_url);
-  if (!soloScheda && !dati.video_url && file) {
+  if (!soloScheda && (!dati.video_url || modifica) && file) {
     const li = document.createElement('li');
-    li.append('Il socio non ha il video online. Scarica il file, caricalo sul canale di CDL come non in elenco e incolla qui sotto il collegamento: ');
+    li.append((modifica ? 'Il socio manda un video nuovo come file. Scarica' : 'Il socio non ha il video online. Scarica') + ' il file, caricalo sul canale di CDL come non in elenco e incolla qui sotto il collegamento: ');
     const a = document.createElement('a');
     a.href = file;
     a.target = '_blank';
@@ -1487,11 +1566,12 @@ async function apriRevisione(proposta) {
   $('revisione-ricevuta').hidden = !licenza;
   $('revisione').hidden = false;
 
-  $('titolo-modulo-opera').textContent = 'Proposta: ' + (dati.titolo || 'senza titolo');
-  $('vedi-opera').hidden = true;
+  $('titolo-modulo-opera').textContent = (modifica ? 'Modifica: ' : 'Proposta: ') + (dati.titolo || 'senza titolo');
+  $('vedi-opera').hidden = !attuale?.riga.pubblicata;
+  if (attuale) $('vedi-opera').href = indirizzoOpera({ codice: attuale.riga.codice });
   $('gruppo-socio').hidden = true;
   modulo.querySelector('[data-elimina]').hidden = true;
-  $('salva-opera').textContent = 'Approva e pubblica';
+  $('salva-opera').textContent = modifica ? 'Approva la modifica' : 'Approva e pubblica';
   $('chiedi-modifiche').hidden = false;
   $('rifiuta-proposta').hidden = false;
 
@@ -1540,6 +1620,10 @@ $('chiedi-modifiche').addEventListener('click', () => {
 });
 
 $('rifiuta-proposta').addEventListener('click', () => {
+  if (stato.proposta?.tipo === 'modifica') {
+    decidi('rifiuta_proposta', 'Perché la modifica non viene accolta? Il corto online resta com\'è; il messaggio compare nella pagina del socio.', 'Modifica rifiutata.');
+    return;
+  }
   decidi('rifiuta_proposta', 'Perché la proposta non viene accolta? Il messaggio compare nella pagina del socio.', 'Proposta rifiutata.');
 });
 
@@ -1560,6 +1644,18 @@ $('modulo-opera').addEventListener('submit', async (e) => {
   const proposta = stato.proposta;
 
   try {
+    // Il socio può riprendere una proposta inviata, correggerla e rinviarla:
+    // non si pubblica la versione di prima rimasta aperta qui
+    if (proposta) {
+      const { data: ora, error } = await client.from('proposte').select('stato, inviata_il').eq('id', proposta.id).maybeSingle();
+      if (error) throw error;
+      if (ora?.stato !== 'inviata' || new Date(ora.inviata_il).getTime() !== new Date(proposta.inviata_il).getTime()) {
+        avviso('Nel frattempo il socio ha ripreso questa proposta per modificarla: torna all\'elenco e riaprila quando la rinvia.', true);
+        window.scrollTo(0, 0);
+        return;
+      }
+    }
+
     const dati = leggiModulo(modulo);
     dati.altri_ruoli = leggiRuoli();
     if (modulo.video_url.disabled) dati.video_url = null;
@@ -1569,7 +1665,7 @@ $('modulo-opera').addEventListener('submit', async (e) => {
     // Revisione: l'opera, il cast e i collegamenti con licenza e socio
     // nascono insieme, in una sola transazione del database
     if (proposta) {
-      const { data: codice, error } = await client.rpc('approva_proposta', {
+      const { data: codice, error } = await client.rpc(proposta.tipo === 'modifica' ? 'approva_modifica' : 'approva_proposta', {
         p_id: proposta.id,
         p_opera: dati,
         p_interpreti: leggiInterpreti()
@@ -1577,6 +1673,18 @@ $('modulo-opera').addEventListener('submit', async (e) => {
       if (error) throw error;
 
       stato.modificato = false;
+      if (proposta.tipo === 'modifica') {
+        avviso(`Modifica a "${dati.titolo}" approvata${dati.pubblicata ? ': è online' : '. Il corto però non è pubblicato'}.`);
+        if (confirm('Fatto. Nessuno avvisa il socio in automatico: vuoi scrivergli ora?')) {
+          location.href = indirizzoPosta(
+            proposta.socio_email,
+            `La modifica a «${dati.titolo}»`,
+            `Ciao ${(proposta.socio_nome || '').split(' ')[0]},\n\nabbiamo approvato la modifica a «${dati.titolo}»:\n${location.origin}/opera?film=${encodeURIComponent(codice)}\n`
+          );
+        }
+        mostraElenco();
+        return;
+      }
       avviso(`"${dati.titolo}" ${dati.pubblicata ? 'pubblicata' : 'approvata come bozza'}.`);
       if (confirm('Fatto. Nessuno avvisa il socio in automatico: vuoi scrivergli ora?')) {
         location.href = indirizzoPosta(
@@ -1795,6 +1903,11 @@ window.addEventListener('beforeunload', (e) => {
    Avvio: se c'è già una sessione aperta si entra direttamente
    -------------------------------------------------------------------------- */
 (async function avvia() {
+  // Gli altri script della gestione si caricano dopo questo: con la rete
+  // lenta la sessione può rispondere prima che ci siano
+  if (document.readyState === 'loading') {
+    await new Promise((fatto) => { document.addEventListener('DOMContentLoaded', fatto, { once: true }); });
+  }
   const { data } = await client.auth.getSession();
   aggiornaSessione(data.session);
   client.auth.onAuthStateChange((evento) => {

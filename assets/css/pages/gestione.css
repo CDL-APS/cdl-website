@@ -122,6 +122,8 @@ a.g-riga:hover { background: #fff; box-shadow: -14px 0 0 #fff, 14px 0 0 #fff; }
 .g-segno--pubblicata { background: var(--nero); color: var(--chiaro); }
 .g-segno--bozza { background: none; border-color: var(--filo); color: var(--tenue); }
 .g-segno--allarme { background: var(--rosso); color: #fff; }
+/* una correzione, non una proposta nuova */
+.g-segno--modifica { background: var(--lilla); color: var(--nero); }
 /* Riga che non si apre: soci, proposte già decise */
 .g-riga--ferma { cursor: default; }
 /* Soci: il bollino della quota e il tasto del collegamento in due colonne
@@ -381,6 +383,14 @@ h4.g-blocco__nome { font-size: 16px; }
 }
 .g-revisione-dati dt { padding-top: 2px; font-size: 14px; font-weight: 800; color: var(--nero); }
 .g-revisione-dati dd { overflow-wrap: anywhere; line-height: 1.5; }
+.g-revisione-modifiche { display: flex; flex-direction: column; gap: 10px; padding-bottom: 8px; }
+.g-revisione-modifiche .titoletto { margin: 0; }
+.g-revisione-modifiche p { line-height: 1.5; color: var(--tenue); }
+.g-revisione-modifiche li {
+  display: grid; grid-template-columns: minmax(8rem, 15rem) minmax(0, 1fr); gap: 4px 20px;
+  padding: 11px 0; border-top: 1px solid var(--filo);
+}
+.g-revisione-modifiche li > b { grid-row: span 2; font-size: 14px; font-weight: 800; }
 .g-revisione-attenzioni { padding-left: 1.2rem; list-style: disc; font-weight: 600; line-height: 1.55; }
 .g-revisione-attenzioni li::marker { color: var(--rosso); }
 .g-revisione-attenzioni a { text-decoration: underline; text-underline-offset: 3px; }
@@ -421,7 +431,9 @@ h4.g-blocco__nome { font-size: 16px; }
 }
 
 @media (max-width: 760px) {
-  .g-revisione-dati > div { grid-template-columns: 1fr; }
+  .g-revisione-dati > div,
+  .g-revisione-modifiche li { grid-template-columns: 1fr; }
+  .g-revisione-modifiche li > b { grid-row: auto; }
   /* i segni vanno sotto titolo e dati: a fianco li stringerebbero */
   .g-riga { grid-template-columns: minmax(0, 1fr); }
   .g-segni { grid-row: auto; grid-column: 1; justify-content: flex-start; }

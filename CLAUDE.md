@@ -316,7 +316,24 @@ Cortoteca. **Che cosa resta da fare, in ordine:
     Durata, anno, regia, sinossi e fotogramma sono obbligatori. Lo stato
     della proposta cambia solo tramite funzioni (`invia_proposta`,
     `approva_proposta`, `chiedi_modifiche`, `rifiuta_proposta`,
-    `ritira_proposta`), mai scrivendo la colonna;
+    `ritira_proposta`, `riprendi_proposta`), mai scrivendo la colonna. Una
+    proposta inviata il socio la riprende con "Modifica": torna in bozza, la
+    licenza si chiude (`ripresa`) e per rinviarla firma di nuovo;
+  - **modifiche ai corti già in Cortoteca** (22 dicembre 2026,
+    `20261222190000_modifiche_ai_corti.sql`): dall'area socio "Proponi una
+    modifica" (`proponi_modifica`) apre lo stesso modulo compilato con la
+    scheda online; online non cambia nulla finché un redattore non approva
+    (`approva_modifica`). È una riga di `proposte` con `tipo` `modifica`,
+    `opera_id` già scritto e in `base` la scheda di partenza; una sola aperta
+    per corto. Serve prima la licenza del corto. La firma si chiede solo se
+    cambia il video o si passa dalla scheda allo streaming
+    (`privato.serve_firma`, uguale a `serveFirma()` in `riservato.js`);
+    altrimenti basta la conferma dei diritti (`conferma_diritti_il`). Il
+    confronto fra `base` e `dati` è `differenze()` in `riservato.js`: dà al
+    socio i segni "Modificato", "Prima: …" e "Ripristina", e in Proposte
+    l'etichetta "Modifica a un corto in Cortoteca" col prima e dopo. Anche una
+    proposta nuova ripresa o rimandata indietro tiene in `base` la versione
+    di prima ("Rinviata con correzioni");
   - `public.licenze` è un registro: nessuno lo modifica dalla Data API, si
     revoca e basta. **Ogni invio di una proposta chiede l'accettazione**,
     anche dopo "Chiedi modifiche": la licenza di prima si chiude e una

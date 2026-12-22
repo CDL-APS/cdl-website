@@ -16,8 +16,8 @@
          riservato.css, caricato prima del foglio della pagina. -->
     <link rel="stylesheet" href="assets/css/base.css?v=2026-12-21">
     <link rel="stylesheet" href="assets/css/components.css?v=2026-12-22c">
-    <link rel="stylesheet" href="assets/css/pages/riservato.css?v=2026-12-21">
-    <link rel="stylesheet" href="assets/css/pages/area-socio.css?v=2026-12-21">
+    <link rel="stylesheet" href="assets/css/pages/riservato.css?v=2026-12-22">
+    <link rel="stylesheet" href="assets/css/pages/area-socio.css?v=2026-12-22">
 </head>
 <body class="gestione area-socio">
 
@@ -151,6 +151,7 @@
                 </ol>
 
                 <p id="nota-revisione" class="p-richiamo" hidden></p>
+                <p id="nota-modifica" class="p-richiamo p-richiamo--modifica" hidden></p>
 
                 <!-- Passo 1 -->
                 <fieldset class="g-gruppo" data-pannello="1">
@@ -185,8 +186,8 @@
                         </label>
                         <label class="g-campo g-campo--largo">
                             <span>Tagline</span>
-                            <input type="text" name="tagline" maxlength="300">
-                            <small>Una frase sola, facoltativa.</small>
+                            <textarea name="tagline" rows="2" maxlength="300"></textarea>
+                            <small>Una frase sola, facoltativa. Premi Invio nel punto in cui vuoi andare a capo.</small>
                         </label>
                         <label class="g-campo g-campo--largo">
                             <span>Sinossi *</span>
@@ -289,6 +290,21 @@
                      Le domande con data-per="streaming" o data-per="scheda"
                      compaiono solo per quel tipo; le altre per entrambi. -->
                 <div data-pannello="4" hidden>
+                    <!-- Solo correggendo una scheda che c'è già: che cosa cambia -->
+                    <fieldset class="g-gruppo" id="riepilogo-modifiche" hidden>
+                        <legend class="titoletto">Che cosa stai cambiando</legend>
+                        <ul id="elenco-modifiche" class="p-modifiche"></ul>
+                        <p id="nessuna-modifica" class="p-sotto" hidden>Ancora nulla: torna ai passi precedenti e correggi quello che serve.</p>
+                    </fieldset>
+
+                    <!-- Modifica di un corto pubblicato che non tocca il video:
+                         vale la licenza già accettata, basta questa conferma -->
+                    <fieldset class="g-gruppo" id="blocco-conferma" hidden>
+                        <legend class="titoletto">Conferma</legend>
+                        <p class="p-intro">Non cambi il video, quindi vale la licenza che hai gi&agrave; accettato.</p>
+                        <label class="g-spunta"><input type="checkbox" name="a_conferma"><span>Confermo di avere i diritti su testi, crediti e immagini che aggiungo. *<small>Se cambi il fotogramma, le persone riconoscibili hanno acconsentito a comparirci. Se carichi un carattere tipografico, la sua licenza ne consente l'uso su un sito web.</small></span></label>
+                    </fieldset>
+
                     <div id="diritti-scegli" class="p-richiamo" hidden>
                         <p>Prima di firmare, scegli nel passo 3 se il corto si potrà guardare in Cortoteca o se proponi la sola scheda: le domande e il testo da accettare cambiano.</p>
                         <button type="button" class="btn" data-vai-passo="3">Vai ai materiali</button>
@@ -452,7 +468,7 @@
 
     <script src="assets/js/vendor/supabase-2.117.3.min.js"></script>
     <script src="assets/js/dati.js?v=2026-12-22"></script>
-    <script src="assets/js/riservato.js?v=2026-12-21"></script>
-    <script src="assets/js/area-socio.js?v=2026-12-22"></script>
+    <script src="assets/js/riservato.js?v=2026-12-22"></script>
+    <script src="assets/js/area-socio.js?v=2026-12-22c"></script>
 </body>
 </html>

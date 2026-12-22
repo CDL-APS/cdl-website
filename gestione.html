@@ -13,8 +13,8 @@
     <link rel="stylesheet" href="assets/css/caratteri.css?v=2026-12-21">
     <link rel="stylesheet" href="assets/css/base.css?v=2026-12-21">
     <link rel="stylesheet" href="assets/css/components.css?v=2026-12-22c">
-    <link rel="stylesheet" href="assets/css/pages/riservato.css?v=2026-12-21">
-    <link rel="stylesheet" href="assets/css/pages/gestione.css?v=2026-12-21">
+    <link rel="stylesheet" href="assets/css/pages/riservato.css?v=2026-12-22">
+    <link rel="stylesheet" href="assets/css/pages/gestione.css?v=2026-12-22">
 </head>
 <body class="gestione">
 
@@ -245,6 +245,12 @@
                 <!-- Revisione di una proposta: chi la manda, quota, licenza,
                      risposte al questionario. Compare solo aprendo una proposta. -->
                 <div id="revisione" class="g-revisione" hidden>
+                    <!-- Solo per le correzioni: che cosa cambia, prima e dopo -->
+                    <div id="revisione-modifiche" class="g-revisione-modifiche" hidden>
+                        <h2 id="revisione-modifiche-titolo" class="titoletto"></h2>
+                        <p id="revisione-modifiche-nota"></p>
+                        <ul id="revisione-modifiche-elenco"></ul>
+                    </div>
                     <dl id="revisione-dati" class="g-revisione-dati"></dl>
                     <ul id="revisione-attenzioni" class="g-revisione-attenzioni"></ul>
                     <div class="g-immagine-azioni">
@@ -612,8 +618,8 @@
          in una pagina con accesso (vedi la CSP in netlify.toml) -->
     <script src="assets/js/vendor/supabase-2.117.3.min.js"></script>
     <script src="assets/js/dati.js?v=2026-12-22"></script>
-    <script src="assets/js/riservato.js?v=2026-12-21"></script>
-    <script src="assets/js/gestione.js?v=2026-12-21"></script>
+    <script src="assets/js/riservato.js?v=2026-12-22"></script>
+    <script src="assets/js/gestione.js?v=2026-12-22b"></script>
     <script src="assets/js/gestione-rullino.js?v=2026-12-21"></script>
     <script src="assets/js/gestione-eventi.js?v=2026-12-21"></script>
     <script src="assets/js/gestione-indice.js?v=2026-12-21"></script>
