@@ -442,6 +442,11 @@ Cortoteca. **Che cosa resta da fare, in ordine:
   `?ora=23` nell'indirizzo finge un'ora, per le prove. Disegni e tempi
   vengono dal pacchetto "Cortoteca_per_il_sito", di cui l'utente ha voluto
   solo gli occhi e il lettering (niente player, avatar, idee).
+- **Impianto della Cortoteca** (23 dicembre 2026, da un riferimento
+  dell'utente; `.impianto` in `cortoteca.css`): nome, strumenti su una riga
+  (ricerca, vista, ordine), poi la frase e "Sei socio?" nelle prime tre
+  colonne e i corti nelle altre nove. Sotto i 1024 px una colonna sola, con
+  la frase prima degli strumenti.
 - **Lettering della Cortoteca, in prova** (22 dicembre 2026): in
   `cortoteca.html` l'`h1` contiene il lettering su una riga (SVG) e il nome
   in Montserrat, e si vede il primo per la classe `parola--lettering`:

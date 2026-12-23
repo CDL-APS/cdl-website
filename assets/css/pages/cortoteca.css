@@ -1,8 +1,9 @@
 /* ==========================================================================
    CORTOTECA (cortoteca.html)
-   Nero pieno, scritte e dettagli nel colore della Cortoteca (--cortoteca). Il nome a tutta larghezza, la frase,
-   il filo, poi strumenti e opere in due viste: galleria (solo i fotogrammi,
-   col titolo sopra) e lista (i titoli, col fotogramma a fianco). In fondo
+   Nero pieno, scritte e dettagli nel colore della Cortoteca (--cortoteca). Il nome a tutta larghezza, sotto gli
+   strumenti su una riga, poi la frase in una colonna a sinistra e le opere a
+   destra, in due viste: galleria (solo i fotogrammi, col titolo sopra) e
+   lista (i titoli, col fotogramma a fianco). In fondo
    restano solo gli occhi, che spuntano da dietro il piede colorato.
    Un corto si apre qui sopra, nella sala: la pagina carica anche
    pages/opera.css, prima di questo foglio.
@@ -27,23 +28,45 @@ html:has(.fondo-sala) { background: var(--nero-sala); }
 .parola--lettering .lettering { display: block; width: 100%; height: auto; overflow: visible; fill: var(--cortoteca); touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .da-passaggio .lettering { animation: lettering 0.35s var(--ease) both; }
 @keyframes lettering { from { opacity: 0; } }
-.hero--cortoteca .presentazione { color: var(--inchiostro); }
-.invito-soci { margin-top: 14px; }
+/* L'impianto: nome e strumenti su tutta la larghezza; sotto, la frase nelle
+   prime tre colonne e le opere nelle altre nove. Sotto i 1024 px è una
+   colonna sola, e gli strumenti scendono accanto alle opere che filtrano */
+.impianto { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); align-items: start; }
+.impianto > * { grid-column: 1 / -1; min-width: 0; }
+.intro-cortoteca .presentazione {
+  max-width: 270px; margin: 0; padding: 0; border: 0;
+  font-size: 16px; font-weight: 500; line-height: 1.45; letter-spacing: 0; color: var(--inchiostro);
+}
+.invito-soci { margin-top: 20px; font-size: 15px; }
 .strumenti { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-.hero--cortoteca .strumenti { margin-top: clamp(28px, 3.4vw, 48px); }
+.hero--cortoteca .strumenti { margin-top: clamp(20px, 2.4vw, 36px); }
 .campo {
-  flex: 1 1 240px; max-width: 420px; height: 48px;
+  flex: 1 1 200px; min-width: 0; max-width: 420px; height: 48px;
   display: flex; align-items: center; gap: 10px; padding: 0 18px;
   border: 2px solid var(--inchiostro); border-radius: 999px; cursor: text;
 }
 .campo svg { width: 17px; height: 17px; flex: 0 0 auto; }
 .campo input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: none; font: inherit; color: var(--inchiostro); }
-.campo input::placeholder { color: var(--tenue); }
+.campo input::placeholder { color: var(--tenue); text-overflow: ellipsis; }
 .campo:focus-within { outline: 3px solid var(--inchiostro); outline-offset: 2px; }
 .campo input:focus-visible { outline: none; }
 .scelte--vista { margin-left: auto; }
 
-#opere { margin-top: 24px; }
+.intro-cortoteca, #opere { margin-top: 24px; }
+/* nella colonna stretta l'invito va su due righe: il filo resta sotto la seconda */
+@media (min-width: 1024px) and (max-width: 1239px) {
+  .invito-soci .link { padding-bottom: 14px; line-height: 1.35; }
+}
+@media (min-width: 1024px) {
+  .impianto > .intro-cortoteca { grid-column: 1 / span 3; }
+  .impianto > #opere { grid-column: 4 / -1; }
+  /* i fotogrammi sono più stretti: i titoli scritti si adeguano */
+  .impianto .targa__titolo { font-size: clamp(18px, 1.9vw, 27px); }
+  /* nella lista i titoli prendono un po' più posto, così i dati stanno su una riga */
+  .impianto #opere > .grid { grid-template-columns: minmax(0, 9fr) minmax(0, 11fr); }
+  .impianto #opere > .grid > * { grid-column: auto; }
+  .impianto .riga__dati { font-size: 14px; }
+}
 
 /* --------------------------------------------------------------------------
    Lista: l'indice dei titoli e, a fianco, il fotogramma di quello su cui ci
@@ -182,6 +205,9 @@ html.sala-aperta { overflow: hidden; }
    Adattamenti
    -------------------------------------------------------------------------- */
 @media (max-width: 1023px) {
+  .strumenti { order: 1; }
+  #opere { order: 2; }
+  .intro-cortoteca .presentazione { max-width: 620px; }
   .galleria { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .galleria__vuoto:nth-child(3n + 1) { display: block; }
   .galleria__vuoto:nth-child(2n + 1) { display: none; }
