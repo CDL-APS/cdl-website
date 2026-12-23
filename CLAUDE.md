@@ -443,9 +443,10 @@ Cortoteca. **Che cosa resta da fare, in ordine:
   vengono dal pacchetto "Cortoteca_per_il_sito", di cui l'utente ha voluto
   solo gli occhi e il lettering (niente player, avatar, idee).
 - **Impianto della Cortoteca** (23 dicembre 2026, da un riferimento
-  dell'utente; `.impianto` in `cortoteca.css`): nome, strumenti su una riga
-  (ricerca, vista, ordine), poi la frase e "Sei socio?" nelle prime tre
-  colonne e i corti nelle altre nove. Sotto i 1024 px una colonna sola, con
+  dell'utente; `.impianto` in `cortoteca.css`): il nome; sotto, la frase e
+  "Sei socio?" nelle prime tre colonne, da subito sotto il nome, e nelle
+  altre nove gli strumenti su una riga (ricerca, vista, ordine) e i corti,
+  allineati a sinistra fra loro. Sotto i 1024 px una colonna sola, con
   la frase prima degli strumenti.
 - **Lettering della Cortoteca, in prova** (22 dicembre 2026): in
   `cortoteca.html` l'`h1` contiene il lettering su una riga (SVG) e il nome
@@ -453,6 +454,12 @@ Cortoteca. **Che cosa resta da fare, in ordine:
   tolta quella torna il Montserrat. Finché l'utente non decide, tenerli
   tutti e due. Il lettering è un disegno: non si deforma e gli spazi fra le
   lettere non si toccano.
+  Dal 23 dicembre 2026 è anche nell'indice della home (`data-lettering`
+  in `index.html`, stesso disegno), alto quanto gli altri nomi: le O chiuse
+  a riposo, con la feritoia del logo, si aprono al passaggio; al clic vola
+  fino a combaciare con la testata della Cortoteca. Un cambio al disegno va
+  fatto in tutti e due i file. La scritta di prima in home, in Montserrat,
+  sta nel commit `c7778f7`.
 - **Dashboard di gestione**: la prima scheda di `gestione.html`, dove la
   gestione si apre. Dal 21 novembre 2026 è l'indice del sito
   (`gestione-indice.js`): in cima la **vetrina della home** (le slide, il

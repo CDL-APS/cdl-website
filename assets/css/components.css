@@ -65,7 +65,7 @@ main > section,
 }
 .occhio.is-chiuso { scale: 1 0.08; transition: scale 0.09s ease-in; }
 
-/* Gli occhi dentro le O di una scritta a tutta larghezza (home, 404): il
+/* Gli occhi dentro le O di una scritta a tutta larghezza (404): il
    centro è a 0,62 della riga, dove sta il centro delle maiuscole */
 .o { position: relative; }
 .o .occhio {
@@ -534,7 +534,6 @@ a.scheda-g:hover .cornice--logo .logo-evento { transform: scale(1.025); }
    -------------------------------------------------------------------------- */
 .passaggio { position: fixed; inset: 0; z-index: 50; pointer-events: none; }
 .passaggio__parola { position: fixed; z-index: 51; margin: 0; pointer-events: none; }
-.passaggio__parola .o .occhio { display: none; }
 .passaggio-corto { position: fixed; z-index: 51; margin: 0; pointer-events: none; transform-origin: 0 0; }
 /* Il logo di una scheda in volo: l'immagine coi suoi colori e, sopra, la
    sagoma nel colore dell'evento che compare piano */

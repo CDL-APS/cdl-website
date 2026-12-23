@@ -218,7 +218,7 @@
    stesso corpo, quello del più lungo, e sono centrati sul disegno delle
    lettere (data-preciso e data-uguali, adattaPreciso e uguaglia in
    comune.js): il più lungo tocca i margini della pagina.
-   Sulla Cortoteca la sezione si fa sala: si aprono gli occhi nelle O e
+   Sulla Cortoteca la sezione si fa sala: si aprono gli occhi del lettering e
    altri si affacciano dai bordi della pagina.
    -------------------------------------------------------------------------- */
 #indice {
@@ -270,10 +270,18 @@
   .sezione__elenco > * { display: none; }
 }
 
-/* Gli occhi nelle O: chiusi (assenti) a riposo, si aprono quando la
-   Cortoteca si accende (la forma è quella di components.css) */
-.sezione--cortoteca .fit-testo { display: inline-block; }
-.sezione .o .occhio { transform: scale(0); transition: transform 0.35s var(--ease); }
+/* Il nome della Cortoteca è il suo lettering, alto quanto le maiuscole
+   degli altri due e sulla stessa riga: le misure in em seguono il corpo,
+   che gli dà uguaglia() in comune.js. Le O sono occhi: a riposo chiusi, con
+   la feritoia del logo CDL; si aprono quando la Cortoteca si accende. */
+.sezione__nome [data-lettering] { height: 0.8em; }
+.sezione__nome .lettering { display: block; height: 0.7075em; width: auto; margin: 0 auto; position: relative; top: 0.0547em; overflow: visible; fill: currentColor; }
+.lettering .feritoia { fill: var(--fondo); transition: fill 0.45s var(--ease); }
+.lettering .occhio { transform-box: fill-box; transform-origin: center; transform: scaleY(0); transition: transform 0.35s var(--ease), scale 0.16s ease-out; }
+/* fuori da guarda() (comune.js) la pupilla sta dove l'ha la testata della Cortoteca */
+.lettering .pupilla { transform: translate(var(--px, 17px), var(--py, -57px)); }
+/* il nome in volo verso la Cortoteca: a occhi aperti, come lo si trova lì */
+.passaggio__parola .lettering .occhio { transform: none; }
 
 /* Gli occhi ai bordi: fuori pagina a riposo, si affacciano a metà */
 .occhi-bordo { position: absolute; inset: 0; pointer-events: none; }
@@ -284,7 +292,7 @@
 }
 .occhi-bordo .occhio:nth-child(2), .occhi-bordo .occhio:nth-child(4) { transition-delay: 0.08s; }
 
-#indice:has(.sezione--cortoteca:is(:hover, :focus-within)) .o .occhio { transform: scale(1); }
+#indice:has(.sezione--cortoteca:is(:hover, :focus-within)) .lettering .occhio { transform: none; }
 #indice:has(.sezione--cortoteca:is(:hover, :focus-within)) .occhi-bordo .occhio { transform: none; }
 
 /* --------------------------------------------------------------------------

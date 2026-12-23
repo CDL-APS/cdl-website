@@ -82,7 +82,9 @@ function adattaPreciso(riga, testo) {
 
 /* ---- Righe dello stesso corpo (data-uguali sul contenitore, i nomi
    dell'indice della home): tutte prendono il corpo della più lunga e il
-   disegno delle lettere si centra nella riga. ---- */
+   disegno delle lettere si centra nella riga. Un nome disegnato
+   (data-lettering, la Cortoteca) è un SVG misurato in em: prende lo stesso
+   corpo e si centra da solo. ---- */
 function uguaglia(gruppo) {
   const righe = [...gruppo.querySelectorAll('.fit[data-preciso]')].filter((r) => r.dataset.pieno && !r.dataset.fermo);
   if (righe.length < 2) return;
@@ -103,6 +105,12 @@ function uguaglia(gruppo) {
     const sinistra = riga.dataset.sinistra * corpo;
     riga.querySelector('.fit-testo').style.marginLeft = ((riga.clientWidth - inchiostro) / 2 - sinistra).toFixed(2) + 'px';
   });
+  gruppo.querySelectorAll('.fit[data-lettering]').forEach((riga) => {
+    riga.style.fontSize = corpo.toFixed(2) + 'px';
+    const largoSvg = riga.querySelector('svg').getBoundingClientRect().width;
+    // il corpo con cui il disegno riempie la riga, per il passaggio
+    if (largoSvg) riga.dataset.pieno = (corpo * riga.clientWidth / largoSvg).toFixed(2);
+  });
 }
 
 /* ---- Occhi di home e 404: la pupilla va verso il punto guardato; ogni tanto
@@ -115,8 +123,10 @@ function guarda(x, y) {
     const dy = y - (r.top + r.height / 2);
     const distanza = Math.hypot(dx, dy) || 1;
     const forza = Math.min(1, distanza / 140);
-    occhio.style.setProperty('--px', (dx / distanza) * r.width * 0.2 * forza + 'px');
-    occhio.style.setProperty('--py', (dy / distanza) * r.height * 0.2 * forza + 'px');
+    // dentro un SVG (il lettering della home) le misure sono quelle del disegno
+    const disegno = occhio instanceof SVGElement ? occhio.getBBox() : r;
+    occhio.style.setProperty('--px', (dx / distanza) * disegno.width * 0.2 * forza + 'px');
+    occhio.style.setProperty('--py', (dy / distanza) * disegno.height * 0.2 * forza + 'px');
   });
 }
 
@@ -490,8 +500,15 @@ function passaggio(indice, link, [fondo, scritta]) {
   const pieno = Number(riga.dataset.pieno);
   const corpo = pieno ? pieno.toFixed(2) + 'px' : riga.style.fontSize;
   const volo = { duration: DURATA_PASSAGGIO, easing: CURVA_PASSAGGIO, fill: 'forwards' };
-  if (pieno) {
-    copia.querySelector('.fit').animate([{ fontSize: riga.style.fontSize }, { fontSize: corpo }], volo);
+  const lettering = titolo.querySelector('.lettering');
+  if (pieno) copia.querySelector('.fit').animate([{ fontSize: riga.style.fontSize }, { fontSize: corpo }], volo);
+  if (pieno && lettering) {
+    // arriva identico al lettering della Cortoteca: in cima alla riga, con lo sguardo di lì
+    copia.querySelector('.lettering').animate([{ top: getComputedStyle(lettering).top }, { top: '0px' }], volo);
+    const pupille = lettering.querySelectorAll('.pupilla');
+    copia.querySelectorAll('.pupilla').forEach((p, i) => p.animate(
+      [{ transform: getComputedStyle(pupille[i]).transform }, { transform: 'translate(17px, -57px)' }], volo));
+  } else if (pieno) {
     copia.querySelector('.fit-testo').animate(
       [{ marginLeft: riga.querySelector('.fit-testo').style.marginLeft }, { marginLeft: (-riga.dataset.sinistra * pieno).toFixed(2) + 'px' }], volo);
   }
@@ -499,7 +516,7 @@ function passaggio(indice, link, [fondo, scritta]) {
   try {
     sessionStorage.setItem('cdl-passaggio', JSON.stringify({
       pagina: percorsoPagina(new URL(link.href).pathname),
-      corpo,
+      corpo: lettering ? null : corpo, // il lettering si misura da solo
       larghezza: innerWidth,
     }));
   } catch (errore) { /* senza memoria di sessione si arriva lo stesso */ }

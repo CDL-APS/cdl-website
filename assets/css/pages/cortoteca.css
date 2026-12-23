@@ -1,8 +1,8 @@
 /* ==========================================================================
    CORTOTECA (cortoteca.html)
-   Nero pieno, scritte e dettagli nel colore della Cortoteca (--cortoteca). Il nome a tutta larghezza, sotto gli
-   strumenti su una riga, poi la frase in una colonna a sinistra e le opere a
-   destra, in due viste: galleria (solo i fotogrammi, col titolo sopra) e
+   Nero pieno, scritte e dettagli nel colore della Cortoteca (--cortoteca). Il nome a tutta larghezza; sotto, la
+   frase in una colonna a sinistra e, a destra, gli strumenti su una riga e
+   le opere, in due viste: galleria (solo i fotogrammi, col titolo sopra) e
    lista (i titoli, col fotogramma a fianco). In fondo
    restano solo gli occhi, che spuntano da dietro il piede colorato.
    Un corto si apre qui sopra, nella sala: la pagina carica anche
@@ -26,22 +26,21 @@ html:has(.fondo-sala) { background: var(--nero-sala); }
 .parola--lettering { margin-left: 0; }
 .parola--lettering .fit { display: none; }
 .parola--lettering .lettering { display: block; width: 100%; height: auto; overflow: visible; fill: var(--cortoteca); touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
-.da-passaggio .lettering { animation: lettering 0.35s var(--ease) both; }
-@keyframes lettering { from { opacity: 0; } }
-/* L'impianto: nome e strumenti su tutta la larghezza; sotto, la frase nelle
-   prime tre colonne e le opere nelle altre nove. Sotto i 1024 px è una
-   colonna sola, e gli strumenti scendono accanto alle opere che filtrano */
+/* L'impianto: il nome su tutta la larghezza; sotto, la frase nelle prime tre
+   colonne, da subito sotto il nome, e nelle altre nove gli strumenti e le
+   opere, allineati fra loro. Sotto i 1024 px è una colonna sola, con la
+   frase prima degli strumenti */
 .impianto { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); align-items: start; }
 .impianto > * { grid-column: 1 / -1; min-width: 0; }
 .intro-cortoteca .presentazione {
-  max-width: 270px; margin: 0; padding: 0; border: 0;
+  margin: 0; padding: 0; border: 0;
   font-size: 16px; font-weight: 500; line-height: 1.45; letter-spacing: 0; color: var(--inchiostro);
 }
 .invito-soci { margin-top: 20px; font-size: 15px; }
 .strumenti { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .hero--cortoteca .strumenti { margin-top: clamp(20px, 2.4vw, 36px); }
 .campo {
-  flex: 1 1 200px; min-width: 0; max-width: 420px; height: 48px;
+  flex: 1 1 180px; min-width: 0; max-width: 420px; height: 48px;
   display: flex; align-items: center; gap: 10px; padding: 0 18px;
   border: 2px solid var(--inchiostro); border-radius: 999px; cursor: text;
 }
@@ -58,8 +57,13 @@ html:has(.fondo-sala) { background: var(--nero-sala); }
   .invito-soci .link { padding-bottom: 14px; line-height: 1.35; }
 }
 @media (min-width: 1024px) {
-  .impianto > .intro-cortoteca { grid-column: 1 / span 3; }
-  .impianto > #opere { grid-column: 4 / -1; }
+  /* l'ultima riga prende lo spazio che avanza: con pochi risultati la frase,
+     più alta delle opere, non sposta gli strumenti */
+  .impianto { grid-template-rows: auto auto 1fr; }
+  .impianto > .intro-cortoteca { grid-column: 1 / span 3; grid-row: 2 / span 2; margin-top: clamp(20px, 2.4vw, 36px); }
+  .impianto > :is(.strumenti, #opere) { grid-column: 4 / -1; }
+  /* il testo riempie la colonna; la prima riga parte in cima agli strumenti */
+  .intro-cortoteca .presentazione { margin-top: -0.25em; font-size: clamp(17px, 1.65vw, 23px); line-height: 1.35; }
   /* i fotogrammi sono più stretti: i titoli scritti si adeguano */
   .impianto .targa__titolo { font-size: clamp(18px, 1.9vw, 27px); }
   /* nella lista i titoli prendono un po' più posto, così i dati stanno su una riga */
