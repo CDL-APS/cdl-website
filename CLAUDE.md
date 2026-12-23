@@ -331,7 +331,10 @@ Cortoteca. **Che cosa resta da fare, in ordine:
     altrimenti basta la conferma dei diritti (`conferma_diritti_il`). Il
     confronto fra `base` e `dati` è `differenze()` in `riservato.js`: dà al
     socio i segni "Modificato", "Prima: …" e "Ripristina", e in Proposte
-    l'etichetta "Modifica a un corto in Cortoteca" col prima e dopo. Anche una
+    l'etichetta "Modifica a un corto in Cortoteca". Aprendola, la revisione
+    mostra solo i campi cambiati, ognuno con "Prima: …" (`soloVociCambiate()`
+    in `gestione.js`; gli altri restano nel modulo, nascosti con `is-fuori`,
+    e si salvano coi valori di adesso). Anche una
     proposta nuova ripresa o rimandata indietro tiene in `base` la versione
     di prima ("Rinviata con correzioni");
   - `public.licenze` è un registro: nessuno lo modifica dalla Data API, si
@@ -379,6 +382,12 @@ Cortoteca. **Che cosa resta da fare, in ordine:
   - le opere di un socio che non rinnova non spariscono da sole: compaiono
     in "Da sistemare" in gestione e un redattore le nasconde
     (`nascondi_per_quota`), poi le ripubblica al rinnovo;
+  - **peso dei file** (23 dicembre 2026, `riservato.js`): titoli grafici,
+    caratteri, loghi e lettering, che si caricano come sono, al massimo
+    1,5 MB (`PESO_MASSIMO_TITOLO`); le foto, che si ridimensionano da sole,
+    25 MB (`PESO_MASSIMO_FOTO`). Un titolo più pesante arrivato prima del
+    limite è segnalato nella revisione. Il controllo è nella pagina: gli
+    spazi di Supabase rifiutano solo oltre i 5 MB;
   - i fotogrammi e i titoli grafici delle proposte stanno nel bucket privato
     `proposte` (cartella per utente); all'approvazione la pagina di gestione
     li copia in `immagini`;

@@ -9,6 +9,31 @@
 const LATO_MASSIMO_IMMAGINE = 2000; // px, lato lungo
 const QUALITA_JPEG = 0.85;
 
+/* Quanto può pesare un file scelto. Le foto si alleggeriscono da sole
+   (ridimensiona), quindi il limite è largo: serve a non bloccare il browser.
+   I PNG senza fondo (titoli, loghi, lettering) e i caratteri si caricano
+   come sono, e chi apre il sito li scarica interi. */
+const PESO_MASSIMO_FOTO = 25e6;
+const PESO_MASSIMO_TITOLO = 1.5e6;
+
+function pesoLeggibile(byte) {
+  return (byte / 1e6).toLocaleString('it-IT', { maximumFractionDigits: 1 }) + ' MB';
+}
+
+function controllaFoto(file) {
+  if (file.size > PESO_MASSIMO_FOTO) {
+    throw new Error(`L'immagine pesa ${pesoLeggibile(file.size)}: il massimo è ${pesoLeggibile(PESO_MASSIMO_FOTO)}.`);
+  }
+}
+
+function controllaTitolo(file) {
+  if (file.size <= PESO_MASSIMO_TITOLO) return;
+  const rimedio = /png/i.test(file.type || file.name || '')
+    ? 'Esporta il PNG più piccolo: basta una larghezza di 2000 px.'
+    : 'Se è un carattere, prova con il formato WOFF2, che pesa meno.';
+  throw new Error(`Il file pesa ${pesoLeggibile(file.size)}: il massimo è ${pesoLeggibile(PESO_MASSIMO_TITOLO)}. ${rimedio}`);
+}
+
 const $ = (id) => document.getElementById(id);
 
 /* Client di Supabase. Le due pagine tengono sessioni separate nel browser
@@ -91,6 +116,7 @@ function codiceDaTitolo(titolo) {
 /* Ridimensiona a LATO_MASSIMO_IMMAGINE e converte in JPEG: le foto da
    telefono superano facilmente il limite di 5 MB degli spazi di Supabase */
 async function ridimensiona(file) {
+  controllaFoto(file);
   let bitmap;
   try {
     bitmap = await createImageBitmap(file);
@@ -336,15 +362,16 @@ function leggiRuoli() {
    File del titolo: un PNG o un carattere tipografico, caricati come sono
    -------------------------------------------------------------------------- */
 const TIPI_FONT = { ttf: 'font/ttf', otf: 'font/otf', woff: 'font/woff', woff2: 'font/woff2' };
-const PESO_MASSIMO_FILE = 5 * 1024 * 1024;
 
 /* { tipo: 'png' | 'font', estensione, mime } oppure un errore leggibile */
 function riconosciFileTitolo(file) {
   const estensione = (file.name.split('.').pop() || '').toLowerCase();
-  if (file.size > PESO_MASSIMO_FILE) throw new Error('Il file supera i 5 MB.');
-  if (estensione === 'png' || file.type === 'image/png') return { tipo: 'png', estensione: 'png', mime: 'image/png' };
-  if (TIPI_FONT[estensione]) return { tipo: 'font', estensione, mime: TIPI_FONT[estensione] };
-  throw new Error('Serve un PNG oppure un carattere TTF, OTF, WOFF o WOFF2.');
+  const png = estensione === 'png' || file.type === 'image/png';
+  if (!png && !TIPI_FONT[estensione]) throw new Error('Serve un PNG oppure un carattere TTF, OTF, WOFF o WOFF2.');
+  controllaTitolo(file);
+  return png
+    ? { tipo: 'png', estensione: 'png', mime: 'image/png' }
+    : { tipo: 'font', estensione, mime: TIPI_FONT[estensione] };
 }
 
 /* Estensione di un percorso salvato, per ricaricare il file con il tipo giusto */

@@ -18,7 +18,7 @@
    Viene dopo gestione.js e gestione-rullino.js e ne usa client, stato,
    caricaFonti (eventi e opere, anche non pubblicati, in rullino.eventi e
    rullino.opere), immagineRullino e tastoIcona; da riservato.js e dati.js
-   $, avviso, messaggioErrore, formattaData, ridimensiona, BUCKET_IMMAGINI,
+   $, avviso, messaggioErrore, formattaData, ridimensiona, controllaTitolo, BUCKET_IMMAGINI,
    PAGINE_SITO, paginaEvento, esc.
    ========================================================================== */
 
@@ -171,15 +171,15 @@ function caricaImmagineSlide(id, file) {
 /* Il lettering di una slide: un PNG senza fondo, caricato com'è (niente
    ridimensionamento, che lo convertirebbe in JPEG e gli toglierebbe la
    trasparenza), nella cartella vetrina/ */
-const LETTERING_MASSIMO = 4 * 1024 * 1024;
-
 function caricaLetteringSlide(id, file) {
   if (file.type !== 'image/png') {
     avviso('Il lettering dev\'essere un PNG senza fondo.', true);
     return;
   }
-  if (file.size > LETTERING_MASSIMO) {
-    avviso('Il PNG è troppo pesante (più di 4 MB): esportalo più piccolo, basta una larghezza di 2000 px.', true);
+  try {
+    controllaTitolo(file);
+  } catch (errore) {
+    avviso(errore.message, true);
     return;
   }
   scriviVetrina(async () => {

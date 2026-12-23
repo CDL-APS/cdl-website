@@ -19,7 +19,8 @@
    indirizzoSicuro.
    Usa da riservato.js: creaClient, $, mostraVista, avviso, nascondiAvviso,
    messaggioErrore, formattaData, formattaDataOra, codiceDaTitolo,
-   ridimensiona, aggiungiInterprete, leggiInterpreti, aggiungiRuolo,
+   ridimensiona, controllaFoto, PESO_MASSIMO_TITOLO, pesoLeggibile,
+   aggiungiInterprete, leggiInterpreti, aggiungiRuolo,
    leggiRuoli, riconosciFileTitolo, mimeDaPercorso, descriviRisposte,
    attenzioniRisposte, testoRicevuta, scaricaTesto, TIPI_LICENZA.
    ========================================================================== */
@@ -914,6 +915,13 @@ function preparaImmagini(modulo, iniziali = {}) {
           return;
         }
       }
+      try {
+        controllaFoto(scelto);
+      } catch (errore) {
+        avviso(errore.message, true);
+        file.value = '';
+        return;
+      }
       stato.immagini[campo] = scelto;
       stato.modificato = true;
       aggiorna();
@@ -1267,6 +1275,7 @@ function moduloOperaNormale(modulo) {
   modulo.solo_scheda.disabled = false;
   $('revisione').hidden = true;
   $('revisione-modifiche').hidden = true;
+  tuttoIlModulo(modulo);
   $('gruppo-socio').hidden = !CORTOTECA_ATTIVA;
   $('salva-opera').textContent = 'Salva';
   $('chiedi-modifiche').hidden = true;
@@ -1378,7 +1387,7 @@ async function apriOpera(id) {
    Revisione di una proposta: lo stesso modulo dell'opera, già compilato con
    ciò che ha scritto il socio, più il riquadro con socio, quota e licenza.
    Per la modifica di un corto già in Cortoteca il modulo parte dalla scheda
-   com'è adesso, con sopra le sole voci cambiate dal socio.
+   com'è adesso, con sopra le voci cambiate dal socio, e mostra solo quelle.
    -------------------------------------------------------------------------- */
 async function leggiOperaModificata(proposta, cambi) {
   const { data: opera, error } = await client
@@ -1410,7 +1419,59 @@ async function leggiOperaModificata(proposta, cambi) {
   return { riga, scontri };
 }
 
-/* Che cosa cambia, voce per voce, in cima alla revisione */
+/* Nella modifica di un corto già in Cortoteca il modulo mostra solo le voci
+   cambiate, ognuna con com'era prima. Le altre restano nel modulo, nascoste,
+   coi valori di adesso: all'approvazione la scheda si salva intera. */
+function campoDellaVoce(modulo, campo) {
+  if (campo === 'interpreti') return $('interpreti').closest('.g-gruppo');
+  if (campo === 'altri_ruoli') return $('altri-ruoli').closest('.g-gruppo');
+  if (campo === 'titolo_grafico') return modulo.querySelector('.g-titolo-grafico');
+  // il passaggio allo streaming e un video mandato come file si completano lì
+  if (campo === 'modalita' || campo === 'file_url') return modulo.video_url.closest('.g-campo');
+  return modulo.elements[campo]?.closest('.g-campo') || null;
+}
+
+function tuttoIlModulo(modulo) {
+  modulo.querySelectorAll('.is-fuori').forEach((el) => el.classList.remove('is-fuori'));
+  modulo.querySelectorAll('.g-prima').forEach((el) => el.remove());
+}
+
+function soloVociCambiate(modulo, proposta, cambi) {
+  const visibili = new Set(cambi.map((v) => campoDellaVoce(modulo, v.campo)).filter(Boolean));
+  modulo.querySelectorAll('.g-gruppo').forEach((gruppo) => {
+    const campi = [...gruppo.querySelectorAll('.g-griglia > *')];
+    campi.forEach((el) => el.classList.toggle('is-fuori', !visibili.has(el)));
+    gruppo.classList.toggle('is-fuori', !visibili.has(gruppo) && !campi.some((el) => visibili.has(el)));
+  });
+  modulo.pubblicata.closest('.g-spunta').classList.add('is-fuori');
+
+  cambi.forEach((v) => {
+    if (['modalita', 'file_url'].includes(v.campo)) return; // stanno nell'elenco in cima
+    const nota = document.createElement('div');
+    nota.className = 'g-prima';
+    nota.innerHTML = `<span class="r-prima"><b>Prima</b> ${esc(v.prima || 'vuoto')}</span>`;
+    const file = v.campo === 'fotogramma' ? proposta.base.fotogramma
+      : v.campo === 'titolo_grafico' ? proposta.base.titolo_png : null;
+    if (file) {
+      const img = document.createElement('img');
+      img.className = v.campo === 'fotogramma' ? 'g-anteprima' : 'g-anteprima-titolo';
+      img.alt = `${v.nome} di prima`;
+      const locale = urlImmagineLocale(file);
+      img.onerror = () => { img.onerror = null; if (locale) img.src = locale; };
+      img.src = urlImmagine(file);
+      nota.querySelector('.r-prima').lastChild.remove();
+      nota.append(img);
+    }
+    const posto = campoDellaVoce(modulo, v.campo);
+    const elenco = posto?.querySelector(':scope > ol');
+    if (elenco) elenco.before(nota);
+    else posto?.append(nota);
+  });
+}
+
+/* Che cosa cambia, in cima alla revisione. Di una modifica solo ciò che non
+   ha un campo nel modulo; di una proposta rinviata, che va riletta intera,
+   ogni voce col prima e dopo */
 function scriviModifiche(proposta, cambi) {
   const modifica = proposta.tipo === 'modifica';
   const quante = cambi.length === 1 ? 'una voce' : `${cambi.length} voci`;
@@ -1420,9 +1481,10 @@ function scriviModifiche(proposta, cambi) {
     ? `Modifica a un corto già in Cortoteca: cambia ${quante}`
     : `Proposta rinviata con correzioni: cambia ${quante}`;
   $('revisione-modifiche-nota').textContent = modifica
-    ? 'Il modulo parte dalla scheda di adesso, con le voci qui sotto già corrette. Online non cambia nulla finché non approvi.'
+    ? 'Sotto ci sono solo le voci cambiate, già corrette: puoi ancora ritoccarle. Il resto della scheda resta com\'è, e online non cambia nulla finché non approvi.'
     : 'Il confronto è con la versione che il socio aveva inviato prima.';
   $('revisione-modifiche-elenco').innerHTML = cambi
+    .filter((v) => !modifica || ['modalita', 'file_url'].includes(v.campo))
     .map((v) => `<li><b>${esc(v.nome)}</b>${primaEDopo(v)}</li>`)
     .join('');
 }
@@ -1517,13 +1579,14 @@ async function apriRevisione(proposta) {
 
   // Riquadro di revisione
   scriviModifiche(proposta, cambi);
+  if (modifica) soloVociCambiate(modulo, proposta, cambi);
   const senzaFirma = modifica && !licenza;
   const righe = [
     ['Socio', `${proposta.socio_nome || 'non trovato nel foglio'}${proposta.socio_numero ? `, tessera n. ${proposta.socio_numero} del ${proposta.socio_anno}` : ''} — ${proposta.socio_email}`],
     ['Quota', proposta.socio_in_regola
       ? 'in regola' + (proposta.socio_pagato_il ? `, pagata il ${formattaData(proposta.socio_pagato_il)}` : '')
       : 'NON in regola'],
-    ['Pubblicazione', soloScheda ? 'solo la scheda, senza video' : 'scheda e streaming'],
+    ...(modifica ? [] : [['Pubblicazione', soloScheda ? 'solo la scheda, senza video' : 'scheda e streaming']]),
     ...(senzaFirma ? [['Licenza', `vale quella già accettata: il video non cambia. Diritti su ciò che aggiunge confermati il ${formattaDataOra(proposta.conferma_diritti_il)}`]] : [
     [licenza?.tipo === 'scheda' ? 'Autorizzazione' : 'Licenza', licenza && !licenza.revocata_il
       ? `accettata il ${formattaDataOra(licenza.accettata_il)} da ${licenza.nome_dichiarato}, versione ${licenza.versione_testo}, registrazione n. ${licenza.id}`
@@ -1540,6 +1603,7 @@ async function apriRevisione(proposta) {
   if (!proposta.socio_in_regola) attenzioni.unshift('Il socio non è in regola con la quota: finché il foglio non dice il contrario, la proposta non si può pubblicare.');
   if (dati.fotogramma && cambia('fotogramma') && !iniziali.fotogramma) attenzioni.push('Non sono riuscito a leggere il fotogramma: caricane uno a mano.');
   if (percorsoTitolo && !titolo) attenzioni.push('Non sono riuscito a leggere il titolo grafico: chiedilo al socio.');
+  if (titolo && titolo.file.size > PESO_MASSIMO_TITOLO) attenzioni.push(`Il titolo grafico pesa ${pesoLeggibile(titolo.file.size)}, più del massimo di ${pesoLeggibile(PESO_MASSIMO_TITOLO)}: rallenterebbe la galleria. Chiedi al socio un file più leggero, con "Chiedi modifiche".`);
   if (dati.titolo_font && cambia('titolo_grafico')) attenzioni.push('Il titolo arriva come carattere tipografico: il socio dichiara che la sua licenza ne consente l\'uso sul web.');
   if (soloScheda && !modifica) attenzioni.push('Il socio ha autorizzato solo la scheda: niente video. Per lo streaming dovrà accettare la licenza completa.');
   const elencoAttenzioni = $('revisione-attenzioni');
@@ -1632,6 +1696,10 @@ $('modulo-opera').addEventListener('submit', async (e) => {
   const modulo = e.currentTarget;
   modulo.classList.add('is-verificato');
   if (!modulo.checkValidity()) {
+    // in una modifica l'errore può stare in una voce nascosta: la si mostra
+    modulo.querySelectorAll(':invalid').forEach((el) => {
+      for (let su = el; su && su !== modulo; su = su.parentElement) su.classList.remove('is-fuori');
+    });
     modulo.reportValidity();
     return;
   }

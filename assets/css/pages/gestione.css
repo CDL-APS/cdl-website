@@ -391,6 +391,12 @@ h4.g-blocco__nome { font-size: 16px; }
   padding: 11px 0; border-top: 1px solid var(--filo);
 }
 .g-revisione-modifiche li > b { grid-row: span 2; font-size: 14px; font-weight: 800; }
+/* Nella modifica di un corto in Cortoteca: le voci che non cambiano sono
+   fuori dal modulo, le altre dicono com'erano */
+.is-fuori { display: none !important; }
+.g-prima { display: grid; justify-items: start; gap: 8px; }
+.g-gruppo > .g-prima { margin-bottom: 18px; }
+.g-prima img { max-width: min(100%, 280px); }
 .g-revisione-attenzioni { padding-left: 1.2rem; list-style: disc; font-weight: 600; line-height: 1.55; }
 .g-revisione-attenzioni li::marker { color: var(--rosso); }
 .g-revisione-attenzioni a { text-decoration: underline; text-underline-offset: 3px; }
