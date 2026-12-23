@@ -17,8 +17,9 @@
    ========================================================================== */
 
 // Tempo massimo per la risposta: la web app si avvia a freddo e prepara un
-// PDF, ci mette qualche secondo
-const ATTESA_DOMANDA = 60000;
+// PDF, ci mette qualche secondo; se arrivano molte domande insieme aspetta il
+// suo turno fino a un minuto (LIMITI.coda in Codice.gs)
+const ATTESA_DOMANDA = 120000;
 // La chiave della domanda in corso (sessionStorage), insieme ai dati a cui
 // vale: se la risposta si perde e il candidato riprova con gli stessi dati,
 // la web app riconosce la domanda già registrata; se ha cambiato qualcosa,

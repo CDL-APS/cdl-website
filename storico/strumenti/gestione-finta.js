@@ -148,6 +148,7 @@ function tabella(nome, url) {
   };
   const clic = (sel) => p.evaluate((s) => { const el = document.querySelector(s); if (!el) throw new Error('manca ' + s); el.click(); }, sel);
   const scheda = (nome) => clic(`[data-scheda="${nome}"]`);
+  const sottoscheda = (nome) => clic(`[data-sottoscheda="${nome}"]`);
 
   await p.goto('http://localhost:5500/gestione.html', { waitUntil: 'networkidle0' });
   await passo('01-dashboard');
@@ -157,14 +158,17 @@ function tabella(nome, url) {
   await passo('01c-vetrina-spostata', () => p.evaluate(() => [...document.querySelectorAll('#vetrina-slide > li')].at(-1).querySelector('[aria-label="Sposta prima"]').click()));
   await passo('01d-vetrina-titolo', () => p.evaluate(() => { const c = document.querySelector('#vetrina-slide .g-slide__campi input[type=text]'); c.value = 'Le nostre produzioni'; c.dispatchEvent(new Event('change')); }));
   await passo('01e-vetrina-tolta', () => p.evaluate(() => [...document.querySelectorAll('.g-indice__vetrina')].find((b) => /Togli dalla vetrina: Produzioni/.test(b.getAttribute('aria-label'))).click()));
-  await passo('02-proposte', () => scheda('proposte'));
+  // l'indice apre una sezione chiusa e ci porta
+  for (const [n, sezione] of [['01f-rullino', 'sez-rullino'], ['01g-pagine', 'sez-pagine'], ['01h-numeri', 'sez-numeri'], ['01i-attivita', 'sez-attivita']]) {
+    await passo(n, () => clic(`[data-salto="${sezione}"]`));
+  }
+  await passo('02-proposte', async () => { await scheda('cortoteca'); await attendi(300); await sottoscheda('proposte'); });
   await passo('03-revisione', () => clic('#elenco button.g-riga'));
-  await passo('04-opere', async () => { await p.evaluate(() => document.querySelector('[data-annulla]')?.click()); await attendi(300); await scheda('opere'); });
+  await passo('04-opere', async () => { await p.evaluate(() => document.querySelector('[data-annulla]')?.click()); await attendi(300); await sottoscheda('opere'); });
   await passo('05-modulo-opera', () => clic('#elenco button.g-riga, #elenco .g-riga'));
-  await passo('06-eventi', async () => { await p.evaluate(() => [...document.querySelectorAll('[data-annulla]')].find((x) => x.offsetParent)?.click()); await attendi(300); await scheda('eventi'); });
+  await passo('06-short-talks', async () => { await p.evaluate(() => [...document.querySelectorAll('[data-annulla]')].find((x) => x.offsetParent)?.click()); await attendi(300); await scheda('eventi'); });
   await passo('07-modulo-evento', () => p.evaluate(() => document.querySelector('#elenco button.g-riga')?.click()));
-  await passo('08-rullino', async () => { await p.evaluate(() => [...document.querySelectorAll('[data-annulla]')].find((x) => x.offsetParent)?.click()); await attendi(300); await scheda('rullino'); });
-  await passo('09-soci', () => scheda('soci'));
+  await passo('09-soci', async () => { await p.evaluate(() => [...document.querySelectorAll('[data-annulla]')].find((x) => x.offsetParent)?.click()); await attendi(300); await scheda('soci'); });
   const nuovo = await p.$('#nuovo, [data-nuovo], .g-nuovo');
   console.log('tasto nuovo:', !!nuovo);
   await passo('10-sicurezza', () => p.evaluate(() => [...document.querySelectorAll('button')].find((x) => /Sicurezza/.test(x.textContent))?.click()));

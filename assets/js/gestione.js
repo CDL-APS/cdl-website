@@ -30,7 +30,8 @@ const client = creaClient();
 const SPAZIO_PROPOSTE = 'proposte';
 
 const stato = {
-  scheda: null,      // scheda mostrata: dashboard, proposte, opere, eventi, rullino o soci
+  scheda: null,      // scheda mostrata: dashboard, opere, proposte, eventi (Short Talks) o soci
+  sottoscheda: 'opere', // l'ultima sottoscheda della Cortoteca: opere o proposte
   modificato: false, // modifiche non salvate nel modulo aperto
   immagini: {},      // file scelti e non ancora caricati, per nome del campo
   titolo: null,      // titolo grafico scelto e non ancora caricato: { file, tipo }
@@ -231,8 +232,7 @@ async function caricaAvvisi() {
   stato.avvisi = data;
 
   const attesa = data.proposte_in_attesa.length;
-  $('conta-proposte').textContent = attesa;
-  $('conta-proposte').hidden = !attesa;
+  segnaConto('[data-conta-proposte]', attesa);
 
   const voci = [];
   const voce = (testo, azione, etichetta, id) => {
@@ -274,9 +274,16 @@ async function caricaAvvisi() {
     ? voci.join('')
     : '<li class="g-vuoto">Niente da sistemare.</li>';
   $('avvisi-segno').hidden = !voci.length;
-  $('conta-avvisi').textContent = voci.length;
-  $('conta-avvisi').hidden = !voci.length;
+  segnaConto('[data-conta-avvisi]', voci.length);
   return data;
+}
+
+// Il numero nel bollino rosso, dovunque compaia (barra, indice, sottoscheda)
+function segnaConto(dove, quanti) {
+  document.querySelectorAll(dove).forEach((b) => {
+    b.textContent = quanti;
+    b.hidden = !quanti;
+  });
 }
 
 $('elenco-avvisi').addEventListener('click', async (e) => {
@@ -308,7 +315,7 @@ $('elenco-avvisi').addEventListener('click', async (e) => {
    -------------------------------------------------------------------------- */
 /* --------------------------------------------------------------------------
    Navigazione col tasto Indietro del browser. Ogni scheda è un passo della
-   cronologia (#opere, #rullino…), e così anche un modulo aperto (opera,
+   cronologia (#opere, #soci…), e così anche un modulo aperto (opera,
    evento, revisione): Indietro torna alla scheda di prima, o dal modulo
    all'elenco, chiedendo conferma se ci sono modifiche non salvate.
    Uscire da un modulo coi suoi tasti (Salva, Annulla…) toglie il suo passo
@@ -317,6 +324,7 @@ $('elenco-avvisi').addEventListener('click', async (e) => {
 const MODIFICHE_PERSE = 'Ci sono modifiche non salvate. Uscire lo stesso?';
 
 function vaiAScheda(scheda) {
+  if (scheda === 'cortoteca') scheda = stato.sottoscheda;
   stato.scheda = scheda;
   // da un modulo aperto il suo passo diventa quello della nuova scheda
   if (history.state?.modulo) history.replaceState({ scheda }, '', '#' + scheda);
@@ -350,12 +358,12 @@ window.addEventListener('popstate', (e) => {
 
 /* Le schede stanno nella barra e restano cliccabili anche da un modulo
    aperto: in quel caso si chiede prima di perdere le modifiche */
-document.querySelectorAll('.g-scheda').forEach((b) => {
+document.querySelectorAll('.g-scheda, .g-sottoscheda').forEach((b) => {
   b.addEventListener('click', () => {
     if (stato.modificato && !confirm(MODIFICHE_PERSE)) return;
     stato.modificato = false;
     nascondiAvviso();
-    vaiAScheda(b.dataset.scheda);
+    vaiAScheda(b.dataset.scheda || b.dataset.sottoscheda);
   });
 });
 
@@ -363,10 +371,8 @@ document.querySelectorAll('.g-scheda').forEach((b) => {
    posto dell'elenco c'è un avviso e i moduli non si aprono. Eventi è stata
    ferma dal 13 novembre al 7 dicembre 2026 (ora ci si creano gli Short
    Talks: storico/2026-12-07-piano-short-talks.md). Proposte e Soci seguono la
-   Cortoteca (CORTOTECA_ATTIVA in dati.js): accese dal 21 dicembre 2026. La
-   Dashboard è accesa dal 21 novembre
-   2026 come indice del sito e vetrina della home (gestione-indice.js); il
-   cruscotto della Cortoteca le torna sotto con l'interruttore. */
+   Cortoteca (CORTOTECA_ATTIVA in dati.js): accese dal 21 dicembre 2026. Con
+   lei compaiono in Dashboard Da sistemare, Numeri e Ultime attività. */
 const SCHEDE_CORTOTECA = ['proposte', 'soci'];
 const SCHEDE_IN_SVILUPPO = new Set(CORTOTECA_ATTIVA ? [] : SCHEDE_CORTOTECA);
 // La scheda di partenza
@@ -378,18 +384,27 @@ const TESTI_IN_SVILUPPO = {
   soci: 'I collegamenti personali dei soci torneranno con la Cortoteca, oggi in pausa. Il libro soci resta sul foglio Google.'
 };
 
+/* Le schede e il loro titolo. Opere e Proposte sono le due sottoschede della
+   Cortoteca. "eventi" è Short Talks: qui si fanno solo quelli; gli altri
+   eventi (pagine scritte a mano) stanno nelle Pagine del sito, in Dashboard. */
 const SCHEDE = {
-  dashboard: ['Dashboard', 'Tutte le pagine del sito, e la vetrina in cima alla home: da qui scegli cosa mettere in evidenza e in che ordine.'],
-  proposte: ['Proposte', 'I corti che i soci mandano dalla loro pagina. Si rileggono, si approvano e vanno in Cortoteca.'],
-  opere: ['Opere', 'Tutte le opere del sito, pubblicate e non. Le produzioni CDL e i corti dei soci.'],
-  eventi: ['Eventi', 'Gli eventi del sito, pubblicati e non. Gli Short Talks si creano e si modificano da qui, pagina compresa, e compaiono da soli fra le edizioni della pagina Short Talks; gli altri eventi hanno una pagina scritta a mano.'],
-  rullino: ['Rullino', 'Le foto che scorrono in home. Sceglile da ogni provenienza: al clic ognuna porta al suo evento, al suo corto o alla pagina indicata.'],
-  soci: ['Soci', 'Il libro soci arriva dal foglio Google. Da qui si manda a ciascuno il collegamento personale per la Cortoteca.']
+  dashboard: 'Dashboard',
+  opere: 'Cortoteca',
+  proposte: 'Cortoteca',
+  eventi: 'Short Talks',
+  soci: 'Soci'
 };
+const SOTTOSCHEDE = ['opere', 'proposte'];
+
+// Uno Short Talks: la serie, o la pagina composta dal modulo (OFF #1 non ha
+// la serie perché sta fra gli altri eventi)
+const eShortTalks = (e) => e.serie === 'short-talks' || conModello(e);
 
 function segnaScheda() {
+  const sotto = SOTTOSCHEDE.includes(stato.scheda);
+  if (sotto) stato.sottoscheda = stato.scheda;
   document.querySelectorAll('.g-scheda').forEach((b) => {
-    const attiva = b.dataset.scheda === stato.scheda;
+    const attiva = b.dataset.scheda === (sotto ? 'cortoteca' : stato.scheda);
     b.classList.toggle('is-active', attiva);
     if (attiva) b.setAttribute('aria-current', 'page');
     else b.removeAttribute('aria-current');
@@ -401,9 +416,12 @@ function segnaScheda() {
       barra.scrollBy({ left: r.left + r.width / 2 - (rb.left + rb.width / 2), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     }
   });
-  const [titolo, nota] = SCHEDE[stato.scheda];
-  $('titolo-scheda').textContent = titolo;
-  $('nota-scheda').textContent = nota;
+  $('sottoschede').hidden = !sotto;
+  document.querySelectorAll('.g-sottoscheda').forEach((b) => {
+    if (b.dataset.sottoscheda === stato.scheda) b.setAttribute('aria-current', 'page');
+    else b.removeAttribute('aria-current');
+  });
+  $('titolo-scheda').textContent = SCHEDE[stato.scheda];
 }
 
 $('nuovo').addEventListener('click', () => {
@@ -415,6 +433,7 @@ async function mostraElenco() {
   // Uscendo da un modulo si torna al passo dell'elenco: ci pensa popstate
   if (history.state?.modulo) {
     stato.tieniAvviso = true;
+    dimenticaFonti(); // salvato o eliminato qualcosa: la Dashboard rilegge (gestione-rullino.js)
     history.back();
     return;
   }
@@ -432,14 +451,13 @@ async function mostraElenco() {
   segnaScheda();
   $('nuovo').hidden = !['opere', 'eventi'].includes(stato.scheda) || SCHEDE_IN_SVILUPPO.has(stato.scheda);
   $('nuovo').textContent = stato.scheda === 'eventi' ? 'Nuovo Short Talks' : 'Nuova opera';
+  $('testa-riga').hidden = $('nuovo').hidden && $('sottoschede').hidden;
   // Una scheda ferma mostra solo l'avviso, nell'elenco: niente pannelli
   const ferma = SCHEDE_IN_SVILUPPO.has(stato.scheda);
   $('pannello-soci').hidden = ferma || stato.scheda !== 'soci';
   $('bozze-in-corso').hidden = true; // la riempie elencoProposte
-  $('indice-sito').hidden = ferma || stato.scheda !== 'dashboard';
-  $('cruscotto').hidden = ferma || stato.scheda !== 'dashboard' || !CORTOTECA_ATTIVA;
-  $('rullino-gestione').hidden = ferma || stato.scheda !== 'rullino';
-  $('elenco').hidden = !ferma && ['dashboard', 'rullino'].includes(stato.scheda);
+  $('dashboard').hidden = stato.scheda !== 'dashboard';
+  $('elenco').hidden = stato.scheda === 'dashboard';
 
   // Gli avvisi (contatore nella barra, segni negli elenchi) riguardano la
   // Cortoteca: con la Cortoteca in pausa non si chiedono
@@ -448,9 +466,9 @@ async function mostraElenco() {
   if (ferma) return mostraInSviluppo();
   if (stato.scheda === 'dashboard') {
     if (CORTOTECA_ATTIVA) mostraCruscotto();
-    return mostraIndice();
+    await mostraIndice();
+    return mostraRullino(); // dopo: usa gli eventi e le opere già letti
   }
-  if (stato.scheda === 'rullino') return mostraRullino();
   if (stato.scheda === 'proposte') return elencoProposte();
   if (stato.scheda === 'soci') return elencoSoci();
   return elencoOpereEventi();
@@ -473,15 +491,16 @@ async function elencoOpereEventi() {
         .order('anno', { ascending: false })
         .order('id', { ascending: false })
     : client.from('eventi')
-        .select('id, titolo, data_inizio, luogo, pubblicato, in_arrivo')
+        .select('id, titolo, data_inizio, luogo, pubblicato, in_arrivo, serie, presentazione, blocchi')
         .order('data_inizio', { ascending: false, nullsFirst: true });
 
-  const { data, error } = await richiesta;
+  const { data: righe, error } = await richiesta;
   if (stato.scheda !== scheda) return;
   if (error) {
     elenco.innerHTML = `<li class="g-vuoto">${esc(messaggioErrore(error))}</li>`;
     return;
   }
+  const data = scheda === 'opere' ? righe : righe.filter(eShortTalks);
   if (!data.length) {
     elenco.innerHTML = '<li class="g-vuoto">Ancora niente: usa il pulsante qui sopra.</li>';
     return;
@@ -500,7 +519,7 @@ async function elencoOpereEventi() {
       r.in_arrivo ? '<span class="g-segno">In arrivo</span>' : '',
       scheda === 'opere' && senzaLicenza.has(r.id) ? '<span class="g-segno g-segno--allarme">Senza licenza</span>' : '',
       pubblicato
-        ? '<span class="g-segno g-segno--pubblicata">Pubblicata</span>'
+        ? `<span class="g-segno g-segno--pubblicata">${scheda === 'opere' ? 'Pubblicata' : 'Pubblicato'}</span>`
         : '<span class="g-segno g-segno--bozza">Bozza</span>'
     ].join('');
     return `
@@ -523,7 +542,7 @@ async function elencoOpereEventi() {
 }
 
 /* --------------------------------------------------------------------------
-   Dashboard: numeri e ultime attività (funzione cruscotto() del database)
+   Dashboard: Numeri e Ultime attività (funzione cruscotto() del database)
    -------------------------------------------------------------------------- */
 const NOMI_ATTIVITA = {
   proposta: 'Proposta',
@@ -565,7 +584,7 @@ async function mostraCruscotto() {
     [n.opere_online, 'opere online', `${n.con_video} in streaming · ${n.corti_soci} dei soci`, 'opere'],
     [n.soci_in_regola, `soci in regola su ${n.soci}`, `quota ${new Date().getFullYear()}`, 'soci'],
     [n.collegamenti, 'collegamenti consegnati', `${n.collegamenti_usati} già usati`, 'soci'],
-    [n.eventi_online, 'eventi online', '', 'eventi']
+    [n.eventi_online, 'eventi online', '', 'sez-pagine']
   ];
   $('numeri').innerHTML = numeri.map(([valore, cosa, dettaglio, scheda]) => `
     <button type="button" class="g-numero" data-vai="${scheda}">
@@ -604,7 +623,8 @@ $('espandi-attivita').addEventListener('click', (e) => {
 $('numeri').addEventListener('click', (e) => {
   const b = e.target.closest('[data-vai]');
   if (!b) return;
-  vaiAScheda(b.dataset.vai);
+  if (b.dataset.vai.startsWith('sez-')) apriSezione(b.dataset.vai); // gestione-indice.js
+  else vaiAScheda(b.dataset.vai);
 });
 
 /* --------------------------------------------------------------------------
@@ -676,8 +696,7 @@ async function mostraBozzeInCorso() {
   const { data, error } = await client.rpc('soci_con_bozze');
   if (stato.scheda !== 'proposte' || error || !data?.length) return;
   const nomi = data.map((r) => r.nome);
-  riga.textContent = (nomi.length === 1 ? 'Ha una bozza in preparazione: ' : 'Hanno una bozza in preparazione: ')
-    + nomi.join(', ') + '. Il contenuto si vede quando la inviano.';
+  riga.textContent = (nomi.length === 1 ? 'Bozza in corso: ' : 'Bozze in corso: ') + nomi.join(', ');
   riga.hidden = false;
 }
 

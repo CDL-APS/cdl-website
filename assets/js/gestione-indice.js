@@ -1,6 +1,7 @@
 /* ==========================================================================
-   GESTIONE — Dashboard: l'indice del sito e la vetrina della home (tabella
-   vetrina, vedi supabase/migrations/20261121120000_vetrina_home.sql).
+   GESTIONE — Dashboard: le sue sezioni, che si aprono e si chiudono, la
+   vetrina della home (tabella vetrina, vedi
+   supabase/migrations/20261121120000_vetrina_home.sql) e le pagine del sito.
 
    In cima le slide della vetrina, nell'ordine in cui scorrono in home: la
    sala (l'apertura, sempre presente: si sposta ma non si toglie) e i
@@ -9,10 +10,11 @@
    cartella vetrina/ dello spazio immagini) o spegnerlo per un po'. Un campo
    vuoto prende il valore della pagina a cui la slide porta, che si vede in
    grigio come suggerimento.
-   Sotto, l'indice di tutte le pagine del sito: le pagine fisse
+   Sotto, le pagine del sito: le pagine fisse
    (PAGINE_SITO in dati.js), ogni evento e ogni corto, con il loro stato,
    il collegamento per aprirli e il tasto per metterli in vetrina (o
-   toglierli). Ogni modifica si salva subito: la home la vede al
+   toglierli); un evento con la pagina scritta a mano ha anche "Modifica",
+   perché la scheda Short Talks non lo elenca. Ogni modifica si salva subito: la home la vede al
    caricamento successivo.
 
    Viene dopo gestione.js e gestione-rullino.js e ne usa client, stato,
@@ -245,6 +247,7 @@ function anteprimaSlide(percorso, fondo, lettering, colore) {
 function disegnaSlide() {
   const lista = $('vetrina-slide');
   const righe = vetrinaGestione.righe;
+  $('conta-vetrina').textContent = `${righe.length} slide`;
   lista.replaceChildren(...righe.map((riga, i) => {
     const dove = destinazione(riga);
     const r = dove.ricavati;
@@ -265,12 +268,8 @@ function disegnaSlide() {
       ${dove.href ? `<a class="g-slide__apri" href="${esc(dove.href)}" target="_blank" rel="noopener">Apri la pagina ↗</a>` : ''}`;
     voce.append(testa);
 
-    if (riga.tipo === 'apertura') {
-      const nota = document.createElement('p');
-      nota.className = 'g-nota-tenue';
-      nota.textContent = 'La sala al buio con la torcia: è sempre nella vetrina. Si sposta, ma non si toglie.';
-      voce.append(nota);
-    } else {
+    // la sala c'è sempre: si sposta, ma non si toglie
+    if (riga.tipo !== 'apertura') {
       const campi = document.createElement('div');
       campi.className = 'g-slide__campi';
       campi.append(
@@ -280,7 +279,8 @@ function disegnaSlide() {
       );
 
       // I colori: del titolo (e del lettering) e del testo sotto (riga e
-      // tasto); quelli della pagina o uno scelto qui
+      // tasto). Senza la spunta il titolo prende quello della pagina (se non
+      // ce l'ha, il lettering resta nei suoi colori) e il testo quello del titolo
       const sceltaColore = (etichetta, colonna, ricavato) => {
         const campo = document.createElement('div');
         campo.className = 'g-campo g-slide__colore';
@@ -300,40 +300,35 @@ function disegnaSlide() {
         return campo;
       };
       campi.append(
-        sceltaColore('Colore del titolo o del lettering (senza, quello della pagina; se non c\'è nemmeno quello, il lettering resta nei suoi colori)', 'colore', r.colore),
+        sceltaColore('Colore del titolo', 'colore', r.colore),
         // il testo, se non ha un colore suo, prende quello del titolo
-        sceltaColore('Colore del testo e del tasto (vuoto: come il titolo)', 'colore_testo', riga.colore || r.colore));
+        sceltaColore('Colore del testo e del tasto', 'colore_testo', riga.colore || r.colore));
 
       // L'immagine: quella della pagina o una caricata qui
       const immagine = document.createElement('div');
-      immagine.className = 'g-campo g-campo--largo';
+      immagine.className = 'g-campo g-slide__file';
       immagine.innerHTML = `
         <span>Immagine</span>
         <div class="g-immagine-azioni">
           <label class="btn">${riga.immagine ? 'Cambia immagine' : 'Carica un\'altra immagine'}<input type="file" accept="image/*" hidden></label>
-          ${riga.immagine ? '<button type="button" class="btn">Torna a quella della pagina</button>' : ''}
-        </div>
-        <small>${riga.immagine ? 'Questa slide ha un\'immagine sua.' : r.immagine ? 'Ora usa l\'immagine della pagina.' : 'La pagina non ha un\'immagine: la slide ha il fondo della sezione.'}</small>`;
+          ${riga.immagine ? '<button type="button" class="btn" aria-label="Togli l\'immagine: torna quella della pagina">Togli</button>' : ''}
+        </div>`;
       immagine.querySelector('[type=file]').addEventListener('change', (e) => {
         if (e.target.files[0]) caricaImmagineSlide(riga.id, e.target.files[0]);
       });
       immagine.querySelector('button')?.addEventListener('click', () => modificaSlide(riga.id, { immagine: null }));
       campi.append(immagine);
 
-      // Il lettering: se c'è, prende il posto del titolo scritto
+      // Il lettering: se c'è, prende il posto del titolo scritto. Senza uno
+      // suo e senza un titolo riscritto, la slide usa quello dell'evento o del corto
       const scritta = document.createElement('div');
-      scritta.className = 'g-campo g-campo--largo';
-      const stato = riga.lettering ? 'Questa slide ha un lettering suo: al posto del titolo scritto.'
-        : riga.titolo ? 'Nessun lettering: col titolo riscritto qui si vede il titolo scritto.'
-        : r.lettering ? `Ora usa il lettering ${dove.tipo === 'Corto' ? 'del corto' : 'dell\'evento'}, se il sito ce l'ha; altrimenti il titolo scritto.`
-        : 'Nessun lettering: si vede il titolo scritto.';
+      scritta.className = 'g-campo g-slide__file';
       scritta.innerHTML = `
-        <span>Lettering</span>
+        <span>Lettering <small>(PNG senza fondo)</small></span>
         <div class="g-immagine-azioni">
           <label class="btn">${riga.lettering ? 'Cambia lettering' : 'Carica un lettering'}<input type="file" accept="image/png" hidden></label>
-          ${riga.lettering ? '<button type="button" class="btn">Togli il lettering</button>' : ''}
-        </div>
-        <small>${esc(stato)} PNG senza fondo: prende il colore del titolo.</small>`;
+          ${riga.lettering ? '<button type="button" class="btn" aria-label="Togli il lettering">Togli</button>' : ''}
+        </div>`;
       scritta.querySelector('[type=file]').addEventListener('change', (e) => {
         if (e.target.files[0]) caricaLetteringSlide(riga.id, e.target.files[0]);
       });
@@ -406,6 +401,15 @@ function rigaIndice({ nome, dettaglio, href, collegamento, nota, sezione, evento
   const azioni = document.createElement('div');
   azioni.className = 'g-indice__azioni';
   if (evento) azioni.append(sceltaCarattere(evento));
+  if (evento && !eShortTalks(evento)) {
+    const cambia = document.createElement('button');
+    cambia.type = 'button';
+    cambia.className = 'btn';
+    cambia.textContent = 'Modifica';
+    cambia.setAttribute('aria-label', 'Modifica: ' + nome);
+    cambia.addEventListener('click', () => apriEvento(evento.id));
+    azioni.append(cambia);
+  }
   if (nota) {
     const piccola = document.createElement('span');
     piccola.className = 'g-indice__nota';
@@ -527,7 +531,39 @@ function disegnaIndice() {
 }
 
 /* --------------------------------------------------------------------------
-   La scheda
+   Le sezioni della Dashboard: il browser ricorda quali sono aperte; l'indice
+   in cima porta a una sezione e, se è chiusa, la apre
+   -------------------------------------------------------------------------- */
+const MEMORIA_SEZIONI = 'cdl-gestione-sezioni';
+const sezioni = [...document.querySelectorAll('.g-sezione')];
+
+(function preparaSezioni() {
+  document.querySelectorAll('#dashboard [data-cortoteca]').forEach((el) => { el.hidden = !CORTOTECA_ATTIVA; });
+  try {
+    const aperte = JSON.parse(localStorage.getItem(MEMORIA_SEZIONI));
+    if (Array.isArray(aperte)) sezioni.forEach((s) => { s.open = aperte.includes(s.id); });
+  } catch (errore) { /* memoria illeggibile: restano quelle dell'HTML */ }
+  sezioni.forEach((s) => s.addEventListener('toggle', () => {
+    try {
+      localStorage.setItem(MEMORIA_SEZIONI, JSON.stringify(sezioni.filter((x) => x.open).map((x) => x.id)));
+    } catch (errore) { /* senza memoria si riparte da quelle dell'HTML */ }
+  }));
+}());
+
+function apriSezione(id) {
+  const sezione = $(id);
+  sezione.open = true;
+  sezione.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  sezione.querySelector('summary').focus({ preventScroll: true });
+}
+
+$('indice-dashboard').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-salto]');
+  if (b) apriSezione(b.dataset.salto);
+});
+
+/* --------------------------------------------------------------------------
+   Vetrina e pagine del sito
    -------------------------------------------------------------------------- */
 async function mostraIndice() {
   $('vetrina-slide').innerHTML = '<li class="g-vuoto">Caricamento…</li>';

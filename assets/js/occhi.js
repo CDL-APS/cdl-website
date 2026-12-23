@@ -1,9 +1,11 @@
 /* ==========================================================================
-   OCCHI DELLA CORTOTECA (cortoteca.html): gli occhi del lettering, quelli
-   nel posto vuoto della galleria e quelli dietro il piede. Hanno umori che
-   dipendono dall'ora e dai gesti di chi guarda. Va caricato dopo comune.js
-   (FERMO, PUNTATORE) e prima di cortoteca.js. Gli occhi di home e 404 sono
-   un'altra cosa: .occhio, in comune.js.
+   OCCHI DELLA CORTOTECA. In cortoteca.html: gli occhi del lettering, quelli
+   nel posto vuoto della galleria e quelli dietro il piede. In home: gli occhi
+   del lettering nell'indice e quelli ai bordi, chiusi finché non si passa
+   sulla Cortoteca. Hanno umori che dipendono dall'ora e dai gesti di chi
+   guarda. Va caricato dopo comune.js (FERMO, PUNTATORE) e prima di
+   cortoteca.js o home.js. Quelli della 404 sono un'altra cosa: .occhio, in
+   comune.js.
 
    Disegni, tempi e reazioni vengono da "Cortoteca_per_il_sito"
    (cortoteca-occhi.js, versione 9, dicembre 2026), riscritti per gruppi di
@@ -45,6 +47,7 @@ const accendiOcchiVivi = (() => {
   const finta = new URLSearchParams(location.search).get('ora');
   const adesso = () => performance.now();
   const gruppi = new Set();
+  const accesi = new WeakMap(); // contenitore → gruppo
   const puntatore = { x: 0, y: 0, t: -1e9, scatto: -1e9, scia: 0 };
   let svegli = adesso(); // l'ultimo gesto
   let umore = null;      // scelto con un clic, vale per tutti
@@ -83,11 +86,18 @@ const accendiOcchiVivi = (() => {
       ${tipo === 'lettera' ? '<circle class="ov-tocco" r="320" fill="transparent"/>' : ''}`;
   }
 
-  /* ---- Accendere un gruppo: gli occhi che stanno nel contenitore ---- */
-  function accendi(contenitore) {
+  /* ---- Accendere un gruppo: gli occhi che stanno nel contenitore. Le due
+     opzioni servono alla home:
+       interruttore  l'elemento che li apre quando ha sopra il puntatore o il
+                     fuoco; altrimenti restano chiusi. Non si toccano: un clic
+                     lì porta alla Cortoteca
+       volo          il contenitore di cui questo è la copia, in volo verso la
+                     Cortoteca: partono come sono là e prendono la posa che
+                     avranno all'arrivo ---- */
+  function accendi(contenitore, { interruttore = null, volo = null } = {}) {
     const elementi = [...contenitore.querySelectorAll('.occhio-vivo')];
     if (!elementi.length) return;
-    const gruppo = { stato: null, singolo: null, altro: null, auto: null, colpi: [], sguardo: null };
+    const gruppo = { interruttore, volo, stato: null, singolo: null, altro: null, auto: null, colpi: [], sguardo: null };
     gruppo.occhi = elementi.map((el, i) => {
       const tipo = el.dataset.tipo === 'lettera' ? 'lettera' : 'bulbo';
       const zeta = i === elementi.length - 1;
@@ -101,16 +111,22 @@ const accendiOcchiVivi = (() => {
         disco: uno('disco'), feritoia: uno('feritoia'), dentro: uno('dentro'), pupilla: uno('pupilla'),
         cuore: uno('cuore'), sotto: uno('sotto'), vena: uno('vena'), zeta: uno('zeta'),
       };
+      if (interruttore || volo) return occhio;
       tocco.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { occhio.su = true; vai(); } });
       tocco.addEventListener('pointerleave', () => { occhio.su = false; vai(); });
       tocco.addEventListener('click', () => tocca(gruppo, i));
       return occhio;
     });
     gruppi.add(gruppo);
+    accesi.set(contenitore, gruppo);
+    if (interruttore) ['pointerenter', 'pointerleave', 'focusin', 'focusout'].forEach((e) => interruttore.addEventListener(e, vai));
     // Nasce già nell'umore del momento: la galleria si ridisegna a ogni ricerca
-    gruppo.occhi.forEach((o, i) => { o.v = meta(gruppo, o, i, adesso()); scrivi(gruppo, o, adesso()); });
-    battiti(gruppo);
-    occhiate(gruppo);
+    const originali = volo && accesi.get(volo);
+    gruppo.occhi.forEach((o, i) => { o.v = originali ? { ...originali.occhi[i].v } : meta(gruppo, o, i, adesso()); scrivi(gruppo, o, adesso()); });
+    if (!volo) {
+      battiti(gruppo);
+      occhiate(gruppo);
+    }
     vai();
   }
   const acceso = (gruppo) => {
@@ -118,7 +134,8 @@ const accendiOcchiVivi = (() => {
     gruppi.delete(gruppo);
     return false;
   };
-  const visibile = (gruppo) => gruppo.occhi[0].el.getBoundingClientRect().width > 0;
+  const aperto = (gruppo) => !gruppo.interruttore || gruppo.interruttore.matches(':hover, :focus-within');
+  const visibile = (gruppo) => aperto(gruppo) && gruppo.occhi[0].el.getBoundingClientRect().width > 0;
 
   /* ---- Il tocco: occhiolino, poi cuori, poi rabbia ---- */
   function tocca(gruppo, i) {
@@ -251,6 +268,8 @@ const accendiOcchiVivi = (() => {
      raggio del bulbo, pupilla (misura e posto), cuore, vena ---- */
   function meta(gruppo, o, i, ora) {
     const m = { apre: 1, palpebra: 0, bulbo: BULBO, pupilla: 1, x: 17, y: -57, cuore: 0, angolo: 0, vena: 0 };
+    if (!aperto(gruppo)) return { ...m, apre: 0 };
+    if (gruppo.volo) return dormono() ? { ...m, apre: 0 } : fascia() === 'infastidito' ? { ...m, palpebra: 0.34, x: -50, y: 17 } : m;
     ['stato', 'singolo', 'altro', 'auto'].forEach((k) => { if (gruppo[k] && ora > gruppo[k].fino) gruppo[k] = null; });
     const f = fascia();
     const fondo = f === 'infastidito' ? 'infastidito' : f === 'giorno' ? umore || (gruppo.auto && gruppo.auto.nome) : null;
@@ -353,11 +372,11 @@ const accendiOcchiVivi = (() => {
     const taglio = v.palpebra < 0.004 ? -400 : -v.bulbo + 2 * v.bulbo * v.palpebra;
     o.sotto.setAttribute('y', n(taglio));
     o.sotto.setAttribute('transform', `rotate(${n(v.angolo)} 0 ${n(taglio)})`);
-    if (o.zeta) o.zeta.classList.toggle('is-visibile', dormono() && !gruppo.singolo);
+    if (o.zeta) o.zeta.classList.toggle('is-visibile', dormono() && !gruppo.singolo && aperto(gruppo));
   }
 
   setInterval(vai, 5000); // il cambio di fascia e il pisolino
   return accendi;
 })();
 
-document.querySelectorAll('.parola--lettering .lettering, .occhi-chiusura--piede').forEach(accendiOcchiVivi);
+document.querySelectorAll('.parola--lettering .lettering, .occhi-chiusura--piede').forEach((el) => accendiOcchiVivi(el));

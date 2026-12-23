@@ -2,7 +2,7 @@
    HOME (index.html) — la vetrina in cima (le slide in evidenza e la sala
    con la torcia), il nastro delle ultime notizie, gli elenchi brevi
    dell'indice, il rullino che scorre e i passaggi verso le sezioni. Si
-   appoggia a dati.js e comune.js.
+   appoggia a dati.js, comune.js e occhi.js.
    ========================================================================== */
 
 /* La vetrina aspetta i dati, nascosta, al più ATTESA_VETRINA ms (vedi
@@ -504,8 +504,16 @@ function preparaTutti() {
   });
 }
 
+/* Gli occhi della Cortoteca (occhi.js), nelle O del lettering e ai bordi
+   della sezione: si aprono quando si passa sul suo nome */
+function occhiCortoteca() {
+  const interruttore = document.querySelector('.sezione--cortoteca');
+  document.querySelectorAll('.sezione--cortoteca .lettering, .occhi-bordo').forEach((el) => accendiOcchiVivi(el, { interruttore }));
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   home().catch(console.error);
+  occhiCortoteca();
   preparaTutti();
   torcia();
   preparaPassaggi();

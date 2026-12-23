@@ -26,8 +26,9 @@ anche tolte le voci dall'HTML e rimessi i rimandi in `netlify.toml`
 (`storico/2026-11-17-cortoteca-in-pausa.md`, dove sta anche il da fare
 congelato: ordinamenti e ricerca globale, titoli grafici da ricaricare).
 All'area socio si arriva da "Sei socio? Proponi il tuo corto" nella
-Cortoteca. **Che cosa resta da fare, in ordine:
-`storico/2026-12-22-handoff-verso-il-25-dicembre.md`** (si riparte da lì).
+Cortoteca. **Che cosa resta da fare:
+`storico/2026-12-23-handoff-cortoteca-e-lancio.md`** (si riparte da lì; i
+passi in ordine sono in `storico/2026-12-22-handoff-verso-il-25-dicembre.md`).
 
 ## Da fare più avanti (non prioritario)
 
@@ -71,6 +72,9 @@ Cortoteca. **Che cosa resta da fare, in ordine:
   sono script di terzi: mai caricarli prima del nostro clic. Da allineare
   anche le parole: l'informativa dice "quando premi Guarda", ma il tasto
   ora ha solo l'icona.
+- [ ] **Occhietti nel Cast e nei Crediti del corto** (uno per ruolo, disegni
+  consegnati il 23 dicembre 2026): in attesa. L'utente ha visto tre
+  anteprime e teme che appesantiscano la pagina; ne parla con gli altri.
 - [ ] **Occhi secondo il genere del corto** (idea dell'utente, 22 e 23
   dicembre 2026; si fa quando ci sono i disegni). Quando in galleria un
   corto si apre (`apri()` in `galleriaAFuoco`, `cortoteca.js`: vale per
@@ -105,8 +109,9 @@ Cortoteca. **Che cosa resta da fare, in ordine:
   `vantaggi-tesseramento.html` (il testo della quota) e proprietà
   `CAMPAGNA_DAL` della web app (la quota vera). Vuota, vale dal 1° gennaio.
   Rinnovo online e Cortoteca sono pronti sul branch, non ancora online.
-  Prima del 25: limiti della web app da alzare, informativa soci v2, script
-  di Google da incollare, mail ai soci da scrivere
+  Prima del 25: informativa soci v2, script di Google da incollare (coi
+  limiti già alzati, `VERSIONE` `2026-12-23a`; prova senza toccare niente di
+  vero: `node storico/strumenti/iscrizioni-finte.js`), mail ai soci da scrivere
   (`storico/2026-12-22-handoff-verso-il-25-dicembre.md`). Chi rinnova tiene il suo numero di tessera: lo
   riprende lo script dalla scheda dell'anno prima (stessa email), i nuovi
   soci continuano la numerazione (`google/iscrizioni/README.md`). Nel piede
@@ -137,15 +142,15 @@ Cortoteca. **Che cosa resta da fare, in ordine:
   (scritte a tutta larghezza, occhi, rullini, schede, titolo grafico,
   passaggi fra le pagine: su tutte le pagine pubbliche, dopo `dati.js` dove
   c'è), `corto.js` (la pagina del corto: `opera.html` e la sala di
-  `cortoteca.html`), `occhi.js` (gli occhi della Cortoteca, solo in
-  `cortoteca.html`, prima di `cortoteca.js`), `modello-evento.js` (la pagina di un evento composta
+  `cortoteca.html`), `occhi.js` (gli occhi della Cortoteca, in
+  `cortoteca.html` e `index.html`, prima di `cortoteca.js` e `home.js`), `modello-evento.js` (la pagina di un evento composta
   dal database: `evento.html` e la sala), `sala-evento.js` (la sala
   dell'evento e le schede degli eventi, per `eventi.html` e
   `short-talks.html`, dopo `modello-evento.js`) e `riservato.js` (parti condivise da `gestione.html` e
-  `area-socio.html`, dopo `dati.js`). La scheda Rullino di gestione sta in
+  `area-socio.html`, dopo `dati.js`). Il rullino della Dashboard sta in
   `gestione-rullino.js`, la pagina dell'evento (logo, colore, blocchi,
-  anteprima) in `gestione-eventi.js` e la Dashboard (indice del sito e
-  vetrina della home) in `gestione-indice.js`, caricati dopo `gestione.js`
+  anteprima) in `gestione-eventi.js` e il resto della Dashboard (sezioni,
+  vetrina della home, pagine del sito) in `gestione-indice.js`, caricati dopo `gestione.js`
   (ne usano client e stato; `gestione-indice.js` anche `caricaFonti` del
   rullino). Non ci sono moduli ES né bundler: le
   funzioni sono globali. Le librerie di terzi stanno copiate in
@@ -459,9 +464,14 @@ Cortoteca. **Che cosa resta da fare, in ordine:
     dicembre 2026), un nome per riga (i valori separati da virgole diventano un elenco). Un titolo
     grafico scuro diventa bianco, uno con `colore` prende `--titolo`.
 - **Gli occhi della Cortoteca** (`occhi.js`, classe `.occhio-vivo`, dal 22
-  dicembre 2026; quelli di home e 404 restano `.occhio`, in `comune.js`):
+  dicembre 2026; quelli della 404 restano `.occhio`, in `comune.js`):
   le due O del lettering, i due nel posto vuoto della galleria, i tre dietro
-  il piede. Orari di chi guarda (`FASCE`): infastiditi 7-9 e 23-2 (le 23
+  il piede. **Dal 23 dicembre 2026 anche in home**, nell'indice: le O del
+  lettering e i quattro ai bordi (`occhiCortoteca()` in `home.js`), chiusi
+  finché puntatore o fuoco non sono sulla Cortoteca (`interruttore`), e
+  senza reazioni al clic, che porta alla pagina; nel volo la copia del
+  lettering prende la posa dell'arrivo (`volo`). Il disegno sta in
+  `components.css`. Orari di chi guarda (`FASCE`): infastiditi 7-9 e 23-2 (le 23
   sono una scelta dell'utente), curiosi 9-23, dormono 2-7; reagiscono a
   puntatore, tocchi, clic su un punto vuoto e 90 secondi di inattività.
   `?ora=23` nell'indirizzo finge un'ora, per le prove. Disegni e tempi
@@ -501,21 +511,37 @@ Cortoteca. **Che cosa resta da fare, in ordine:
   fino a combaciare con la testata della Cortoteca. Un cambio al disegno va
   fatto in tutti e due i file. La scritta di prima in home, in Montserrat,
   sta nel commit `c7778f7`.
-- **Dashboard di gestione**: la prima scheda di `gestione.html`, dove la
-  gestione si apre. Dal 21 novembre 2026 è l'indice del sito
-  (`gestione-indice.js`): in cima la **vetrina della home** (le slide, il
+- **Le schede di gestione** (23 dicembre 2026, riordino chiesto
+  dall'utente): Dashboard, Cortoteca, Short Talks, Soci. **Niente
+  descrizioni sotto i titoli**: una frase solo se senza non si capisce che
+  cosa fare. Cortoteca ha due sottoschede, Opere e Proposte (`stato.scheda`
+  vale `opere` o `proposte`, come gli indirizzi `#opere` e `#proposte`; la
+  barra ricorda l'ultima aperta). Short Talks (`eventi`) elenca solo gli
+  Short Talks (`eShortTalks()` in `gestione.js`: la serie, o una pagina
+  composta, come OFF #1): gli altri eventi si mettono in evidenza dalla
+  Dashboard, e i loro dati si aprono col tasto "Modifica" in Pagine del
+  sito.
+- **Dashboard di gestione**: dove la gestione si apre. In cima l'indice
+  delle sezioni (`#indice-dashboard`, sul computer resta sotto la barra),
+  poi le sezioni, che si aprono e si chiudono (`.g-sezione`, `<details>`; il
+  browser ricorda quali, `cdl-gestione-sezioni`): Da sistemare, Vetrina
+  della home, Rullino della home, Pagine del sito, Numeri, Ultime attività.
+  Una sezione nuova va aggiunta anche all'indice (`data-salto`). La
+  **vetrina** (`gestione-indice.js`): le slide, il
   loro ordine, titolo, riga di testo, invito, colore e immagine di
-  ciascuna, lettering compreso, accese o spente), sotto tutte le pagine del
-  sito ad albero, con "Apri" e "Metti in vetrina": le sezioni (le pagine
+  ciascuna, lettering compreso, accese o spente. Le **pagine del sito** ad
+  albero, con "Apri" e "Metti in vetrina": le sezioni (le pagine
   fisse di `PAGINE_SITO` in `dati.js`, dove `dentro` dice in che pagina sta
   una pagina: la domanda di ammissione in Sostieni, la cornice narrativa
   nella pagina di LSS, la pagina Short Talks in Eventi), dentro Eventi ogni
   evento (le edizioni di una serie con una pagina sua, `PAGINE_SERIE`,
   dentro quella pagina), dentro Produzioni i corti
   di CDL, poi la Cortoteca con gli altri corti. Si appoggia a `caricaFonti()` di `gestione-rullino.js`
-  (eventi e opere, anche non pubblicati). Con la Cortoteca accesa sotto
-  torna il cruscotto: "Da
-  sistemare" compare solo lì e contiene solo ciò che chiede un'azione: le
+  (eventi e opere, anche non pubblicati, letti una volta e riletti dopo un
+  salvataggio: `dimenticaFonti()`). Le foto fra cui scegliere il rullino si
+  caricano solo a sezione aperta. Da sistemare, Numeri e Ultime attività ci
+  sono solo con la Cortoteca accesa (`data-cortoteca`): "Da
+  sistemare" contiene solo ciò che chiede un'azione: le
   informazioni vanno altrove (ritiri e revoche fra le ultime attività, i
   soci senza email come nota nella scheda Soci); i numeri e le ultime attività arrivano da
   `public.cruscotto()`. Chi ha fatto l'ultima modifica a un'opera o a un
@@ -591,7 +617,7 @@ Cortoteca. **Che cosa resta da fare, in ordine:
   testo sono descritti in cima a `modello-evento.js`. Un evento usa il
   modello se ha una presentazione o un blocco (`conModello()` in `dati.js`):
   allora `paginaEvento()` dà l'indirizzo del modello, la sala di Eventi lo
-  compone invece di scaricare un file e la scheda Rullino prende le foto dai
+  compone invece di scaricare un file e il rullino della Dashboard prende le foto dai
   blocchi. **Il modulo degli Short Talks è minimo** (7 dicembre 2026,
   dall'uso dei sei Short Talks): evento (titolo, luogo, date, In arrivo),
   pagina (logo, colore, presentazione, post Instagram), serate (titolo e
@@ -610,7 +636,7 @@ Cortoteca. **Che cosa resta da fare, in ordine:
   ricavare i colori della pagina,
   poi all'anteprima dei link e al fondo della slide della vetrina; la miniatura
   il sito non la mostra più (sulle schede c'è il logo). In gestione (scheda
-  Eventi, "Nuovo Short Talks", che parte con una serata pronta) la serie non si
+  Short Talks, "Nuovo Short Talks", che parte con una serata pronta) la serie non si
   sceglie: un evento nuovo è uno Short Talks, gli altri tengono la loro. Il
   modulo mostra i campi del tipo di pagina dell'evento (`tipoDiPagina()` in
   `gestione.js`): composta (nuovi, o con presentazione o blocchi, o senza
@@ -816,7 +842,7 @@ Cortoteca. **Che cosa resta da fare, in ordine:
 - **Il rullino della home**: fermandosi sopra una foto per 1,5 secondi
   (`ATTESA_LENTE` in `home.js`, solo con un puntatore vero) la foto si
   ingrandisce di una volta e mezza e mostra la didascalia (evento e data,
-  corto e produzione, o la descrizione). Si sceglie in gestione, scheda Rullino (tabella
+  corto e produzione, o la descrizione). Si sceglie in gestione, nella Dashboard (tabella
   `public.rullino`, `20261112200000_rullino_home.sql`; copia di riserva
   `data/rullino.json`, da aggiornare a mano come le altre). Tre
   provenienze: le gallerie delle pagine evento (lette dall'HTML della
@@ -914,8 +940,8 @@ Cortoteca. **Che cosa resta da fare, in ordine:
   interni vanno aggiunti lì.
 - `storico/` raccoglie i passaggi di consegne fra una sessione di lavoro e
   l'altra (handoff e specifiche di design), con la data nel nome. L'ultimo:
-  `storico/2026-12-22-handoff-verso-il-25-dicembre.md` (prima:
-  `storico/2026-12-21-cortoteca-e-campagna.md`).
+  `storico/2026-12-23-handoff-cortoteca-e-lancio.md` (prima:
+  `storico/2026-12-22-handoff-verso-il-25-dicembre.md`).
 - `netlify.toml` mantiene in vita gli indirizzi precedenti alla
   riorganizzazione (in particolare `/cortoteca/info_film2?film=...`, oggi
   `/opera.html?film=...`). Vanno conservati, e con loro i file a cui puntano

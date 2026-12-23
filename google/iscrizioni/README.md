@@ -114,12 +114,22 @@ pagine le vede solo ciao@).
   (un elenco di nomi accettati, il primo è quello attuale) e si aggiornano
   i due deployment, poi si rinomina nel foglio. `verifica` dall'editor controlla
   tutte le colonne.
-- **Limite per email**: 3 domande registrate al giorno con la stessa email,
-  10 all'ora in tutto (`LIMITI`). Per sbloccare una persona oggi: scrivi la
-  sua email in `sbloccaEmail`, esegui dall'editor, poi rimetti le virgolette
-  vuote. Non serve aggiornare i deployment. Il tetto di 10 è basso per i
-  giorni di campagna: va alzato prima del 25 dicembre 2026
-  (`storico/2026-12-22-handoff-verso-il-25-dicembre.md`, punto 1).
+- **Avviso a ciao@**: quando lo script respinge qualcuno (troppe richieste,
+  coda troppo lunga) o si rompe qualcosa, arriva una mail "[Sito CDL] Il
+  modulo del sito ha respinto una richiesta", al massimo una all'ora per
+  motivo, con che cosa fare.
+- **Limiti** (`LIMITI` in cima a `Codice.gs`, alzati il 23 dicembre 2026): 60
+  domande e 150 rinnovi all'ora in tutto, 3 richieste con la stessa email in
+  sei ore. Per sbloccare una persona: scrivi la sua email in `sbloccaEmail`,
+  esegui dall'editor, poi rimetti le virgolette vuote. Non serve aggiornare i
+  deployment (per cambiare `LIMITI` sì).
+- **Mail del giorno**: Google Workspace ne dà 1.500 al giorno
+  (https://developers.google.com/apps-script/guides/services/quotas; 100 per
+  un account in prova: `verifica` dice quante ne restano). Ogni
+  richiesta ne usa 2 subito e 2 alla conferma. Se finiscono, le richieste
+  si registrano lo stesso e le mail partono da sole quando Google ne ridà.
+- **Per provare molte richieste insieme** senza toccare niente di vero:
+  `node storico/strumenti/iscrizioni-finte.js`.
 
 ## Cosa fa il tesoriere
 
@@ -178,8 +188,8 @@ pagine le vede solo ciao@).
   libro soci lo script non scrive niente: avvisa la persona di non pagare e
   manda a ciao@ "Rinnovo da controllare", col numero probabile se c'è un nome
   uguale. Una domanda di ammissione mandata da chi è già socio (stessa email e
-  stesso nome) vale come rinnovo. Limite: 60 rinnovi all'ora
-  (`rinnoviAllOra`), 3 al giorno per email.
+  stesso nome) vale come rinnovo. Limiti: vedi "Se le domande
+  non arrivano".
 - **Chi rinnova tiene il suo numero** (decisione del 18 novembre 2026). Per un
   rinnovo a mano: scrivi la riga nella scheda dell'anno nuovo senza `#`, con la stessa
   email dell'anno prima; al "Sì" lo script riprende il suo numero (senza

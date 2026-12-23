@@ -24,8 +24,8 @@
     <link rel="preload" href="assets/fonts/montserrat/montserrat-500-900-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="assets/css/caratteri.css?v=2026-12-21">
     <link rel="stylesheet" href="assets/css/base.css?v=2026-12-21">
-    <link rel="stylesheet" href="assets/css/components.css?v=2026-12-23b">
-    <link rel="stylesheet" href="assets/css/pages/home.css?v=2026-12-23">
+    <link rel="stylesheet" href="assets/css/components.css?v=2026-12-23c">
+    <link rel="stylesheet" href="assets/css/pages/home.css?v=2026-12-23b">
 </head>
 <body>
 
@@ -92,10 +92,10 @@
              cortoteca.html), e si aprono gli occhi, nelle O e ai bordi. -->
         <section id="indice" aria-label="Le sezioni del sito">
             <div class="occhi-bordo" aria-hidden="true">
-                <span class="occhio" style="--x:0%;--y:26%;--d:58px"><span class="pupilla"></span></span>
-                <span class="occhio" style="--x:0%;--y:64%;--d:36px"><span class="pupilla"></span></span>
-                <span class="occhio" style="--x:100%;--y:16%;--d:44px"><span class="pupilla"></span></span>
-                <span class="occhio" style="--x:100%;--y:78%;--d:62px"><span class="pupilla"></span></span>
+                <span class="occhio-vivo" style="--x:100%;--y:16%;--d:44px"></span>
+                <span class="occhio-vivo" style="--x:100%;--y:78%;--d:62px"></span>
+                <span class="occhio-vivo" style="--x:0%;--y:64%;--d:36px"></span>
+                <span class="occhio-vivo" style="--x:0%;--y:26%;--d:58px"></span>
             </div>
             <div class="wrap">
                 <ul class="sezioni" data-uguali>
@@ -122,8 +122,8 @@
                                 <path fill-rule="evenodd" transform="translate(3161 0)" d="M20 0H436A20 20 0 0 1 456 20V120A20 20 0 0 1 436 140H262.0A34.0 34.0 0 0 0 262.0 208H418A20 20 0 0 1 438 228V329A20 20 0 0 1 418 349H262.0A34.0 34.0 0 0 0 262.0 417H436A20 20 0 0 1 456 437V537A20 20 0 0 1 436 557H200A200 200 0 0 1 0 357V20A20 20 0 0 1 20 0Z"/>
                                 <path fill-rule="evenodd" transform="translate(3641 0)" d="M278.5 0H431A20 20 0 0 1 451 20V225A20 20 0 0 1 431 245H338.0A34.0 34.0 0 0 0 338.0 313H431A20 20 0 0 1 451 333V537A20 20 0 0 1 431 557H278.5A278.5 278.5 0 0 1 278.5 0Z"/>
                                 <path fill-rule="evenodd" transform="translate(4128 0)" d="M262.0 -3A262.0 262.0 0 0 1 524 259.0V537A20 20 0 0 1 504 557H316.0A20 20 0 0 1 296.0 537V434A34 34 0 0 0 228.0 434V537A20 20 0 0 1 208.0 557H20A20 20 0 0 1 0 537V259.0A262.0 262.0 0 0 1 262.0 -3ZM220.0 200A42 42 0 1 0 304.0 200A42 42 0 1 0 220.0 200Z"/>
-                                <g transform="translate(762.5 278.5)"><circle r="281.5"/><rect class="feritoia" x="-142" y="-34" width="284" height="68" rx="34"/><g class="occhio"><circle r="142" fill="#fff"/><g class="pupilla"><circle r="74" fill="#000"/><path fill="#fff" transform="translate(17.4 -40) scale(.0431)" d="M278.5 0H431A20 20 0 0 1 451 20V225A20 20 0 0 1 431 245H338A34 34 0 0 0 338 313H431A20 20 0 0 1 451 333V537A20 20 0 0 1 431 557H278.5A278.5 278.5 0 0 1 278.5 0Z"/></g></g></g>
-                                <g transform="translate(2337.5 278.5)"><circle r="281.5"/><rect class="feritoia" x="-142" y="-34" width="284" height="68" rx="34"/><g class="occhio"><circle r="142" fill="#fff"/><g class="pupilla"><circle r="74" fill="#000"/><path fill="#fff" transform="translate(17.4 -40) scale(.0431)" d="M278.5 0H431A20 20 0 0 1 451 20V225A20 20 0 0 1 431 245H338A34 34 0 0 0 338 313H431A20 20 0 0 1 451 333V537A20 20 0 0 1 431 557H278.5A278.5 278.5 0 0 1 278.5 0Z"/></g></g></g>
+                                <g class="occhio-vivo" data-tipo="lettera" transform="translate(762.5 278.5)"><circle r="281.5"/><rect class="feritoia" x="-142" y="-34" width="284" height="68" rx="34"/></g>
+                                <g class="occhio-vivo" data-tipo="lettera" transform="translate(2337.5 278.5)"><circle r="281.5"/><rect class="feritoia" x="-142" y="-34" width="284" height="68" rx="34"/></g>
                             </svg></span></a></h2>
                         <div class="sezione__elenco" aria-hidden="true"></div>
                     </li>
@@ -132,7 +132,7 @@
         </section>
 
         <!-- IL RULLINO: solo le foto, senza titolo, scelte in gestione
-             (scheda Rullino). Scorre piano e si ferma al passaggio o col
+             (Dashboard). Scorre piano e si ferma al passaggio o col
              fuoco; ogni foto porta al suo evento, corto o pagina -->
         <section id="sale" class="scorre" aria-label="Foto dalle sale e dai set">
             <div class="scorre__finestra">
@@ -183,7 +183,8 @@
     </footer>
 
     <script src="assets/js/dati.js?v=2026-12-22"></script>
-    <script src="assets/js/comune.js?v=2026-12-23b"></script>
-    <script src="assets/js/home.js?v=2026-12-21"></script>
+    <script src="assets/js/comune.js?v=2026-12-23c"></script>
+    <script src="assets/js/occhi.js?v=2026-12-23"></script>
+    <script src="assets/js/home.js?v=2026-12-23"></script>
 </body>
 </html>

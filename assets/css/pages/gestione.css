@@ -26,8 +26,8 @@
 
 /* --------------------------------------------------------------------------
    Testata delle schede, come quella delle pagine pubbliche: il nome a
-   caratteri cubitali, sotto la presentazione grande (cosa contiene) chiusa
-   da un filo e, a destra, il pulsante per aggiungere
+   caratteri cubitali; sotto, le sottoschede della Cortoteca e il pulsante per
+   aggiungere. Niente descrizioni (scelta dell'utente, 23 dicembre 2026).
    -------------------------------------------------------------------------- */
 .testa-pagina {
   display: grid; gap: clamp(16px, 2.2vw, 28px);
@@ -35,8 +35,66 @@
   border-bottom: 1px solid var(--filo);
 }
 .testa-pagina h1 { margin-left: -0.04em; font-size: clamp(48px, 9vw, 128px); line-height: 0.82; }
-.testa-pagina-nota { max-width: 46ch; font-size: clamp(19px, 1.75vw, 26px); font-weight: 600; line-height: 1.3; letter-spacing: -0.01em; }
-.g-testa-riga { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 32px; }
+.g-testa-riga { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 32px; }
+.g-testa-riga[hidden] { display: none; }
+/* senza sottoschede il pulsante sta in fondo alla riga del titolo */
+@media (min-width: 1100px) {
+  .testa-pagina:has(#sottoschede[hidden]) { display: flex; align-items: flex-end; justify-content: space-between; }
+}
+.g-testa-riga > #nuovo { margin-left: auto; }
+
+/* Le sottoschede della Cortoteca (Opere, Proposte): pillole in un gruppo,
+   come le scelte della Cortoteca */
+.g-sottoschede { display: flex; gap: 3px; padding: 3px; border: 2px solid var(--nero); border-radius: 999px; }
+.g-sottoschede[hidden] { display: none; }
+.g-sottoscheda {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 20px;
+  border: 0; border-radius: 999px; background: none; font: inherit; font-size: 16px; font-weight: 700; color: var(--nero); cursor: pointer;
+  transition: background-color 0.15s var(--ease), color 0.15s var(--ease);
+}
+.g-sottoscheda:hover { background: rgba(29, 29, 27, 0.08); }
+.g-sottoscheda[aria-current] { background: var(--nero); color: var(--chiaro); }
+.g-sottoscheda .g-conta, .g-salti .g-conta { align-self: center; margin: 0; }
+
+/* --------------------------------------------------------------------------
+   Dashboard: l'indice delle sezioni, che resta sotto la barra mentre si
+   scorre, e le sezioni, ognuna col suo titolo da aprire e chiudere
+   -------------------------------------------------------------------------- */
+.g-salti { display: flex; flex-wrap: wrap; gap: 4px 24px; }
+.g-salti button {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0;
+  border: 0; background: none; font: inherit; font-size: 15px; font-weight: 700; color: var(--nero); cursor: pointer;
+}
+.g-salti button[hidden] { display: none; }
+.g-salti button:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+.g-sezione { border-bottom: 1px solid var(--filo); scroll-margin-top: calc(var(--nav) + 52px); }
+.g-sezione > summary {
+  display: flex; align-items: center; gap: 14px; min-height: 72px; padding: 12px 0;
+  list-style: none; cursor: pointer;
+}
+.g-sezione > summary::-webkit-details-marker { display: none; }
+.g-sezione > summary::after {
+  content: ''; flex: 0 0 auto; width: 11px; height: 11px; margin: -6px 8px 0 auto;
+  border-right: 3px solid currentColor; border-bottom: 3px solid currentColor;
+  transform: rotate(45deg); transition: transform 0.2s var(--ease), margin 0.2s var(--ease);
+}
+.g-sezione[open] > summary::after { margin-top: 6px; transform: rotate(-135deg); }
+.g-sezione > summary:hover .titoletto { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; }
+.g-sezione > summary:focus-visible { outline: 3px solid var(--nero); outline-offset: 2px; border-radius: 8px; }
+.g-sezione .titoletto { margin: 0; }
+.g-sezione__conta { flex: 0 0 auto; font-size: 15px; font-weight: 600; color: var(--tenue); }
+.g-sezione[open] { padding-bottom: clamp(28px, 3.4vw, 48px); }
+.g-sezione > .g-rullino-barra { padding-top: 8px; }
+.g-sotto-titolo { margin: clamp(32px, 4vw, 48px) 0 16px; font-size: clamp(18px, 1.7vw, 23px); line-height: 1.05; }
+#dashboard { margin-top: calc(clamp(32px, 4.5vw, 56px) * -1); }
+@media (min-width: 961px) {
+  .g-salti { position: sticky; top: var(--nav); z-index: 4; padding: 4px 0; border-bottom: 1px solid var(--filo); background: var(--chiaro); }
+}
+@media (max-width: 960px) {
+  .g-salti { padding: 12px 0; border-bottom: 1px solid var(--filo); }
+  .g-sezione { scroll-margin-top: calc(var(--nav) + 60px); }
+  .g-sezione > summary { min-height: 60px; }
+}
 
 /* Collegamento di testo ("Vedi sul sito"): il filo si disegna al passaggio */
 .rimando {
@@ -54,8 +112,6 @@
    rosso segnala che c'è qualcosa in sospeso.
    -------------------------------------------------------------------------- */
 .rec-dot { display: inline-block; width: 12px; height: 12px; flex: 0 0 auto; border-radius: 50%; background: var(--rosso); animation: pulsa 1.5s infinite; }
-.g-avvisi { margin-bottom: clamp(40px, 5vw, 64px); }
-.g-avvisi .titoletto { display: flex; align-items: center; gap: 12px; margin: 0 0 8px; }
 .g-avvisi ul { list-style: none; }
 .g-avvisi li {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px;
@@ -247,9 +303,7 @@ h4.g-blocco__nome { font-size: 16px; }
    l'indice delle pagine del sito, a righe col filo, ognuna con "Apri" e
    "Metti in vetrina". Una slide spenta si vede sbiadita.
    -------------------------------------------------------------------------- */
-.g-indice .titoletto + .g-nota-tenue { margin: -6px 0 20px; }
-.g-indice__nota-vetrina { margin-bottom: 20px; }
-.g-vetrina { display: grid; gap: 16px; margin-bottom: clamp(40px, 5vw, 64px); list-style: none; }
+.g-vetrina { display: grid; gap: 16px; list-style: none; }
 .g-slide {
   display: grid; grid-template-columns: minmax(160px, 240px) minmax(0, 1fr) auto; gap: 12px 24px; align-items: start;
   padding: clamp(16px, 2vw, 24px); border-radius: var(--r); background: #fff;
@@ -261,19 +315,23 @@ h4.g-blocco__nome { font-size: 16px; }
 .g-slide__stato { font-weight: 700; color: var(--nero); }
 .g-slide__apri { justify-self: start; display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 .g-slide__apri:hover { text-decoration-thickness: 2px; }
-.g-slide > .g-nota-tenue, .g-slide__campi { grid-column: 2 / 3; }
-.g-slide__campi { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; }
+/* i campi: tre testi, poi i due colori, poi i due file */
+.g-slide__campi { grid-column: 2 / -1; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px 16px; }
+.g-slide__campi > * { grid-column: span 2; }
+.g-slide__campi > :is(.g-slide__colore, .g-slide__file) { grid-column: span 3; }
 .g-slide__campi .g-campo input[type=text] { min-height: 44px; padding: 8px 12px; font-size: 15px; }
-.g-slide__campi .g-spunta { grid-column: auto; padding-top: 0; align-items: center; }
+.g-slide__campi .g-spunta { padding-top: 0; align-items: center; }
+.g-slide__campi > .g-spunta { grid-column: 1 / -1; }
 .g-slide__colore-riga { display: flex; align-items: center; gap: 12px; min-height: 44px; }
 .g-slide__colore-riga input[type=color] { width: 56px; height: 40px; padding: 2px; border: 2px solid var(--nero); border-radius: 10px; background: none; cursor: pointer; }
 .g-slide__colore-riga input[type=color]:disabled { opacity: 0.35; cursor: not-allowed; }
-.g-slide .g-scelta__comandi { grid-column: 3; grid-row: 1 / span 2; margin-top: 0; }
+.g-slide .g-scelta__comandi { grid-column: 3; grid-row: 1; margin-top: 0; }
 @media (max-width: 959px) {
   .g-slide { grid-template-columns: minmax(0, 1fr); }
   .g-slide__foto { grid-row: auto; max-width: 360px; }
-  .g-slide > .g-nota-tenue, .g-slide__campi, .g-slide .g-scelta__comandi { grid-column: 1; grid-row: auto; }
+  .g-slide__campi, .g-slide .g-scelta__comandi { grid-column: 1; grid-row: auto; }
   .g-slide__campi { grid-template-columns: minmax(0, 1fr); }
+  .g-slide__campi > :is(.g-campo, .g-slide__colore, .g-slide__file, .g-spunta) { grid-column: 1; }
 }
 
 /* L'albero delle pagine: le sezioni a righe col filo, in grassetto; le
@@ -324,10 +382,9 @@ h4.g-blocco__nome { font-size: 16px; }
    già nel rullino ha il bordo nero e il bollino.
    -------------------------------------------------------------------------- */
 .g-rullino-barra { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin-bottom: clamp(16px, 2vw, 24px); }
-.g-rullino-barra .titoletto { margin: 0; }
 .g-mescola { gap: 10px; }
 .g-mescola svg { width: 18px; height: 18px; }
-.g-rullino-equilibrio { margin: -8px 0 20px; font-size: clamp(17px, 1.4vw, 20px); font-weight: 600; }
+.g-rullino-equilibrio { font-size: 16px; font-weight: 600; }
 .g-rullino { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); gap: 24px var(--gap); list-style: none; }
 @media (min-width: 760px) { .g-rullino { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); } }
 .g-rullino > .g-vuoto { grid-column: 1 / -1; }
@@ -344,8 +401,8 @@ h4.g-blocco__nome { font-size: 16px; }
 
 .g-provenienze { display: flex; flex-wrap: wrap; gap: 8px; }
 .g-provenienza[aria-pressed='true'] { background: var(--nero); color: var(--chiaro); }
-.g-rullino-nota { max-width: 62ch; margin: 16px 0 clamp(24px, 3vw, 36px); font-size: 16px; line-height: 1.5; color: var(--tenue); }
-.g-altra-foto { margin-bottom: clamp(32px, 4vw, 48px); padding: clamp(20px, 2.4vw, 32px); border-radius: var(--r); background: #fff; }
+.g-altra-foto, .g-fonte { margin-top: 24px; }
+.g-altra-foto { padding: clamp(20px, 2.4vw, 32px); border-radius: var(--r); background: #fff; }
 
 .g-gruppo-foto + .g-gruppo-foto { margin-top: clamp(28px, 3.4vw, 44px); }
 .g-gruppo-foto__titolo { margin-bottom: 14px; font-size: clamp(18px, 1.7vw, 23px); line-height: 1.05; }
@@ -430,11 +487,6 @@ h4.g-blocco__nome { font-size: 16px; }
   .g-schede .g-scheda { min-height: 48px; }
 }
 
-/* Con le sei schede (e l'etichetta "In sviluppo") l'email nella barra
-   c'entra solo dai 1200 px */
-@media (max-width: 1200px) {
-  .gestione .g-utente-email { display: none; }
-}
 
 @media (max-width: 760px) {
   .g-revisione-dati > div,

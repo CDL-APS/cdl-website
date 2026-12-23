@@ -445,8 +445,8 @@ function urlImmagineEvento(percorso) {
   return i ? (i.locale || urlImmagine(i.percorso)) : null;
 }
 
-/* Le foto delle pagine composte dal modello, blocco per blocco (le usa la
-   scheda Rullino della gestione) */
+/* Le foto delle pagine composte dal modello, blocco per blocco (le usa il
+   rullino della gestione) */
 function fotoEvento(evento) {
   const viste = new Set();
   return (Array.isArray(evento && evento.blocchi) ? evento.blocchi : [])

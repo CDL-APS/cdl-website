@@ -75,9 +75,14 @@ const NOMI_MODALITA = { paypal: 'PayPal', bonifico: 'bonifico', contanti: 'conta
 const LIMITI = {
   corpo: 10000,          // caratteri della richiesta
   tempoMinimo: 4000,     // ms fra l'apertura della pagina e l'invio
-  allOra: 10,            // domande nuove all'ora, da chiunque
-  rinnoviAllOra: 60,     // rinnovi: arrivano tutti insieme, dopo la mail ai soci
-  perEmail: 3,           // domande nuove al giorno con la stessa email
+  // Ogni richiesta consuma 2 mail subito e 2 alla conferma, su 1.500 al
+  // giorno (Google Workspace, dicembre 2026): 63 rinnovi ne fanno 252
+  allOra: 60,            // domande nuove all'ora, da chiunque
+  rinnoviAllOra: 150,    // rinnovi: arrivano tutti insieme, dopo la mail ai soci
+  perEmail: 3,           // richieste con la stessa email, in sei ore
+  coda: 60000,           // attesa del proprio turno quando arrivano insieme
+  mailDaParte: 10,       // mail del giorno tenute per avvisi e riepilogo
+  giro: 4 * 60000,       // oltre, controllaPagamenti lascia il resto al giro dopo
   attesaSi: 2 * 60000,   // un Sì vale dopo che è rimasto almeno questo
   promemoria: 7,         // giorni senza pagamento prima del riepilogo
   decadenza: 30,         // giorni senza pagamento: la domanda decade
@@ -97,12 +102,17 @@ const FUSO = 'Europe/Rome';
 // Da cambiare a ogni modifica: la mostrano la pagina della conferma e
 // l'indirizzo della web app aperto senza parametri, per sapere quale
 // versione serve ciascun deployment
-const VERSIONE = '2026-12-21b';
+const VERSIONE = '2026-12-23a';
 const GENERICO_RINNOVO = 'Il rinnovo non è stato registrato. Riprova tra poco, o scrivici a ciao@cdlaps.com.';
 const PAGINA = 'https://cdlaps.com/vantaggi-tesseramento';
 const GENERICO = 'La domanda non è stata registrata. Riprova tra poco, o scrivici a ciao@cdlaps.com.';
 
+const IN_CODA = 'In questo momento arrivano molte richieste insieme e la tua non è stata registrata: riprova fra un minuto, i dati che hai scritto restano nella pagina.';
+
 class Rifiuto extends Error {}
+// Finite le mail del giorno: non è colpa della richiesta, si riprova finché
+// tornano (la quota di Google si rinnova dopo 24 ore)
+class MailFinite extends Error {}
 
 /* --------------------------------------------------------------------------
    Impostazioni (Impostazioni progetto → Proprietà dello script)
@@ -193,7 +203,7 @@ const registro = {
   // lock già preso.
   aggiorna(codice, cambia) {
     const lock = LockService.getScriptLock();
-    if (!lock.tryLock(30000)) return null;
+    if (!lock.tryLock(LIMITI.coda)) return null;
     try {
       const domanda = this.leggi('domanda:' + codice);
       if (!domanda) return null;
@@ -219,6 +229,9 @@ function doPost(e) {
   } catch (errore) {
     if (errore instanceof Rifiuto) return risposta({ ok: false, messaggio: errore.message });
     console.error(errore);
+    avvisaCiao('errore', 'Una richiesta dal sito non è stata registrata per un errore: ' + (errore.message || errore)
+      + '.\n\nChi compila legge "riprova tra poco". Se è cambiata una colonna del foglio, falliscono tutte finché non torna '
+      + 'il nome di prima: esegui verifica dall\'editor.');
     return risposta({ ok: false, messaggio: GENERICO });
   }
 }
@@ -254,6 +267,33 @@ function doGet(e) {
       testo: 'Errore: ' + (errore.message || errore) + '. Riprova fra qualche minuto, oppure metti "Pagato?" = Sì nel foglio.'
     });
   }
+}
+
+/* Un avviso a ciao@ quando qualcuno viene respinto o qualcosa si rompe:
+   altrimenti lo vedrebbe solo chi compila. Al massimo uno all'ora per
+   motivo. Non deve mai far fallire la richiesta. */
+function avvisaCiao(motivo, testoAvviso) {
+  try {
+    const cache = CacheService.getScriptCache();
+    if (cache.get('avviso:' + motivo)) return;
+    cache.put('avviso:' + motivo, '1', 3600);
+    MailApp.sendEmail({
+      to: PropertiesService.getScriptProperties().getProperty('DESTINATARIO'),
+      name: 'CDL APS',
+      subject: '[Sito CDL] Il modulo del sito ha respinto una richiesta',
+      body: testoAvviso + '\n\nQuesto avviso arriva al massimo una volta all\'ora: le richieste respinte possono essere di più.'
+    });
+  } catch (errore) {
+    console.error('Avviso non partito: ' + errore);
+  }
+}
+
+// Il proprio turno: una richiesta alla volta scrive nel foglio
+function prendiTurno(lock) {
+  if (lock.tryLock(LIMITI.coda)) return;
+  avvisaCiao('coda', 'Sono arrivate troppe richieste nello stesso momento e una ha aspettato il suo turno per più di '
+    + LIMITI.coda / 1000 + ' secondi. Chi compila legge di riprovare fra un minuto.');
+  throw new Rifiuto(IN_CODA);
 }
 
 function utenteAutorizzato(imp) {
@@ -299,7 +339,7 @@ function riceviDomanda(e) {
   const v = valida(d, imp);
 
   const lock = LockService.getScriptLock();
-  if (!lock.tryLock(30000)) throw new Rifiuto(GENERICO);
+  prendiTurno(lock);
   let domanda;
   let esito;
   try {
@@ -428,7 +468,7 @@ function riceviRinnovo(d, imp, chiave) {
   const nota = (x) => registro.scrivi('chiave:' + chiave, { quando: Date.now(), risposta: x });
 
   const lock = LockService.getScriptLock();
-  if (!lock.tryLock(30000)) throw new Rifiuto(GENERICO_RINNOVO);
+  prendiTurno(lock);
   let codice = '';
   let avviso = null; // la mail dei casi senza riga, da mandare fuori dal lock
   try {
@@ -577,6 +617,10 @@ function stessaPersona(uno, altro) {
   return parole(uno) !== '' && parole(uno) === parole(altro);
 }
 
+function mailFinite() {
+  return MailApp.getRemainingDailyQuota() < LIMITI.mailDaParte;
+}
+
 function scriviA(d, imp, oggetto, righe) {
   MailApp.sendEmail({ to: d.email, replyTo: imp.destinatario, name: 'CDL APS', subject: oggetto, body: righe.join('\n') });
 }
@@ -594,7 +638,7 @@ function mandaMailInRegola(v, anno, numero, imp) {
 }
 
 function mandaMailNonTrovato(v, anno, simile, imp) {
-  if (MailApp.getRemainingDailyQuota() < 3) throw new Error('Quota giornaliera delle mail quasi finita');
+  if (mailFinite()) throw new MailFinite('le mail di oggi sono finite');
   scriviA(v, imp, 'Il tuo rinnovo CDL APS: non troviamo la tua email', [
     'Ciao ' + v.nome + ',',
     '',
@@ -726,7 +770,13 @@ function chiaviLimiti(email, rinnovo) {
 function controllaLimiti(email, rinnovo) {
   const cache = CacheService.getScriptCache();
   const k = chiaviLimiti(email, rinnovo);
-  if (Number(cache.get(k.ora) || 0) >= (rinnovo ? LIMITI.rinnoviAllOra : LIMITI.allOra)) throw new Rifiuto('In questo momento arrivano troppe richieste: riprova fra un\'ora, o scrivici a ciao@cdlaps.com.');
+  const tetto = rinnovo ? LIMITI.rinnoviAllOra : LIMITI.allOra;
+  if (Number(cache.get(k.ora) || 0) >= tetto) {
+    avvisaCiao(rinnovo ? 'rinnovi' : 'domande', 'In quest\'ora sono già arrivat' + (rinnovo ? 'i ' + tetto + ' rinnovi' : 'e ' + tetto + ' domande')
+      + ', il massimo: le altre richieste sono respinte fino all\'ora dopo. Se sono persone vere, alza '
+      + (rinnovo ? 'rinnoviAllOra' : 'allOra') + ' in LIMITI (Codice.gs) e aggiorna i due deployment.');
+    throw new Rifiuto('In questo momento arrivano troppe richieste: riprova fra un\'ora, o scrivici a ciao@cdlaps.com.');
+  }
   if (Number(cache.get(k.giorno) || 0) >= LIMITI.perEmail) throw new Rifiuto('Con questa email sono già arrivate alcune richieste oggi: se serve, scrivici a ciao@cdlaps.com.');
 }
 
@@ -735,7 +785,8 @@ function contaDomanda(email, rinnovo) {
   const cache = CacheService.getScriptCache();
   const k = chiaviLimiti(email, rinnovo);
   cache.put(k.ora, String(Number(cache.get(k.ora) || 0) + 1), 3600);
-  cache.put(k.giorno, String(Number(cache.get(k.giorno) || 0) + 1), 86400);
+  // Sei ore è il massimo che la cache di Google conserva
+  cache.put(k.giorno, String(Number(cache.get(k.giorno) || 0) + 1), 21600);
 }
 
 /* Da eseguire a mano dall'editor: azzera per oggi il limite di domande di
@@ -961,7 +1012,7 @@ function completaDomanda(codice, imp) {
       if (riga) collegaPdf(scheda, riga, col, file, nome);
     }
     if (!domanda.mailNoi || !domanda.mailCandidato) {
-      if (MailApp.getRemainingDailyQuota() < 3) throw new Error('Quota giornaliera delle mail quasi finita');
+      if (mailFinite()) throw new MailFinite('le mail di oggi sono finite: partono da sole appena Google ne ridà, di solito entro domani');
       const pdf = domanda.pdf ? DriveApp.getFileById(domanda.pdf).getBlob() : null;
       if (!domanda.mailNoi) {
         mandaMailNoi(domanda, imp, pdf);
@@ -979,7 +1030,7 @@ function completaDomanda(codice, imp) {
     salva();
   } catch (errore) {
     console.error(errore);
-    domanda.tentativi = (domanda.tentativi || 0) + 1;
+    if (!(errore instanceof MailFinite)) domanda.tentativi = (domanda.tentativi || 0) + 1;
     domanda.provata = Date.now();
     domanda.errore = String(errore.message || errore);
     salva();
@@ -1288,29 +1339,39 @@ function controllaPagamenti() {
   }
 }
 
+/* Il foglio si legge una volta per scheda, non una per richiesta: con le
+   decine di rinnovi aperti di una campagna il giro di ogni minuto
+   consumerebbe il tempo che Google dà in un giorno agli avvii automatici
+   (6 ore), e con lui si fermerebbero numeri di tessera e conferme. */
 function giroPagamenti() {
   const imp = impostazioni();
+  const inizio = Date.now();
   const aperte = registro.domande().filter((d) => d.stato === 'da pagare');
   const foglio = SpreadsheetApp.openById(imp.foglio);
   preparaSchedaCampagna(foglio, imp);
 
+  const lette = {};
+  const leggiScheda = (anno) => {
+    if (!(anno in lette)) {
+      const scheda = foglio.getSheetByName('TESSERATI ' + anno);
+      const col = scheda && colonne(scheda);
+      lette[anno] = scheda ? { scheda: scheda, col: col, note: valoriColonna(scheda, col.note), pagati: valoriColonna(scheda, col.pagato) } : null;
+    }
+    return lette[anno];
+  };
+  const si = (valore) => /^s[iì]$/i.test(String(valore || '').trim());
+
+  // Prima i pagamenti, poi PDF e mail da rifare, che possono durare
   aperte.forEach((domanda) => {
+    if (Date.now() - inizio > LIMITI.giro) return;
+    // Appena arrivata: PDF e mail li sta ancora facendo doPost
+    if (incompleta(domanda) && Date.now() - domanda.ricevuta < LIMITI.attesaNuova) return;
     try {
-      const incompleta = (!domanda.pdf && !domanda.senzaPdf) || !domanda.mailNoi || !domanda.mailCandidato;
-      if (incompleta) {
-        // Appena arrivata: ci sta ancora lavorando doPost
-        if (Date.now() - domanda.ricevuta < LIMITI.attesaNuova) return;
-        const daRiprovare = (domanda.tentativi || 0) < LIMITI.tentativi
-          && Date.now() - (domanda.provata || 0) >= LIMITI.riprova;
-        if (daRiprovare) domanda = completaDomanda(domanda.codice, imp) || domanda;
-      }
-      const scheda = foglio.getSheetByName('TESSERATI ' + domanda.anno);
-      if (!scheda) return;
-      const col = colonne(scheda);
-      const riga = rigaDomanda(scheda, col, domanda.codice);
-      if (!riga) return; // riga tolta o Note cambiate: lo dice il riepilogo
-      const pagato = /^s[iì]$/i.test(scheda.getRange(riga, col.pagato).getDisplayValue().trim());
-      if (!pagato) {
+      const letta = leggiScheda(domanda.anno);
+      if (!letta) return;
+      const i = letta.note.findIndex((n) => notaDellaDomanda(n, domanda.codice));
+      if (i < 0) return; // riga tolta o Note cambiate: lo dice il riepilogo
+      if (!si(letta.pagati[i])) {
         if (domanda.siDal) {
           registro.aggiorna(domanda.codice, (x) => {
             if (x.stato !== 'da pagare') return false;
@@ -1328,7 +1389,22 @@ function giroPagamenti() {
         return;
       }
       if (Date.now() - domanda.siDal < LIMITI.attesaSi) return;
-      registraQuota(domanda, scheda, col, riga, imp);
+      // Il Sì si rilegge adesso: può essere stato tolto mentre il giro andava
+      const riga = rigaDomanda(letta.scheda, letta.col, domanda.codice);
+      if (!riga || !si(letta.scheda.getRange(riga, letta.col.pagato).getDisplayValue())) return;
+      // PDF e mail che non erano partiti: un ultimo tentativo prima della conferma
+      if (daCompletare(domanda)) completaDomanda(domanda.codice, imp);
+      registraQuota(domanda, letta.scheda, letta.col, riga, imp);
+      domanda.stato = 'pagata';
+    } catch (errore) {
+      console.error(domanda.codice + ': ' + errore);
+    }
+  });
+
+  aperte.filter((d) => d.stato === 'da pagare' && daCompletare(d)).forEach((domanda) => {
+    if (Date.now() - inizio > LIMITI.giro) return;
+    try {
+      completaDomanda(domanda.codice, imp);
     } catch (errore) {
       console.error(domanda.codice + ': ' + errore);
     }
@@ -1339,6 +1415,18 @@ function giroPagamenti() {
   } catch (errore) {
     console.error('Domande cartacee: ' + errore);
   }
+}
+
+function incompleta(domanda) {
+  return (!domanda.pdf && !domanda.senzaPdf) || !domanda.mailNoi || !domanda.mailCandidato;
+}
+
+// Una domanda a cui mancano PDF o mail, da ritentare adesso
+function daCompletare(domanda) {
+  return incompleta(domanda)
+    && Date.now() - domanda.ricevuta >= LIMITI.attesaNuova
+    && (domanda.tentativi || 0) < LIMITI.tentativi
+    && Date.now() - (domanda.provata || 0) >= LIMITI.riprova;
 }
 
 /* Il giorno in cui apre la campagna la scheda dell'anno nuovo deve già
@@ -1590,7 +1678,7 @@ function riepilogoQuotidiano() {
   if (sezioni.decadute.length) parti.push('Non pagate da più di ' + LIMITI.decadenza + ' giorni, quindi decadute. Togli la riga dal foglio e sposta il PDF (i rinnovi non ce l\'hanno): dal giorno dopo spariscono da qui.\n' + sezioni.decadute.join('\n'));
   if (sezioni.promemoria.length) parti.push('Ancora da pagare dopo ' + LIMITI.promemoria + ' giorni. Mandiamo un promemoria?\n' + sezioni.promemoria.join('\n'));
   if (sezioni.ratifica.length) parti.push('Nuovi soci da far ratificare al direttivo, che ha 30 giorni di tempo. Dopo la riunione metti "DD?" = Sì.\n' + sezioni.ratifica.join('\n'));
-  if (sezioni.errori.length) parti.push('PDF o mail non riusciti. Lo script riprova ogni 10 minuti per un\'ora, poi si ferma: controlla l\'indirizzo e scrivi tu alla persona.\n' + sezioni.errori.join('\n'));
+  if (sezioni.errori.length) parti.push('PDF o mail non riusciti. Lo script riprova ogni 10 minuti per un\'ora, poi si ferma: controlla l\'indirizzo e scrivi tu alla persona. Se invece le mail del giorno erano finite, non fare niente: ripartono da sole.\n' + sezioni.errori.join('\n'));
   if (sezioni.sparite.length) parti.push('Domande di cui non trovo più la riga (Note cambiate o riga tolta). Da oggi non le seguo più; se la riga c\'è ancora, al "Sì" do il numero come per una domanda cartacea, senza mail.\n' + sezioni.sparite.join('\n'));
 
   if (!parti.length) return;

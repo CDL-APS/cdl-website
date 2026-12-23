@@ -115,8 +115,8 @@ function uguaglia(gruppo) {
   });
 }
 
-/* ---- Occhi di home e 404: la pupilla va verso il punto guardato; ogni tanto
-   un battito. Quelli della Cortoteca stanno in occhi.js. ---- */
+/* ---- Occhi della 404: la pupilla va verso il punto guardato; ogni tanto un
+   battito. Quelli di home e Cortoteca stanno in occhi.js. ---- */
 function guarda(x, y) {
   document.querySelectorAll('.occhio').forEach((occhio) => {
     const r = occhio.getBoundingClientRect();
@@ -125,10 +125,8 @@ function guarda(x, y) {
     const dy = y - (r.top + r.height / 2);
     const distanza = Math.hypot(dx, dy) || 1;
     const forza = Math.min(1, distanza / 140);
-    // dentro un SVG (il lettering della home) le misure sono quelle del disegno
-    const disegno = occhio instanceof SVGElement ? occhio.getBBox() : r;
-    occhio.style.setProperty('--px', (dx / distanza) * disegno.width * 0.2 * forza + 'px');
-    occhio.style.setProperty('--py', (dy / distanza) * disegno.height * 0.2 * forza + 'px');
+    occhio.style.setProperty('--px', (dx / distanza) * r.width * 0.2 * forza + 'px');
+    occhio.style.setProperty('--py', (dy / distanza) * r.height * 0.2 * forza + 'px');
   });
 }
 
@@ -505,11 +503,10 @@ function passaggio(indice, link, [fondo, scritta]) {
   const lettering = titolo.querySelector('.lettering');
   if (pieno) copia.querySelector('.fit').animate([{ fontSize: riga.style.fontSize }, { fontSize: corpo }], volo);
   if (pieno && lettering) {
-    // arriva identico al lettering della Cortoteca: in cima alla riga, con lo sguardo di lì
+    // arriva identico al lettering della Cortoteca: in cima alla riga, a occhi
+    // aperti e con lo sguardo di lì (occhi.js)
     copia.querySelector('.lettering').animate([{ top: getComputedStyle(lettering).top }, { top: '0px' }], volo);
-    const pupille = lettering.querySelectorAll('.pupilla');
-    copia.querySelectorAll('.pupilla').forEach((p, i) => p.animate(
-      [{ transform: getComputedStyle(pupille[i]).transform }, { transform: 'translate(17px, -57px)' }], volo));
+    accendiOcchiVivi(copia.querySelector('.lettering'), { volo: lettering });
   } else if (pieno) {
     copia.querySelector('.fit-testo').animate(
       [{ marginLeft: riga.querySelector('.fit-testo').style.marginLeft }, { marginLeft: (-riga.dataset.sinistra * pieno).toFixed(2) + 'px' }], volo);

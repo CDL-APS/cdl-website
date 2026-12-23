@@ -272,28 +272,25 @@
 
 /* Il nome della Cortoteca è il suo lettering, alto quanto le maiuscole
    degli altri due e sulla stessa riga: le misure in em seguono il corpo,
-   che gli dà uguaglia() in comune.js. Le O sono occhi: a riposo chiusi, con
-   la feritoia del logo CDL; si aprono quando la Cortoteca si accende. */
+   che gli dà uguaglia() in comune.js. Le O sono occhi (occhi.js): a riposo
+   chiusi, con la feritoia del logo CDL; si aprono quando la Cortoteca si
+   accende. */
 .sezione__nome [data-lettering] { height: 0.8em; }
 .sezione__nome .lettering { display: block; height: 0.7075em; width: auto; margin: 0 auto; position: relative; top: 0.0547em; overflow: visible; fill: currentColor; }
-.lettering .feritoia { fill: var(--fondo); transition: fill 0.45s var(--ease); }
-.lettering .occhio { transform-box: fill-box; transform-origin: center; transform: scaleY(0); transition: transform 0.35s var(--ease), scale 0.16s ease-out; }
-/* fuori da guarda() (comune.js) la pupilla sta dove l'ha la testata della Cortoteca */
-.lettering .pupilla { transform: translate(var(--px, 17px), var(--py, -57px)); }
-/* il nome in volo verso la Cortoteca: a occhi aperti, come lo si trova lì */
-.passaggio__parola .lettering .occhio { transform: none; }
+.lettering .ov-disco { fill: currentColor; }
+.lettering :is(.feritoia, .ov-feritoia) { fill: var(--fondo); transition: fill 0.45s var(--ease); }
+.lettering .ov-tocco { display: none; }
 
 /* Gli occhi ai bordi: fuori pagina a riposo, si affacciano a metà */
 .occhi-bordo { position: absolute; inset: 0; pointer-events: none; }
-.occhi-bordo .occhio {
+.occhi-bordo .occhio-vivo {
   position: absolute; left: var(--x); top: var(--y); width: var(--d);
   translate: -50% -50%;
   transform: translateX(calc((var(--x) - 50%) * 2.2)); transition: transform 0.5s var(--ease);
 }
-.occhi-bordo .occhio:nth-child(2), .occhi-bordo .occhio:nth-child(4) { transition-delay: 0.08s; }
+.occhi-bordo .occhio-vivo:nth-child(2n) { transition-delay: 0.08s; }
 
-#indice:has(.sezione--cortoteca:is(:hover, :focus-within)) .lettering .occhio { transform: none; }
-#indice:has(.sezione--cortoteca:is(:hover, :focus-within)) .occhi-bordo .occhio { transform: none; }
+#indice:has(.sezione--cortoteca:is(:hover, :focus-within)) .occhi-bordo .occhio-vivo { transform: none; }
 
 /* --------------------------------------------------------------------------
    Il rullino delle foto, senza titolo: scorre piano da solo e si ferma al
