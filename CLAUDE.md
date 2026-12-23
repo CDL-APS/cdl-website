@@ -71,15 +71,25 @@ Cortoteca. **Che cosa resta da fare, in ordine:
   sono script di terzi: mai caricarli prima del nostro clic. Da allineare
   anche le parole: l'informativa dice "quando premi Guarda", ma il tasto
   ora ha solo l'icona.
-- [ ] **Gli occhi della Cortoteca reagiscono al genere del corto** (idea
-  dell'utente, 22 dicembre 2026; prima serve un piano, da fare insieme):
-  passando col cursore su un corto della galleria, gli occhi sparsi lì
-  attorno fanno un'animazione secondo il suo genere (per esempio, su un
-  thriller si spaventano); se i generi sono più d'uno, alcuni occhi fanno
-  una cosa e altri un'altra. Si parte da `occhi.js` e dalla colonna
-  `generi` di `opere`. Da decidere nel piano: quale reazione per ogni
-  genere, che cosa succede di notte, quando gli occhi dormono, e sul
-  telefono, dove il cursore non c'è.
+- [ ] **Occhi secondo il genere del corto** (idea dell'utente, 22 e 23
+  dicembre 2026; si fa quando ci sono i disegni). Quando in galleria un
+  corto si apre (`apri()` in `galleriaAFuoco`, `cortoteca.js`: vale per
+  puntatore, tastiera e tocco), nello spazio vuoto della sua fila, sotto i
+  vicini, spuntano due o tre occhi con un'espressione del suo genere.
+  Come: un solo gruppo di occhi per la galleria, spostato di fila in fila
+  (posizione assoluta, `transform` e `opacity` come la didascalia), e in
+  `occhi.js` un umore imposto da fuori accanto a quelli che ci sono già
+  (`cuore`, `sorpreso`, `infastidito`, `arrabbiato`). I generi nel database
+  sono testo libero ("thriller psicologico metafisico"): si cerca una parola
+  chiave dentro, e con più generi gli occhi se li dividono. Su telefono la
+  fila è di un corto solo: spuntano da dietro il bordo del fotogramma.
+  **I disegni li prepara l'utente a parte e li consegna** (23 dicembre
+  2026): fino ad allora non si fa niente. Proposta da confermare: thriller e
+  horror spaventati che tremano (da `sorpreso`), drammatico con una lacrima,
+  commedia strizzati dal ridere, romantico coi cuori (c'è già), mistero
+  socchiusi di lato (da `infastidito`); senza genere restano curiosi. Da
+  decidere: che cosa fanno quando dormono (2-7). Al 23 dicembre 2026 manca
+  il genere della Grande Buca.
 - [ ] Short Talks: scegliere dalla gestione le foto del carosello della
   pagina `short-talks.html` (e del blocco in Eventi), oggi scritte
   nell'HTML: serve una tabella (con migrazione e permessi), una sezione in
@@ -382,6 +392,10 @@ Cortoteca. **Che cosa resta da fare, in ordine:
   - le opere di un socio che non rinnova non spariscono da sole: compaiono
     in "Da sistemare" in gestione e un redattore le nasconde
     (`nascondi_per_quota`), poi le ripubblica al rinnovo;
+  - dopo una decisione (approva, chiedi modifiche, rifiuta) l'esito resta in
+    cima all'elenco col tasto "Scrivi al socio", una mail già scritta
+    (`avvisoConPosta()` in `gestione.js`); niente finestre di conferma, che
+    con "Annulla" sembravano annullare la decisione;
   - **peso dei file** (23 dicembre 2026, `riservato.js`): titoli grafici,
     caratteri, loghi e lettering, che si caricano come sono, al massimo
     1,5 MB (`PESO_MASSIMO_TITOLO`); le foto, che si ridimensionano da sole,
@@ -439,8 +453,10 @@ Cortoteca. **Che cosa resta da fare, in ordine:
     (niente disco al posto del puntatore, niente pillola "Guarda": scelta
     dell'utente, 22 dicembre 2026), e mai da solo, nemmeno aperto dalla
     Cortoteca: l'informativa dice che si carica solo premendo Guarda. Note di regia su tutta la larghezza; poi il Cast
-    (attore e personaggio, da `interpreti`) e i Crediti della troupe, un nome
-    per riga (i valori separati da virgole diventano un elenco). Un titolo
+    (personaggio sopra e attore sotto, da `interpreti`, con le stesse regole
+    dei crediti, `.crediti`) e i Crediti della troupe, con un filo
+    sopra ogni voce ma non fra una sezione e l'altra (scelta dell'utente, 23
+    dicembre 2026), un nome per riga (i valori separati da virgole diventano un elenco). Un titolo
     grafico scuro diventa bianco, uno con `colore` prende `--titolo`.
 - **Gli occhi della Cortoteca** (`occhi.js`, classe `.occhio-vivo`, dal 22
   dicembre 2026; quelli di home e 404 restano `.occhio`, in `comune.js`):
@@ -454,9 +470,25 @@ Cortoteca. **Che cosa resta da fare, in ordine:
 - **Impianto della Cortoteca** (23 dicembre 2026, da un riferimento
   dell'utente; `.impianto` in `cortoteca.css`): il nome; sotto, la frase e
   "Sei socio?" nelle prime tre colonne, da subito sotto il nome, e nelle
-  altre nove gli strumenti su una riga (ricerca, vista, ordine) e i corti,
-  allineati a sinistra fra loro. Sotto i 1024 px una colonna sola, con
+  altre nove gli strumenti e i corti, allineati a sinistra fra loro. Gli
+  strumenti: su una riga ricerca (che riempie lo spazio), vista e ordine;
+  sotto, il filtro "Tutto / Streaming disponibile / Solo anteprima"
+  (`visione`; anteprima = senza video, `streamingDisponibile()`). Sotto i
+  1240 px la vista mostra solo le icone. Sotto i 1024 px una colonna sola, con
   la frase prima degli strumenti.
+- **La galleria della Cortoteca** (23 dicembre 2026, `galleriaAFuoco`): il
+  corto sotto il puntatore cresce di poco (`--ingrandito`, mai fino ai
+  vicini, che non si scuriscono più), perde il titolo sopra e apre sotto la
+  didascalia: titolo nel colore del corto (schiarito se sul nero non si
+  legge, `coloraDidascalia()`), regista, durata, anno e "Guarda" col play se
+  c'è lo streaming. Le file sotto scendono con un `transform` (`--giu`), non
+  con l'altezza della griglia: non toccare, è ciò che tiene fluido il
+  movimento. Col dito il primo tocco apre la didascalia, il secondo il corto.
+- **Il play del sito** è uno solo (`PLAY` in `comune.js`, disegno
+  dell'utente, 23 dicembre 2026), ricopiato in `index.html` nei tasti che
+  fanno ripartire. Il bottone Cortoteca della barra, play e lettering, è
+  `assets/img/brand/bottone-cortoteca.svg`, richiamato con `<use>`: prende il
+  colore del testo, gli occhi no; sotto i 400 px perde il play.
 - **Lettering della Cortoteca, in prova** (22 dicembre 2026): in
   `cortoteca.html` l'`h1` contiene il lettering su una riga (SVG) e il nome
   in Montserrat, e si vede il primo per la classe `parola--lettering`:

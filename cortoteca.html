@@ -20,9 +20,9 @@
     <link rel="preload" href="assets/fonts/montserrat/montserrat-500-900-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="assets/css/caratteri.css?v=2026-12-21">
     <link rel="stylesheet" href="assets/css/base.css?v=2026-12-21">
-    <link rel="stylesheet" href="assets/css/components.css?v=2026-12-23">
-    <link rel="stylesheet" href="assets/css/pages/opera.css?v=2026-12-22">
-    <link rel="stylesheet" href="assets/css/pages/cortoteca.css?v=2026-12-23b">
+    <link rel="stylesheet" href="assets/css/components.css?v=2026-12-23b">
+    <link rel="stylesheet" href="assets/css/pages/opera.css?v=2026-12-23c">
+    <link rel="stylesheet" href="assets/css/pages/cortoteca.css?v=2026-12-23d">
 </head>
 <body class="fondo-sala stanza barra-ridotta">
 
@@ -64,15 +64,23 @@
                     </label>
                     <div class="scelte scelte--vista" role="group" aria-label="Vista">
                         <input type="radio" name="vista" id="vista-galleria" value="galleria" checked>
-                        <label for="vista-galleria" class="scelta"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg>Galleria</label>
+                        <label for="vista-galleria" class="scelta"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg><span class="scelta__nome">Galleria</span></label>
                         <input type="radio" name="vista" id="vista-lista" value="lista">
-                        <label for="vista-lista" class="scelta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Lista</label>
+                        <label for="vista-lista" class="scelta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span class="scelta__nome">Lista</span></label>
                     </div>
                     <div class="scelte" role="group" aria-label="Ordina le opere">
                         <input type="radio" name="ordine" id="ordine-anno" value="anno" checked>
                         <label for="ordine-anno" class="scelta">Per anno</label>
                         <input type="radio" name="ordine" id="ordine-nome" value="nome">
                         <label for="ordine-nome" class="scelta">Per nome</label>
+                    </div>
+                    <div class="scelte scelte--visione" role="group" aria-label="Quali opere mostrare">
+                        <input type="radio" name="visione" id="visione-tutto" value="tutto" checked>
+                        <label for="visione-tutto" class="scelta">Tutto</label>
+                        <input type="radio" name="visione" id="visione-streaming" value="streaming">
+                        <label for="visione-streaming" class="scelta"><span>Streaming<span class="scelta__resto"> disponibile</span></span></label>
+                        <input type="radio" name="visione" id="visione-anteprima" value="anteprima">
+                        <label for="visione-anteprima" class="scelta">Solo anteprima</label>
                     </div>
                 </div>
                 <div class="intro-cortoteca">
@@ -121,7 +129,7 @@
         <section class="blocco-pagina blocco-pagina--diviso entra" aria-labelledby="titolo-cast" id="blocco-cast" hidden>
             <div class="wrap">
                 <h2 class="blocco-pagina__testa" id="titolo-cast">Cast</h2>
-                <ul class="cast" id="cast"></ul>
+                <dl class="crediti" id="cast"></dl>
             </div>
         </section>
 
@@ -162,9 +170,9 @@
     </footer>
 
     <script src="assets/js/dati.js?v=2026-12-22"></script>
-    <script src="assets/js/comune.js?v=2026-12-23"></script>
-    <script src="assets/js/corto.js?v=2026-12-22"></script>
+    <script src="assets/js/comune.js?v=2026-12-23b"></script>
+    <script src="assets/js/corto.js?v=2026-12-23b"></script>
     <script src="assets/js/occhi.js?v=2026-12-22"></script>
-    <script src="assets/js/cortoteca.js?v=2026-12-22c"></script>
+    <script src="assets/js/cortoteca.js?v=2026-12-23b"></script>
 </body>
 </html>

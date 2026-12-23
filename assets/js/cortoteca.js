@@ -1,6 +1,6 @@
 /* ==========================================================================
    CORTOTECA (cortoteca.html) — le opere dei soci in due viste, galleria e
-   lista, con ricerca e ordine; il corto si apre nella sala, sopra la
+   lista, con ricerca, ordine e filtro sullo streaming; il corto si apre nella sala, sopra la
    galleria, con la pagina del corto (corto.js). Si appoggia a dati.js,
    comune.js, corto.js e occhi.js.
    La vista si può scegliere anche dall'indirizzo (?vista=galleria,
@@ -18,8 +18,10 @@ async function avviaCortoteca() {
     const testo = cerca.value.toLowerCase().trim();
     const perAnno = document.getElementById('ordine-anno').checked;
     const vista = document.getElementById('vista-galleria').checked ? 'galleria' : 'lista';
+    const visione = document.querySelector('input[name="visione"]:checked').value;
     const scelte = opere.filter((o) =>
-      [o.titolo, o.regista, o.produzione].some((t) => (t || '').toLowerCase().includes(testo)));
+      [o.titolo, o.regista, o.produzione].some((t) => (t || '').toLowerCase().includes(testo))
+      && (visione === 'tutto' || streamingDisponibile(o) === (visione === 'streaming')));
     scelte.sort(perAnno ? dallaPiuRecente : (a, b) => a.titolo.localeCompare(b.titolo));
 
     contenitore.replaceChildren();
@@ -28,7 +30,7 @@ async function avviaCortoteca() {
       const avviso = document.createElement('p');
       avviso.className = 'avviso';
       avviso.textContent = opere.length
-        ? 'Nessuna opera trovata. Prova con un altro titolo o un altro nome.'
+        ? 'Nessuna opera trovata. Prova con un altro titolo o un altro nome' + (visione === 'tutto' ? '.' : ', o scegli "Tutto".')
         : 'Le opere non si riescono a caricare. Riprova fra poco.';
       contenitore.append(avviso);
       return;
@@ -36,7 +38,7 @@ async function avviaCortoteca() {
     (vista === 'galleria' ? galleriaAFuoco : listaConPalco)(scelte, contenitore);
   };
 
-  document.querySelectorAll('input[name="ordine"], input[name="vista"]').forEach((r) => r.addEventListener('change', disegna));
+  document.querySelectorAll('input[name="ordine"], input[name="vista"], input[name="visione"]').forEach((r) => r.addEventListener('change', disegna));
   cerca.addEventListener('input', disegna);
   try {
     opere = await caricaOpere();
@@ -88,30 +90,40 @@ function listaConPalco(scelte, contenitore) {
 }
 
 /* Vista a galleria: solo i fotogrammi, e su ognuno il titolo (grafico se
-   c'è, vedi titoloGrafico in comune.js). Al passaggio il titolo svanisce e
-   resta il fotogramma pulito, mentre gli altri arretrano. Nell'ultimo posto
-   della griglia, dove non c'è un fotogramma, due occhi guardano i corti. */
+   c'è, vedi titoloGrafico in comune.js). Al passaggio il corto si apre: il
+   fotogramma cresce di poco, il titolo sopra svanisce e sotto, nello spazio
+   che si crea, compare la didascalia (titolo nel colore del corto, regista,
+   durata, anno e "Guarda" se c'è lo streaming). Col dito il primo tocco apre
+   la didascalia, il secondo il corto.
+   Lo spazio non sposta davvero la pagina: le file sotto scendono con un
+   transform (--giu), e il posto per l'ultima fila c'è già (--didascalia).
+   Così il movimento resta fluido, anche cambiando corto a metà.
+   Nell'ultimo posto della griglia, dove non c'è un fotogramma, due occhi
+   guardano i corti. */
+const ATTESA_CHIUSURA = 140; // passando fra due corti non si chiude e riapre
+let chiudiDidascalia = () => {};
+
 function galleriaAFuoco(scelte, contenitore) {
   const griglia = document.createElement('ul');
   griglia.className = 'galleria';
   scelte.forEach((o) => {
-    const guardabile = streamingDisponibile(o);
+    const dati = [o.regista, durata(o), o.anno].filter(Boolean).join(' · ');
     const li = document.createElement('li');
+    li.className = 'posto';
     li.innerHTML = `
-      <a class="still" href="${esc(schedaCortoteca(o))}">
-        <span class="cornice"></span>
-        <span class="targa"></span>
-        <span class="sr-only">${esc([o.regista, o.anno].filter(Boolean).join(', '))}${guardabile ? ', da guardare in streaming' : ''}</span>
+      <a class="scheda-corto" href="${esc(schedaCortoteca(o))}">
+        <span class="still"><span class="cornice"></span><span class="targa" aria-hidden="true"></span></span>
+        <span class="didascalia">
+          <span class="didascalia__titolo">${esc(o.titolo)}</span>
+          ${streamingDisponibile(o) ? `<span class="didascalia__guarda">${PLAY}Guarda</span>` : ''}
+          <span class="didascalia__dati">${esc(dati)}</span>
+        </span>
       </a>`;
-    const still = li.firstElementChild;
+    const still = li.querySelector('.still');
     still.querySelector('.cornice').append(nuovaImmagine(o.fotogramma));
     still.querySelector('.targa').append(titoloGrafico(o, { classe: 'targa__titolo' }) || titoloScritto(o, 'targa__titolo'));
-    still.opera = o;
-    still.addEventListener('click', (e) => {
-      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0 || FERMO) return;
-      e.preventDefault();
-      passaggioCorto(still, (pulisci) => apriSala(o, still, pulisci));
-    });
+    coloraDidascalia(o, li);
+    li.firstElementChild.opera = o;
     griglia.append(li);
   });
   const vuoto = document.createElement('li');
@@ -123,20 +135,82 @@ function galleriaAFuoco(scelte, contenitore) {
   contenitore.append(griglia);
   accendiOcchiVivi(vuoto);
 
-  const riposo = () => {
-    griglia.classList.remove('ha-fuoco');
-    griglia.querySelectorAll('.is-fuoco').forEach((s) => s.classList.remove('is-fuoco'));
+  const posti = [...griglia.querySelectorAll('.posto')];
+  const alta = (li) => li.querySelector('.didascalia').offsetHeight;
+  let aperto = null;
+  let attesa = 0;
+
+  // La fila del corto aperto si allarga quanto la sua didascalia più alta
+  const disponi = () => {
+    const fila = aperto ? aperto.offsetTop : Infinity;
+    const giu = Math.max(0, ...posti.filter((li) => li.offsetTop === fila).map(alta));
+    [...griglia.children].forEach((li) => li.style.setProperty('--giu', (li.offsetTop > fila ? giu : 0) + 'px'));
   };
-  griglia.querySelectorAll('.still').forEach((still) => {
-    const accendi = () => {
-      griglia.classList.add('ha-fuoco');
-      griglia.querySelectorAll('.still').forEach((s) => s.classList.toggle('is-fuoco', s === still));
-    };
-    still.addEventListener('pointerenter', accendi);
-    still.addEventListener('focus', accendi);
+  const misura = () => {
+    if (!griglia.isConnected) return;
+    // il fotogramma cresce, per lato, di due quinti dello spazio fra un corto e l'altro
+    const spazio = parseFloat(getComputedStyle(griglia).rowGap) || 0;
+    griglia.style.setProperty('--ingrandito', 1 + (spazio * 0.8) / (posti[0].offsetWidth || 1));
+    griglia.style.setProperty('--didascalia', Math.max(...posti.map(alta)) + 'px');
+    disponi();
+  };
+  const apri = (li) => {
+    clearTimeout(attesa);
+    if (li === aperto) return;
+    aperto?.classList.remove('is-aperto');
+    aperto = li;
+    aperto?.classList.add('is-aperto');
+    disponi();
+  };
+  chiudiDidascalia = () => apri(null);
+
+  posti.forEach((li) => {
+    const scheda = li.firstElementChild;
+    let dito = false;
+    li.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'touch') apri(li); });
+    li.addEventListener('pointerleave', (e) => {
+      if (e.pointerType === 'touch') return;
+      clearTimeout(attesa);
+      attesa = setTimeout(chiudiDidascalia, ATTESA_CHIUSURA);
+    });
+    // il fuoco che arriva da un clic o da un tocco non apre: ci pensano loro
+    scheda.addEventListener('focus', () => { if (scheda.matches(':focus-visible')) apri(li); });
+    scheda.addEventListener('pointerdown', (e) => { dito = e.pointerType === 'touch'; });
+    scheda.addEventListener('click', (e) => {
+      const tocco = dito;
+      dito = false;
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+      if (tocco && li !== aperto) { e.preventDefault(); apri(li); return; }
+      if (FERMO) return;
+      e.preventDefault();
+      passaggioCorto(li.querySelector('.still'), (pulisci) => apriSala(scheda.opera, scheda, pulisci));
+    });
   });
-  griglia.addEventListener('pointerleave', riposo);
-  griglia.addEventListener('focusout', (e) => { if (!griglia.contains(e.relatedTarget)) riposo(); });
+  griglia.addEventListener('focusout', (e) => {
+    if (e.target.matches(':focus-visible') && !griglia.contains(e.relatedTarget)) chiudiDidascalia();
+  });
+  new ResizeObserver(misura).observe(griglia);
+  document.fonts?.ready.then(misura);
+}
+
+/* Il colore del corto per la didascalia (--titolo): quello della sua pagina
+   (coloraCorto), o quello del suo lettering. Sul nero, in piccolo, un colore
+   scuro non si leggerebbe: lo si schiarisce quanto basta. */
+async function coloraDidascalia(o, li) {
+  let colore = [o.colore, COLORI_LETTERING[o.codice]].find((c) => /^#[0-9a-f]{6}$/i.test(c || ''));
+  if (!colore && !o.titolo_png && !o.titolo_font && /\.svg$/.test(TITOLI_GRAFICI.get(o.codice) || '')) {
+    colore = await coloreTitolo(o.codice).catch(() => null);
+  }
+  if (!colore) return; // resta quello della Cortoteca
+  if (luminosita(colore) < 0.02) { li.style.setProperty('--titolo', 'var(--chiaro)'); return; }
+  // prima più acceso, fino al suo tono pieno, e solo poi verso il bianco
+  const canali = [1, 3, 5].map((i) => parseInt(colore.slice(i, i + 2), 16));
+  const massimo = 255 / Math.max(...canali);
+  const esadecimale = (cc) => '#' + cc.map((c) => Math.round(c).toString(16).padStart(2, '0')).join('');
+  const toni = [];
+  for (let q = 0; q <= 1; q += 0.05) toni.push(esadecimale(canali.map((c) => c * (1 + (massimo - 1) * q))));
+  for (let q = 0.05; q <= 1; q += 0.05) toni.push(esadecimale(canali.map((c) => c * massimo + (255 - c * massimo) * q)));
+  li.style.setProperty('--titolo', toni.find((t) => contrastoColNero(t) >= 3.6) || 'var(--chiaro)');
 }
 
 /* ---- Il passaggio dalla galleria al corto ----
@@ -158,7 +232,6 @@ function passaggioCorto(still, allaFine) {
 
   const copia = still.cloneNode(true);
   copia.querySelector('.targa')?.remove();
-  copia.classList.remove('is-fuoco');
   copia.classList.add('passaggio-corto');
   copia.setAttribute('aria-hidden', 'true');
   Object.assign(copia.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
@@ -187,11 +260,11 @@ function passaggioCorto(still, allaFine) {
 let sala = null;
 let titoloGalleria = document.title;
 
-function apriSala(o, still, pulisci = () => {}, scriviIndirizzo = true) {
+function apriSala(o, scheda, pulisci = () => {}, scriviIndirizzo = true) {
   if (sala) return;
   titoloGalleria = document.title;
   sala = document.getElementById('modello-corto').content.firstElementChild.cloneNode(true);
-  sala.ritorno = still;
+  sala.ritorno = scheda;
   document.body.append(sala);
   document.documentElement.classList.add('sala-aperta');
   mostraCorto(o, sala);
@@ -213,8 +286,7 @@ function chiudiSala() {
   chiusa.querySelectorAll('[id]').forEach((el) => el.removeAttribute('id'));
   document.title = titoloGalleria;
   document.documentElement.classList.remove('sala-aperta');
-  document.querySelectorAll('.galleria.ha-fuoco').forEach((g) => g.classList.remove('ha-fuoco'));
-  document.querySelectorAll('.still.is-fuoco').forEach((s) => s.classList.remove('is-fuoco'));
+  chiudiDidascalia();
   chiusa.animate([{ opacity: 1 }, { opacity: 0 }], { duration: FERMO ? 1 : 320, easing: 'ease-out', fill: 'forwards' })
     .finished.then(() => chiusa.remove());
   setTimeout(() => chiusa.remove(), 450); // di riserva, se l'animazione resta ferma
@@ -225,8 +297,8 @@ window.addEventListener('popstate', (e) => {
   if (sala && !(e.state && e.state.sala)) { chiudiSala(); return; }
   // Avanti dopo indietro: si riapre il corto, senza animazione
   if (!sala && e.state && e.state.sala) {
-    const still = [...document.querySelectorAll('.still')].find((s) => s.opera && s.opera.codice === e.state.sala);
-    if (still) apriSala(still.opera, still, undefined, false);
+    const scheda = [...document.querySelectorAll('.scheda-corto')].find((s) => s.opera.codice === e.state.sala);
+    if (scheda) apriSala(scheda.opera, scheda, undefined, false);
   }
 });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && sala) history.back(); });

@@ -8,7 +8,9 @@
    le funzioni. Le funzioni sono globali: niente moduli.
    ========================================================================== */
 
-const PLAY = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72L19 12 8 5.14Z"/></svg>';
+// Il play del sito (dicembre 2026), dal disegno del lettering della Cortoteca.
+// Dove serve nell'HTML è ricopiato (home: i tasti che fanno ripartire)
+const PLAY = '<svg viewBox="-61 -85.2 155 170.3" aria-hidden="true"><path d="M66 0-33 57.2V-57.2Z" fill="currentColor" stroke="currentColor" stroke-width="56" stroke-linejoin="round"/></svg>';
 // → verso un elenco o un'altra pagina, ↗ per aprire un contenuto
 const FRECCIA = '<svg class="freccia" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15"/><path d="m13 6 6 6-6 6"/></svg>';
 const FRECCIA_SU = '<svg class="freccia" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>';
@@ -550,13 +552,11 @@ function passaggio(indice, link, [fondo, scritta]) {
 }());
 
 /* Tornando indietro il browser può riaprire la pagina com'era al momento
-   del clic: col velo del passaggio, l'immagine ingrandita e la galleria in
-   ombra. Il velo si dissolve, il resto torna com'era. */
+   del clic: col velo del passaggio e l'immagine ingrandita. Il velo si
+   dissolve, il resto torna com'era. */
 window.addEventListener('pageshow', (e) => {
   if (!e.persisted) return;
   document.querySelectorAll('.passaggio-corto, .passaggio__parola').forEach((el) => el.remove());
-  document.querySelectorAll('.galleria.ha-fuoco').forEach((g) => g.classList.remove('ha-fuoco'));
-  document.querySelectorAll('.still.is-fuoco').forEach((s) => s.classList.remove('is-fuoco'));
   document.querySelectorAll('.passaggio').forEach((velo) => {
     velo.getAnimations().forEach((a) => a.cancel());
     velo.animate([{ opacity: 1 }, { opacity: 0 }], { duration: FERMO ? 1 : 420, easing: 'ease-out', fill: 'forwards' })

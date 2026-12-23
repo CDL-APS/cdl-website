@@ -41,7 +41,8 @@ html:has(.pagina-corto) { background: var(--nero-sala); }
   background: var(--titolo); color: var(--sul-titolo, var(--nero));
   transition: opacity 0.5s var(--ease), scale 0.25s var(--ease), background-color 0.25s var(--ease), color 0.25s var(--ease);
 }
-.schermo__play svg { width: 36%; }
+/* un filo a destra: il peso del triangolo sta a sinistra */
+.schermo__play svg { width: 28%; translate: 8%; }
 @media (hover: hover) {
   .schermo--lettore:hover .schermo__play { scale: 1.06; background: var(--chiaro); color: var(--nero); }
 }
@@ -85,15 +86,12 @@ html:has(.pagina-corto) { background: var(--nero-sala); }
    le maiuscole del testo (0,7 em in Montserrat) e posato sulla linea di base */
 .logo--testo { display: inline-block; vertical-align: baseline; height: 0.7em; width: auto; color: currentColor; }
 .corto__dati dd, .crediti dd { margin: 2px 0 0; font-size: 17px; font-weight: 600; }
+/* Crediti e cast, uguali: un filo sopra ogni voce, il ruolo (o il
+   personaggio) e sotto i nomi */
 .crediti { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px var(--gap); }
 .crediti > div { padding-top: 12px; border-top: 1px solid var(--filo); }
-
-/* Il cast: quattro colonne, l'attore in grande e il personaggio sotto, nel
-   colore del corto; un filo sopra ogni nome come nei crediti */
-.cast { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px var(--gap); }
-.cast li { display: grid; gap: 4px; align-content: start; padding-top: 12px; border-top: 1px solid var(--filo); }
-.cast__nome { font-size: clamp(17px, 1.45vw, 21px); font-weight: 700; line-height: 1.2; }
-.cast__ruolo { font-size: 14px; line-height: 1.35; color: var(--titolo); }
+/* Niente fili fra le sezioni (scelta dell'utente): le separa lo spazio */
+.pagina-corto .blocco-pagina--diviso > .wrap { padding-top: 0; border-top: 0; }
 /* Le note di regia per esteso, su tutta la larghezza del contenuto */
 .note-regia { display: grid; gap: 1em; font-size: clamp(17px, 1.35vw, 19px); line-height: 1.6; color: var(--tenue); }
 
@@ -102,5 +100,5 @@ html:has(.pagina-corto) { background: var(--nero-sala); }
 
 @media (max-width: 1023px) {
   .corto__testo, .corto__dati { grid-column: 1 / -1; }
-  .crediti, .cast { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .crediti { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

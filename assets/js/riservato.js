@@ -54,14 +54,24 @@ function mostraVista(nome) {
   window.scrollTo(0, 0);
 }
 
+/* Il messaggio in cima alla pagina. Con un collegamento ({ testo, indirizzo })
+   mostra anche il suo tasto e resta finché non si passa ad altro. */
 let timerAvviso;
-function avviso(testo, errore = false) {
+function avviso(testo, errore = false, collegamento = null) {
   const el = $('avviso');
   el.textContent = testo;
+  if (collegamento) {
+    const tasto = document.createElement('a');
+    tasto.className = 'btn';
+    tasto.href = collegamento.indirizzo;
+    tasto.textContent = collegamento.testo;
+    el.append(tasto);
+  }
+  el.classList.toggle('g-avviso--tasto', Boolean(collegamento));
   el.classList.toggle('g-avviso--errore', errore);
   el.hidden = false;
   clearTimeout(timerAvviso);
-  if (!errore) timerAvviso = setTimeout(() => { el.hidden = true; }, 5000);
+  if (!errore && !collegamento) timerAvviso = setTimeout(() => { el.hidden = true; }, 5000);
 }
 
 function nascondiAvviso() {

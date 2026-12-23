@@ -85,6 +85,9 @@ dl, dd { margin: 0; }
   font-weight: 600; line-height: 1.45;
 }
 .g-avviso--errore { background: var(--rosso); color: #fff; }
+.g-avviso--tasto:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; }
+.g-avviso .btn { border-color: var(--chiaro); background: var(--chiaro); color: var(--nero); }
+.g-avviso .btn:hover { background: transparent; color: var(--chiaro); }
 
 .g-vuoto { padding: 32px 0; font-size: 15px; font-weight: 700; color: var(--tenue); }
 

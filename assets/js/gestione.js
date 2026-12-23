@@ -330,6 +330,9 @@ function apriModulo() {
 }
 
 window.addEventListener('popstate', (e) => {
+  // Chiuso dalla pagina (salvato, approvato): l'esito resta in vista
+  const tieniAvviso = stato.tieniAvviso;
+  stato.tieniAvviso = false;
   if ($('schede').hidden) return; // senza accesso non c'è niente da navigare
   const inModulo = ['opera', 'evento'].some((v) => !document.querySelector(`[data-vista="${v}"]`).hidden);
   if (inModulo && stato.modificato && !confirm(MODIFICHE_PERSE)) {
@@ -337,7 +340,7 @@ window.addEventListener('popstate', (e) => {
     return;
   }
   stato.modificato = false;
-  nascondiAvviso();
+  if (!tieniAvviso) nascondiAvviso();
   const scheda = SCHEDE[e.state?.scheda] ? e.state.scheda : SCHEDA_INIZIALE;
   // Avanti verso un modulo già chiuso: si resta sull'elenco
   if (e.state?.modulo) history.replaceState({ scheda }, '', '#' + scheda);
@@ -411,6 +414,7 @@ $('nuovo').addEventListener('click', () => {
 async function mostraElenco() {
   // Uscendo da un modulo si torna al passo dell'elenco: ci pensa popstate
   if (history.state?.modulo) {
+    stato.tieniAvviso = true;
     history.back();
     return;
   }
@@ -1493,6 +1497,16 @@ function indirizzoPosta(email, oggetto, testo) {
   return `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(oggetto)}&body=${encodeURIComponent(testo)}`;
 }
 
+/* L'esito di una decisione. Il sito non manda mail ai soci: accanto c'è il
+   tasto che ne apre una già scritta nel programma di posta. */
+function avvisoConPosta(esito, proposta, oggetto, testo) {
+  const nome = (proposta.socio_nome || '').split(' ')[0];
+  avviso(`${esito} Il socio non riceve mail dal sito: avvisalo tu.`, false, {
+    testo: 'Scrivi al socio',
+    indirizzo: indirizzoPosta(proposta.socio_email, oggetto, `Ciao ${nome},\n\n${testo}\n`)
+  });
+}
+
 async function apriRevisione(proposta) {
   nascondiAvviso();
   apriModulo();
@@ -1651,7 +1665,7 @@ $('revisione-ricevuta').addEventListener('click', async () => {
 });
 
 /* Chiede o rifiuta: il messaggio compare nella pagina del socio. Niente
-   email automatiche: dopo, la pagina propone di scrivergli. */
+   email automatiche: dopo, l'avviso ha il tasto per scrivergli. */
 async function decidi(funzione, domanda, esito) {
   const proposta = stato.proposta;
   if (!proposta) return;
@@ -1669,13 +1683,8 @@ async function decidi(funzione, domanda, esito) {
   }
   stato.modificato = false;
   const titolo = proposta.dati.titolo || 'la tua proposta';
-  if (confirm(`${esito} Il socio lo vede nella sua pagina, ma nessuno lo avvisa: vuoi scrivergli ora?`)) {
-    location.href = indirizzoPosta(
-      proposta.socio_email,
-      `Cortoteca: «${titolo}»`,
-      `Ciao ${(proposta.socio_nome || '').split(' ')[0]},\n\nabbiamo guardato «${titolo}».\n\n${nota.trim()}\n\nTrovi tutto nell'area socio: ${location.origin}/area-socio (entri con la tua email e la password).\n`
-    );
-  }
+  avvisoConPosta(esito, proposta, `Cortoteca: «${titolo}»`,
+    `abbiamo guardato «${titolo}».\n\n${nota.trim()}\n\nTrovi tutto nell'area socio: ${location.origin}/area-socio (entri con la tua email e la password).`);
   mostraElenco();
 }
 
@@ -1742,23 +1751,23 @@ $('modulo-opera').addEventListener('submit', async (e) => {
 
       stato.modificato = false;
       if (proposta.tipo === 'modifica') {
-        avviso(`Modifica a "${dati.titolo}" approvata${dati.pubblicata ? ': è online' : '. Il corto però non è pubblicato'}.`);
-        if (confirm('Fatto. Nessuno avvisa il socio in automatico: vuoi scrivergli ora?')) {
-          location.href = indirizzoPosta(
-            proposta.socio_email,
-            `La modifica a «${dati.titolo}»`,
-            `Ciao ${(proposta.socio_nome || '').split(' ')[0]},\n\nabbiamo approvato la modifica a «${dati.titolo}»:\n${location.origin}/opera?film=${encodeURIComponent(codice)}\n`
-          );
-        }
+        avvisoConPosta(
+          `Modifica a «${dati.titolo}» approvata, ${dati.pubblicata ? 'è online' : 'ma il corto non è pubblicato'}.`,
+          proposta,
+          `La modifica a «${dati.titolo}»`,
+          `abbiamo approvato la modifica a «${dati.titolo}»:\n${location.origin}/opera?film=${encodeURIComponent(codice)}`
+        );
         mostraElenco();
         return;
       }
-      avviso(`"${dati.titolo}" ${dati.pubblicata ? 'pubblicata' : 'approvata come bozza'}.`);
-      if (confirm('Fatto. Nessuno avvisa il socio in automatico: vuoi scrivergli ora?')) {
-        location.href = indirizzoPosta(
-          proposta.socio_email,
+      // approvata come bozza non è ancora in Cortoteca: niente mail da proporre
+      if (!dati.pubblicata) avviso(`«${dati.titolo}» approvata come bozza: non è ancora online.`);
+      else {
+        avvisoConPosta(
+          `«${dati.titolo}» approvata, è online.`,
+          proposta,
           `«${dati.titolo}» è in Cortoteca`,
-          `Ciao ${(proposta.socio_nome || '').split(' ')[0]},\n\n«${dati.titolo}» è in Cortoteca:\n${location.origin}/opera?film=${encodeURIComponent(codice)}\n\nLa ricevuta della licenza resta nell'area socio: ${location.origin}/area-socio (entri con la tua email e la password). Da lì puoi anche ritirare il corto quando vuoi.\n`
+          `«${dati.titolo}» è in Cortoteca:\n${location.origin}/opera?film=${encodeURIComponent(codice)}\n\nLa ricevuta della licenza resta nell'area socio: ${location.origin}/area-socio (entri con la tua email e la password). Da lì puoi anche ritirare il corto quando vuoi.`
         );
       }
       mostraElenco();

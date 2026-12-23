@@ -4,8 +4,8 @@
    In alto lo schermo, la copertina: il fotogramma pulito; se il corto è in
    streaming lo schermo è anche il lettore. Sotto, a sinistra, il titolo
    (grafico se c'è), la tagline e la logline (la sinossi); a destra i dati.
-   Poi le note di regia, per tutta la larghezza, il cast (attore e
-   personaggio) e i crediti della troupe, un nome per riga. Si appoggia a
+   Poi le note di regia, per tutta la larghezza, il cast (personaggio e
+   attore) e i crediti della troupe, un nome per riga. Si appoggia a
    dati.js e comune.js.
    ========================================================================== */
 
@@ -75,9 +75,6 @@ function coloraCorto(o, radice) {
   else if (!o.titolo_png && !o.titolo_font && /\.svg$/.test(TITOLI_GRAFICI.get(o.codice) || '')) coloreTitolo(o.codice).then(applica).catch(console.error);
 }
 
-// Il triangolo del tasto, dagli angoli morbidi, come nella pagina della Grande Buca
-const PLAY_TONDO = '<svg viewBox="0 0 24 24"><path d="M7.8 6v12l10-6z" fill="currentColor" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg>';
-
 /* Lo schermo del corto come lettore. Il fotogramma fa da copertina, col tasto
    play al centro; toccando lo schermo (o con Invio) il video parte e la
    copertina si dissolve. Non parte mai da solo, nemmeno aperto dalla
@@ -88,7 +85,7 @@ function lettore(schermo, embed, titolo) {
   schermo.setAttribute('tabindex', '0');
   schermo.setAttribute('aria-label', 'Guarda ' + titolo);
   // Un solo invito, il tasto al centro
-  schermo.insertAdjacentHTML('beforeend', `<span class="schermo__play" aria-hidden="true">${PLAY_TONDO}</span>`);
+  schermo.insertAdjacentHTML('beforeend', `<span class="schermo__play" aria-hidden="true">${PLAY}</span>`);
   // Il video di un altro servizio si carica solo al clic: chi clicca deve
   // sapere che cosa succede (informativa del sito)
   const servizio = embed.includes('vimeo') ? 'Vimeo' : 'YouTube';
@@ -217,12 +214,12 @@ function mostraCorto(o, radice) {
     document.getElementById('blocco-crediti').hidden = false;
   }
 
-  // Il cast: l'attore in grande e, sotto, il personaggio, nell'ordine scelto
-  // in gestione (posizione)
+  // Il cast, come i crediti: sopra il personaggio, sotto l'attore, nell'ordine
+  // scelto in gestione (posizione)
   const interpreti = (o.interpreti || []).filter((i) => i && pieno(i.nome));
   if (interpreti.length) {
     document.getElementById('cast').innerHTML = interpreti.map((i) =>
-      `<li><span class="cast__nome">${esc(i.nome)}</span>${pieno(i.ruolo) ? `<span class="cast__ruolo">${esc(i.ruolo)}</span>` : ''}</li>`).join('');
+      `<div>${pieno(i.ruolo) ? `<dt>${esc(i.ruolo)}</dt>` : '<dt class="sr-only">Interprete</dt>'}<dd>${esc(i.nome)}</dd></div>`).join('');
     document.getElementById('blocco-cast').hidden = false;
   }
 }

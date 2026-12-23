@@ -108,12 +108,13 @@ main > section,
 .nav__voce--contatti { --punto: var(--arancio); }
 
 .nav__cortoteca {
-  position: relative; display: inline-flex; align-items: center; gap: 7px; min-height: 44px; margin-left: auto; padding: 0 17px 0 14px;
+  position: relative; display: inline-flex; align-items: center; min-height: 44px; margin-left: auto; padding: 0 18px;
   border: 2px solid var(--nero); border-radius: 999px; background: var(--nero); color: var(--cortoteca);
-  font-size: 15px; font-weight: 700; white-space: nowrap;
   transition: background-color 0.15s var(--ease), color 0.15s var(--ease), transform 0.15s var(--ease);
 }
-.nav__cortoteca svg { width: 11px; height: 11px; }
+/* Play e lettering (assets/img/brand/bottone-cortoteca.svg): prendono il
+   colore del testo, gli occhi no */
+.nav__cortoteca svg { width: auto; height: 14px; aspect-ratio: 5389 / 563; }
 .nav__cortoteca:hover { transform: translateY(-1px); }
 .nav__cortoteca:hover { background: var(--cortoteca); color: var(--nero); }
 /* Accesa (pagina di un corto): bordo arancio sul nero, per non confondersi
@@ -132,7 +133,8 @@ main > section,
   .nav__riga { gap: 4px; }
   .nav__voce { padding: 0 6px; gap: 6px; }
   .nav__voce::after { left: 22px; right: 6px; }
-  .nav__cortoteca { padding: 0 14px 0 12px; }
+  .nav__cortoteca { padding: 0 14px; }
+  .nav__cortoteca svg { height: 12px; }
   .nav .nav__socio { padding: 0 14px; }
 }
 
@@ -147,7 +149,7 @@ main > section,
   .nav__voce { padding: 0 5px; font-size: 14px; }
   .nav__voce::before { display: none; }
   .nav__voce::after { left: 5px; right: 5px; }
-  .nav__cortoteca { min-height: 40px; margin-left: auto; padding: 0 12px 0 10px; font-size: 14px; }
+  .nav__cortoteca { min-height: 40px; margin-left: auto; padding: 0 12px; }
   .nav .nav__socio { min-height: 40px; padding: 0 16px; font-size: 14px; }
   /* Le pillole restano alte 40 px, ma si toccano su 44 */
   .nav__cortoteca::after, .nav .nav__socio::after { content: ''; position: absolute; inset: -4px -2px; }
@@ -158,12 +160,18 @@ main > section,
   .nav__voce--contatti { display: none; }
 }
 
+/* Sui telefoni il bottone Cortoteca perde il play (l'SVG si taglia a
+   sinistra) e il lettering prende tutto il posto che resta */
+@media (max-width: 399px) {
+  .nav__cortoteca svg { aspect-ratio: 4652 / 563; height: min(12px, (100vw - 280px) / 8.263); }
+}
+
 /* Schermi molto stretti (320 px): la barra stringe ancora */
 @media (max-width: 359px) {
   .nav__logo .logo { width: 44px; }
   .nav__voce { padding: 0 3px; font-size: 13px; }
-  .nav__cortoteca { padding: 0 10px; font-size: 13px; }
-  .nav__cortoteca svg { display: none; }
+  .nav__cortoteca { padding: 0 9px; }
+  .nav__cortoteca svg { height: min(12px, (100vw - 247px) / 8.263); }
 }
 
 /* --------------------------------------------------------------------------

@@ -1,8 +1,8 @@
 /* ==========================================================================
    CORTOTECA (cortoteca.html)
    Nero pieno, scritte e dettagli nel colore della Cortoteca (--cortoteca). Il nome a tutta larghezza; sotto, la
-   frase in una colonna a sinistra e, a destra, gli strumenti su una riga e
-   le opere, in due viste: galleria (solo i fotogrammi, col titolo sopra) e
+   frase in una colonna a sinistra e, a destra, gli strumenti (ricerca,
+   vista, ordine e filtro sullo streaming) e le opere, in due viste: galleria (solo i fotogrammi, col titolo sopra) e
    lista (i titoli, col fotogramma a fianco). In fondo
    restano solo gli occhi, che spuntano da dietro il piede colorato.
    Un corto si apre qui sopra, nella sala: la pagina carica anche
@@ -40,7 +40,7 @@ html:has(.fondo-sala) { background: var(--nero-sala); }
 .strumenti { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .hero--cortoteca .strumenti { margin-top: clamp(20px, 2.4vw, 36px); }
 .campo {
-  flex: 1 1 180px; min-width: 0; max-width: 420px; height: 48px;
+  flex: 1 1 180px; min-width: 0; height: 48px;
   display: flex; align-items: center; gap: 10px; padding: 0 18px;
   border: 2px solid var(--inchiostro); border-radius: 999px; cursor: text;
 }
@@ -49,7 +49,8 @@ html:has(.fondo-sala) { background: var(--nero-sala); }
 .campo input::placeholder { color: var(--tenue); text-overflow: ellipsis; }
 .campo:focus-within { outline: 3px solid var(--inchiostro); outline-offset: 2px; }
 .campo input:focus-visible { outline: none; }
-.scelte--vista { margin-left: auto; }
+/* La ricerca riempie la riga con vista e ordine; il filtro sullo streaming
+   va da sé nella riga sotto */
 
 .intro-cortoteca, #opere { margin-top: 24px; }
 /* nella colonna stretta l'invito va su due righe: il filo resta sotto la seconda */
@@ -107,20 +108,30 @@ html:has(.fondo-sala) { background: var(--nero-sala); }
   border-radius: 999px; background: var(--cortoteca); color: var(--nero); font-size: 15px; font-weight: 700;
   transition: background-color 0.15s var(--ease), transform 0.15s var(--ease);
 }
-.palco__azione svg { width: 11px; height: 11px; }
+.palco__azione svg { width: 12px; height: 13px; }
 .palco__azione .freccia { width: 15px; height: 15px; }
 .palco__azione:hover { background: var(--chiaro); transform: translateY(-1px); }
 .palco__azione:active { transform: translateY(1px) scale(0.985); }
 
 /* --------------------------------------------------------------------------
    Galleria: su ogni fotogramma sta il suo titolo, graficato come nei titoli
-   di testa del corto (in testo, finché la grafica non c'è). Al passaggio il
-   titolo svanisce e resta il fotogramma pulito; gli altri intorno si
-   spengono e il puntatore sparisce.
+   di testa del corto (in testo, finché la grafica non c'è). Il corto aperto
+   (.is-aperto, cortoteca.js) cresce di poco, senza toccare i vicini, perde
+   il titolo sopra e mostra la didascalia; le file sotto scendono di --giu.
+   Si muovono solo transform, scale e opacity: niente ricalcoli della pagina.
    -------------------------------------------------------------------------- */
-.galleria { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; --r-still: 14px; }
-.still { transition: opacity 0.25s var(--ease); }
-.galleria.ha-fuoco .still:not(.is-fuoco) { opacity: 0.3; }
+.galleria {
+  --apre: 0.55s cubic-bezier(0.3, 0.9, 0.3, 1);
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; --r-still: 14px;
+  padding-bottom: var(--didascalia, 0px);
+}
+.galleria > * { transform: translateY(var(--giu, 0px)); transition: transform var(--apre); }
+.posto { position: relative; --titolo: var(--cortoteca); }
+.scheda-corto { display: block; -webkit-tap-highlight-color: transparent; }
+.scheda-corto:focus-visible { outline: none; }
+.scheda-corto:focus-visible .still { outline: 3px solid var(--chiaro); outline-offset: 3px; }
+.galleria .still { transition: scale var(--apre); }
+.is-aperto .still { scale: var(--ingrandito, 1); }
 
 .galleria .targa {
   inset: 0;
@@ -129,13 +140,25 @@ html:has(.fondo-sala) { background: var(--nero-sala); }
   opacity: 1; translate: none;
   transition: opacity 0.35s var(--ease);
 }
+.is-aperto .targa { opacity: 0; }
 .galleria .targa__titolo { font-size: clamp(22px, 2.4vw, 34px); line-height: 0.95; }
-@media (hover: hover) {
-  .galleria .still:hover .targa, .galleria .still:focus-visible .targa { opacity: 0; }
+
+/* La didascalia: sotto il fotogramma, fuori dall'ingombro della griglia. Da
+   chiusa non prende il puntatore; da aperta copre anche lo spazio fino alla
+   fila sotto, così scendendo non si chiude a metà strada */
+.didascalia {
+  position: absolute; left: 0; right: 0; top: 100%;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 3px 12px;
+  padding-top: 14px;
+  opacity: 0; translate: 0 -10px; pointer-events: none;
+  transition: opacity 0.2s linear, translate var(--apre);
 }
-@media (hover: hover) and (pointer: fine) {
-  .galleria .still:hover { cursor: none; }
-}
+.is-aperto .didascalia { opacity: 1; translate: none; pointer-events: auto; transition: opacity 0.35s linear 0.08s, translate var(--apre); }
+.is-aperto .didascalia::after { content: ''; position: absolute; inset: 0 0 -20px; z-index: -1; }
+.didascalia__titolo { font-size: 18px; font-weight: 800; line-height: 1.2; color: var(--titolo); overflow-wrap: anywhere; }
+.didascalia__guarda { display: inline-flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 700; line-height: 1.2; color: var(--titolo); }
+.didascalia__guarda svg { width: 12px; height: 13px; }
+.didascalia__dati { grid-column: 1 / -1; font-size: 14px; font-weight: 500; line-height: 1.4; color: var(--chiaro); }
 
 /* Occhi della Cortoteca: pochi, piccoli, solo dove non c'è contenuto. In
    galleria occupano l'ultimo posto della griglia, se l'ultima fila ha
@@ -222,13 +245,22 @@ html.sala-aperta { overflow: hidden; }
   .riga__play { display: none; }
 }
 
-@media (max-width: 759px) {
-  .scelte--vista { margin-left: 0; }
+/* dove la riga è stretta la vista si sceglie dalle sole icone, e il posto va
+   alla ricerca */
+@media (max-width: 1239px) {
+  .strumenti .scelta__nome { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
-
 @media (max-width: 639px) {
+  /* gli strumenti in tre righe: ricerca; vista e ordine; filtro */
+  .campo { flex-basis: 100%; }
+  .strumenti .scelta { padding: 0 13px; font-size: 14px; }
+  .strumenti .scelta__resto { display: none; }
   /* la crocetta in alto coprirebbe il fotogramma: va in basso, sotto il pollice */
   .sala-corto__chiudi { top: auto; bottom: calc(16px + env(safe-area-inset-bottom)); right: 16px; box-shadow: 0 0 0 3px var(--nero-sala); }
   .galleria { grid-template-columns: minmax(0, 1fr); }
   .galleria__vuoto, .galleria__vuoto:nth-child(3n + 1) { display: none; }
+}
+
+@media (max-width: 359px) {
+  .strumenti .scelte--visione .scelta { padding: 0 9px; font-size: 13px; white-space: nowrap; }
 }
