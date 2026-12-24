@@ -16,6 +16,21 @@
   },
   {
     "tipo": "contenuto",
+    "evento_id": 10,
+    "opera_id": null,
+    "pagina": null,
+    "titolo": null,
+    "testo": null,
+    "invito": "Short Talks #4 al LAIFF",
+    "immagine": null,
+    "lettering": null,
+    "colore": null,
+    "colore_testo": null,
+    "attiva": true,
+    "posizione": 2
+  },
+  {
+    "tipo": "contenuto",
     "evento_id": 9,
     "opera_id": null,
     "pagina": null,
@@ -27,7 +42,7 @@
     "colore": null,
     "colore_testo": null,
     "attiva": true,
-    "posizione": 2
+    "posizione": 3
   },
   {
     "tipo": "apertura",
@@ -42,7 +57,7 @@
     "colore": null,
     "colore_testo": null,
     "attiva": true,
-    "posizione": 3
+    "posizione": 4
   },
   {
     "tipo": "contenuto",
@@ -57,6 +72,6 @@
     "colore": "#000000",
     "colore_testo": null,
     "attiva": true,
-    "posizione": 4
+    "posizione": 5
   }
 ]

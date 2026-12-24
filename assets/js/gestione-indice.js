@@ -82,7 +82,7 @@ function destinazione(riga) {
       ricavati: {
         titolo: o.titolo,
         testo: [o.regista && 'Regia di ' + o.regista, o.anno].filter(Boolean).join(', '),
-        invito: 'Apri la scheda del corto',
+        invito: Object.hasOwn(PAGINE_OPERE, o.codice) ? 'Scopri di più' : 'Apri la scheda del corto',
         immagine: o.fotogramma,
         colore: coloreTitoloGrafico(o), // come in home.js
         lettering: letteringOpera(o)

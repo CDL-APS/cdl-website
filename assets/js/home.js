@@ -90,7 +90,7 @@ function ricavaSlide(riga, eventi, opere) {
       lettering: letteringOpera(opera),
       accento: opera.colora_titolo === false ? opera.colore : null,
       href: indirizzoOpera(opera),
-      invito: 'Apri la scheda del corto',
+      invito: Object.hasOwn(PAGINE_OPERE, opera.codice) ? 'Scopri di più' : 'Apri la scheda del corto',
     };
   }
   if (!PAGINA_SICURA.test(riga.pagina || '')) return null;
