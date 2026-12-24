@@ -27,8 +27,7 @@ anche tolte le voci dall'HTML e rimessi i rimandi in `netlify.toml`
 congelato: ordinamenti e ricerca globale, titoli grafici da ricaricare).
 All'area socio si arriva da "Sei socio? Proponi il tuo corto" nella
 Cortoteca. **Che cosa resta da fare:
-`storico/2026-12-23-handoff-cortoteca-e-lancio.md`** (si riparte da lì; i
-passi in ordine sono in `storico/2026-12-22-handoff-verso-il-25-dicembre.md`).
+`storico/2026-12-24-handoff-unione-e-lancio.md`** (si riparte da lì).
 
 ## Da fare più avanti (non prioritario)
 
@@ -91,10 +90,11 @@ passi in ordine sono in `storico/2026-12-22-handoff-verso-il-25-dicembre.md`).
   `vantaggi-tesseramento.html` (il testo della quota) e proprietà
   `CAMPAGNA_DAL` della web app (la quota vera). Vuota, vale dal 1° gennaio.
   Rinnovo online e Cortoteca sono pronti sul branch, non ancora online.
-  Prima del 25: informativa soci v2, script di Google da incollare (coi
-  limiti già alzati, `VERSIONE` `2026-12-24a`; prova senza toccare niente di
-  vero: `node storico/strumenti/iscrizioni-finte.js`), mail ai soci da scrivere
-  (`storico/2026-12-22-handoff-verso-il-25-dicembre.md`). Chi rinnova tiene il suo numero di tessera: lo
+  Informativa soci v2 pronta e script di Google incollati (`VERSIONE`
+  `2026-12-24a`; prova senza toccare niente di vero:
+  `node storico/strumenti/iscrizioni-finte.js`); all'unione restano due proprietà
+  da cambiare, la mail ai soci parte nell'anno nuovo
+  (`storico/2026-12-24-handoff-unione-e-lancio.md`). Chi rinnova tiene il suo numero di tessera: lo
   riprende lo script dalla scheda dell'anno prima (stessa email), i nuovi
   soci continuano la numerazione (`google/iscrizioni/README.md`). Nel piede
   c'è ancora "CDL APS, 2026": da portare a 2027 a gennaio.
@@ -1016,8 +1016,8 @@ passi in ordine sono in `storico/2026-12-22-handoff-verso-il-25-dicembre.md`).
   interni vanno aggiunti lì.
 - `storico/` raccoglie i passaggi di consegne fra una sessione di lavoro e
   l'altra (handoff e specifiche di design), con la data nel nome. L'ultimo:
-  `storico/2026-12-23-handoff-cortoteca-e-lancio.md` (prima:
-  `storico/2026-12-22-handoff-verso-il-25-dicembre.md`).
+  `storico/2026-12-24-handoff-unione-e-lancio.md` (prima:
+  `storico/2026-12-23-handoff-cortoteca-e-lancio.md`).
 - `netlify.toml` mantiene in vita gli indirizzi precedenti alla
   riorganizzazione (in particolare `/cortoteca/info_film2?film=...`, oggi
   `/opera.html?film=...`). Vanno conservati, e con loro i file a cui puntano

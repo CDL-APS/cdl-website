@@ -1,6 +1,7 @@
 # 23 dicembre 2026, sera – Handoff: gestione riordinata, ora il lancio del 25
 
-**Si riparte da qui.** Aggiorna, senza sostituirlo, il piano di
+**Superato da `storico/2026-12-24-handoff-unione-e-lancio.md`: si riparte da
+lì.** Aggiornava, senza sostituirlo, il piano di
 `storico/2026-12-22-handoff-verso-il-25-dicembre.md`: quel documento resta
 la guida passo per passo per il 25; qui c'è solo che cosa è cambiato.
 Convenzioni e funzionamento del sito: `CLAUDE.md`.
