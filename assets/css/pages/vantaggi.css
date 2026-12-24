@@ -62,6 +62,18 @@ a.vantaggio-g:hover .vantaggio-g__freccia { transform: translate(3px, -3px); bac
 /* "Indirizzo di residenza" dentro "Chi sei": come un'etichetta più forte,
    non un titolo */
 .domanda__sotto { margin: 26px 0 14px; font-size: 17px; font-weight: 800; }
+/* Il metodo di pagamento: uno solo, disegnato come le caselle più sotto */
+.domanda__metodi { display: grid; justify-items: start; gap: 4px; }
+.domanda__metodi .modulo__consenso { padding: 11px 12px 11px 0; font-weight: 700; cursor: pointer; }
+.domanda__metodi small { display: block; font-size: 15px; font-weight: 500; }
+.domanda__metodi input {
+  appearance: none; border: 1px solid #767676; border-radius: 4px; background: #fff center / 18px no-repeat; cursor: pointer;
+}
+.domanda__metodi input:checked {
+  border-color: var(--arancio); background-color: var(--arancio);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231d1d1b' stroke-width='4'%3E%3Cpath d='m4 13 5 5L20 6'/%3E%3C/svg%3E");
+}
+.domanda__metodi input:focus-visible { outline: 3px solid var(--nero); outline-offset: 3px; }
 .domanda__chi-paga { margin-top: 18px; }
 .domanda__dichiarazioni { display: grid; gap: 16px; }
 .domanda__avviso, .domanda__errore {
@@ -69,7 +81,7 @@ a.vantaggio-g:hover .vantaggio-g__freccia { transform: translate(3px, -3px); bac
   border: 2px solid var(--nero); border-radius: 14px; background: #fff; font-weight: 600; line-height: 1.45;
 }
 .domanda__errore { margin-top: 0; border-color: var(--arancio); }
-.domanda__conferma { display: grid; gap: 16px; justify-items: start; padding: clamp(22px, 3vw, 36px); border: 2px solid var(--nero); border-radius: var(--r); background: #fff; font-size: 17px; line-height: 1.5; }
+.domanda__conferma { scroll-margin-top: calc(var(--nav) + 24px); display: grid; gap: 16px; justify-items: start; padding: clamp(22px, 3vw, 36px); border: 2px solid var(--nero); border-radius: var(--r); background: #fff; font-size: 17px; line-height: 1.5; }
 .domanda__conferma[hidden] { display: none; }
 .domanda__conferma:focus { outline: none; }
 .domanda__conferma-titolo { font-size: clamp(26px, 2.6vw, 38px); }

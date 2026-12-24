@@ -181,8 +181,7 @@ function mostraConferma(esito, modulo, conferma) {
   }
   voce('Quota', euro(esito.importo));
   voce('Causale', esito.causale, 'domanda__causale');
-  // In evidenza, col bordo arancio: la causale giusta (e per PayPal "Amici e
-  // familiari": con "Beni e servizi" PayPal trattiene una commissione)
+  // In evidenza, col bordo arancio: la causale giusta
   const importante = (...voci) => {
     const box = elemento('div', undefined, 'domanda__importante');
     const elenco = elemento('ul');
@@ -198,7 +197,6 @@ function mostraConferma(esito, modulo, conferma) {
   if (esito.pagamento === 'paypal') {
     conferma.append(riga('Ora manca solo la quota, da pagare con PayPal.'));
     conferma.append(importante(
-      ['Su PayPal scegli ', forte('“Amici e familiari”'), ', non “Beni e servizi”.'],
       ['Nel messaggio scrivi ', forte('esattamente la causale qui sotto'), ', così riconosciamo il tuo pagamento.']
     ));
     conferma.append(dati);

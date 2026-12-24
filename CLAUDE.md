@@ -76,6 +76,10 @@ passi in ordine sono in `storico/2026-12-22-handoff-verso-il-25-dicembre.md`).
   sul deploy di prova). L'utente la fa vedere ai soci e poi la corregge: è la
   parte che teme di più, soprattutto sul telefono. Criterio suo: non
   appesantire, movimenti lenti e solo al passaggio o al clic.
+- [ ] **Chiedere a PayPal la tariffa per enti benefici** (la chiede l'utente):
+  1,80% + 0,35 € invece di 3,40% + 0,35 €, "soggetta a richiesta e previa
+  approvazione". Prima controllare che il conto sia Business e intestato a
+  CDL APS.
 - [ ] **Far revisionare i testi legali** (priorità bassa, 24 dicembre 2026:
   l'utente li ha approvati così per ora): informativa soci v2, informativa del
   sito, note legali, licenze della Cortoteca. Una modifica dopo la
@@ -99,7 +103,7 @@ passi in ordine sono in `storico/2026-12-22-handoff-verso-il-25-dicembre.md`).
   `CAMPAGNA_DAL` della web app (la quota vera). Vuota, vale dal 1° gennaio.
   Rinnovo online e Cortoteca sono pronti sul branch, non ancora online.
   Prima del 25: informativa soci v2, script di Google da incollare (coi
-  limiti già alzati, `VERSIONE` `2026-12-23a`; prova senza toccare niente di
+  limiti già alzati, `VERSIONE` `2026-12-24a`; prova senza toccare niente di
   vero: `node storico/strumenti/iscrizioni-finte.js`), mail ai soci da scrivere
   (`storico/2026-12-22-handoff-verso-il-25-dicembre.md`). Chi rinnova tiene il suo numero di tessera: lo
   riprende lo script dalla scheda dell'anno prima (stessa email), i nuovi
@@ -959,7 +963,13 @@ passi in ordine sono in `storico/2026-12-22-handoff-verso-il-25-dicembre.md`).
   mail, perché nessuno scopra dalla pagina chi è socio. Prima di
   `data-campagna-dal` ciò che ha `data-rinnovo` è nascosto, e la web app
   rifiuta.
-  IBAN e PayPal ("amici e familiari") compaiono solo dopo la risposta della
+  **PayPal** (24 dicembre 2026, condizioni d'uso PayPal, p. 3, 24 e 34): mai
+  chiedere di pagare come "Amici e familiari"; il tipo di pagamento non si
+  indica (scelta dell'utente). La commissione resta a CDL: farla pagare al
+  socio è vietato anche dall'art. 3 D.lgs. 11/2010. I metodi sono caselle
+  senza spiegazioni, una sola scelta; sotto il bonifico "Zero commissioni per
+  noi 👍🏼" (testo dell'utente).
+  IBAN e PayPal compaiono solo dopo la risposta della
   web app. Quote (`QUOTE`) e versioni dei documenti stanno nelle proprietà
   dello script; `data-versione` delle caselle deve coincidere. Progetto,
   decisioni e casi limite: `storico/2026-11-17-piano-iscrizione-online.md`;

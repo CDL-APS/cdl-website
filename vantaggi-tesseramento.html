@@ -25,7 +25,7 @@
     <link rel="stylesheet" href="assets/css/caratteri.css?v=2026-12-21">
     <link rel="stylesheet" href="assets/css/base.css?v=2026-12-21">
     <link rel="stylesheet" href="assets/css/components.css?v=2026-12-24b">
-    <link rel="stylesheet" href="assets/css/pages/vantaggi.css?v=2026-12-21">
+    <link rel="stylesheet" href="assets/css/pages/vantaggi.css?v=2026-12-24b">
 </head>
 <body class="pagina-vantaggi">
 
@@ -214,13 +214,20 @@
 
                         <fieldset class="modulo__gruppo">
                             <legend>Metodo di pagamento</legend>
-                            <div class="modulo__motivi">
-                                <input type="radio" name="pagamento" id="pagamento-paypal" value="paypal" required>
-                                <label for="pagamento-paypal" class="scelta">PayPal</label>
-                                <input type="radio" name="pagamento" id="pagamento-bonifico" value="bonifico">
-                                <label for="pagamento-bonifico" class="scelta">Bonifico istantaneo</label>
-                                <input type="radio" name="pagamento" id="pagamento-contanti" value="contanti">
-                                <label for="pagamento-contanti" class="scelta">Contanti</label>
+                            <!-- Se ne sceglie uno solo: sono pulsanti di opzione disegnati come caselle -->
+                            <div class="domanda__metodi">
+                                <label class="modulo__consenso" for="pagamento-bonifico">
+                                    <input type="radio" name="pagamento" id="pagamento-bonifico" value="bonifico" required>
+                                    <span>Bonifico istantaneo<small>Zero commissioni per noi 👍🏼</small></span>
+                                </label>
+                                <label class="modulo__consenso" for="pagamento-contanti">
+                                    <input type="radio" name="pagamento" id="pagamento-contanti" value="contanti">
+                                    <span>Contanti</span>
+                                </label>
+                                <label class="modulo__consenso" for="pagamento-paypal">
+                                    <input type="radio" name="pagamento" id="pagamento-paypal" value="paypal">
+                                    <span>PayPal</span>
+                                </label>
                             </div>
                             <label class="modulo__campo domanda__chi-paga">
                                 <span>Paga un&rsquo;altra persona? Scrivi il suo nome (facoltativo)</span>
@@ -280,7 +287,7 @@
 
                     <div class="domanda__intro">
                         <p>Bastano il tuo nome e l&rsquo;email con cui hai fatto la tessera. La quota associativa <span data-quota-testo="2027">per il 2027 &egrave; di 10 &euro;</span>, e il tuo numero di tessera resta lo stesso.</p>
-                        <p class="domanda__nota">Ti mandiamo per mail le istruzioni per pagare con PayPal, con un bonifico istantaneo o in contanti.</p>
+                        <p class="domanda__nota">Ti mandiamo per mail le istruzioni per pagare con un bonifico istantaneo, in contanti o con PayPal.</p>
                     </div>
 
                     <noscript><p class="domanda__avviso">Per rinnovare dal sito serve JavaScript. Puoi scriverci a <a href="mailto:ciao@cdlaps.com">ciao@cdlaps.com</a>.</p></noscript>
@@ -308,13 +315,20 @@
 
                         <fieldset class="modulo__gruppo">
                             <legend>Metodo di pagamento</legend>
-                            <div class="modulo__motivi">
-                                <input type="radio" name="pagamento" id="rinnovo-paypal" value="paypal" required>
-                                <label for="rinnovo-paypal" class="scelta">PayPal</label>
-                                <input type="radio" name="pagamento" id="rinnovo-bonifico" value="bonifico">
-                                <label for="rinnovo-bonifico" class="scelta">Bonifico istantaneo</label>
-                                <input type="radio" name="pagamento" id="rinnovo-contanti" value="contanti">
-                                <label for="rinnovo-contanti" class="scelta">Contanti</label>
+                            <!-- Se ne sceglie uno solo: sono pulsanti di opzione disegnati come caselle -->
+                            <div class="domanda__metodi">
+                                <label class="modulo__consenso" for="rinnovo-bonifico">
+                                    <input type="radio" name="pagamento" id="rinnovo-bonifico" value="bonifico" required>
+                                    <span>Bonifico istantaneo<small>Zero commissioni per noi 👍🏼</small></span>
+                                </label>
+                                <label class="modulo__consenso" for="rinnovo-contanti">
+                                    <input type="radio" name="pagamento" id="rinnovo-contanti" value="contanti">
+                                    <span>Contanti</span>
+                                </label>
+                                <label class="modulo__consenso" for="rinnovo-paypal">
+                                    <input type="radio" name="pagamento" id="rinnovo-paypal" value="paypal">
+                                    <span>PayPal</span>
+                                </label>
                             </div>
                             <label class="modulo__campo domanda__chi-paga">
                                 <span>Paga un&rsquo;altra persona? Scrivi il suo nome (facoltativo)</span>
@@ -356,6 +370,6 @@
     </footer>
 
     <script src="assets/js/comune.js?v=2026-12-24d"></script>
-    <script src="assets/js/vantaggi-tesseramento.js?v=2026-12-23"></script>
+    <script src="assets/js/vantaggi-tesseramento.js?v=2026-12-24b"></script>
 </body>
 </html>

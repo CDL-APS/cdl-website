@@ -102,7 +102,7 @@ const FUSO = 'Europe/Rome';
 // Da cambiare a ogni modifica: la mostrano la pagina della conferma e
 // l'indirizzo della web app aperto senza parametri, per sapere quale
 // versione serve ciascun deployment
-const VERSIONE = '2026-12-23a';
+const VERSIONE = '2026-12-24a';
 const GENERICO_RINNOVO = 'Il rinnovo non è stato registrato. Riprova tra poco, o scrivici a ciao@cdlaps.com.';
 const PAGINA = 'https://cdlaps.com/vantaggi-tesseramento';
 const GENERICO = 'La domanda non è stata registrata. Riprova tra poco, o scrivici a ciao@cdlaps.com.';
@@ -1043,7 +1043,7 @@ function istruzioniPagamento(domanda, imp) {
   if (d.pagamento === 'paypal') {
     return [
       'Puoi pagare con PayPal da qui: ' + imp.paypal + '/' + domanda.importo + 'EUR',
-      'IMPORTANTE: su PayPal scegli "Amici e familiari", non "Beni e servizi". Nel messaggio scrivi questa causale:',
+      'IMPORTANTE: nel messaggio scrivi questa causale:',
       domanda.causale
     ].join('\n');
   }

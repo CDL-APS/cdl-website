@@ -65,9 +65,9 @@ Convenzioni e funzionamento del sito: `CLAUDE.md`.
 
 | Punto del piano | Stato |
 |---|---|
-| 1. Limiti della web app delle iscrizioni | codice pronto (`VERSIONE` `2026-12-23a`), provato con `storico/strumenti/iscrizioni-finte.js`; va in funzione col punto 3 |
-| 2. Informativa soci v2 | **da fare**; la licenza v2 è già in vigore |
-| 3. Script di Google (li incolla l'utente) | da fare dopo il 2, entro il 24, una volta sola: gli è stato detto di non incollare ancora niente |
+| 1. Limiti della web app delle iscrizioni | codice pronto (`VERSIONE` `2026-12-24a`), provato con `storico/strumenti/iscrizioni-finte.js`; va in funzione col punto 3 |
+| 2. Informativa soci v2 | fatta il 24 dicembre, con informativa del sito e note legali; la revisione dei testi è fra le cose da fare di `CLAUDE.md`, a priorità bassa |
+| 3. Script di Google (li incolla l'utente) | **pronti da incollare**, una volta sola; `INFORMATIVA` = `informativa-soci-v2` va cambiata nel momento dell'unione |
 | 4. Invio di un corto | fatto |
 | 4. Rinnovo vero di prova | da fare, dopo il punto 3 |
 | 4. Sincronizzazione notturna dopo la migrazione | fatta: 63 righe il 23 alle 4:20, nessuna scartata |
