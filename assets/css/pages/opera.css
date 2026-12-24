@@ -49,7 +49,8 @@ html:has(.pagina-corto) { background: var(--nero-sala); }
   .schermo--lettore:hover .schermo__play { scale: 1.06; background: var(--chiaro); color: var(--nero); }
 }
 .schermo--lettore:active .schermo__play { scale: 0.96; }
-/* Un corto che arriverà in streaming: lo dice una pillola ferma, non un tasto */
+/* Un corto che arriverà in streaming, o il trailer al suo posto: lo dice una
+   pillola ferma, non un tasto */
 .schermo__attesa { z-index: 2; border: 2px solid var(--titolo); background: var(--nero-sala); color: var(--titolo); }
 
 /* --------------------------------------------------------------------------

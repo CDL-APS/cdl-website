@@ -360,6 +360,24 @@ passi in ordine sono in `storico/2026-12-22-handoff-verso-il-25-dicembre.md`).
     `supabase/licenze/` (`cortoteca-v<n>.txt`, `cortoteca-scheda-v<n>.txt`):
     file e database devono coincidere (colonna `sha256`). Un testo in vigore
     non si corregge: si aggiunge una versione con una migrazione;
+  - **una richiesta di modifiche non blocca** (24 dicembre 2026,
+    `20261224220000_richieste_e_trailer.sql`): il socio che non ha quello che
+    gli è stato chiesto preme "Rinvia senza modifiche" (`rinvia_senza_modifiche`,
+    nell'elenco e in cima al modulo), il redattore "Ritira la richiesta" in
+    Proposte (`ritira_richiesta`), che riapre subito la revisione. Torna la
+    versione inviata, tenuta in `proposte.dati_inviati`: è quella firmata, quindi
+    la licenza resta valida. Una proposta `inviata` con `nota_revisione` è una
+    proposta rinviata com'era. La conferma si chiede solo se il socio aveva
+    iniziato a correggere, perché quelle correzioni si perdono;
+  - **o il corto o il trailer** (`opere.trailer_url`, vincolo
+    `opere_video_o_trailer`; solo YouTube o Vimeo): il trailer si può mettere
+    solo se il corto non è in streaming, e quando arriva il video se ne va. Nel
+    modulo del socio il campo compare con la sola scheda, in gestione quando il
+    video è vuoto (`aggiornaTrailer()`). Lo copre l'autorizzazione per la scheda
+    dalla versione `scheda-3`: aggiungerlo o cambiarlo su un corto pubblicato
+    chiede la firma. Sul sito `trailerDisponibile()` (`dati.js`): stesso lettore,
+    con la pillola "Trailer"; nei filtri della Cortoteca il corto resta fra
+    quelli senza streaming;
   - le bozze sono del socio finché non le invia: i redattori leggono solo
     le proposte inviate e i loro file; in Proposte vedono solo chi ha una
     bozza aperta (`soci_con_bozze()`, il nome e basta);

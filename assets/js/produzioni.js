@@ -50,7 +50,7 @@ async function paginaProduzioni() {
   azione.href = href;
   // la pagina scritta a mano (PAGINE_OPERE) presenta il lavoro, senza lettore
   if (Object.hasOwn(PAGINE_OPERE, primo.codice)) azione.innerHTML = 'Scopri di più' + FRECCIA_SU;
-  else azione.innerHTML = streamingDisponibile(primo) ? PLAY + 'Guarda' : 'Scheda' + FRECCIA_SU;
+  else azione.innerHTML = streamingDisponibile(primo) ? PLAY + 'Guarda' : trailerDisponibile(primo) ? PLAY + 'Trailer' : 'Scheda' + FRECCIA_SU;
   box.hidden = false;
 
   const scheda = (o) => ({

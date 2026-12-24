@@ -171,7 +171,8 @@ const PERSONE_FOTOGRAMMA = {
 };
 
 /* I due tipi di autorizzazione: la licenza completa per lo streaming, o
-   quella breve per la sola scheda (titolo, testi, crediti, fotogramma) */
+   quella breve per la sola scheda (titolo, testi, crediti, fotogramma e, se
+   c'è, il trailer) */
 const TIPI_LICENZA = {
   streaming: { nome: 'la licenza', titolo: 'Licenza', breve: 'licenza per lo streaming' },
   scheda: { nome: "l'autorizzazione", titolo: 'Autorizzazione per la scheda', breve: 'autorizzazione per la sola scheda' }
@@ -190,7 +191,7 @@ function descriviRisposte(r) {
     righe.push(['Interpreti e persone riprese', r.interpreti_consenso ? 'Hanno acconsentito per iscritto alla diffusione online' : 'Consenso non dichiarato']);
   }
   if (r.minori) righe.push(['Minori', r.minori === 'si_con_consenso' ? 'Sì, con il consenso scritto dei genitori' : 'No']);
-  if (r.persone_fotogramma) righe.push(['Persone nel fotogramma', PERSONE_FOTOGRAMMA[r.persone_fotogramma] || r.persone_fotogramma]);
+  if (r.persone_fotogramma) righe.push(['Persone riconoscibili', PERSONE_FOTOGRAMMA[r.persone_fotogramma] || r.persone_fotogramma]);
   if (r.derivata) righe.push(['Tratta o ispirata da un\'opera altrui', r.derivata.si ? `Sì — ${r.derivata.dettagli || 'senza dettagli'}` : 'No']);
   if (r.vincoli) righe.push(['Accordi in corso', r.vincoli.si ? `Sì — ${r.vincoli.dettagli || 'senza dettagli'}` : 'No']);
   if ('font_web' in r) righe.push(['Carattere del titolo', r.font_web ? 'La sua licenza consente l\'uso sul web' : 'Non dichiarato']);
@@ -224,7 +225,7 @@ const VOCI_SCHEDA = {
   fotografia: 'Fotografia', sceneggiatura: 'Sceneggiatura', montaggio: 'Montaggio', produttore: 'Produttore',
   colonna_sonora: 'Colonna sonora', scenografia: 'Scenografia', suono: 'Suono', costumi: 'Costumi',
   altri_ruoli: 'Altri ruoli', interpreti: 'Cast',
-  modalita: 'Visione in Cortoteca', video_url: 'Collegamento al video', file_url: 'File del video',
+  modalita: 'Visione in Cortoteca', video_url: 'Collegamento al video', file_url: 'File del video', trailer_url: 'Trailer',
   fotogramma: 'Fotogramma', titolo_grafico: 'Titolo grafico', letterboxd_url: 'Letterboxd', imdb_url: 'IMDb'
 };
 
@@ -257,10 +258,13 @@ function primaEDopo(v) {
 }
 
 /* La modifica di un corto pubblicato chiede una firma solo se cambia il
-   video, o se dalla sola scheda si passa allo streaming. La regola che conta
-   è nel database (privato.serve_firma): qui la stessa, per il modulo. */
+   video, se dalla sola scheda si passa allo streaming o se il trailer è
+   nuovo. La regola che conta è nel database (privato.serve_firma): qui la
+   stessa, per il modulo. */
 function serveFirma(base, dati) {
   const video = (dati.video_url || '').trim();
+  const trailer = (dati.trailer_url || '').trim();
+  if (dati.modalita === 'scheda') return Boolean(trailer && trailer !== (base?.trailer_url || '').trim());
   return dati.modalita === 'streaming' && (
     base?.modalita !== 'streaming'
     || Boolean((dati.file_url || '').trim())

@@ -150,7 +150,12 @@
                     <li><button type="button" data-passo="4">Diritti</button></li>
                 </ol>
 
-                <p id="nota-revisione" class="p-richiamo" hidden></p>
+                <!-- Che cosa chiede il direttivo. Se il socio non ce l'ha, rinvia la
+                     versione di prima: la sua firma resta valida -->
+                <div id="nota-revisione" class="p-richiamo" hidden>
+                    <p id="nota-revisione-testo"></p>
+                    <button type="button" class="btn" id="rinvia-cosi">Rinvia senza modifiche</button>
+                </div>
                 <p id="nota-modifica" class="p-richiamo p-richiamo--modifica" hidden></p>
 
                 <!-- Passo 1 -->
@@ -239,7 +244,7 @@
                         <div class="p-domanda g-campo--largo" role="radiogroup" aria-labelledby="d-modalita">
                             <p id="d-modalita">Il corto si potrà guardare in Cortoteca? *</p>
                             <label class="g-spunta"><input type="radio" name="modalita" value="streaming"><span>Sì, in streaming <small>Il video si guarda direttamente nella sua scheda. Serve la licenza completa.</small></span></label>
-                            <label class="g-spunta"><input type="radio" name="modalita" value="scheda"><span>No, per ora solo la scheda <small>Titolo, fotogramma, testi e crediti, senza video. Basta un'autorizzazione breve; lo streaming si può aggiungere più avanti.</small></span></label>
+                            <label class="g-spunta"><input type="radio" name="modalita" value="scheda"><span>No, per ora solo la scheda <small>Titolo, fotogramma, testi e crediti e, se c'è, il trailer. Basta un'autorizzazione breve; lo streaming si può aggiungere più avanti.</small></span></label>
                         </div>
 
                         <div id="blocco-video" class="g-campo--largo p-blocco" hidden>
@@ -252,6 +257,15 @@
                                 <span>Non l'hai online?</span>
                                 <input type="url" name="file_url" placeholder="https://drive.google.com/… oppure https://we.tl/…" maxlength="500">
                                 <small>Incolla un collegamento da cui scaricare il file: lo carichiamo noi sul canale di CDL, come video non in elenco. Serve uno dei due.</small>
+                            </label>
+                        </div>
+
+                        <!-- O il corto o il trailer: il campo compare solo con la sola scheda -->
+                        <div id="blocco-trailer" class="g-campo--largo p-blocco" hidden>
+                            <label class="g-campo">
+                                <span>Trailer</span>
+                                <input type="url" name="trailer_url" placeholder="https://youtu.be/…" maxlength="500">
+                                <small id="esito-trailer">Facoltativo. Il collegamento a YouTube o Vimeo: si guarda nella scheda, finché il corto non è in streaming.</small>
                             </label>
                         </div>
 
@@ -351,7 +365,7 @@
                                 </div>
 
                                 <div class="p-domanda" role="group" aria-labelledby="d-persone" data-per="scheda">
-                                    <p id="d-persone">Nel fotogramma compaiono persone riconoscibili? *</p>
+                                    <p id="d-persone">Nel fotogramma, o nel trailer, compaiono persone riconoscibili? *</p>
                                     <label class="g-spunta"><input type="radio" name="q_persone" value="nessuna"><span>No</span></label>
                                     <label class="g-spunta"><input type="radio" name="q_persone" value="consenso"><span>Sì, e hanno acconsentito alla pubblicazione</span></label>
                                     <label class="g-spunta"><input type="radio" name="q_persone" value="minori_consenso"><span>Sì, anche minori, con il consenso dei genitori</span></label>
@@ -468,8 +482,8 @@
     </template>
 
     <script src="assets/js/vendor/supabase-2.117.3.min.js"></script>
-    <script src="assets/js/dati.js?v=2026-12-24c"></script>
-    <script src="assets/js/riservato.js?v=2026-12-23b"></script>
-    <script src="assets/js/area-socio.js?v=2026-12-22c"></script>
+    <script src="assets/js/dati.js?v=2026-12-24d"></script>
+    <script src="assets/js/riservato.js?v=2026-12-24"></script>
+    <script src="assets/js/area-socio.js?v=2026-12-24"></script>
 </body>
 </html>

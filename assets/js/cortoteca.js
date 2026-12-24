@@ -224,7 +224,7 @@ function rigaDati(o, parole, regista) {
 function presenta(o, parole, regista) {
   return `
     <span class="didascalia__titolo">${esc(o.titolo)}</span>
-    ${streamingDisponibile(o) ? `<span class="didascalia__guarda">${PLAY}Guarda</span>` : ''}
+    ${streamingDisponibile(o) || trailerDisponibile(o) ? `<span class="didascalia__guarda">${PLAY}${streamingDisponibile(o) ? 'Guarda' : 'Trailer'}</span>` : ''}
     <span class="didascalia__dati">${esc(rigaDati(o, parole, regista))}</span>`;
 }
 
@@ -262,7 +262,7 @@ function listaConPalco(gruppi, contenitore, parole) {
       <div class="palco__still">
         <a class="cornice palco__schermo" href="${esc(schedaCortoteca(o))}" tabindex="-1" aria-hidden="true"></a>
         <a class="palco__azione" href="${esc(schedaCortoteca(o))}">
-          ${streamingDisponibile(o) ? PLAY + 'Guarda' : 'Informazioni' + FRECCIA_SU}
+          ${streamingDisponibile(o) ? PLAY + 'Guarda' : trailerDisponibile(o) ? PLAY + 'Trailer' : 'Informazioni' + FRECCIA_SU}
           <span class="sr-only">: ${esc(o.titolo)}</span>
         </a>
       </div>`;

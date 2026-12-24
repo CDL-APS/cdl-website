@@ -14,7 +14,7 @@
     <link rel="stylesheet" href="assets/css/base.css?v=2026-12-21">
     <link rel="stylesheet" href="assets/css/components.css?v=2026-12-24b">
     <link rel="stylesheet" href="assets/css/pages/riservato.css?v=2026-12-23">
-    <link rel="stylesheet" href="assets/css/pages/gestione.css?v=2026-12-23c">
+    <link rel="stylesheet" href="assets/css/pages/gestione.css?v=2026-12-24">
 </head>
 <body class="gestione">
 
@@ -417,7 +417,12 @@
                         <label class="g-campo">
                             <span>Video (YouTube o Vimeo)</span>
                             <input type="url" name="video_url" placeholder="https://">
-                            <small>Se vuoto, la pagina del corto dice "Streaming in arrivo", a meno che l'opera sia segnata come sola scheda.</small>
+                            <small>Se vuoto, la pagina del corto dice "Streaming in arrivo", a meno che ci sia il trailer o l'opera sia segnata come sola scheda.</small>
+                        </label>
+                        <!-- O il corto o il trailer: col video il campo sparisce (gestione.js) -->
+                        <label class="g-campo" id="campo-trailer">
+                            <span>Trailer (YouTube o Vimeo)</span>
+                            <input type="url" name="trailer_url" placeholder="https://" pattern="https?://([a-zA-Z0-9\-]+\.)*(youtube\.com|youtu\.be|vimeo\.com)/.+" title="Un indirizzo di YouTube o di Vimeo">
                         </label>
                         <label class="g-campo">
                             <span>Letterboxd</span>
@@ -662,9 +667,9 @@
     <!-- Copia locale di supabase-js 2.117.3: niente codice da server esterni
          in una pagina con accesso (vedi la CSP in netlify.toml) -->
     <script src="assets/js/vendor/supabase-2.117.3.min.js"></script>
-    <script src="assets/js/dati.js?v=2026-12-24c"></script>
-    <script src="assets/js/riservato.js?v=2026-12-23b"></script>
-    <script src="assets/js/gestione.js?v=2026-12-24"></script>
+    <script src="assets/js/dati.js?v=2026-12-24d"></script>
+    <script src="assets/js/riservato.js?v=2026-12-24"></script>
+    <script src="assets/js/gestione.js?v=2026-12-24b"></script>
     <script src="assets/js/gestione-rullino.js?v=2026-12-24"></script>
     <script src="assets/js/gestione-eventi.js?v=2026-12-21"></script>
     <script src="assets/js/gestione-indice.js?v=2026-12-24b"></script>

@@ -85,13 +85,15 @@ function coloraCorto(o, radice) {
    Minimum Functionality). Non parte mai da solo, nemmeno aperto dalla
    Cortoteca: il clic, con la nota sotto lo schermo, è il consenso di chi
    guarda (informativa del sito, punto 4). */
-function lettore(schermo, embed, titolo) {
+function lettore(schermo, embed, titolo, trailer = false) {
   schermo.classList.add('schermo--lettore');
   schermo.setAttribute('role', 'button');
   schermo.setAttribute('tabindex', '0');
-  schermo.setAttribute('aria-label', 'Guarda ' + titolo);
+  schermo.setAttribute('aria-label', (trailer ? 'Guarda il trailer di ' : 'Guarda ') + titolo);
   // Un solo invito, il tasto al centro
   schermo.insertAdjacentHTML('beforeend', `<span class="schermo__play" aria-hidden="true">${PLAY}</span>`);
+  // Non è il corto: lo si dice prima del clic
+  if (trailer) schermo.insertAdjacentHTML('beforeend', '<span class="disco schermo__attesa">Trailer</span>');
   // Il video di un altro servizio si carica solo al clic: chi clicca deve
   // sapere che cosa succede (informativa del sito)
   const servizio = embed.includes('vimeo') ? 'Vimeo' : 'YouTube';
@@ -109,11 +111,11 @@ const [termini, privacy] = servizio === 'Vimeo'
     partito = true;
     const indirizzo = embed.replace('autoplay=0', 'autoplay=1') + (embed.includes('youtube') ? '&playsinline=1' : '');
     const video = document.createElement('iframe');
-    video.title = titolo;
+    video.title = trailer ? 'Trailer di ' + titolo : titolo;
     video.allow = 'autoplay; fullscreen; picture-in-picture';
     video.allowFullscreen = true;
     video.src = indirizzo;
-    schermo.querySelectorAll('.cornice img, .schermo__play').forEach((el) => el.remove());
+    schermo.querySelectorAll('.cornice img, .schermo__play, .schermo__attesa').forEach((el) => el.remove());
     schermo.classList.add('is-in-onda');
     schermo.querySelector('.cornice').append(video);
     schermo.removeAttribute('role');
@@ -171,11 +173,12 @@ function mostraCorto(o, radice) {
   document.getElementById('corto-frase').innerHTML = taglineInRighe(o.tagline);
   document.getElementById('corto-sinossi').textContent = o.sinossi || '';
 
-  // In streaming lo schermo è già il lettore; senza video lo schermo resta
-  // un'immagine, e dice "Streaming in arrivo" solo se il socio non ha
+  // In streaming lo schermo è già il lettore, del corto o, finché non c'è,
+  // del trailer; senza video lo schermo resta un'immagine, e dice "Streaming in arrivo" solo se il socio non ha
   // scelto la sola scheda (e mai con la Cortoteca in pausa)
   const embed = getEmbedUrl(o.video_url);
   if (embed) lettore(schermo, embed, o.titolo);
+  else if (trailerDisponibile(o)) lettore(schermo, getEmbedUrl(o.trailer_url), o.titolo, true);
   else if (CORTOTECA_ATTIVA && !o.solo_scheda) schermo.insertAdjacentHTML('beforeend', '<span class="disco schermo__attesa">Streaming in arrivo</span>');
 
   // Letterboxd e IMDb, coi loro marchi: solo indirizzi web veri (IMDb solo

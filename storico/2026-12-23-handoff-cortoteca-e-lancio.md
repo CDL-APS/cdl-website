@@ -39,6 +39,10 @@ Convenzioni e funzionamento del sito: `CLAUDE.md`.
   (`main` è senza la casella) ricolorava il lettering in home. **Dopo l'unione
   va rimesso** `#a51414`: la casella per lei è già spenta.
 - `data/opere.json` rifatto dal database, con Due Stupidi.
+- Rinvio senza modifiche, ritiro della richiesta e trailer (migrazione
+  `20261224220000_richieste_e_trailer.sql`, **applicata**; testo `scheda-3` in
+  vigore). Provati sul database con una transazione annullata e nelle pagine
+  con un accesso finto, mai con uno vero.
 
 ## Dove siamo
 

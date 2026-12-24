@@ -660,7 +660,9 @@ async function elencoProposte() {
     if (modifica && p.stato === 'approvata') etichetta = 'Modifica pubblicata';
     // Una correzione si riconosce già dall'elenco, con le voci che cambiano
     const cambi = p.stato === 'inviata' ? differenze(p.base, p.dati) : [];
-    const correzione = modifica ? 'Modifica a un corto in Cortoteca' : p.stato === 'inviata' && p.base ? 'Rinviata con correzioni' : '';
+    const correzione = modifica ? 'Modifica a un corto in Cortoteca' : cambi.length ? 'Rinviata con correzioni' : '';
+    // rinviata com'era: la nota di chi aveva chiesto la modifica è rimasta
+    const comEra = p.stato === 'inviata' && Boolean(p.nota_revisione);
     const apribile = p.stato === 'inviata' || (p.stato === 'approvata' && p.opera_id);
     const dati = [
       p.socio_nome || p.socio_email,
@@ -669,6 +671,7 @@ async function elencoProposte() {
     ].filter(Boolean).map(esc).join(' · ');
     const segni =
       (correzione ? `<span class="g-segno g-segno--modifica">${esc(correzione)}</span>` : '') +
+      (comEra ? '<span class="g-segno g-segno--modifica">Rinviata senza modifiche</span>' : '') +
       (p.stato === 'inviata' && !p.socio_in_regola ? '<span class="g-segno g-segno--allarme">Quota non in regola</span>' : '') +
       `<span class="g-segno ${classe}">${esc(etichetta)}</span>`;
     const contenuto = `
@@ -677,8 +680,14 @@ async function elencoProposte() {
         <span class="g-segni">${segni}</span>`;
     return apribile
       ? `<li><button type="button" class="g-riga" data-id="${p.id}">${contenuto}</button></li>`
-      : `<li><div class="g-riga g-riga--ferma">${contenuto}</div></li>`;
+      : p.stato === 'da_rivedere'
+        ? `<li class="g-riga-attesa"><div class="g-riga g-riga--ferma">${contenuto}</div><button type="button" class="btn" data-ritira-richiesta="${p.id}">Ritira la richiesta</button></li>`
+        : `<li><div class="g-riga g-riga--ferma">${contenuto}</div></li>`;
   }).join('');
+
+  elenco.querySelectorAll('[data-ritira-richiesta]').forEach((b) => {
+    b.addEventListener('click', () => ritiraRichiesta(Number(b.dataset.ritiraRichiesta), b));
+  });
 
   elenco.querySelectorAll('button.g-riga').forEach((riga) => {
     riga.addEventListener('click', () => {
@@ -687,6 +696,32 @@ async function elencoProposte() {
       else apriOpera(proposta.opera_id);
     });
   });
+}
+
+/* Il redattore ci ripensa: la proposta torna da approvare com'era, e si apre
+   subito. Si chiede conferma solo se il socio aveva iniziato a correggere,
+   perché quelle correzioni si perdono. */
+async function ritiraRichiesta(id, pulsante) {
+  pulsante.disabled = true;
+  try {
+    const { data: riga, error } = await client.from('proposte').select('dati, dati_inviati').eq('id', id).maybeSingle();
+    if (error) throw error;
+    const iniziate = differenze(riga?.dati_inviati, riga?.dati || {}).map((v) => v.nome);
+    if (iniziate.length && !confirm(`Il socio ha iniziato a correggere (${iniziate.join(', ')}) ma non ha ancora rinviato. Se ritiri la richiesta torna la versione che aveva inviato e queste correzioni si perdono. Continuare?`)) return;
+
+    const ritiro = await client.rpc('ritira_richiesta', { p_id: id });
+    if (ritiro.error) throw ritiro.error;
+    const { data, error: errore } = await client.rpc('proposte_da_rivedere');
+    if (errore) throw errore;
+    stato.proposte = data;
+    await apriRevisione(data.find((p) => p.id === id));
+    avviso('Richiesta ritirata: ora puoi approvare la proposta.');
+  } catch (errore) {
+    avviso(messaggioErrore(errore), true);
+    mostraElenco();
+  } finally {
+    pulsante.disabled = false;
+  }
 }
 
 /* Chi ha una bozza aperta in area-socio.html: solo il nome, perché la bozza
@@ -1370,6 +1405,16 @@ function aggiornaColoriTitolo() {
   coloreOpera.proponi([img.hidden || !img.getAttribute('src') ? null : img]);
 }
 
+/* O il corto o il trailer: quando c'è il video, il campo del trailer sparisce
+   e il trailer non si salva (vincolo opere_video_o_trailer) */
+function aggiornaTrailer() {
+  const modulo = $('modulo-opera');
+  const conVideo = modulo.video_url.value.trim() !== '';
+  $('campo-trailer').hidden = conVideo;
+  modulo.trailer_url.disabled = conVideo;
+}
+$('modulo-opera').video_url.addEventListener('input', aggiornaTrailer);
+
 /* Riporta il modulo dell'opera al suo aspetto normale (fuori revisione) */
 function moduloOperaNormale(modulo) {
   stato.proposta = null;
@@ -1455,6 +1500,7 @@ async function apriOpera(id) {
   modulo.dataset.id = id || '';
   moduloOperaNormale(modulo);
   compilaModulo(modulo, opera);
+  aggiornaTrailer();
   allineaColore();
   preparaCodice(modulo, !id);
   preparaImmagini(modulo);
@@ -1578,14 +1624,16 @@ function soloVociCambiate(modulo, proposta, cambi) {
 function scriviModifiche(proposta, cambi) {
   const modifica = proposta.tipo === 'modifica';
   const quante = cambi.length === 1 ? 'una voce' : `${cambi.length} voci`;
-  $('revisione-modifiche').hidden = !proposta.base;
+  // rinviata com'era: resta la nota di chi aveva chiesto la modifica
+  const comEra = proposta.nota_revisione ? `Il socio l'ha rinviata senza modifiche. Era stato chiesto: «${proposta.nota_revisione}»` : '';
+  $('revisione-modifiche').hidden = !proposta.base || !(cambi.length || comEra);
   if (!proposta.base) return;
   $('revisione-modifiche-titolo').textContent = modifica
     ? `Modifica a un corto già in Cortoteca: cambia ${quante}`
-    : `Proposta rinviata con correzioni: cambia ${quante}`;
+    : comEra ? 'Proposta rinviata senza modifiche' : `Proposta rinviata con correzioni: cambia ${quante}`;
   $('revisione-modifiche-nota').textContent = modifica
-    ? 'Sotto ci sono solo le voci cambiate, già corrette: puoi ancora ritoccarle. Il resto della scheda resta com\'è, e online non cambia nulla finché non approvi.'
-    : 'Il confronto è con la versione che il socio aveva inviato prima.';
+    ? (comEra ? comEra + ' ' : '') + 'Sotto ci sono solo le voci cambiate, già corrette: puoi ancora ritoccarle. Il resto della scheda resta com\'è, e online non cambia nulla finché non approvi.'
+    : comEra ? `Era stato chiesto: «${proposta.nota_revisione}»` : 'Il confronto è con la versione che il socio aveva inviato prima.';
   $('revisione-modifiche-elenco').innerHTML = cambi
     .filter((v) => !modifica || ['modalita', 'file_url'].includes(v.campo))
     .map((v) => `<li><b>${esc(v.nome)}</b>${primaEDopo(v)}</li>`)
@@ -1677,6 +1725,7 @@ async function apriRevisione(proposta) {
     solo_scheda: soloScheda,
     pubblicata: true
   });
+  aggiornaTrailer();
   allineaColore();
   preparaCodice(modulo, !modifica);
   preparaImmagini(modulo, iniziali);
@@ -1700,7 +1749,7 @@ async function apriRevisione(proposta) {
     ['Quota', proposta.socio_in_regola
       ? 'in regola' + (proposta.socio_pagato_il ? `, pagata il ${formattaData(proposta.socio_pagato_il)}` : '')
       : 'NON in regola'],
-    ...(modifica ? [] : [['Pubblicazione', soloScheda ? 'solo la scheda, senza video' : 'scheda e streaming']]),
+    ...(modifica ? [] : [['Pubblicazione', soloScheda ? (dati.trailer_url ? 'la scheda e il trailer' : 'solo la scheda, senza video') : 'scheda e streaming']]),
     ...(senzaFirma ? [['Licenza', `vale quella già accettata: il video non cambia. Diritti su ciò che aggiunge confermati il ${formattaDataOra(proposta.conferma_diritti_il)}`]] : [
     [licenza?.tipo === 'scheda' ? 'Autorizzazione' : 'Licenza', licenza && !licenza.revocata_il
       ? `accettata il ${formattaDataOra(licenza.accettata_il)} da ${licenza.nome_dichiarato}, versione ${licenza.versione_testo}, registrazione n. ${licenza.id}`
@@ -1719,7 +1768,7 @@ async function apriRevisione(proposta) {
   if (percorsoTitolo && !titolo) attenzioni.push('Non sono riuscito a leggere il titolo grafico: chiedilo al socio.');
   if (titolo && titolo.file.size > PESO_MASSIMO_TITOLO) attenzioni.push(`Il titolo grafico pesa ${pesoLeggibile(titolo.file.size)}, più del massimo di ${pesoLeggibile(PESO_MASSIMO_TITOLO)}: rallenterebbe la galleria. Chiedi al socio un file più leggero, con "Chiedi modifiche".`);
   if (dati.titolo_font && cambia('titolo_grafico')) attenzioni.push('Il titolo arriva come carattere tipografico: il socio dichiara che la sua licenza ne consente l\'uso sul web.');
-  if (soloScheda && !modifica) attenzioni.push('Il socio ha autorizzato solo la scheda: niente video. Per lo streaming dovrà accettare la licenza completa.');
+  if (soloScheda && !modifica) attenzioni.push(`Il socio ha autorizzato solo la scheda${dati.trailer_url ? ' col trailer' : ''}: niente video del corto. Per lo streaming dovrà accettare la licenza completa.`);
   const elencoAttenzioni = $('revisione-attenzioni');
   elencoAttenzioni.innerHTML = attenzioni.map((a) => `<li>${esc(a)}</li>`).join('');
   const file = indirizzoSicuro(dati.file_url);
@@ -1766,7 +1815,7 @@ $('revisione-ricevuta').addEventListener('click', async () => {
 
 /* Chiede o rifiuta: il messaggio compare nella pagina del socio. Niente
    email automatiche: dopo, l'avviso ha il tasto per scrivergli. */
-async function decidi(funzione, domanda, esito) {
+async function decidi(funzione, domanda, esito, coda = '') {
   const proposta = stato.proposta;
   if (!proposta) return;
   const nota = prompt(domanda);
@@ -1784,12 +1833,13 @@ async function decidi(funzione, domanda, esito) {
   stato.modificato = false;
   const titolo = proposta.dati.titolo || 'la tua proposta';
   avvisoConPosta(esito, proposta, `Cortoteca: «${titolo}»`,
-    `abbiamo guardato «${titolo}».\n\n${nota.trim()}\n\nTrovi tutto nell'area socio: ${location.origin}/area-socio (entri con la tua email e la password).`);
+    `abbiamo guardato «${titolo}».\n\n${nota.trim()}\n\nTrovi tutto nell'area socio: ${location.origin}/area-socio (entri con la tua email e la password).${coda}`);
   mostraElenco();
 }
 
 $('chiedi-modifiche').addEventListener('click', () => {
-  decidi('chiedi_modifiche', 'Che cosa deve correggere il socio? Il messaggio compare nella sua pagina.', 'Richiesta registrata.');
+  decidi('chiedi_modifiche', 'Che cosa deve correggere il socio? Il messaggio compare nella sua pagina.', 'Richiesta registrata.',
+    ' Se non hai quello che ti chiediamo, da lì puoi anche rinviarla senza modifiche.');
 });
 
 $('rifiuta-proposta').addEventListener('click', () => {
@@ -1836,6 +1886,7 @@ $('modulo-opera').addEventListener('submit', async (e) => {
     const dati = leggiModulo(modulo);
     dati.altri_ruoli = leggiRuoli();
     if (modulo.video_url.disabled) dati.video_url = null;
+    if (dati.video_url) dati.trailer_url = null;
     await caricaImmagini(modulo, dati);
     await caricaTitolo(modulo, dati);
 

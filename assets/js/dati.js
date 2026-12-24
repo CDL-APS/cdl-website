@@ -108,7 +108,7 @@ async function leggi(tabella, query) {
    pubbliche"). */
 const COLONNE_OPERE = [
   'id', 'codice', 'titolo', 'anno', 'durata', 'regista', 'produzione', 'produzione_cdl', 'collaborazione_cdl',
-  'generi', 'tagline', 'sinossi', 'note_regia', 'fotogramma', 'video_url', 'letterboxd_url', 'imdb_url',
+  'generi', 'tagline', 'sinossi', 'note_regia', 'fotogramma', 'video_url', 'trailer_url', 'letterboxd_url', 'imdb_url',
   'sceneggiatura', 'produttore', 'fotografia', 'montaggio', 'colonna_sonora', 'scenografia', 'trucco', 'costumi',
   'suono', 'altri_ruoli', 'titolo_png', 'titolo_font', 'colore', 'colora_titolo', 'solo_scheda', 'pubblicata'
 ].join(',');
@@ -313,6 +313,12 @@ function getEmbedUrl(url) {
 /* Vero se l'opera si può vedere in streaming sul sito */
 function streamingDisponibile(opera) {
   return getEmbedUrl(opera.video_url) !== null;
+}
+
+/* Vero se al posto del corto si può vedere il trailer: solo finché il corto
+   non è in streaming */
+function trailerDisponibile(opera) {
+  return !streamingDisponibile(opera) && getEmbedUrl(opera.trailer_url) !== null;
 }
 
 /* Primo genere della lista, con l'iniziale maiuscola: ["thriller",
