@@ -568,7 +568,10 @@ Cortoteca. **Che cosa resta da fare:
   con alone e tasto del colore del corto; sotto, il lettering centrato, sempre
   largo il 60% del fotogramma (cambia l'altezza: i disegni vanno da 1,4:1 a
   27:1), e la tagline.
-- **La durata** si scrive con l'apostrofo, 10', mai "min" (`durata()`).
+- **La durata** si scrive con l'apostrofo, 10', mai "min" (`durata()`), ed è
+  sempre per eccesso, anche per pochi secondi (9:07 è 10'): nelle schede e nei
+  programmi degli eventi, che devono coincidere (regola dell'utente, 24 dicembre
+  2026).
 - **La galleria della Cortoteca** (23 dicembre 2026, `galleriaAFuoco`): il
   corto sotto il puntatore cresce di poco (`--ingrandito`, mai fino ai
   vicini, che non si scuriscono più), perde il titolo sopra e apre sotto la
@@ -849,6 +852,8 @@ Cortoteca. **Che cosa resta da fare:
   sito manda `strict-origin-when-cross-origin` (`netlify.toml`), non va
   stretto. Il fotogramma `opere/lagrandebuca.jpg` non è nello spazio
   immagini: lo serve la copia locale (`IMMAGINI_LOCALI`).
+- In Produzioni mancano apposta alcune produzioni CDL vecchie (Estate '05, La
+  Partenza, Il Martello), citate solo nei programmi degli eventi.
 - La pagina Produzioni mette in "Prossimamente" (o "Fuori ora", se ha già il
   video: `produzioni.js`) il lavoro più recente, poi il
   blocco delle produzioni originali (`produzione_cdl`) e quello delle

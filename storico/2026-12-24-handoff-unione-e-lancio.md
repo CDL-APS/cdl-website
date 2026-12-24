@@ -60,26 +60,19 @@ cortometraggio di CDL APS" anche per i corti dei soci; l'invito della slide di u
 corto con una pagina sua è "Scopri di più", come in Produzioni; un refuso in Long
 Story Short; "sold out"; il bonifico per primo anche nella frase della domanda.
 
-**Da correggere nel database, aspetta un sì** (gli eventi si vedono subito anche
-su cdlaps.com):
+Corretto nel database, con l'ok dell'utente: Short Talks #4 (settima edizione,
+nome del festival, luogo); i collegamenti alle schede di La Grande Buca, Migliori
+Amici e 120 mm nei programmi; "Emilia-Romagna Filmmakers", "Ippolita di Majo";
+"Matteo G. Bernardi" nei crediti delle produzioni CDL; le durate per eccesso
+(Quarto Livello 15', Viva Revolution 6', e nei programmi Andrea 10' e La Grande
+Buca 13').
 
-- Short Talks #4: la colonna `descrizione` (l'anteprima del link) dice "ottava
-  edizione", la pagina "settima", che è quella giusta (nel 2025 era la sesta);
-  il festival altrove si chiama "Luoghi dell'Anima – Italian Film Festival"; nel
-  luogo manca Santarcangelo.
-- La Grande Buca dura 12:06: la scheda dice 13', il programma 12'.
-- Nei programmi mancano i collegamenti alla scheda di La Grande Buca (#4),
-  Migliori Amici (Nòt 2026) e 120 mm (OFF #1, dove è scritto "120MM").
-- "Emilia Romagna Filmmakers" nelle pagine, "Emilia-Romagna" nelle anteprime;
-  "Ippolita Di Majo" va con la "di" minuscola.
-
-**Da decidere con l'utente**: la durata di Quarto Livello (14' o 15') e di
-Migliori Amici (13' o 14'); lo stesso nome scritto in tre modi nei crediti (Matteo
-G., Matteo Giacomo, Matteo Bernardi); Estate '05, La Partenza e Il Martello, che
-i programmi danno come CDL ma in Produzioni non ci sono. **Da proporre ai soci**
-(buona prima prova del meccanismo): Andrea dura 9:07, la scheda dice 10'; 120 mm
-e Migliori Amici hanno testi e generi in inglese, e la tagline di 120 mm è una
-sinossi.
+**Restano tre dati sui corti dei soci**, che passano dalla gestione ("Proponi al
+socio" o "Applica senza chiedere") e sono una buona prima prova del meccanismo:
+Due Stupidi dura 10:24, quindi 11' (la scheda dice 10'); Migliori Amici 14' come
+nel programma (la scheda dice 13'); in 120 mm il suono è "Matteo G. Bernardi" (la
+scheda dice "Matteo Bernardi"). Da proporre al socio anche testi e generi in
+italiano per 120 mm e Migliori Amici, e una tagline vera per 120 mm.
 
 Il post Instagram di Short Talks #4 è salvato ma non si vede: compare solo
 accanto alle foto della serata, ancora da caricare.
