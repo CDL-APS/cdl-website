@@ -143,7 +143,7 @@ html:has(.fondo-sala) { background: var(--nero-sala); }
 
 /* --------------------------------------------------------------------------
    Lista: ogni corto è presentato come sotto il fotogramma in galleria (le
-   classi della didascalia), nel suo colore; a fianco il fotogramma di quello
+   classi della didascalia), nel suo colore solo se è la riga attiva; a fianco il fotogramma di quello
    su cui ci si trova, col lettering e la tagline sotto. Restano fermi sotto
    la barra mentre la lista scorre, così si vedono anche quando è lunga.
    -------------------------------------------------------------------------- */
@@ -294,6 +294,8 @@ html.sala-aperta { overflow: hidden; }
    Adattamenti
    -------------------------------------------------------------------------- */
 @media (max-width: 1023px) {
+  /* margine di 48 px: la crocetta ci sta appena, senza coprire il lettore */
+  .sala-corto__chiudi { right: 2px; }
   .intro-cortoteca .presentazione { max-width: 620px; }
   .galleria { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .palco { display: none; }

@@ -28,7 +28,7 @@ html:has(.pagina-corto) { background: var(--nero-sala); }
 
 /* Lo schermo come lettore: la copertina (il fotogramma) lascia il posto al
    video quando parte. Un solo invito: il tasto play al
-   centro, nel colore del corto, come nella pagina della Grande Buca. */
+   centro, nel colore del corto. */
 .schermo--lettore { cursor: pointer; }
 .schermo--lettore:focus-visible { outline: 3px solid var(--titolo); outline-offset: 4px; }
 .schermo.is-in-onda { cursor: auto; }
@@ -57,6 +57,7 @@ html:has(.pagina-corto) { background: var(--nero-sala); }
   animation: consenso-entra 0.25s var(--ease);
 }
 @keyframes consenso-entra { from { opacity: 0; } }
+.consenso:focus { outline: none; }
 .consenso p { margin: 0; }
 .consenso__testo { max-width: 34ch; font-size: clamp(17px, 1.7vw, 23px); font-weight: 700; line-height: 1.4; text-wrap: balance; }
 .consenso__tasti { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
@@ -66,7 +67,6 @@ html:has(.pagina-corto) { background: var(--nero-sala); }
   font: inherit; font-size: 16px; font-weight: 700; cursor: pointer;
   transition: background-color 0.2s var(--ease), color 0.2s var(--ease), border-color 0.2s var(--ease);
 }
-.consenso__tasti .consenso__si { background: var(--titolo); color: var(--sul-titolo, var(--nero)); }
 .consenso__tasti svg { width: 12px; height: 12px; }
 @media (hover: hover) { .consenso__tasti button:hover { border-color: var(--chiaro); background: var(--chiaro); color: var(--nero); } }
 .consenso__tasti button:focus-visible { outline: 3px solid var(--chiaro); outline-offset: 3px; }
@@ -111,8 +111,6 @@ html:has(.pagina-corto) { background: var(--nero-sala); }
 /* Letterboxd e IMDb: il marchio del servizio dentro il tasto */
 .btn--servizio .marchio-servizio { flex: 0 0 auto; width: auto; height: 16px; }
 .btn--servizio .marchio-servizio--imdb { height: 24px; margin: 0 -4px; }
-.corto .btn--pieno { border-color: var(--titolo); background: var(--titolo); color: var(--sul-titolo, var(--nero-sala)); }
-.corto .btn--pieno:hover { border-color: var(--chiaro); background: var(--chiaro); color: var(--nero-sala); }
 .corto__dati, .crediti { display: grid; gap: 14px; }
 .corto__dati { padding-top: 14px; border-top: 2px solid var(--titolo); }
 .corto__dati dt, .crediti dt { font-size: 14px; color: var(--titolo); }

@@ -714,10 +714,12 @@ function preparaScelte(radice = document) {
    Privacy, la voce per toglierlo (informativa del sito, punto 4). ---- */
 const CONSENSO_VIDEO = 'cdl-consenso-video';
 const DURATA_CONSENSO = 183 * 864e5;
-let consensiVideo = {}; // se il browser non fa salvare, vale finché la pagina è aperta
+let consensiVideo = null; // solo se il browser non fa salvare: vale finché la pagina è aperta
 
+// Si rilegge ogni volta: il consenso può essere stato tolto in un'altra scheda
 function leggiConsensiVideo() {
-  try { return JSON.parse(localStorage.getItem(CONSENSO_VIDEO)) || consensiVideo; } catch { return consensiVideo; }
+  if (consensiVideo) return consensiVideo;
+  try { return JSON.parse(localStorage.getItem(CONSENSO_VIDEO)) || {}; } catch { return {}; }
 }
 
 function consensoVideo(servizio) {
@@ -726,13 +728,13 @@ function consensoVideo(servizio) {
 }
 
 function daiConsensoVideo(servizio) {
-  consensiVideo = { ...leggiConsensiVideo(), [servizio]: Date.now() };
-  try { localStorage.setItem(CONSENSO_VIDEO, JSON.stringify(consensiVideo)); } catch { /* resta quello della pagina */ }
+  const scelte = { ...leggiConsensiVideo(), [servizio]: Date.now() };
+  try { localStorage.setItem(CONSENSO_VIDEO, JSON.stringify(scelte)); } catch { consensiVideo = scelte; }
   voceConsensoVideo();
 }
 
 function togliConsensoVideo() {
-  consensiVideo = {};
+  consensiVideo = null;
   try { localStorage.removeItem(CONSENSO_VIDEO); } catch { /* non c'era niente di salvato */ }
 }
 

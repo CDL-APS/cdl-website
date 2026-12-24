@@ -329,6 +329,7 @@
 .sala-evento__chiudi:hover { transform: rotate(90deg); }
 .sala-evento__chiudi:focus-visible { outline: 3px solid var(--nero); outline-offset: 3px; }
 html.evento-aperto { overflow: hidden; }
+@media (max-width: 1023px) { .sala-evento__chiudi { right: 2px; } } /* margine di 48 px */
 /* Su telefono, come nella sala del corto: la crocetta in basso a destra */
 @media (max-width: 639px) {
   .sala-evento__chiudi { top: auto; bottom: calc(16px + env(safe-area-inset-bottom)); right: 16px; box-shadow: 0 0 0 3px var(--fondo); }

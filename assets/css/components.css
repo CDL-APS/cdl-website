@@ -336,8 +336,9 @@ a:hover > .cornice img, a.cornice:hover img { transform: scale(1.03); }
   font-size: 15px; font-weight: 700; cursor: pointer;
   transition: background-color 0.15s var(--ease), color 0.15s var(--ease);
 }
-/* La pillola è alta 38 px, ma si tocca su 44: l'area sconfina nel bordo del gruppo */
-.scelte .scelta::after { content: ''; position: absolute; inset: -3px 0; }
+/* La pillola è alta 38 px, ma si tocca su 44: l'area sconfina nel bordo del
+   gruppo e, di lato, fino a metà dello spazio con la vicina */
+.scelte .scelta::after { content: ''; position: absolute; inset: -3px -1.5px; }
 button.scelta { border: 0; background: none; font-family: inherit; line-height: inherit; color: inherit; }
 .scelta svg { width: 15px; height: 15px; }
 .scelte :is(input:checked + .scelta, .scelta[aria-pressed='true']) { background: var(--inchiostro); color: var(--fondo); }

@@ -303,7 +303,7 @@ async function mostraCasa() {
   } else {
     nota.append(`La quota ${stato.socio.anno_corrente} non risulta pagata: per proporre un corto serve la tessera rinnovata. `);
     const rinnova = document.createElement('a');
-    rinnova.href = 'vantaggi-tesseramento#socio';
+    rinnova.href = 'vantaggi-tesseramento#rinnovo';
     rinnova.textContent = 'Come rinnovare →';
     nota.append(rinnova);
   }

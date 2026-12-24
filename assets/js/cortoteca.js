@@ -219,8 +219,8 @@ function rigaDati(o, parole, regista) {
 }
 
 /* Come si presenta un corto, uguale sotto il fotogramma in galleria e nelle
-   righe della lista: titolo e "Guarda" nel suo colore (coloraDidascalia),
-   sotto i dati. */
+   righe della lista: titolo e "Guarda" (nel suo colore in galleria e sulla
+   riga attiva, coloraDidascalia), sotto i dati. */
 function presenta(o, parole, regista) {
   return `
     <span class="didascalia__titolo">${esc(o.titolo)}</span>
@@ -513,7 +513,7 @@ function apriSala(o, scheda, pulisci = () => {}, scriviIndirizzo = true) {
   document.body.append(sala);
   document.documentElement.classList.add('sala-aperta');
   mostraCorto(o, sala);
-  sala.querySelector('.sala-corto__chiudi').addEventListener('click', () => history.back());
+  sala.querySelector('.sala-corto__chiudi').addEventListener('click', chiudiConIndietro);
   if (scriviIndirizzo) history.pushState({ sala: o.codice }, '', schedaCortoteca(o));
 
   // Il fotogramma ingrandito resta sopra finché lo schermo della sala non è pronto
@@ -521,6 +521,14 @@ function apriSala(o, scheda, pulisci = () => {}, scriviIndirizzo = true) {
   const pronto = img && img.decode ? img.decode().catch(() => {}) : Promise.resolve();
   Promise.race([pronto, new Promise((r) => setTimeout(r, 400))]).then(pulisci);
   sala.querySelector('.sala-corto__chiudi').focus({ preventScroll: true });
+}
+
+// La crocetta ed Esc tornano indietro una volta sola: la sala che svanisce si
+// può ancora premere, e un secondo passo indietro uscirebbe dalla Cortoteca
+function chiudiConIndietro() {
+  if (!sala || sala.inChiusura) return;
+  sala.inChiusura = true;
+  history.back();
 }
 
 function chiudiSala() {
@@ -540,12 +548,13 @@ function chiudiSala() {
 
 window.addEventListener('popstate', (e) => {
   if (sala && !(e.state && e.state.sala)) { chiudiSala(); return; }
+  if (sala) sala.inChiusura = false;
   // Avanti dopo indietro: si riapre il corto, senza animazione
   if (!sala && e.state && e.state.sala) {
     const scheda = [...document.querySelectorAll('.scheda-corto')].find((s) => s.opera.codice === e.state.sala);
     if (scheda) apriSala(scheda.opera, scheda, undefined, false);
   }
 });
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && sala) history.back(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') chiudiConIndietro(); });
 
 document.addEventListener('DOMContentLoaded', avviaCortoteca);

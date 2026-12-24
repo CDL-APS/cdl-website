@@ -3,14 +3,14 @@
 **Si riparte da qui.** Sostituisce, per i passi del lancio, i documenti del 22 e
 del 23 dicembre, che restano come storia e per i dettagli. Convenzioni,
 funzionamento e decisioni: `CLAUDE.md`. Che cosa è cambiato: i messaggi dei
-commit dal `9dbd44a` al `10a3231`.
+commit dal `9dbd44a` in poi.
 
 ## Dove siamo
 
 - Branch `quota-2027`, su GitHub, albero pulito. **`main` e cdlaps.com sono
   ancora quelli di prima** (`ba1a370`): nessuna pull request aperta.
-- Deploy di prova `https://quota-2027--cdl-aps.netlify.app`, aggiornato a
-  `10a3231`. Usa **il database vero**.
+- Deploy di prova `https://quota-2027--cdl-aps.netlify.app`, aggiornato
+  all'ultimo commit. Usa **il database vero**.
 - Database: tutte le migrazioni in `supabase/migrations/` sono applicate,
   comprese `20261224180000_colora_titolo.sql` e
   `20261224220000_richieste_e_trailer.sql`; testo `scheda-3` in vigore.
@@ -18,27 +18,46 @@ commit dal `9dbd44a` al `10a3231`.
   righe, nessuna scartata), web app `2026-12-24a` sul deployment del sito. Il
   secondo deployment (tasto della mail a ciao@) non è stato controllato.
 
-## In corso quando questo documento è stato scritto
+## Revisioni del 24 dicembre sera
 
-**Due revisioni sull'intero branch** (`git diff ba1a370...HEAD`), chieste
-dall'utente: codice (regole del progetto e richieste) e sicurezza. L'esito non è
-ancora arrivato: se manca qui sotto, vanno rilanciate prima di unire
-(`/code-review:code-review` con `origin/main`, e `/security-review`).
+Codice (regole del progetto e richieste) e sicurezza, sull'intero branch
+(`git diff ba1a370...HEAD`). **Sicurezza: nessuna vulnerabilità.** Corretti e
+riprovati i difetti trovati: un doppio clic sul play dava il consenso ai video
+senza averlo letto; un doppio clic sulla crocetta usciva dalla Cortoteca (e da
+Eventi); fra 640 e 1023 px la crocetta copriva un angolo del lettore; "Come
+rinnovare" nell'area socio portava in cima a Sostieni; il consenso tolto in
+un'altra scheda valeva ancora; i due tasti della domanda non avevano lo stesso
+peso; l'informativa del sito non diceva dei dati della domanda nella scheda.
+
+Lasciati così, sapendolo:
+
+- **Trailer aggiunto a mano dalla gestione**: il database non controlla che
+  l'autorizzazione del socio lo copra (la chiede solo quando lo aggiunge il
+  socio). Se bloccarlo o avvisare lo decide l'utente.
+- Gli strumenti della Cortoteca su telefoni e tablet sono larghi 38 px (34 sotto
+  i 360) invece di 44: è il prezzo della riga sola.
+- Cambio di email di un socio: prima di accettarlo va sentita la persona, perché
+  il nome non basta. L'avviso è nella finestra della gestione; nella mail a ciao@
+  va aggiunto al prossimo aggiornamento di `Codice.gs` (`mandaMailNonTrovato`).
+- Ripetizioni nel codice, senza fretta: `streamingDisponibile`/`trailerDisponibile`
+  in tre posti, i casi speciali per campo fra `gestione.js`, `area-socio.js` e
+  `riservato.js`, `semplice()` in due file.
 
 ## Domani, in quest'ordine
 
-1. **Prima**: l'esito delle revisioni, e l'utente prova su un iPhone vero la
-   Cortoteca (un film dalla domanda sul consenso in poi, cast e crediti) e il
-   modulo in Sostieni.
+1. **Prima**: l'utente prova su un iPhone vero la Cortoteca (un film dalla
+   domanda sul consenso in poi, cast e crediti) e il modulo in Sostieni. Poi
+   mette `CAMPAGNA_DAL` = `2026-12-25` nelle proprietà della web app: se fosse
+   vuota a sito già unito, i rinnovi risulterebbero del 2026.
 2. **Unione**, solo col suo ok: pull request da `quota-2027` a `main`, *Create a
    merge commit*, una volta sola (ogni pubblicazione di `main` consuma crediti
    Netlify). Se il branch cambia dopo il deploy di prova: alzare le `?v=` dei
    file toccati.
-3. **Subito dopo**, l'utente cambia due proprietà della web app: `INFORMATIVA` =
-   `informativa-soci-v2` (se non coincide col sito le domande vengono
-   rifiutate) e `CAMPAGNA_DAL` = `2026-12-25`. Per le proprietà non serve
-   aggiornare i deployment. Poi rilancia `verifica`: deve dire "vale per il
-   2027, quota 10 euro" e "Rinnovi dal sito: aperti".
+3. **Appena il sito nuovo è online**, l'utente cambia `INFORMATIVA` in
+   `informativa-soci-v2` (finché non coincide col sito le domande vengono
+   rifiutate). Per le proprietà non serve aggiornare i deployment. Poi rilancia
+   `verifica`: deve dire "vale per il 2027, quota 10 euro" e "Rinnovi dal sito:
+   aperti".
 4. **Controllo online**: home, Sostieni (domanda e rinnovo), Cortoteca, area
    socio, gestione, una pagina `/eventi/<codice>`, un vecchio indirizzo con
    `.html`.
@@ -109,8 +128,8 @@ a gennaio, revisione dei testi, tariffa PayPal, foto degli Short Talks).
 ## Skill consigliate
 
 - `engineering:deploy-checklist` prima di unire in `main`.
-- `code-review:code-review` e `security-review` se l'esito delle revisioni non è
-  riportato qui, o se il branch cambia molto.
+- `code-review:code-review` e `security-review` di nuovo solo se il branch cambia
+  molto.
 - `claude-for-nonprofits:org-voice-guide` per la mail ai soci.
 - `anthropic-skills:pdf` se si rifanno i documenti in `assets/doc/`.
 - `handoff:handoff` la può lanciare solo l'utente.

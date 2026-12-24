@@ -93,6 +93,7 @@ function chiediConsenso(schermo, servizio, accetta, rinuncia) {
   const fuori = (href, testo) => `<a href="${href}" target="_blank" rel="noopener">${testo}</a>`;
   const domanda = document.createElement('div');
   domanda.className = 'consenso';
+  domanda.tabIndex = -1;
   domanda.setAttribute('role', 'group');
   domanda.setAttribute('aria-labelledby', 'consenso-testo');
   domanda.innerHTML = `
@@ -101,10 +102,14 @@ function chiediConsenso(schermo, servizio, accetta, rinuncia) {
       <button type="button" class="consenso__si">${PLAY}Guarda</button>
       <button type="button">Non ora</button>
     </div>
-    <p class="consenso__nota">Vale per tutti i corti per sei mesi. Puoi cambiare idea in fondo al sito.<br>${fuori(privacy, 'Privacy ' + di)} · ${fuori(termini, 'Termini')} · ${fuori('/assets/doc/informativa-sito-v1.pdf', 'La nostra informativa')}</p>`;
+    <p class="consenso__nota">Vale per tutti i corti su ${servizio} per sei mesi. Puoi cambiare idea in fondo al sito.<br>${fuori(privacy, 'Privacy ' + di)} · ${fuori(termini, 'Termini')} · ${fuori('/assets/doc/informativa-sito-v1.pdf', 'La nostra informativa')}</p>`;
   const [si, no] = domanda.querySelectorAll('button');
-  si.addEventListener('click', accetta);
-  no.addEventListener('click', rinuncia);
+  // I tasti compaiono sotto il puntatore di chi ha appena premuto play: il
+  // secondo clic di un doppio clic non è una scelta
+  const nata = performance.now();
+  const scelta = (fai) => (e) => { if (e.detail < 2 && performance.now() - nata > 500) fai(); };
+  si.addEventListener('click', scelta(accetta));
+  no.addEventListener('click', scelta(rinuncia));
   // lo schermo sotto è un tasto, e nella sala Esc chiude il corto: qui dentro
   // clic e tastiera riguardano solo la domanda
   domanda.addEventListener('click', (e) => e.stopPropagation());
@@ -114,7 +119,8 @@ function chiediConsenso(schermo, servizio, accetta, rinuncia) {
   });
   schermo.querySelector('.cornice').append(domanda);
   schermo.classList.add('is-chiede');
-  si.focus({ preventScroll: true });
+  // il fuoco sulla domanda, non su una delle due risposte
+  domanda.focus({ preventScroll: true });
   return domanda;
 }
 

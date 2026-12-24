@@ -3,7 +3,7 @@
    (redattori) e area-socio.html (soci). Va caricato dopo dati.js e prima dello
    script della pagina.
 
-   Usa da dati.js: SUPABASE_URL, SUPABASE_CHIAVE.
+   Usa da dati.js: SUPABASE_URL, SUPABASE_CHIAVE, esc.
    ========================================================================== */
 
 const LATO_MASSIMO_IMMAGINE = 2000; // px, lato lungo

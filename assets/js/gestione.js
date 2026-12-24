@@ -918,7 +918,7 @@ $('righe-soci').addEventListener('click', async (e) => {
   // prima. Lo decide chi conosce il socio, perché il nome non basta a dirlo
   let sposta = false;
   if (socio.email_precedente) {
-    sposta = confirm(`${socio.nome} prima usava ${socio.email_precedente}, e lì ci sono ancora il suo accesso o i suoi corti.\n\nOK: è la stessa persona. Con questo collegamento proposte, licenze e corti passano a ${socio.email}, e il vecchio indirizzo non entra più.\n\nAnnulla: è un'altra persona, o non lo so.`);
+    sposta = confirm(`${socio.nome} prima usava ${socio.email_precedente}, e lì ci sono ancora il suo accesso o i suoi corti.\n\nPrima di confermare sentilo, al telefono o al vecchio indirizzo: il nome da solo non basta.\n\nOK: è la stessa persona. Con questo collegamento proposte, licenze e corti passano a ${socio.email}, e il vecchio indirizzo non entra più.\n\nAnnulla: è un'altra persona, o non lo so.`);
     if (!sposta && !confirm(`Allora ${socio.email} avrà un accesso nuovo e vuoto, e i corti di ${socio.email_precedente} resteranno dove sono. Creo il collegamento così?`)) return;
   }
 
