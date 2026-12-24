@@ -224,3 +224,12 @@ dl, dd { margin: 0; }
 .r-prima { color: var(--tenue); }
 .r-prima b,
 .r-dopo b { font-size: 13px; font-weight: 700; }
+.r-prima a, .r-dopo a { text-decoration: underline; text-underline-offset: 3px; }
+/* Le voci di una modifica del direttivo (elencoVoci) */
+.r-voci { width: 100%; list-style: none; }
+.r-voci li { display: grid; gap: 2px; padding: 11px 0; border-top: 1px solid var(--filo); }
+.r-voci li > b { font-size: 14px; font-weight: 800; }
+/* il nome accanto alla cima dell'immagine */
+.r-voci span:has(> img) { align-items: start; }
+.r-voci img { max-width: min(100%, 260px); border-radius: 10px; }
+.r-voci .r-titolo { max-height: 90px; padding: 10px; background: var(--nero-sala); object-fit: contain; }

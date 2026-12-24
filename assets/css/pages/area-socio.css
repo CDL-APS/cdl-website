@@ -52,6 +52,18 @@
   line-height: 1.5;
 }
 
+.p-richiamo a { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+/* "Autorizzazione" sul telefono è più larga dello schermo */
+#titolo-modulo { hyphens: auto; overflow-wrap: anywhere; }
+
+/* Una modifica proposta dal direttivo: prima e dopo, e la risposta sotto */
+.p-conferma { flex-direction: column; align-items: stretch; }
+.p-conferma .p-voce-testo { gap: 0.7rem; }
+.p-conferma .p-richiamo { white-space: pre-line; }
+.p-rifiuto { display: flex; flex-direction: column; gap: 0.9rem; max-width: 40rem; }
+.p-risposte { margin-top: clamp(28px, 3.4vw, 44px); }
+.p-risposte > summary { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; }
+
 /* La modifica aperta di un corto pubblicato, sotto la sua riga */
 .p-modifica {
   display: flex;

@@ -12,8 +12,8 @@ commit dal `9dbd44a` in poi.
 - Deploy di prova `https://quota-2027--cdl-aps.netlify.app`, aggiornato
   all'ultimo commit. Usa **il database vero**.
 - Database: tutte le migrazioni in `supabase/migrations/` sono applicate,
-  comprese `20261224180000_colora_titolo.sql` e
-  `20261224220000_richieste_e_trailer.sql`; testo `scheda-3` in vigore.
+  tranne `20261225120000_ok_del_socio_blocco.sql`; testi `3` e `scheda-4` in
+  vigore.
 - Script di Google **incollati dall'utente**: foglio dei soci sincronizzato (63
   righe, nessuna scartata), web app `2026-12-24a` sul deployment del sito. Il
   secondo deployment (tasto della mail a ciao@) non è stato controllato.
@@ -29,11 +29,15 @@ rinnovare" nell'area socio portava in cima a Sostieni; il consenso tolto in
 un'altra scheda valeva ancora; i due tasti della domanda non avevano lo stesso
 peso; l'informativa del sito non diceva dei dati della domanda nella scheda.
 
+**L'ok del socio** (sera del 24, regole dell'utente): le modifiche del direttivo
+ai corti dei soci si propongono, o si applicano senza chiedere; regole e nomi in
+`CLAUDE.md`. Database aggiornato (`20261224233000_licenze_refusi.sql`,
+`20261224234000_ok_del_socio.sql`), pagine provate con un accesso finto e il
+database con una transazione annullata. **Manca il blocco**, da applicare dopo
+l'unione (passo 4).
+
 Lasciati così, sapendolo:
 
-- **Trailer aggiunto a mano dalla gestione**: il database non controlla che
-  l'autorizzazione del socio lo copra (la chiede solo quando lo aggiunge il
-  socio). Se bloccarlo o avvisare lo decide l'utente.
 - Gli strumenti della Cortoteca su telefoni e tablet sono larghi 38 px (34 sotto
   i 360) invece di 44: è il prezzo della riga sola.
 - Cambio di email di un socio: prima di accettarlo va sentita la persona, perché
@@ -58,10 +62,15 @@ Lasciati così, sapendolo:
    rifiutate). Per le proprietà non serve aggiornare i deployment. Poi rilancia
    `verifica`: deve dire "vale per il 2027, quota 10 euro" e "Rinnovi dal sito:
    aperti".
-4. **Controllo online**: home, Sostieni (domanda e rinnovo), Cortoteca, area
+4. **Claude applica il blocco** `20261225120000_ok_del_socio_blocco.sql` al
+   database: prima dell'unione fermerebbe la gestione di cdlaps.com, che riscrive
+   il cast a ogni salvataggio. L'utente deve confermare la richiesta che compare
+   sullo schermo (scade dopo dieci minuti). Le pagine aperte da prima vanno
+   ricaricate.
+5. **Controllo online**: home, Sostieni (domanda e rinnovo), Cortoteca, area
    socio, gestione, una pagina `/eventi/<codice>`, un vecchio indirizzo con
    `.html`.
-5. **Un rinnovo vero di prova.** La pagina del tasto nella mail scrive la
+6. **Un rinnovo vero di prova.** La pagina del tasto nella mail scrive la
    versione in fondo: dice anche se il secondo deployment è aggiornato. Se non
    lo è: `google/iscrizioni/README.md`, "Aggiornare il codice".
 
@@ -107,7 +116,7 @@ a gennaio, revisione dei testi, tariffa PayPal, foto degli Short Talks).
   del Mac, con clic veri; i movimenti lì no.
 - Vimeo vero dopo il consenso (YouTube sì, in Chrome e nel motore di Safari).
 - Con un accesso vero: rinvio senza modifiche del socio, trailer nel modulo e in
-  gestione. Il ritiro della richiesta invece l'utente l'ha usato, per "120 mm".
+  gestione, una modifica proposta a un socio e la sua risposta. Il ritiro della richiesta invece l'utente l'ha usato, per "120 mm".
 - Un pagamento PayPal e un rinnovo veri con la web app nuova.
 
 ## Come provare (quello che è costato tempo)
@@ -117,6 +126,10 @@ a gennaio, revisione dei testi, tariffa PayPal, foto degli Short Talks).
 - Le funzioni del database si provano su quello vero dentro un blocco `do` che
   finisce con `raise exception`: si annulla tutto da solo. L'identità si finge
   con `set_config('request.jwt.claims', …, true)`.
+- Una migrazione si può provare senza toccare il database vero: PGlite
+  (`npm i @electric-sql/pglite` in una cartella temporanea) è un Postgres in
+  Node. Si creano ruoli e schemi `auth` e `storage` finti e si applicano in ordine
+  tutte le migrazioni, che partono da zero.
 - Più finestre di Chrome insieme si passano il `localStorage` (consenso ai video
   compreso): una prova, un contesto separato. Le animazioni si fermano nelle
   schede in secondo piano: una finestra per prova.

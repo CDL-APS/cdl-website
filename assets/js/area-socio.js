@@ -277,15 +277,16 @@ async function mostraCasa() {
   stato.opera = null;
   mostraVista('caricamento');
 
-  const [proposte, licenze, opere] = await Promise.all([
+  const [proposte, licenze, opere, modifiche] = await Promise.all([
     client.from('proposte')
       .select('id, tipo, stato, dati, base, dati_inviati, nota_revisione, opera_id, inviata_il, decisa_il, modificato_il')
       .eq('autore', stato.utente.id)
       .order('modificato_il', { ascending: false }),
     client.from('licenze').select('*').eq('user_id', stato.utente.id).order('accettata_il', { ascending: false }),
-    client.rpc('le_mie_opere')
+    client.rpc('le_mie_opere'),
+    client.rpc('modifiche_da_confermare')
   ]);
-  const errore = proposte.error || licenze.error || opere.error;
+  const errore = proposte.error || licenze.error || opere.error || modifiche.error;
   if (errore) {
     avviso(messaggioErrore(errore), true);
     return;
@@ -310,6 +311,7 @@ async function mostraCasa() {
   nota.classList.toggle('p-nota--allarme', !stato.socio.in_regola);
   $('nuova-proposta').disabled = !stato.socio.in_regola;
 
+  scriviModifiche(modifiche.data);
   scriviOpere();
   scriviProposte();
   mostraVista('casa');
@@ -364,6 +366,79 @@ function tastoVedi(opera) {
 
 function tastoModifica(operaId, modifica) {
   return modifica.libero && stato.socio.in_regola ? pulsante('Proponi una modifica', 'modifica-opera', operaId) : '';
+}
+
+/* Le modifiche che il direttivo propone ai suoi corti: una risposta sola per
+   ciascuna, col motivo se è un no. Dove cambiano il video o il trailer serve la
+   firma, e si passa dal modulo dei diritti. */
+function scriviModifiche(modifiche) {
+  const aperte = modifiche.filter((x) => x.stato === 'in_attesa');
+  const risposte = modifiche.filter((x) => x.stato !== 'in_attesa');
+  $('blocco-confermare').hidden = !aperte.length;
+  $('da-confermare').replaceChildren(...aperte.map(rigaDaConfermare));
+  $('blocco-risposte').hidden = !risposte.length;
+  $('elenco-risposte').replaceChildren(...risposte.map((x) => {
+    const li = rigaConVoci(x, `${x.stato === 'accettata' ? 'Accettata' : 'Non accettata'} il ${formattaData(x.risposta_il)}`);
+    if (x.risposta) li.firstElementChild.insertAdjacentHTML('beforeend', `<p class="p-richiamo">${esc(x.risposta)}</p>`);
+    return li;
+  }));
+}
+
+function rigaConVoci(x, testo) {
+  const li = document.createElement('li');
+  li.className = 'p-voce p-conferma';
+  li.innerHTML = `
+    <div class="p-voce-testo">
+      <span class="g-riga-titolo">${esc(x.titolo)}</span>
+      <span class="g-riga-dati">${esc(testo)}</span>
+      <ul class="r-voci"></ul>
+    </div>`;
+  li.querySelector('.r-voci').append(...elencoVoci(x.prima, x.dati));
+  return li;
+}
+
+function rigaDaConfermare(x) {
+  const li = rigaConVoci(x, `Il ${formattaData(x.proposta_il)} il direttivo ti propone questa modifica. Online non cambia niente finché non accetti.`);
+  if (x.nota) li.querySelector('.r-voci').insertAdjacentHTML('beforebegin', `<p class="p-richiamo">${esc(x.nota)}</p>`);
+  li.insertAdjacentHTML('beforeend', `
+    <div class="p-voce-azioni">
+      <button type="button" class="btn btn--pieno" data-si>${x.firma ? 'Continua e firma' : 'Accetta'}</button>
+      <button type="button" class="btn" data-no>Non accetto</button>
+    </div>
+    <form class="p-rifiuto" hidden>
+      <label class="g-campo"><span>Perché? (facoltativo)</span><textarea rows="3" maxlength="1000"></textarea></label>
+      <div class="p-voce-azioni">
+        <button type="submit" class="btn btn--pieno">Invia la risposta</button>
+        <button type="button" class="btn" data-annulla>Annulla</button>
+      </div>
+    </form>`);
+  const azioni = li.querySelector('.p-voce-azioni');
+  const rifiuto = li.querySelector('form');
+  const scegli = (rifiuta) => {
+    azioni.hidden = rifiuta;
+    rifiuto.hidden = !rifiuta;
+    (rifiuta ? rifiuto.querySelector('textarea') : azioni.querySelector('[data-no]')).focus();
+  };
+  azioni.querySelector('[data-si]').addEventListener('click', (e) => {
+    if (x.firma) apriFirmaModifica(x);
+    else rispondi(x, true, null, e.currentTarget);
+  });
+  azioni.querySelector('[data-no]').addEventListener('click', () => scegli(true));
+  rifiuto.querySelector('[data-annulla]').addEventListener('click', () => scegli(false));
+  rifiuto.addEventListener('submit', (e) => {
+    e.preventDefault();
+    rispondi(x, false, rifiuto.querySelector('textarea').value.trim(), rifiuto.querySelector('[type=submit]'));
+  });
+  return li;
+}
+
+async function rispondi(x, accetta, motivo, tasto) {
+  tasto.disabled = true;
+  const { error } = await client.rpc('rispondi_modifica', { p_id: x.id, p_versione: x.versione, p_accetta: accetta, p_motivo: motivo || null });
+  await mostraCasa();
+  if (error) avviso(messaggioErrore(error), true);
+  else avviso(accetta ? `Fatto: la scheda di «${x.titolo}» è aggiornata.` : `Risposta inviata: la scheda di «${x.titolo}» resta com'è.`);
+  window.scrollTo(0, 0);
 }
 
 /* Corti già online attribuiti al socio e non nati da una sua proposta */
@@ -560,6 +635,7 @@ function preparaModulo() {
   $('altri-ruoli').innerHTML = '';
   $('nota-revisione').hidden = true;
   $('nota-modifica').hidden = true;
+  $('da-firmare').hidden = true;
   $('salvataggio').textContent = '';
   $('anteprima-fotogramma').hidden = true;
   $('file-fotogramma').value = '';
@@ -730,6 +806,22 @@ function apriLicenzaOpera(opera) {
   mostraVista('modulo');
 }
 
+/* Una modifica del direttivo col video o il trailer: si firma il testo giusto,
+   con le risposte già date per questo corto da ricontrollare */
+function apriFirmaModifica(x) {
+  apriLicenzaOpera({ opera_id: x.opera_id, titolo: x.titolo, serve: x.firma, modifica: x });
+  $('titolo-modulo').textContent = `La modifica a «${x.titolo}»`;
+  $('invia').textContent = 'Accetta la modifica';
+  compilaQuestionario(stato.licenze.find((l) => l.opera_id === x.opera_id)?.risposte);
+  const voci = document.createElement('ul');
+  voci.className = 'r-voci';
+  voci.append(...elencoVoci(x.prima, x.dati));
+  const testo = document.createElement('p');
+  testo.textContent = 'Il direttivo ti propone questa modifica. Controllala, rispondi alle domande e firma: va online subito dopo.';
+  $('da-firmare').replaceChildren(testo, voci);
+  $('da-firmare').hidden = false;
+}
+
 /* Testo della licenza: prima riga titolo, righe "1. …" titoletti, il resto
    paragrafi. Arriva dal database e si scrive come testo, mai come HTML. */
 function scriviLicenza(contenitore, testo) {
@@ -799,7 +891,7 @@ function preparaDiritti() {
     : 'Hai corretto la proposta, quindi serve di nuovo la tua firma: ricontrolla le risposte, che trovi già compilate, controlla il tuo nome e accetta. L\'accettazione di prima viene sostituita da questa.';
   $('licenza-da-rifare').hidden = soloConferma || !tipo || !(rinvio || inModifica());
   $('blocco-diritti').hidden = !tipo || soloConferma;
-  $('invia').textContent = stato.opera
+  $('invia').textContent = stato.opera?.modifica ? 'Accetta la modifica' : stato.opera
     ? `Accetta ${(TIPI_LICENZA[tipo] || TIPI_LICENZA.streaming).nome}`
     : inModifica() ? 'Invia la modifica' : rinvio ? 'Rinvia la proposta' : 'Invia la proposta';
   if (!tipo || soloConferma) return;
@@ -810,7 +902,7 @@ function preparaDiritti() {
   const documento = TIPI_LICENZA[tipo];
   $('diritti-intro').textContent = tipo === 'streaming'
     ? 'Il corto si potrà guardare in Cortoteca: per questo serve la licenza completa, con qualche domanda su musica, interpreti e accordi in corso.'
-    : 'Proponi la sola scheda: bastano poche domande e un\'autorizzazione breve, che copre titolo, testi, crediti, fotogramma e trailer. Se un giorno vorrai rendere visibile il corto, accetterai la licenza completa.';
+    : (stato.opera ? 'Bastano' : 'Proponi la sola scheda: bastano') + ' poche domande e un\'autorizzazione breve, che copre titolo, testi, crediti, fotogramma e trailer. Se un giorno vorrai rendere visibile il corto, accetterai la licenza completa.';
   $('titolo-testo').textContent = documento.titolo;
   scriviLicenza($('testo-licenza'), stato.testi[tipo]?.testo || 'Testo non disponibile: ricarica la pagina.');
   modulo.querySelectorAll('[data-versione]').forEach((el) => { el.textContent = stato.testi[tipo]?.versione || ''; });
@@ -1230,7 +1322,13 @@ modulo.addEventListener('submit', async (e) => {
     };
 
     let licenzaId;
-    if (stato.opera) {
+    if (stato.opera?.modifica) {
+      const { id, versione } = stato.opera.modifica;
+      const { p_versione: p_testo, ...firma } = diritti;
+      const { data, error } = await client.rpc('rispondi_modifica', { p_id: id, p_versione: versione, p_accetta: true, p_testo, ...firma });
+      if (error) throw error;
+      licenzaId = data;
+    } else if (stato.opera) {
       const { data, error } = await client.rpc('accetta_licenza_opera', { p_opera_id: stato.opera.opera_id, ...diritti });
       if (error) throw error;
       licenzaId = data;
@@ -1279,6 +1377,7 @@ function mostraRicevuta(licenza, appenaInviata) {
     ['Concedente', licenza.nome_dichiarato],
     ['Accettata il', formattaDataOra(licenza.accettata_il)],
     ['Testo', 'versione ' + licenza.versione_testo],
+    ...(licenza.trailer_url ? [['Trailer', licenza.trailer_url]] : []),
     ['Uso promozionale', licenza.uso_promozionale ? 'autorizzato' : 'non autorizzato'],
     ...descriviRisposte(licenza.risposte)
   ];

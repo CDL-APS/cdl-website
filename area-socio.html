@@ -16,8 +16,8 @@
          riservato.css, caricato prima del foglio della pagina. -->
     <link rel="stylesheet" href="assets/css/base.css?v=2026-12-21">
     <link rel="stylesheet" href="assets/css/components.css?v=2026-12-24d">
-    <link rel="stylesheet" href="assets/css/pages/riservato.css?v=2026-12-23">
-    <link rel="stylesheet" href="assets/css/pages/area-socio.css?v=2026-12-22">
+    <link rel="stylesheet" href="assets/css/pages/riservato.css?v=2026-12-24">
+    <link rel="stylesheet" href="assets/css/pages/area-socio.css?v=2026-12-24">
 </head>
 <body class="gestione area-socio">
 
@@ -124,6 +124,13 @@
             </div>
             <p id="stato-quota" class="p-nota"></p>
 
+            <!-- Le modifiche proposte dal direttivo: online non cambia niente
+                 finché il socio non risponde -->
+            <div id="blocco-confermare" hidden>
+                <h2 class="titoletto">Da confermare</h2>
+                <ul id="da-confermare" class="g-elenco"></ul>
+            </div>
+
             <div id="blocco-opere" hidden>
                 <h2 class="titoletto">I tuoi corti in Cortoteca</h2>
                 <ul id="elenco-opere" class="g-elenco"></ul>
@@ -131,6 +138,11 @@
 
             <h2 class="titoletto">Le tue proposte</h2>
             <ul id="elenco-proposte" class="g-elenco"></ul>
+
+            <details id="blocco-risposte" class="p-risposte" hidden>
+                <summary>Le proposte del direttivo a cui hai risposto</summary>
+                <ul id="elenco-risposte" class="g-elenco"></ul>
+            </details>
         </section>
 
         <!-- ============================================================
@@ -326,6 +338,9 @@
 
                     <p id="licenza-da-rifare" class="p-richiamo" hidden>Hai corretto la proposta, quindi serve di nuovo la tua firma: ricontrolla le risposte, che trovi gi&agrave; compilate, controlla il tuo nome e accetta. L'accettazione di prima viene sostituita da questa.</p>
 
+                    <!-- Una modifica del direttivo che chiede la firma: che cosa si accetta -->
+                    <div id="da-firmare" class="p-richiamo" hidden></div>
+
                     <div id="blocco-diritti">
                         <p id="diritti-intro" class="p-intro"></p>
 
@@ -411,11 +426,11 @@
                             <details class="p-informativa">
                                 <summary>Come trattiamo i tuoi dati</summary>
                                 <p><strong>Chi li tratta.</strong> CDL APS, Viale Laurana 13, 47921 Rimini, ciao@cdlaps.com.</p>
-                                <p><strong>Quali dati.</strong> Nome, email, numero di tessera e stato della quota, presi dal libro soci. La scheda del corto, con i nomi di troupe e cast che indichi. Le risposte al questionario. Data, ora, indirizzo IP e tipo di browser al momento dell'accettazione.</p>
+                                <p><strong>Quali dati.</strong> Nome, email, numero di tessera e stato della quota, presi dal libro soci. La scheda del corto, con i nomi di troupe e cast che indichi. Le risposte al questionario e alle modifiche che ti proponiamo. Data, ora, indirizzo IP e tipo di browser al momento dell'accettazione.</p>
                                 <p><strong>Perch&eacute;.</strong> Per valutare la proposta e pubblicare il corto con i suoi crediti: la base &egrave; il rapporto associativo e l'accordo di licenza. Per conservare la prova della licenza: la base &egrave; l'interesse legittimo di CDL a dimostrare di poter pubblicare il corto.</p>
                                 <p><strong>Per quanto.</strong> La scheda resta online finch&eacute; il corto &egrave; in Cortoteca. La registrazione della licenza &egrave; conservata per dieci anni dalla revoca. I dati del libro soci copiati qui riguardano l'anno in corso e il precedente.</p>
                                 <p><strong>Chi altro li vede.</strong> I redattori della Cortoteca nominati dal Consiglio direttivo. I fornitori tecnici: Supabase (banca dati, su server in Irlanda), Netlify (sito), Google (libro soci), YouTube o Vimeo (il video, che resta sul loro servizio).</p>
-                                <p><strong>Le persone nei crediti.</strong> Dei nomi di cast e troupe, e dei volti nel fotogramma, pubblichiamo solo ci&ograve; che ci dai tu: prima di inviarli informa le persone, e per i volti chiedi il consenso (per un minore, a entrambi i genitori). La base &egrave; l'interesse legittimo a presentare l'opera e a riconoscere chi l'ha fatta. Chi &egrave; citato pu&ograve; chiedere in ogni momento di essere corretto o tolto.</p>
+                                <p><strong>Le persone nei crediti.</strong> Dei nomi di cast e troupe, e dei volti nel fotogramma, pubblichiamo solo ci&ograve; che ci dai o che accetti tu, salvo la correzione di refusi ed errori evidenti: prima di inviarli informa le persone, e per i volti chiedi il consenso (per un minore, a entrambi i genitori). La base &egrave; l'interesse legittimo a presentare l'opera e a riconoscere chi l'ha fatta. Chi &egrave; citato pu&ograve; chiedere in ogni momento di essere corretto o tolto.</p>
                                 <p><strong>I tuoi diritti.</strong> Puoi chiedere di vedere, correggere o cancellare i tuoi dati e opporti al trattamento scrivendo a ciao@cdlaps.com; puoi rivolgerti al Garante per la protezione dei dati personali. Il testo completo &egrave; nell'<a href="/assets/doc/informativa-soci-v2.pdf" target="_blank" rel="noopener">informativa per i soci</a>.</p>
                             </details>
                             <div class="g-griglia p-accettazione">
@@ -483,7 +498,7 @@
 
     <script src="assets/js/vendor/supabase-2.117.3.min.js"></script>
     <script src="assets/js/dati.js?v=2026-12-24d"></script>
-    <script src="assets/js/riservato.js?v=2026-12-24b"></script>
-    <script src="assets/js/area-socio.js?v=2026-12-24b"></script>
+    <script src="assets/js/riservato.js?v=2026-12-24c"></script>
+    <script src="assets/js/area-socio.js?v=2026-12-24c"></script>
 </body>
 </html>

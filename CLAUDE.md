@@ -363,10 +363,33 @@ Cortoteca. **Che cosa resta da fare:
     solo se il corto non è in streaming, e quando arriva il video se ne va. Nel
     modulo del socio il campo compare con la sola scheda, in gestione quando il
     video è vuoto (`aggiornaTrailer()`). Lo copre l'autorizzazione per la scheda
-    dalla versione `scheda-3`: aggiungerlo o cambiarlo su un corto pubblicato
+    dalla versione `scheda-3` (in vigore dal 24 dicembre la `scheda-4` e la `3`,
+    con in più la correzione dei refusi, art. 5): aggiungerlo o cambiarlo su un corto pubblicato
     chiede la firma. Sul sito `trailerDisponibile()` (`dati.js`): stesso lettore,
     con la pillola "Trailer"; nei filtri della Cortoteca il corto resta fra
     quelli senza streaming;
+  - **le modifiche del direttivo al corto di un socio** (regole dell'utente, 24
+    dicembre 2026, `20261224234000_ok_del_socio.sql`). I contenuti (`CONTENUTI`
+    in `gestione.js`, `privato.campi_col_socio()`) si propongono al socio:
+    online non cambia nulla finché non accetta da "Da confermare" nell'area
+    socio, con prima e dopo; una risposta sola per tutta la proposta, nessuna
+    scadenza, una proposta aperta per corto (proponendo altro si aggiorna, e
+    `versione` obbliga chi aveva la vecchia a rileggere). "Applica senza
+    chiedere" le mette online subito, sotto la responsabilità del redattore, e il
+    socio non lo vede: resta in "Storia delle modifiche" e nelle ultime attività
+    (stato `diretta`). **Video e trailer mai senza la firma**, che registra quale
+    trailer copre (`licenze.trailer_url`); fa eccezione il primo collegamento del
+    video di chi aveva mandato il file con lo streaming già firmato. Subito, e
+    senza chiedere a nessuno: colore, colore sul titolo, marchio CDL, "solo la
+    scheda", spazi e a capo, e **"Pubblicata", che nessuna risposta del socio
+    tocca**. I ritocchi fatti approvando una proposta seguono le stesse regole: va
+    online la versione del socio. Fuori dalle regole le produzioni CDL e i corti
+    senza socio. Proposte ha tre gruppi sempre visibili: "Tocca a te",
+    "Aspettano il socio", "Concluse". La licenza (art. 5) e l'informativa dicono che
+    refusi ed errori evidenti si possono correggere: i testi per i soci restino
+    coerenti con questo. La tabella è `privato.modifiche_direttivo`, si scrive
+    solo dalle funzioni; il blocco che ferma le scritture dirette
+    (`20261225120000_ok_del_socio_blocco.sql`) si applica dopo l'unione;
   - le bozze sono del socio finché non le invia: i redattori leggono solo
     le proposte inviate e i loro file; in Proposte vedono solo chi ha una
     bozza aperta (`soci_con_bozze()`, il nome e basta);

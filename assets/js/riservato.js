@@ -257,6 +257,73 @@ function primaEDopo(v) {
   return `<span class="r-prima"><b>Prima</b> ${esc(v.prima || 'vuoto')}</span><span class="r-dopo"><b>Dopo</b> ${esc(v.dopo || 'vuoto')}</span>`;
 }
 
+/* --------------------------------------------------------------------------
+   Modifiche del direttivo al corto di un socio (tabella modifiche_direttivo,
+   20261224234000_ok_del_socio.sql): gli stessi nomi e lo stesso "prima e dopo"
+   per chi le propone, in gestione, e per chi risponde, nell'area socio. "dati" e
+   "prima" hanno le stesse voci, coi nomi delle colonne.
+   -------------------------------------------------------------------------- */
+const VOCI_MODIFICA = { ...VOCI_SCHEDA, video_url: 'Video', trucco: 'Trucco' };
+
+function vociModifica(dati) {
+  return Object.keys(VOCI_MODIFICA).filter((campo) => (campo === 'titolo_grafico'
+    ? 'titolo_png' in dati || 'titolo_font' in dati : campo in dati));
+}
+
+function nomiModifica(dati) {
+  return vociModifica(dati).map((campo) => VOCI_MODIFICA[campo]).join(', ');
+}
+
+/* Una voce com'è da una parte: testo, immagine (un percorso dello spazio
+   immagini, o un file appena scelto) o il collegamento a un video */
+function versioneVoce(etichetta, campo, scheda) {
+  const riga = document.createElement('span');
+  riga.className = etichetta === 'Prima' ? 'r-prima' : 'r-dopo';
+  const nome = document.createElement('b');
+  nome.textContent = etichetta;
+  riga.append(nome);
+  const immagine = campo === 'fotogramma' ? scheda.fotogramma : campo === 'titolo_grafico' ? scheda.titolo_png : null;
+  if (immagine) {
+    const img = document.createElement('img');
+    img.className = campo === 'fotogramma' ? 'r-foto' : 'r-titolo';
+    img.alt = `${VOCI_MODIFICA[campo]}, ${etichetta.toLowerCase()}`;
+    if (immagine instanceof Blob) img.src = URL.createObjectURL(immagine);
+    else {
+      const locale = urlImmagineLocale(immagine);
+      img.onerror = () => { img.onerror = null; if (locale) img.src = locale; };
+      img.src = urlImmagine(immagine);
+    }
+    riga.append(img);
+    return riga;
+  }
+  if (campo === 'titolo_grafico' && scheda.titolo_font) {
+    riga.append('un carattere tipografico');
+    return riga;
+  }
+  const testo = valoreScheda(campo, scheda);
+  const indirizzo = /_url$/.test(campo) && indirizzoSicuro(testo);
+  if (indirizzo) {
+    const a = document.createElement('a');
+    a.href = indirizzo;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    a.textContent = testo;
+    riga.append(a);
+  } else riga.append(testo || 'vuoto');
+  return riga;
+}
+
+/* Le righe di un <ul class="r-voci"> */
+function elencoVoci(prima, dati) {
+  return vociModifica(dati).map((campo) => {
+    const li = document.createElement('li');
+    const nome = document.createElement('b');
+    nome.textContent = VOCI_MODIFICA[campo];
+    li.append(nome, versioneVoce('Prima', campo, prima), versioneVoce('Dopo', campo, dati));
+    return li;
+  });
+}
+
 /* La modifica di un corto pubblicato chiede una firma solo se cambia il
    video, se dalla sola scheda si passa allo streaming o se il trailer è
    nuovo. La regola che conta è nel database (privato.serve_firma): qui la
@@ -297,6 +364,7 @@ function testoRicevuta(licenza, testoLicenza) {
     `Accettata il: ${formattaDataOra(licenza.accettata_il)}`,
     `Testo accettato: versione ${licenza.versione_testo}`,
     `Impronta SHA-256 del testo: ${licenza.sha256_testo}`,
+    licenza.trailer_url ? `Trailer: ${licenza.trailer_url}` : null,
     `Uso promozionale (art. 3): ${licenza.uso_promozionale ? 'autorizzato' : 'non autorizzato'}`,
     licenza.revocata_il ? `${chiusuraLicenza(licenza).toUpperCase()} il: ${formattaDataOra(licenza.revocata_il)}` : null,
     '',

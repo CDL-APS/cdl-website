@@ -13,8 +13,8 @@
     <link rel="stylesheet" href="assets/css/caratteri.css?v=2026-12-21">
     <link rel="stylesheet" href="assets/css/base.css?v=2026-12-21">
     <link rel="stylesheet" href="assets/css/components.css?v=2026-12-24d">
-    <link rel="stylesheet" href="assets/css/pages/riservato.css?v=2026-12-23">
-    <link rel="stylesheet" href="assets/css/pages/gestione.css?v=2026-12-24b">
+    <link rel="stylesheet" href="assets/css/pages/riservato.css?v=2026-12-24">
+    <link rel="stylesheet" href="assets/css/pages/gestione.css?v=2026-12-24c">
 </head>
 <body class="gestione">
 
@@ -283,6 +283,9 @@
                     <a id="vedi-opera" class="rimando" target="_blank" rel="noopener" hidden>Vedi sul sito</a>
                 </div>
 
+                <!-- Il corto di un socio: la proposta che aspetta il suo ok -->
+                <div id="in-attesa" class="g-revisione" hidden></div>
+
                 <!-- Revisione di una proposta: chi la manda, quota, licenza,
                      risposte al questionario. Compare solo aprendo una proposta. -->
                 <div id="revisione" class="g-revisione" hidden>
@@ -478,6 +481,22 @@
                     </div>
                 </fieldset>
 
+                <!-- Il corto di un socio: che cosa si sta cambiando dei suoi
+                     contenuti, e la storia delle modifiche (gestione.js) -->
+                <section class="g-da-proporre" id="da-proporre" aria-labelledby="da-proporre-titolo" hidden>
+                    <h2 class="titoletto" id="da-proporre-titolo">Con l'ok del socio</h2>
+                    <ul id="da-proporre-voci" class="r-voci"></ul>
+                    <p id="da-proporre-firma" class="g-nota-tenue" hidden>Video e trailer vanno online solo con la firma del socio: gli altri cambi li puoi applicare senza chiedere salvandoli a parte.</p>
+                    <label class="g-campo">
+                        <span>Due righe per il socio (facoltativo)</span>
+                        <textarea id="nota-al-socio" rows="2" maxlength="1000"></textarea>
+                    </label>
+                </section>
+                <details id="storia-corto" class="g-storia" hidden>
+                    <summary>Storia delle modifiche</summary>
+                    <ul id="storia-voci" class="g-elenco"></ul>
+                </details>
+
                 <div class="g-piede-modulo">
                     <label class="g-spunta">
                         <input type="checkbox" name="pubblicata">
@@ -485,6 +504,7 @@
                     </label>
                     <div class="azioni">
                         <button type="submit" class="btn btn--pieno" id="salva-opera">Salva</button>
+                        <button type="button" class="btn" id="applica-diretto" hidden>Applica senza chiedere</button>
                         <button type="button" class="btn" id="chiedi-modifiche" hidden>Chiedi modifiche</button>
                         <button type="button" class="btn g-elimina" id="rifiuta-proposta" hidden>Rifiuta</button>
                         <button type="button" class="btn" data-annulla>Annulla</button>
@@ -668,8 +688,8 @@
          in una pagina con accesso (vedi la CSP in netlify.toml) -->
     <script src="assets/js/vendor/supabase-2.117.3.min.js"></script>
     <script src="assets/js/dati.js?v=2026-12-24d"></script>
-    <script src="assets/js/riservato.js?v=2026-12-24b"></script>
-    <script src="assets/js/gestione.js?v=2026-12-24c"></script>
+    <script src="assets/js/riservato.js?v=2026-12-24c"></script>
+    <script src="assets/js/gestione.js?v=2026-12-24d"></script>
     <script src="assets/js/gestione-rullino.js?v=2026-12-24"></script>
     <script src="assets/js/gestione-eventi.js?v=2026-12-21"></script>
     <script src="assets/js/gestione-indice.js?v=2026-12-24b"></script>

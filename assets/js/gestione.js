@@ -41,6 +41,10 @@ const stato = {
   soci: null,        // righe di elenco_soci(), lette una volta per sessione
   vistaSoci: { filtro: 'tutti', cerca: '', ordina: 'nome', verso: 1 }, // come si guarda la tabella dei soci
   titolare: '',      // email del socio a cui era attribuita l'opera aperta
+  operaAperta: null, // l'opera com'è online, quando si apre il suo modulo
+  partenza: null,    // i contenuti del modulo appena aperto (fotografaModulo)
+  storia: [],        // modifiche del direttivo al corto aperto
+  streamingFirmato: false, // il socio ha già autorizzato lo streaming
   fattoreInAttesa: null
 };
 
@@ -271,6 +275,10 @@ async function caricaAvvisi() {
     voce(testo, 'apri', 'Apri', o.opera_id);
   });
 
+  (data.modifiche_non_accettate || []).forEach((x) => {
+    voce(`${x.socio} non ha accettato la modifica a «${x.titolo}»${x.risposta ? `: «${x.risposta}»` : '.'}`, 'non-accettata', 'Apri', x.id);
+  });
+
   $('elenco-avvisi').innerHTML = voci.length
     ? voci.join('')
     : '<li class="g-vuoto">Niente da sistemare.</li>';
@@ -297,6 +305,12 @@ $('elenco-avvisi').addEventListener('click', async (e) => {
     vaiAScheda('soci');
   } else if (azione === 'apri') {
     apriOpera(id);
+  } else if (azione === 'non-accettata') {
+    // guardata: esce da qui, e resta nella storia del corto
+    const x = stato.avvisi.modifiche_non_accettate.find((m) => m.id === id);
+    await client.rpc('modifica_direttivo_letta', { p_id: id });
+    await apriOpera(x.opera_id);
+    $('storia-corto').open = true;
   } else if (azione === 'nascondi') {
     if (!confirm('Nascondere quest\'opera dalla Cortoteca? Il regolamento chiede di avvisare prima il socio. Scheda e licenza restano conservate: tornerà visibile al rinnovo.')) return;
     const { error } = await client.rpc('nascondi_per_quota', { p_opera_id: id });
@@ -495,7 +509,9 @@ async function elencoOpereEventi() {
         .select('id, titolo, data_inizio, luogo, pubblicato, in_arrivo, serie, presentazione, blocchi')
         .order('data_inizio', { ascending: false, nullsFirst: true });
 
-  const { data: righe, error } = await richiesta;
+  const [{ data: righe, error }, modifiche] = await Promise.all([
+    richiesta, scheda === 'opere' && CORTOTECA_ATTIVA ? client.rpc('modifiche_direttivo') : null
+  ]);
   if (stato.scheda !== scheda) return;
   if (error) {
     elenco.innerHTML = `<li class="g-vuoto">${esc(messaggioErrore(error))}</li>`;
@@ -508,6 +524,7 @@ async function elencoOpereEventi() {
   }
 
   const senzaLicenza = new Set((stato.avvisi?.senza_licenza || []).map((o) => o.opera_id));
+  const inAttesa = new Set((modifiche?.data?.modifiche || []).filter((x) => x.stato === 'in_attesa').map((x) => x.opera_id));
 
   elenco.innerHTML = data.map((r) => {
     const pubblicato = scheda === 'opere' ? r.pubblicata : r.pubblicato;
@@ -519,6 +536,7 @@ async function elencoOpereEventi() {
       r.collaborazione_cdl ? '<span class="g-segno">Collab.</span>' : '',
       r.in_arrivo ? '<span class="g-segno">In arrivo</span>' : '',
       scheda === 'opere' && senzaLicenza.has(r.id) ? '<span class="g-segno g-segno--allarme">Senza licenza</span>' : '',
+      scheda === 'opere' && inAttesa.has(r.id) ? '<span class="g-segno g-segno--modifica">Aspetta il socio</span>' : '',
       pubblicato
         ? `<span class="g-segno g-segno--pubblicata">${scheda === 'opere' ? 'Pubblicata' : 'Pubblicato'}</span>`
         : '<span class="g-segno g-segno--bozza">Bozza</span>'
@@ -554,6 +572,7 @@ const NOMI_ATTIVITA = {
   opera: 'Opera',
   evento: 'Evento',
   quota: 'Quota',
+  modifica: 'Modifica',
   foglio: 'Foglio soci'
 };
 
@@ -639,63 +658,174 @@ const STATI_PROPOSTA = {
   ritirata: ['Ritirata dal socio', '']
 };
 
+/* Proposte dei soci e modifiche del direttivo in tre gruppi, secondo chi deve
+   muoversi. I primi due ci sono sempre, anche vuoti: lo stato si vede sempre. */
+const STATI_MODIFICA = {
+  in_attesa: ['Aspetta il socio', 'g-segno--bozza'],
+  accettata: ['Accettata', ''],
+  non_accettata: ['Non accettata', 'g-segno--allarme'],
+  ritirata: ['Ritirata', ''],
+  superata: ['Non serve più', ''],
+  diretta: ['Senza chiedere', '']
+};
+
 async function elencoProposte() {
   const elenco = $('elenco');
-  const { data, error } = await client.rpc('proposte_da_rivedere');
+  const [proposte, modifiche] = await Promise.all([client.rpc('proposte_da_rivedere'), client.rpc('modifiche_direttivo')]);
   if (stato.scheda !== 'proposte') return;
+  const error = proposte.error || modifiche.error;
   if (error) {
     elenco.innerHTML = `<li class="g-vuoto">${esc(messaggioErrore(error))}</li>`;
     return;
   }
-  stato.proposte = data;
+  stato.proposte = proposte.data;
+  stato.storia = modifiche.data.modifiche;
   mostraBozzeInCorso();
-  if (!data.length) {
-    elenco.innerHTML = '<li class="g-vuoto">Nessuna proposta. I soci propongono dall\'area socio: il collegamento per scegliere la password lo crei nella scheda Soci.</li>';
-    return;
-  }
 
-  elenco.innerHTML = data.map((p) => {
-    let [etichetta, classe] = STATI_PROPOSTA[p.stato] || [p.stato, ''];
-    const modifica = p.tipo === 'modifica';
-    if (modifica && p.stato === 'approvata') etichetta = 'Modifica pubblicata';
-    // Una correzione si riconosce già dall'elenco, con le voci che cambiano
-    const cambi = p.stato === 'inviata' ? differenze(p.base, p.dati) : [];
-    const correzione = modifica ? 'Modifica a un corto in Cortoteca' : cambi.length ? 'Rinviata con correzioni' : '';
-    // rinviata com'era: la nota di chi aveva chiesto la modifica è rimasta
-    const comEra = p.stato === 'inviata' && Boolean(p.nota_revisione);
-    const apribile = p.stato === 'inviata' || (p.stato === 'approvata' && p.opera_id);
-    const dati = [
-      p.socio_nome || p.socio_email,
-      p.inviata_il ? 'inviata il ' + formattaData(p.inviata_il) : '',
-      cambi.length ? 'cambia: ' + cambi.map((v) => v.nome).join(', ') : ''
-    ].filter(Boolean).map(esc).join(' · ');
-    const segni =
-      (correzione ? `<span class="g-segno g-segno--modifica">${esc(correzione)}</span>` : '') +
-      (comEra ? '<span class="g-segno g-segno--modifica">Rinviata senza modifiche</span>' : '') +
-      (p.stato === 'inviata' && !p.socio_in_regola ? '<span class="g-segno g-segno--allarme">Quota non in regola</span>' : '') +
-      `<span class="g-segno ${classe}">${esc(etichetta)}</span>`;
-    const contenuto = `
+  const quando = (iso) => new Date(iso || 0).getTime();
+  const righe = [
+    ...proposte.data.map((p) => ({ quando: quando(p.decisa_il || p.inviata_il), gruppo: { inviata: 0, da_rivedere: 1 }[p.stato] ?? 2, riga: () => rigaProposta(p) })),
+    ...modifiche.data.modifiche.map((x) => ({ quando: quando(x.chiusa_il || x.aggiornata_il), gruppo: x.stato === 'in_attesa' ? 1 : 2, riga: () => rigaModifica(x, true) }))
+  ].sort((a, b) => b.quando - a.quando);
+
+  elenco.replaceChildren(...['Tocca a te', 'Aspettano il socio', 'Concluse'].flatMap((titolo, n) => {
+    const sue = righe.filter((r) => r.gruppo === n);
+    const testa = document.createElement('li');
+    testa.className = 'g-elenco-testa';
+    testa.innerHTML = `<h2 class="titoletto">${titolo} <span>${sue.length}</span></h2>`;
+    if (sue.length) return [testa, ...sue.map((r) => r.riga())];
+    const vuoto = document.createElement('li');
+    vuoto.className = 'g-vuoto';
+    vuoto.textContent = 'Niente, per ora.';
+    return [testa, vuoto];
+  }));
+}
+
+function rigaProposta(p) {
+  const li = document.createElement('li');
+  let [etichetta, classe] = STATI_PROPOSTA[p.stato] || [p.stato, ''];
+  const modifica = p.tipo === 'modifica';
+  if (modifica && p.stato === 'approvata') etichetta = 'Modifica pubblicata';
+  // Una correzione si riconosce già dall'elenco, con le voci che cambiano
+  const cambi = p.stato === 'inviata' ? differenze(p.base, p.dati) : [];
+  const correzione = modifica ? 'Modifica a un corto in Cortoteca' : cambi.length ? 'Rinviata con correzioni' : '';
+  // rinviata com'era: la nota di chi aveva chiesto la modifica è rimasta
+  const comEra = p.stato === 'inviata' && Boolean(p.nota_revisione);
+  const apribile = p.stato === 'inviata' || (p.stato === 'approvata' && p.opera_id);
+  const dati = [
+    p.socio_nome || p.socio_email,
+    p.inviata_il ? 'inviata il ' + formattaData(p.inviata_il) : '',
+    cambi.length ? 'cambia: ' + cambi.map((v) => v.nome).join(', ') : ''
+  ].filter(Boolean).map(esc).join(' · ');
+  const segni =
+    (correzione ? `<span class="g-segno g-segno--modifica">${esc(correzione)}</span>` : '') +
+    (comEra ? '<span class="g-segno g-segno--modifica">Rinviata senza modifiche</span>' : '') +
+    (p.stato === 'inviata' && !p.socio_in_regola ? '<span class="g-segno g-segno--allarme">Quota non in regola</span>' : '') +
+    `<span class="g-segno ${classe}">${esc(etichetta)}</span>`;
+  const contenuto = `
         <span class="g-riga-titolo">${esc(p.dati.titolo || 'Senza titolo')}</span>
         <span class="g-riga-dati">${dati}${p.nota_revisione ? ' · «' + esc(p.nota_revisione) + '»' : ''}</span>
         <span class="g-segni">${segni}</span>`;
-    return apribile
-      ? `<li><button type="button" class="g-riga" data-id="${p.id}">${contenuto}</button></li>`
-      : p.stato === 'da_rivedere'
-        ? `<li class="g-riga-attesa"><div class="g-riga g-riga--ferma">${contenuto}</div><button type="button" class="btn" data-ritira-richiesta="${p.id}">Ritira la richiesta</button></li>`
-        : `<li><div class="g-riga g-riga--ferma">${contenuto}</div></li>`;
-  }).join('');
-
-  elenco.querySelectorAll('[data-ritira-richiesta]').forEach((b) => {
-    b.addEventListener('click', () => ritiraRichiesta(Number(b.dataset.ritiraRichiesta), b));
-  });
-
-  elenco.querySelectorAll('button.g-riga').forEach((riga) => {
-    riga.addEventListener('click', () => {
-      const proposta = stato.proposte.find((p) => p.id === Number(riga.dataset.id));
-      if (proposta.stato === 'inviata') apriRevisione(proposta);
-      else apriOpera(proposta.opera_id);
+  li.innerHTML = apribile
+    ? `<button type="button" class="g-riga">${contenuto}</button>`
+    : `<div class="g-riga g-riga--ferma">${contenuto}</div>`;
+  if (apribile) {
+    li.firstElementChild.addEventListener('click', () => {
+      if (p.stato === 'inviata') apriRevisione(p);
+      else apriOpera(p.opera_id);
     });
+  }
+  if (p.stato === 'da_rivedere') {
+    li.className = 'g-riga-attesa';
+    li.insertAdjacentHTML('beforeend', '<button type="button" class="btn">Ritira la richiesta</button>');
+    li.lastElementChild.addEventListener('click', (e) => ritiraRichiesta(p.id, e.currentTarget));
+  }
+  return li;
+}
+
+/* Una modifica del direttivo: la riga si apre su prima e dopo. Fuori dal modulo
+   del corto (in Proposte) porta anche a quello */
+function rigaModifica(x, conTitolo) {
+  const li = document.createElement('li');
+  const [etichetta, classe] = STATI_MODIFICA[x.stato];
+  const inAttesa = x.stato === 'in_attesa';
+  const data = inAttesa ? 'proposta il ' + formattaData(x.aggiornata_il)
+    : (x.stato === 'diretta' ? 'il ' : 'proposta il ' + formattaData(x.creata_il) + ', chiusa il ') + formattaData(x.chiusa_il);
+  const riga = document.createElement('details');
+  riga.className = 'g-modifica';
+  riga.innerHTML = `
+    <summary class="g-riga">
+      <span class="g-riga-titolo">${esc(conTitolo ? x.titolo : nomiModifica(x.dati))}</span>
+      <span class="g-riga-dati">${[conTitolo ? x.socio_nome || x.socio_email : x.da, data, conTitolo ? 'cambia: ' + nomiModifica(x.dati) : ''].filter(Boolean).map(esc).join(' · ')}</span>
+      <span class="g-segni"><span class="g-segno ${classe}">${esc(etichetta)}</span></span>
+    </summary>
+    <div class="g-modifica__corpo">
+      <ul class="r-voci"></ul>
+      ${x.nota ? `<p>Hai scritto al socio:</p><blockquote>${esc(x.nota)}</blockquote>` : ''}
+      ${x.risposta ? `<p>Il socio risponde:</p><blockquote>${esc(x.risposta)}</blockquote>` : ''}
+      <div class="g-immagine-azioni"></div>
+    </div>`;
+  // le immagini si caricano solo aprendo la riga
+  riga.addEventListener('toggle', () => riga.querySelector('.r-voci').replaceChildren(...elencoVoci(x.prima, x.dati)), { once: true });
+  const azioni = riga.querySelector('.g-immagine-azioni');
+  if (conTitolo) azioni.append(tastoModifica('Apri il corto', () => apriOpera(x.opera_id)));
+  if (inAttesa) azioni.append(...azioniInAttesa(x));
+  if (!azioni.children.length) azioni.remove();
+  li.append(riga);
+  return li;
+}
+
+function tastoModifica(testo, fai) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'btn';
+  b.textContent = testo;
+  b.addEventListener('click', async () => {
+    b.disabled = true;
+    await fai();
+    b.disabled = false;
   });
+  return b;
+}
+
+/* Su una proposta che aspetta: ricordarla al socio, ritirarla, o applicarla
+   senza il suo ok (mai se serve la sua firma) */
+function azioniInAttesa(x) {
+  const scrivi = document.createElement('a');
+  scrivi.className = 'btn';
+  scrivi.textContent = 'Scrivi al socio';
+  scrivi.href = postaProposta(x);
+  const chiudi = async (funzione, parametri, esito) => {
+    const { error } = await client.rpc(funzione, parametri);
+    if (error) {
+      avviso(messaggioErrore(error), true);
+      window.scrollTo(0, 0);
+      return;
+    }
+    avviso(esito);
+    mostraElenco();
+  };
+  const ritira = tastoModifica('Ritira la proposta', () => chiudi('ritira_modifica_direttivo', { p_id: x.id }, `Proposta ritirata: «${x.titolo}» resta com'è.`));
+  if (x.firma) return [scrivi, ritira];
+  const applica = tastoModifica('Applica senza chiedere', () => {
+    if (!confirm(domandaSenzaChiedere(x.dati, x.opera_id))) return null;
+    return chiudi('applica_senza_chiedere', { p_opera_id: x.opera_id }, `«${x.titolo}» aggiornata senza chiedere al socio.`);
+  });
+  return [scrivi, ritira, applica];
+}
+
+function postaProposta({ titolo, dati, nota, socio_nome, socio_email }) {
+  return indirizzoPosta(socio_email, `«${titolo}»: una modifica da confermare`,
+    `Ciao ${(socio_nome || '').split(' ')[0]},\n\nti proponiamo una modifica alla scheda di «${titolo}»: ${nomiModifica(dati)}.\n\n${nota ? nota + '\n\n' : ''}La trovi nell'area socio, con com'è adesso e come diventerebbe: ${location.origin}/area-socio (entri con la tua email e la password). Online non cambia niente finché non accetti.\n`);
+}
+
+/* Prima di applicare senza l'ok: che cosa, e se il socio aveva già detto di no */
+function domandaSenzaChiedere(dati, operaId) {
+  const rifiutata = stato.storia.find((x) => x.stato === 'non_accettata' && x.opera_id === operaId
+    && Object.keys(dati).some((c) => c in x.dati && stessaVoce(x.dati[c], dati[c])));
+  return `Va online subito e il socio non ne viene informato: ${nomiModifica(dati)}.`
+    + (rifiutata ? `\n\nAttenzione: il ${formattaData(rifiutata.chiusa_il)} non aveva accettato questa modifica.` : '')
+    + '\n\nContinuare?';
 }
 
 /* Il redattore ci ripensa: la proposta torna da approvare com'era, e si apre
@@ -1419,6 +1549,10 @@ $('modulo-opera').video_url.addEventListener('input', aggiornaTrailer);
 function moduloOperaNormale(modulo) {
   stato.proposta = null;
   modulo.dataset.proposta = '';
+  stato.operaAperta = null;
+  stato.partenza = null;
+  stato.storia = [];
+  ['in-attesa', 'da-proporre', 'storia-corto', 'applica-diretto'].forEach((x) => { $(x).hidden = true; });
   modulo.video_url.disabled = false;
   modulo.solo_scheda.disabled = false;
   $('revisione').hidden = true;
@@ -1518,6 +1652,9 @@ async function apriOpera(id) {
   vedi.href = indirizzoOpera({ codice: opera.codice || '' });
 
   await preparaTitolare(id);
+  stato.operaAperta = id ? opera : null;
+  await preparaColSocio(id);
+  fotografaModulo();
   stato.modificato = false;
   mostraVista('opera');
 }
@@ -1801,6 +1938,7 @@ async function apriRevisione(proposta) {
   $('salva-opera').textContent = modifica ? 'Approva la modifica' : 'Approva e pubblica';
   $('chiedi-modifiche').hidden = false;
   $('rifiuta-proposta').hidden = false;
+  fotografaModulo();
 
   stato.modificato = false;
   mostraVista('opera');
@@ -1850,9 +1988,184 @@ $('rifiuta-proposta').addEventListener('click', () => {
   decidi('rifiuta_proposta', 'Perché la proposta non viene accolta? Il messaggio compare nella pagina del socio.', 'Proposta rifiutata.');
 });
 
-$('modulo-opera').addEventListener('submit', async (e) => {
+/* --------------------------------------------------------------------------
+   Il corto di un socio: i contenuti li approva lui
+   (20261224234000_ok_del_socio.sql). Le voci cambiate nel modulo si propongono
+   al socio, o si applicano senza chiedere sotto la propria responsabilità, mai
+   il video e il trailer; colore, marchio CDL, spazi e "Pubblicata" si salvano
+   subito, qualunque cosa risponda. Lo stesso per i ritocchi fatti approvando una
+   proposta: va online la versione del socio. Ne sono fuori le produzioni CDL e i
+   corti senza un socio.
+   -------------------------------------------------------------------------- */
+// come privato.campi_col_socio()
+const CONTENUTI = [
+  'titolo', 'anno', 'durata', 'regista', 'generi', 'produzione', 'tagline', 'sinossi', 'note_regia',
+  'fotogramma', 'titolo_png', 'titolo_font', 'video_url', 'trailer_url', 'letterboxd_url', 'imdb_url',
+  'sceneggiatura', 'produttore', 'fotografia', 'montaggio', 'colonna_sonora', 'scenografia', 'suono',
+  'trucco', 'costumi', 'altri_ruoli', 'interpreti'
+];
+
+function leggiContenuti() {
+  const modulo = $('modulo-opera');
+  const tutti = { ...leggiModulo(modulo), altri_ruoli: leggiRuoli(), interpreti: leggiInterpreti() };
+  if (modulo.video_url.disabled) tutti.video_url = null;
+  if (tutti.video_url) tutti.trailer_url = null;
+  return Object.fromEntries(CONTENUTI.map((c) => [c, tutti[c] ?? null]));
+}
+
+/* Spazi e a capo non contano: come privato.stessa_voce() */
+function stessaVoce(a, b) {
+  const piatta = (v) => (Array.isArray(v) ? (v.length ? JSON.stringify(v) : '') : String(v ?? '').replace(/\s+/g, ' ').trim());
+  return piatta(a) === piatta(b);
+}
+
+/* Il modulo com'è appena aperto: da qui si vede che cosa cambia */
+function fotografaModulo() {
+  stato.partenza = { voci: leggiContenuti(), fotogramma: stato.immagini.fotogramma, titolo: stato.titolo };
+  $('nota-al-socio').value = '';
+  $('da-proporre').dataset.impronta = '';
+  aggiornaColSocio();
+}
+
+/* { daChiedere, subito }: le voci cambiate, e quelle che si salvano comunque.
+   Un file appena scelto è ancora un file: il percorso arriva caricandolo. */
+function cambiModulo() {
+  const { voci: prima, fotogramma, titolo } = stato.partenza;
+  const dopo = leggiContenuti();
+  const daChiedere = {};
+  const subito = {};
+  CONTENUTI.forEach((c) => {
+    if (!stessaVoce(prima[c], dopo[c])) daChiedere[c] = dopo[c];
+    else if (!Array.isArray(dopo[c]) && (prima[c] ?? '') !== (dopo[c] ?? '')) subito[c] = dopo[c];
+  });
+  if (stato.immagini.fotogramma !== fotogramma) daChiedere.fotogramma = stato.immagini.fotogramma || dopo.fotogramma;
+  if (stato.titolo !== titolo) {
+    daChiedere.titolo_png = stato.titolo?.tipo === 'png' ? stato.titolo.file : dopo.titolo_png;
+    daChiedere.titolo_font = stato.titolo?.tipo === 'font' ? stato.titolo.nome : dopo.titolo_font;
+  }
+  // Il video di un corto già autorizzato allo streaming, che il socio aveva
+  // mandato come file: metterne il collegamento non cambia ciò che ha firmato
+  const giaFirmato = stato.proposta ? Boolean(stato.proposta.dati.file_url) : stato.streamingFirmato && !prima.video_url;
+  if (giaFirmato && daChiedere.video_url) {
+    subito.video_url = daChiedere.video_url;
+    subito.trailer_url = null;
+    delete daChiedere.video_url;
+    delete daChiedere.trailer_url;
+  }
+  return { daChiedere, subito };
+}
+
+/* Il corto aperto è di un socio, e resta suo dopo questo salvataggio? */
+function cortoDiUnSocio() {
+  return Boolean(stato.operaAperta && !stato.operaAperta.produzione_cdl && stato.titolare && $('socio-titolare').value);
+}
+
+/* Che cosa si sta cambiando, e che cosa fanno i tasti in fondo */
+function aggiornaColSocio() {
+  const modulo = $('modulo-opera');
+  const { proposta } = stato;
+  const vale = stato.partenza && (proposta ? !modulo.produzione_cdl.checked : cortoDiUnSocio());
+  const daChiedere = vale ? cambiModulo().daChiedere : {};
+  const quante = Object.keys(daChiedere).length;
+  const firma = Boolean(daChiedere.video_url || daChiedere.trailer_url);
+  const approva = proposta?.tipo === 'modifica' ? 'Approva la modifica' : 'Approva e pubblica';
+
+  $('salva-opera').textContent = proposta
+    ? (quante ? 'Approva e proponi i ritocchi' : approva)
+    : quante ? 'Proponi al socio' : 'Salva';
+  $('applica-diretto').hidden = !quante || firma;
+  $('applica-diretto').textContent = proposta ? 'Approva coi ritocchi, senza chiedere' : 'Applica senza chiedere';
+  $('da-proporre').hidden = !quante;
+  if (!quante) return;
+  $('da-proporre-titolo').textContent = proposta ? 'I tuoi ritocchi, con l\'ok del socio' : 'Con l\'ok del socio';
+  $('da-proporre-firma').hidden = !firma || quante === 1;
+  const impronta = JSON.stringify(daChiedere, (k, v) => (v instanceof Blob ? [v.name, v.size, v.lastModified] : v));
+  if (impronta === $('da-proporre').dataset.impronta) return;
+  $('da-proporre').dataset.impronta = impronta;
+  $('da-proporre-voci').replaceChildren(...elencoVoci(
+    { ...stato.partenza.voci, fotogramma: stato.partenza.fotogramma || stato.partenza.voci.fotogramma,
+      titolo_png: stato.partenza.titolo?.tipo === 'png' ? stato.partenza.titolo.file : stato.partenza.voci.titolo_png }, daChiedere));
+}
+
+/* Righe aggiunte, spostate o tolte e file scelti non danno "input": si guarda
+   dopo ogni gesto nel modulo */
+['input', 'change', 'click'].forEach((gesto) => {
+  $('modulo-opera').addEventListener(gesto, () => setTimeout(aggiornaColSocio, 0));
+});
+
+/* La proposta che aspetta il socio, in cima al modulo, e la storia del corto */
+async function preparaColSocio(id) {
+  stato.storia = [];
+  stato.streamingFirmato = false;
+  $('in-attesa').hidden = true;
+  $('storia-corto').hidden = true;
+  $('storia-corto').open = false;
+  if (!id || !CORTOTECA_ATTIVA) return;
+  const { data, error } = await client.rpc('modifiche_direttivo', { p_opera_id: id });
+  if (error) {
+    avviso(messaggioErrore(error), true);
+    return;
+  }
+  stato.storia = data.modifiche;
+  stato.streamingFirmato = data.streaming_firmato;
+
+  const x = stato.storia.find((m) => m.stato === 'in_attesa');
+  if (x) {
+    const riquadro = $('in-attesa');
+    riquadro.innerHTML = `
+      <h2 class="titoletto">Aspetta l'ok di ${esc(x.socio_nome || x.socio_email)}</h2>
+      <p>Proposta il ${esc(formattaData(x.aggiornata_il))}. Online non cambia niente finché non accetta. Se cambi altro qui sotto, si aggiunge a questa.</p>
+      <ul class="r-voci"></ul>
+      <div class="g-immagine-azioni"></div>`;
+    riquadro.querySelector('.r-voci').append(...elencoVoci(x.prima, x.dati));
+    riquadro.querySelector('.g-immagine-azioni').append(...azioniInAttesa(x));
+    riquadro.hidden = false;
+  }
+  const concluse = stato.storia.filter((m) => m.stato !== 'in_attesa');
+  $('storia-corto').hidden = !concluse.length;
+  $('storia-voci').replaceChildren(...concluse.map((m) => rigaModifica(m, false)));
+}
+
+/* Carica i file scelti nel modulo e mette i loro percorsi nelle voci cambiate */
+async function caricaFileCambiati(modulo, codice, voci) {
+  const percorsi = { codice };
+  if (voci.fotogramma instanceof Blob) {
+    await caricaImmagini(modulo, percorsi);
+    voci.fotogramma = percorsi.fotogramma;
+  }
+  if (stato.titolo && 'titolo_png' in voci) {
+    await caricaTitolo(modulo, percorsi);
+    voci.titolo_png = percorsi.titolo_png;
+    voci.titolo_font = percorsi.titolo_font;
+  }
+  return voci;
+}
+
+/* I file scelti e i percorsi nei campi nascosti, com'erano: caricando, i primi
+   si svuotano e i secondi cambiano. Restituisce la funzione che li rimette */
+function ricordaFile(modulo) {
+  const immagini = { ...stato.immagini };
+  const { titolo } = stato;
+  const percorsi = ['fotogramma', 'titolo_png', 'titolo_font'].map((c) => [c, modulo[c].value]);
+  return () => {
+    stato.immagini = { ...immagini };
+    stato.titolo = titolo;
+    percorsi.forEach(([c, valore]) => { modulo[c].value = valore; });
+  };
+}
+
+/* Il modulo di un corto, salvato in uno dei due modi */
+$('modulo-opera').addEventListener('submit', (e) => {
   e.preventDefault();
-  const modulo = e.currentTarget;
+  salvaOpera(false);
+});
+
+$('applica-diretto').addEventListener('click', () => {
+  if (confirm(domandaSenzaChiedere(cambiModulo().daChiedere, stato.operaAperta?.id))) salvaOpera(true);
+});
+
+async function salvaOpera(senzaChiedere) {
+  const modulo = $('modulo-opera');
   modulo.classList.add('is-verificato');
   if (!modulo.checkValidity()) {
     // in una modifica l'errore può stare in una voce nascosta: la si mostra
@@ -1863,105 +2176,191 @@ $('modulo-opera').addEventListener('submit', async (e) => {
     return;
   }
 
-  const pulsante = $('salva-opera');
-  const etichetta = pulsante.textContent;
-  pulsante.disabled = true;
+  const pulsante = senzaChiedere ? $('applica-diretto') : $('salva-opera');
+  const tasti = [$('salva-opera'), $('applica-diretto')];
+  tasti.forEach((b) => { b.disabled = true; });
   pulsante.textContent = 'Salvataggio…';
-  const id = modulo.dataset.id ? Number(modulo.dataset.id) : null;
-  const proposta = stato.proposta;
-
   try {
-    // Il socio può riprendere una proposta inviata, correggerla e rinviarla:
-    // non si pubblica la versione di prima rimasta aperta qui
-    if (proposta) {
-      const { data: ora, error } = await client.from('proposte').select('stato, inviata_il').eq('id', proposta.id).maybeSingle();
-      if (error) throw error;
-      if (ora?.stato !== 'inviata' || new Date(ora.inviata_il).getTime() !== new Date(proposta.inviata_il).getTime()) {
-        avviso('Nel frattempo il socio ha ripreso questa proposta per modificarla: torna all\'elenco e riaprila quando la rinvia.', true);
-        window.scrollTo(0, 0);
-        return;
-      }
-    }
-
-    const dati = leggiModulo(modulo);
-    dati.altri_ruoli = leggiRuoli();
-    if (modulo.video_url.disabled) dati.video_url = null;
-    if (dati.video_url) dati.trailer_url = null;
-    await caricaImmagini(modulo, dati);
-    await caricaTitolo(modulo, dati);
-
-    // Revisione: l'opera, il cast e i collegamenti con licenza e socio
-    // nascono insieme, in una sola transazione del database
-    if (proposta) {
-      const { data: codice, error } = await client.rpc(proposta.tipo === 'modifica' ? 'approva_modifica' : 'approva_proposta', {
-        p_id: proposta.id,
-        p_opera: dati,
-        p_interpreti: leggiInterpreti()
-      });
-      if (error) throw error;
-
-      stato.modificato = false;
-      if (proposta.tipo === 'modifica') {
-        avvisoConPosta(
-          `Modifica a «${dati.titolo}» approvata, ${dati.pubblicata ? 'è online' : 'ma il corto non è pubblicato'}.`,
-          proposta,
-          `La modifica a «${dati.titolo}»`,
-          `abbiamo approvato la modifica a «${dati.titolo}»:\n${location.origin}/opera?film=${encodeURIComponent(codice)}`
-        );
-        mostraElenco();
-        return;
-      }
-      // approvata come bozza non è ancora in Cortoteca: niente mail da proporre
-      if (!dati.pubblicata) avviso(`«${dati.titolo}» approvata come bozza: non è ancora online.`);
-      else {
-        avvisoConPosta(
-          `«${dati.titolo}» approvata, è online.`,
-          proposta,
-          `«${dati.titolo}» è in Cortoteca`,
-          `«${dati.titolo}» è in Cortoteca:\n${location.origin}/opera?film=${encodeURIComponent(codice)}\n\nLa ricevuta della licenza resta nell'area socio: ${location.origin}/area-socio (entri con la tua email e la password). Da lì puoi anche ritirare il corto quando vuoi.`
-        );
-      }
-      mostraElenco();
-      return;
-    }
-
-    let operaId = id;
-    if (id) {
-      const { error } = await client.from('opere').update(dati).eq('id', id);
-      if (error) throw error;
-    } else {
-      const { data, error } = await client.from('opere').insert(dati).select('id').single();
-      if (error) throw error;
-      operaId = data.id;
-    }
-
-    // Il cast si riscrive per intero: è più semplice che confrontare righe
-    const interpreti = leggiInterpreti().map((i, n) => ({ ...i, opera_id: operaId, posizione: n + 1 }));
-    const tolti = await client.from('interpreti').delete().eq('opera_id', operaId);
-    if (tolti.error) throw tolti.error;
-    if (interpreti.length) {
-      const { error } = await client.from('interpreti').insert(interpreti);
-      if (error) throw error;
-    }
-
-    const titolare = $('socio-titolare').value;
-    if (CORTOTECA_ATTIVA && titolare !== stato.titolare) {
-      const { error } = await client.rpc('assegna_socio', { p_opera_id: operaId, p_email: titolare || null });
-      if (error) throw error;
-    }
-
-    stato.modificato = false;
-    avviso(`"${dati.titolo}" salvata${dati.pubblicata ? ' e pubblicata' : ' come bozza'}.`);
-    mostraElenco();
+    if (stato.proposta) await approva(modulo, senzaChiedere);
+    else if (cortoDiUnSocio()) await salvaCortoDelSocio(modulo, senzaChiedere);
+    else await salvaDiretto(modulo);
   } catch (errore) {
     console.error(errore);
     avviso(messaggioErrore(errore), true);
     window.scrollTo(0, 0);
   } finally {
-    pulsante.disabled = false;
-    pulsante.textContent = etichetta;
+    tasti.forEach((b) => { b.disabled = false; });
+    aggiornaColSocio();
   }
-});
+}
+
+/* Revisione: va online la versione del socio; i ritocchi del redattore gli si
+   propongono, o si applicano senza chiedere */
+async function approva(modulo, senzaChiedere) {
+  const { proposta } = stato;
+  // Il socio può riprendere una proposta inviata, correggerla e rinviarla:
+  // non si pubblica la versione di prima rimasta aperta qui
+  const { data: ora, error: errore } = await client.from('proposte').select('stato, inviata_il').eq('id', proposta.id).maybeSingle();
+  if (errore) throw errore;
+  if (ora?.stato !== 'inviata' || new Date(ora.inviata_il).getTime() !== new Date(proposta.inviata_il).getTime()) {
+    avviso('Nel frattempo il socio ha ripreso questa proposta per modificarla: torna all\'elenco e riaprila quando la rinvia.', true);
+    window.scrollTo(0, 0);
+    return;
+  }
+
+  const dati = { ...leggiModulo(modulo), ...leggiContenuti() };
+  const cast = dati.interpreti;
+  delete dati.interpreti;
+  const ritocchi = dati.produzione_cdl ? {} : cambiModulo().daChiedere;
+  const nota = $('nota-al-socio').value.trim();
+  const { partenza } = stato;
+  const rimettiFile = ricordaFile(modulo);
+
+  // Le voci ritoccate tornano com'erano, file compresi: si approva ciò che ha
+  // mandato il socio. Se poi qualcosa va storto, nel modulo restano i ritocchi
+  Object.keys(ritocchi).forEach((c) => { if (c !== 'interpreti') dati[c] = partenza.voci[c]; });
+  if ('fotogramma' in ritocchi) stato.immagini = partenza.fotogramma ? { fotogramma: partenza.fotogramma } : {};
+  if ('titolo_png' in ritocchi) stato.titolo = partenza.titolo;
+  let codice;
+  try {
+    await caricaImmagini(modulo, dati);
+    await caricaTitolo(modulo, dati);
+    const risposta = await client.rpc(proposta.tipo === 'modifica' ? 'approva_modifica' : 'approva_proposta', {
+      p_id: proposta.id,
+      p_opera: dati,
+      p_interpreti: 'interpreti' in ritocchi ? partenza.voci.interpreti : cast
+    });
+    if (risposta.error) throw risposta.error;
+    codice = risposta.data;
+  } finally {
+    rimettiFile();
+  }
+
+  stato.modificato = false;
+  let coda = '';     // nell'avviso
+  let perMail = '';  // e nella mail al socio
+  if (Object.keys(ritocchi).length) {
+    const quali = nomiModifica(ritocchi);
+    const { data: opera } = await client.from('opere').select('id').eq('codice', codice).single();
+    await caricaFileCambiati(modulo, codice, ritocchi);
+    const { error } = await client.rpc(senzaChiedere ? 'applica_senza_chiedere' : 'proponi_al_socio',
+      { p_opera_id: opera.id, p_dati: ritocchi, ...(senzaChiedere ? {} : { p_nota: nota || null }) });
+    if (error) {
+      avviso(`«${dati.titolo}» approvata nella versione del socio, ma i tuoi ritocchi (${quali}) non sono partiti: ${messaggioErrore(error)} Riaprila da Opere.`, true);
+      mostraElenco();
+      return;
+    }
+    coda = senzaChiedere ? ` I tuoi ritocchi (${quali}) sono online.` : ` I tuoi ritocchi aspettano il suo ok: ${quali}.`;
+    if (!senzaChiedere) perMail = `\n\nTi proponiamo anche qualche ritocco (${quali}): lo trovi nell'area socio, ${location.origin}/area-socio, e online non cambia finché non accetti.${nota ? '\n\n' + nota : ''}`;
+  }
+
+  const pagina = `${location.origin}/opera?film=${encodeURIComponent(codice)}`;
+  if (proposta.tipo === 'modifica') {
+    avvisoConPosta(
+      `Modifica a «${dati.titolo}» approvata, ${dati.pubblicata ? 'è online' : 'ma il corto non è pubblicato'}.${coda}`,
+      proposta,
+      `La modifica a «${dati.titolo}»`,
+      `abbiamo approvato la modifica a «${dati.titolo}»:\n${pagina}${perMail}`
+    );
+  } else if (!dati.pubblicata && !perMail) {
+    // approvata come bozza non è ancora in Cortoteca: niente mail da proporre
+    avviso(`«${dati.titolo}» approvata come bozza: non è ancora online.${coda}`);
+  } else {
+    avvisoConPosta(
+      `«${dati.titolo}» approvata, ${dati.pubblicata ? 'è online' : 'come bozza'}.${coda}`,
+      proposta,
+      `«${dati.titolo}» ${dati.pubblicata ? 'è in Cortoteca' : 'è approvata'}`,
+      `«${dati.titolo}» ${dati.pubblicata ? `è in Cortoteca:\n${pagina}` : 'è approvata: non è ancora online'}${perMail}\n\nLa ricevuta della licenza resta nell'area socio: ${location.origin}/area-socio (entri con la tua email e la password). Da lì puoi anche ritirare il corto quando vuoi.`
+    );
+  }
+  mostraElenco();
+}
+
+/* Il corto di un socio già in Cortoteca */
+async function salvaCortoDelSocio(modulo, senzaChiedere) {
+  const { id, titolo, codice } = stato.operaAperta;
+  const { daChiedere, subito } = cambiModulo();
+  const quali = nomiModifica(daChiedere);
+  const nota = $('nota-al-socio').value.trim();
+  const dati = leggiModulo(modulo);
+
+  // Prima i contenuti: se un dato non è valido ci si ferma qui
+  if (quali) {
+    await caricaFileCambiati(modulo, codice, daChiedere);
+    const { error } = await client.rpc(senzaChiedere ? 'applica_senza_chiedere' : 'proponi_al_socio',
+      { p_opera_id: id, p_dati: daChiedere, ...(senzaChiedere ? {} : { p_nota: nota || null }) });
+    if (error) throw error;
+  }
+  const { error } = await client.from('opere').update({
+    ...subito,
+    colore: dati.colore,
+    colora_titolo: dati.colora_titolo,
+    produzione_cdl: dati.produzione_cdl,
+    collaborazione_cdl: dati.collaborazione_cdl,
+    solo_scheda: dati.solo_scheda,
+    pubblicata: dati.pubblicata
+  }).eq('id', id);
+  if (error) throw error;
+  const titolare = $('socio-titolare').value;
+  if (titolare !== stato.titolare) {
+    const cambio = await client.rpc('assegna_socio', { p_opera_id: id, p_email: titolare });
+    if (cambio.error) throw cambio.error;
+  }
+
+  stato.modificato = false;
+  const socio = (stato.soci || []).find((s) => s.email === titolare);
+  if (!quali) avviso(`"${titolo}" salvata${dati.pubblicata ? ' e pubblicata' : ' come bozza'}.`);
+  else if (senzaChiedere) avviso(`«${titolo}» aggiornata senza chiedere al socio: ${quali}.`);
+  else {
+    const proposta = { titolo, dati: daChiedere, nota, socio_nome: socio?.nome || '', socio_email: titolare };
+    avviso(`Proposta inviata: ${quali}. Online non cambia niente finché il socio non accetta. Non riceve mail dal sito: avvisalo tu.`, false,
+      { testo: 'Scrivi al socio', indirizzo: postaProposta(proposta) });
+  }
+  mostraElenco();
+}
+
+/* Un'opera nuova, una produzione CDL o un corto senza socio: tutto subito */
+async function salvaDiretto(modulo) {
+  const id = modulo.dataset.id ? Number(modulo.dataset.id) : null;
+  const titolare = $('socio-titolare').value;
+  const cambiaTitolare = CORTOTECA_ATTIVA && titolare !== stato.titolare;
+  const assegna = async (operaId) => {
+    const { error } = await client.rpc('assegna_socio', { p_opera_id: operaId, p_email: titolare || null });
+    if (error) throw error;
+  };
+  const dati = leggiModulo(modulo);
+  dati.altri_ruoli = leggiRuoli();
+  if (dati.video_url) dati.trailer_url = null;
+  await caricaImmagini(modulo, dati);
+  await caricaTitolo(modulo, dati);
+
+  // Tolto il socio, il corto non aspetta più il suo ok: prima questo
+  if (id && cambiaTitolare && stato.titolare) await assegna(id);
+
+  let operaId = id;
+  if (!id) {
+    const { data, error } = await client.from('opere').insert(dati).select('id').single();
+    if (error) throw error;
+    operaId = data.id;
+  }
+  // Il cast si riscrive per intero: è più semplice che confrontare righe
+  const interpreti = leggiInterpreti().map((i, n) => ({ ...i, opera_id: operaId, posizione: n + 1 }));
+  const tolti = await client.from('interpreti').delete().eq('opera_id', operaId);
+  if (tolti.error) throw tolti.error;
+  if (interpreti.length) {
+    const { error } = await client.from('interpreti').insert(interpreti);
+    if (error) throw error;
+  }
+  if (id) {
+    const { error } = await client.from('opere').update(dati).eq('id', id);
+    if (error) throw error;
+  }
+  if (cambiaTitolare && !(id && stato.titolare)) await assegna(operaId);
+
+  stato.modificato = false;
+  avviso(`"${dati.titolo}" salvata${dati.pubblicata ? ' e pubblicata' : ' come bozza'}.`);
+  mostraElenco();
+}
 
 /* --------------------------------------------------------------------------
    Evento

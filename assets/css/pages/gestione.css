@@ -176,6 +176,23 @@ a.g-riga:hover { background: #fff; box-shadow: -14px 0 0 #fff, 14px 0 0 #fff; }
 .g-segno--modifica { background: var(--lilla); color: var(--nero); }
 /* Riga che non si apre: proposte già decise */
 .g-riga--ferma { cursor: default; }
+/* I tre gruppi di Proposte: tocca a te, aspettano il socio, concluse */
+.g-elenco-testa .titoletto { display: flex; align-items: baseline; gap: 10px; margin: clamp(32px, 4vw, 52px) 0 6px; }
+.g-elenco-testa:first-child .titoletto { margin-top: 0; }
+.g-elenco-testa span { font-size: 15px; font-weight: 700; letter-spacing: 0; color: var(--tenue); }
+/* Una modifica del direttivo: la riga si apre su prima e dopo */
+.g-modifica { border-bottom: 1px solid var(--filo); }
+.g-modifica > summary { border-bottom: 0; list-style: none; }
+.g-modifica > summary::-webkit-details-marker { display: none; }
+.g-modifica__corpo { display: flex; flex-direction: column; gap: 14px; padding: 0 0 22px; }
+.g-modifica__corpo blockquote { padding-left: 14px; border-left: 3px solid var(--lilla); line-height: 1.5; white-space: pre-line; }
+.g-storia { margin-top: clamp(28px, 3.4vw, 44px); }
+.g-storia > summary { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; }
+.g-da-proporre { margin-top: clamp(28px, 3.4vw, 44px); padding-top: clamp(28px, 3.4vw, 44px); border-top: 1px solid var(--filo); }
+.g-da-proporre .titoletto { margin: 0 0 14px; }
+.g-da-proporre .g-campo, .g-da-proporre .g-nota-tenue { margin-top: 18px; }
+#in-attesa .titoletto { margin: 0; }
+#in-attesa > p { line-height: 1.5; color: var(--tenue); }
 /* In attesa del socio: accanto alla riga, il tasto per ripensarci */
 .g-riga-attesa { display: flex; flex-wrap: wrap; align-items: center; gap: 0 20px; border-bottom: 1px solid var(--filo); }
 .g-riga-attesa .g-riga { flex: 1 1 420px; border-bottom: 0; }
