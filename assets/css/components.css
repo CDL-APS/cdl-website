@@ -263,11 +263,6 @@ a:hover > .cornice img, a.cornice:hover img { transform: scale(1.03); }
 
 .avviso { padding: 24px 0; font-weight: 700; }
 
-/* Sotto un video di YouTube o Vimeo, che si carica solo al clic: che cosa
-   succede premendo (pagina del corto) */
-.nota-video { margin-top: 10px; font-size: 13px; font-weight: 500; line-height: 1.45; opacity: 0.72; }
-.nota-video a { text-decoration: underline; text-underline-offset: 2px; }
-
 /* --------------------------------------------------------------------------
    Sostieni: l'invito ad associarsi, in arancio. In home e Contatti chiude
    la pagina e contiene il piede; nella pagina Sostieni
@@ -321,6 +316,9 @@ a:hover > .cornice img, a.cornice:hover img { transform: scale(1.03); }
 .piede__collegamenti { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 28px; }
 .piede__collegamenti a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: 15px; font-weight: 700; text-decoration: underline; text-decoration-color: transparent; text-decoration-thickness: 2px; text-underline-offset: 4px; transition: text-decoration-color 0.15s var(--ease); }
 .piede__collegamenti a:hover, .piede__collegamenti a:focus-visible { text-decoration-color: currentColor; }
+.piede__collegamenti button { min-height: 44px; padding: 0; border: 0; background: none; font: inherit; font-size: 15px; font-weight: 700; color: inherit; cursor: pointer; text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 4px; }
+.piede__collegamenti button:hover, .piede__collegamenti button:focus-visible { text-decoration-color: currentColor; }
+.piede__collegamenti [role="status"] { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; font-weight: 700; }
 .piede__collegamenti svg { width: 13px; height: 13px; flex: none; }
 .piede__dati { font-size: 13px; line-height: 1.7; color: rgba(247, 247, 247, 0.78); }
 .piede__dati a { display: inline-block; padding: 6px 0; margin: -6px 0; text-decoration: underline; text-underline-offset: 3px; }

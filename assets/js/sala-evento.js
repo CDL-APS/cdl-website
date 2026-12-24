@@ -162,6 +162,7 @@ async function costruisciEvento(href) {
 
 // La sala si mostra: le entrate partono, la barra passa alla carta
 function mostraEvento(nuova, ritorno, scriviIndirizzo) {
+  eventoInArrivo = false;
   salaEvento = nuova;
   nuova.ritorno = ritorno;
   titoloSotto = document.title;
@@ -189,13 +190,17 @@ function mostraEvento(nuova, ritorno, scriviIndirizzo) {
   nuova.querySelector('.sala-evento__chiudi').focus({ preventScroll: true });
 }
 
+// Uno alla volta: il secondo clic di un doppio clic aprirebbe un'altra sala sotto
+let eventoInArrivo = false;
 async function apriEvento(link, sorgente) {
-  if (salaEvento) return;
+  if (salaEvento || eventoInArrivo) return;
+  eventoInArrivo = true;
   const href = indirizzoSala(link.getAttribute('href'));
   let nuova;
   try {
     nuova = await costruisciEvento(href);
   } catch (errore) {
+    eventoInArrivo = false;
     location.href = href;
     return;
   }

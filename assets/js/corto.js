@@ -78,36 +78,74 @@ function coloraCorto(o, radice) {
   else if (!o.titolo_png && !o.titolo_font && /\.svg$/.test(TITOLI_GRAFICI.get(o.codice) || '')) coloreTitolo(o.codice).then(applica).catch(console.error);
 }
 
+/* Il video sta su un altro servizio, che al caricamento riceve l'indirizzo IP
+   e può salvare dati: prima serve il consenso di chi guarda. La domanda
+   compare al primo play, sul nostro fotogramma, quando il lettore del servizio
+   non c'è ancora; accettata, non torna per sei mesi (comune.js). "Non ora"
+   vale quanto "Guarda", e lascia la pagina com'era. */
+const SERVIZI_VIDEO = {
+  YouTube: { privacy: 'https://policies.google.com/privacy?hl=it', termini: 'https://www.youtube.com/t/terms', di: 'di Google' },
+  Vimeo: { privacy: 'https://vimeo.com/legal/privacy', termini: 'https://vimeo.com/legal/terms', di: 'di Vimeo' }
+};
+
+function chiediConsenso(schermo, servizio, accetta, rinuncia) {
+  const { privacy, termini, di } = SERVIZI_VIDEO[servizio];
+  const fuori = (href, testo) => `<a href="${href}" target="_blank" rel="noopener">${testo}</a>`;
+  const domanda = document.createElement('div');
+  domanda.className = 'consenso';
+  domanda.setAttribute('role', 'group');
+  domanda.setAttribute('aria-labelledby', 'consenso-testo');
+  domanda.innerHTML = `
+    <p class="consenso__testo" id="consenso-testo">Il video arriva da ${servizio}, che riceve il tuo indirizzo IP e può salvare dati nel browser.</p>
+    <div class="consenso__tasti">
+      <button type="button" class="consenso__si">${PLAY}Guarda</button>
+      <button type="button">Non ora</button>
+    </div>
+    <p class="consenso__nota">Vale per tutti i corti per sei mesi. Puoi cambiare idea in fondo al sito.<br>${fuori(privacy, 'Privacy ' + di)} · ${fuori(termini, 'Termini')} · ${fuori('/assets/doc/informativa-sito-v1.pdf', 'La nostra informativa')}</p>`;
+  const [si, no] = domanda.querySelectorAll('button');
+  si.addEventListener('click', accetta);
+  no.addEventListener('click', rinuncia);
+  // lo schermo sotto è un tasto, e nella sala Esc chiude il corto: qui dentro
+  // clic e tastiera riguardano solo la domanda
+  domanda.addEventListener('click', (e) => e.stopPropagation());
+  domanda.addEventListener('keydown', (e) => {
+    e.stopPropagation();
+    if (e.key === 'Escape') rinuncia();
+  });
+  schermo.querySelector('.cornice').append(domanda);
+  schermo.classList.add('is-chiede');
+  si.focus({ preventScroll: true });
+  return domanda;
+}
+
 /* Lo schermo del corto come lettore. Il fotogramma fa da copertina, col tasto
    play al centro; toccando lo schermo (o con Invio) copertina e tasto se ne
    vanno e parte il video. YouTube vieta qualsiasi elemento davanti al suo
    lettore, anche trasparente, e lo vuole di almeno 200 × 200 px (Required
    Minimum Functionality). Non parte mai da solo, nemmeno aperto dalla
-   Cortoteca: il clic, con la nota sotto lo schermo, è il consenso di chi
-   guarda (informativa del sito, punto 4). */
+   Cortoteca. Su Safari serve un secondo clic, sul play del servizio: ignora
+   il nostro, perché il lettore nasce dopo. L'unico rimedio sarebbe caricarlo
+   prima, al posto del nostro fotogramma, che invece deve restare (scelta
+   dell'utente, 24 dicembre 2026). */
 function lettore(schermo, embed, titolo, trailer = false) {
+  const servizio = embed.includes('vimeo') ? 'Vimeo' : 'YouTube';
+  const comeTasto = (si) => {
+    if (si) {
+      schermo.setAttribute('role', 'button');
+      schermo.setAttribute('tabindex', '0');
+      schermo.setAttribute('aria-label', (trailer ? 'Guarda il trailer di ' : 'Guarda ') + titolo);
+    } else ['role', 'tabindex', 'aria-label'].forEach((a) => schermo.removeAttribute(a));
+  };
   schermo.classList.add('schermo--lettore');
-  schermo.setAttribute('role', 'button');
-  schermo.setAttribute('tabindex', '0');
-  schermo.setAttribute('aria-label', (trailer ? 'Guarda il trailer di ' : 'Guarda ') + titolo);
+  comeTasto(true);
   // Un solo invito, il tasto al centro
   schermo.insertAdjacentHTML('beforeend', `<span class="schermo__play" aria-hidden="true">${PLAY}</span>`);
   // Non è il corto: lo si dice prima del clic
   if (trailer) schermo.insertAdjacentHTML('beforeend', '<span class="disco schermo__attesa">Trailer</span>');
-  // Il video di un altro servizio si carica solo al clic: chi clicca deve
-  // sapere che cosa succede (informativa del sito)
-  const servizio = embed.includes('vimeo') ? 'Vimeo' : 'YouTube';
-  if (!schermo.nextElementSibling?.classList.contains('nota-video')) {
-const [termini, privacy] = servizio === 'Vimeo'
-      ? ['https://vimeo.com/legal/terms', 'https://vimeo.com/legal/privacy']
-      : ['https://www.youtube.com/t/terms', 'https://policies.google.com/privacy'];
-    const fuori = (href, testo) => `<a href="${href}" target="_blank" rel="noopener">${testo}</a>`;
-    schermo.insertAdjacentHTML('afterend', `<p class="nota-video">Premendo play acconsenti a caricare il video da ${servizio}, che riceve il tuo indirizzo IP e può salvare dati nel browser. ${fuori(termini, 'Termini')} e ${fuori(privacy, 'privacy di ' + (servizio === 'Vimeo' ? 'Vimeo' : 'Google'))}, ${fuori('/assets/doc/informativa-sito-v1.pdf', 'la nostra informativa')}.</p>`);
-  }
 
+  let domanda = null;
   let partito = false;
-  const avvia = () => {
-    if (partito) return;
+  const parti = () => {
     partito = true;
     const indirizzo = embed.replace('autoplay=0', 'autoplay=1') + (embed.includes('youtube') ? '&playsinline=1' : '');
     const video = document.createElement('iframe');
@@ -115,15 +153,30 @@ const [termini, privacy] = servizio === 'Vimeo'
     video.allow = 'autoplay; fullscreen; picture-in-picture';
     video.allowFullscreen = true;
     video.src = indirizzo;
-    schermo.querySelectorAll('.cornice img, .schermo__play, .schermo__attesa').forEach((el) => el.remove());
+    schermo.querySelectorAll('.cornice img, .schermo__play, .schermo__attesa, .consenso').forEach((el) => el.remove());
+    schermo.classList.remove('is-chiede');
     schermo.classList.add('is-in-onda');
     schermo.querySelector('.cornice').append(video);
-    schermo.removeAttribute('role');
-    schermo.removeAttribute('tabindex');
-    schermo.removeAttribute('aria-label');
+    comeTasto(false);
+  };
+  const avvia = () => {
+    if (partito || domanda) return;
+    if (consensoVideo(servizio)) { parti(); return; }
+    comeTasto(false);
+    domanda = chiediConsenso(schermo, servizio, () => {
+      daiConsensoVideo(servizio);
+      parti();
+    }, () => {
+      domanda.remove();
+      domanda = null;
+      schermo.classList.remove('is-chiede');
+      comeTasto(true);
+      schermo.focus({ preventScroll: true });
+    });
   };
   schermo.addEventListener('click', avvia);
   schermo.addEventListener('keydown', (e) => {
+    if (domanda || partito) return;
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); avvia(); }
   });
 }

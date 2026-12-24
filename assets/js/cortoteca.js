@@ -456,8 +456,12 @@ async function coloraDidascalia(o, li) {
 /* ---- Il passaggio dalla galleria al corto ----
    Il fotogramma si stacca e cresce fino al posto e alla misura dello schermo
    del corto (stessa larghezza del contenuto, sotto la barra), mentre intorno
-   tutto si fa nero. Alla fine si apre la sala. */
+   tutto si fa nero. Alla fine si apre la sala. Uno alla volta: il secondo
+   clic di un doppio clic lascerebbe una copia sopra la sala. */
+let cortoInVolo = false;
 function passaggioCorto(still, allaFine) {
+  if (cortoInVolo || sala) return;
+  cortoInVolo = true;
   const r = still.getBoundingClientRect();
   const wrap = still.closest('.wrap').getBoundingClientRect();
   const arrivo = document.querySelector('.nav').offsetHeight + (innerWidth <= 639 ? 24 : 40);
@@ -481,6 +485,7 @@ function passaggioCorto(still, allaFine) {
   const vai = () => {
     if (partito) return;
     partito = true;
+    cortoInVolo = false;
     allaFine(() => { copia.remove(); velo.remove(); });
   };
   setTimeout(vai, DURATA_PASSAGGIO + 200);
@@ -501,7 +506,7 @@ let sala = null;
 let titoloGalleria = document.title;
 
 function apriSala(o, scheda, pulisci = () => {}, scriviIndirizzo = true) {
-  if (sala) return;
+  if (sala) { pulisci(); return; }
   titoloGalleria = document.title;
   sala = document.getElementById('modello-corto').content.firstElementChild.cloneNode(true);
   sala.ritorno = scheda;

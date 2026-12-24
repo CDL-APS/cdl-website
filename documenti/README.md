@@ -8,7 +8,7 @@ I PDF in `assets/doc/` nascono da questi file HTML (stile comune in
 | `informativa-contatti-v1.html` | `assets/doc/informativa-contatti-v1.pdf` | modulo di Contatti |
 | `informativa-soci-v2.html` | `assets/doc/informativa-soci-v2.pdf` | domanda di ammissione, rinnovo, area socio (e copiata nel modulo cartaceo). La v1 resta per chi l'ha già letta |
 | `note-legali-v1.html` | `assets/doc/note-legali-v1.pdf` | "Note legali" nel piede di tutte le pagine: chi pubblica, diritti, segnalazioni |
-| `informativa-sito-v1.html` | `assets/doc/informativa-sito-v1.pdf` | "Privacy" nel piede di tutte le pagine, nota sotto i video |
+| `informativa-sito-v1.html` | `assets/doc/informativa-sito-v1.pdf` | "Privacy" nel piede di tutte le pagine, domanda sul consenso ai video |
 | `domanda-ammissione-socio-2026.html` | `assets/doc/domanda-ammissione-socio-2026.pdf` | modulo cartaceo del 2026 (non più collegato) |
 | `domanda-ammissione-socio-2027.html` | `assets/doc/domanda-ammissione-socio-2027.pdf` | modulo cartaceo, link nella domanda |
 | `statuto-cdl-aps-v1.html` | `assets/doc/statuto-cdl-aps-v1.pdf` | domanda di ammissione (link e allegato alla mail) |

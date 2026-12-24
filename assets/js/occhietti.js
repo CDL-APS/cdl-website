@@ -25,7 +25,7 @@ const PASSO_OCCHIETTI = 0.6;
 const DISEGNI_GENERI = [
   ['horror', /horror|orrore|splatter|slasher/],
   ['thriller', /thriller|suspense/],
-  ['drammatico', /dramm/],
+  ['drammatico', /dramm|\bdrama/],
   ['commedia-3', /commedia|comic|comed|parodi|satir|demenzial|mockumentary/],
   ['romantico', /romantic|sentimental|amore/],
   ['mistero', /mister|mystery|paranormal|soprannatural|esoteric/],

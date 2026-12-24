@@ -34,9 +34,6 @@ html:has(.pagina-corto) { background: var(--nero-sala); }
 .schermo.is-in-onda { cursor: auto; }
 /* YouTube vuole il lettore alto almeno 200 px: sui telefoni 16:9 sarebbe meno */
 .schermo.is-in-onda .cornice { width: 100%; min-height: 200px; }
-/* Finché il video non parte la nota resta in vista, anche se lo schermo è
-   più alto della finestra: chi preme play deve averla potuta leggere */
-.schermo--lettore:not(.is-in-onda) + .nota-video { position: sticky; bottom: 0; z-index: 3; margin-top: 0; padding: 10px 0; background: var(--fondo); color: var(--tenue); opacity: 1; }
 .schermo__play {
   position: absolute; left: 50%; top: 50%; z-index: 2; translate: -50% -50%;
   display: grid; place-items: center; width: clamp(64px, 7vw, 104px); aspect-ratio: 1; border-radius: 50%;
@@ -49,6 +46,40 @@ html:has(.pagina-corto) { background: var(--nero-sala); }
   .schermo--lettore:hover .schermo__play { scale: 1.06; background: var(--chiaro); color: var(--nero); }
 }
 .schermo--lettore:active .schermo__play { scale: 0.96; }
+/* Il consenso al video, al primo play: sul fotogramma, prima che il lettore
+   esista (chiediConsenso in corto.js). I due tasti hanno lo stesso peso */
+.schermo.is-chiede { cursor: auto; }
+.schermo.is-chiede .schermo__play, .schermo.is-chiede .schermo__attesa { visibility: hidden; }
+.consenso {
+  position: absolute; inset: 0; z-index: 3;
+  display: grid; align-content: center; justify-items: center; gap: clamp(16px, 1.8vw, 24px); padding: 20px;
+  background: rgba(0, 0, 0, 0.84); color: var(--chiaro); text-align: center;
+  animation: consenso-entra 0.25s var(--ease);
+}
+@keyframes consenso-entra { from { opacity: 0; } }
+.consenso p { margin: 0; }
+.consenso__testo { max-width: 34ch; font-size: clamp(17px, 1.7vw, 23px); font-weight: 700; line-height: 1.4; text-wrap: balance; }
+.consenso__tasti { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.consenso__tasti button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-width: 128px; min-height: 48px; padding: 0 22px;
+  border: 2px solid var(--titolo); border-radius: 999px; background: transparent; color: var(--chiaro);
+  font: inherit; font-size: 16px; font-weight: 700; cursor: pointer;
+  transition: background-color 0.2s var(--ease), color 0.2s var(--ease), border-color 0.2s var(--ease);
+}
+.consenso__tasti .consenso__si { background: var(--titolo); color: var(--sul-titolo, var(--nero)); }
+.consenso__tasti svg { width: 12px; height: 12px; }
+@media (hover: hover) { .consenso__tasti button:hover { border-color: var(--chiaro); background: var(--chiaro); color: var(--nero); } }
+.consenso__tasti button:focus-visible { outline: 3px solid var(--chiaro); outline-offset: 3px; }
+.consenso__nota { font-size: 13px; font-weight: 500; line-height: 1.7; opacity: 0.8; text-wrap: balance; }
+.consenso__nota a { white-space: nowrap; text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 639px) {
+  /* il fotogramma è basso: si allunga quanto serve alla domanda */
+  .schermo.is-chiede .cornice { display: grid; aspect-ratio: auto; min-height: 340px; }
+  .consenso { position: relative; inset: auto; padding: 24px 16px; }
+  .consenso__tasti button { min-width: 116px; padding: 0 18px; }
+  .schermo.is-chiede .cornice img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .consenso__nota { line-height: 1.9; }
+}
 /* Un corto che arriverà in streaming, o il trailer al suo posto: lo dice una
    pillola ferma, non un tasto */
 .schermo__attesa { z-index: 2; border: 2px solid var(--titolo); background: var(--nero-sala); color: var(--titolo); }

@@ -225,20 +225,11 @@ function durata(opera) {
   return minuti > 0 ? `${minuti}'` : '';
 }
 
-/* ---- La tagline in righe: gli a capo sono quelli scritti in gestione (Invio
-   nel campo). Senza, si divide da sola dopo la prima virgola, se la virgola
-   divide la frase in due ("Non c'eri per l'inizio, / non ci sarai per la
-   fine."): non se prima una frase è già finita ("Andiamo al mare. Sì, …").
-   Restituisce HTML già sicuro. ---- */
+/* ---- La tagline in righe: gli a capo sono solo quelli scritti nel campo
+   con Invio, in gestione o nella proposta (la divisione automatica alla prima
+   virgola l'utente l'ha tolta il 24 dicembre 2026). HTML già sicuro. ---- */
 function taglineInRighe(tagline) {
-  let righe = String(tagline || '').split(/\r?\n/).map((r) => r.trim()).filter(Boolean);
-  if (righe.length === 1) {
-    const virgola = righe[0].search(/,\s/);
-    if (virgola > 0 && !/[.!?…]\s/.test(righe[0].slice(0, virgola))) {
-      righe = [righe[0].slice(0, virgola + 1), righe[0].slice(virgola + 1).trim()];
-    }
-  }
-  return righe.map(esc).join('<br>');
+  return String(tagline || '').split(/\r?\n/).map((r) => r.trim()).filter(Boolean).map(esc).join('<br>');
 }
 
 /* ---- Il titolo grafico di un'opera, nell'ordine:
@@ -717,8 +708,51 @@ function preparaScelte(radice = document) {
   });
 }
 
+/* ---- Il consenso ai video di YouTube e Vimeo, chiesto al primo play
+   (chiediConsenso in corto.js): vale per tutti i corti di quel servizio, per
+   sei mesi, su questo browser. Chi l'ha dato trova nel piede, accanto a
+   Privacy, la voce per toglierlo (informativa del sito, punto 4). ---- */
+const CONSENSO_VIDEO = 'cdl-consenso-video';
+const DURATA_CONSENSO = 183 * 864e5;
+let consensiVideo = {}; // se il browser non fa salvare, vale finché la pagina è aperta
+
+function leggiConsensiVideo() {
+  try { return JSON.parse(localStorage.getItem(CONSENSO_VIDEO)) || consensiVideo; } catch { return consensiVideo; }
+}
+
+function consensoVideo(servizio) {
+  const quando = Number(leggiConsensiVideo()[servizio]);
+  return quando > 0 && Date.now() - quando < DURATA_CONSENSO;
+}
+
+function daiConsensoVideo(servizio) {
+  consensiVideo = { ...leggiConsensiVideo(), [servizio]: Date.now() };
+  try { localStorage.setItem(CONSENSO_VIDEO, JSON.stringify(consensiVideo)); } catch { /* resta quello della pagina */ }
+  voceConsensoVideo();
+}
+
+function togliConsensoVideo() {
+  consensiVideo = {};
+  try { localStorage.removeItem(CONSENSO_VIDEO); } catch { /* non c'era niente di salvato */ }
+}
+
+function voceConsensoVideo() {
+  document.getElementById('togli-consenso')?.remove();
+  const privacy = document.querySelector('.piede__collegamenti a[href*="informativa-sito"]');
+  if (!privacy || !['YouTube', 'Vimeo'].some(consensoVideo)) return;
+  const voce = document.createElement('li');
+  voce.id = 'togli-consenso';
+  voce.innerHTML = '<button type="button">Togli il consenso ai video</button>';
+  voce.firstElementChild.addEventListener('click', () => {
+    togliConsensoVideo();
+    voce.innerHTML = '<span role="status">Consenso tolto: te lo richiediamo al prossimo play</span>';
+  });
+  privacy.closest('li').after(voce);
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   adatta();
+  voceConsensoVideo();
   preparaScelte();
   window.addEventListener('resize', adatta);
   window.addEventListener('load', adatta);

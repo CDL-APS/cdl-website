@@ -41,8 +41,15 @@ Convenzioni e funzionamento del sito: `CLAUDE.md`.
 - `data/opere.json` rifatto dal database, con Due Stupidi.
 - Rinvio senza modifiche, ritiro della richiesta e trailer (migrazione
   `20261224220000_richieste_e_trailer.sql`, **applicata**; testo `scheda-3` in
-  vigore). Provati sul database con una transazione annullata e nelle pagine
-  con un accesso finto, mai con uno vero.
+  vigore). Il ritiro della richiesta l'utente l'ha usato davvero, per "120 mm".
+- **Consenso ai video** al primo play, sul fotogramma, una volta sola per sei
+  mesi; niente più scritte sotto lo schermo. Informativa del sito aggiornata
+  (resta v1: non era ancora online). La tagline va a capo solo con Invio.
+- Corretto il doppio clic su un corto in galleria e su una scheda di Eventi:
+  lasciava una copia sopra la sala.
+- Script di Google incollati dall'utente (web app `2026-12-24a`). All'unione
+  restano due proprietà: `INFORMATIVA` = `informativa-soci-v2` e
+  `CAMPAGNA_DAL` = `2026-12-25`. La mail ai soci va nell'anno nuovo.
 
 ## Dove siamo
 

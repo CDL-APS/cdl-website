@@ -61,17 +61,6 @@ passi in ordine sono in `storico/2026-12-22-handoff-verso-il-25-dicembre.md`).
   grazie ai 301 (indirizzi senza estensione online dal 10 dicembre 2026,
   PR #22).
 - [ ] Cortoteca, il da fare rimasto: `storico/2026-11-17-cortoteca-in-pausa.md`.
-- [ ] **I due clic per guardare un corto** (chiesto dall'utente il 22
-  dicembre 2026). Il primo, sul nostro tasto, serve: solo da lì il sito
-  contatta YouTube o Vimeo (informativa, punto 4). Il secondo, sul play del
-  loro lettore, l'informativa non lo chiede: `lettore()` in `corto.js`
-  domanda già l'avvio automatico dopo il nostro clic (`autoplay=1`), quindi
-  se compare è probabilmente il browser che lo blocca (da verificare).
-  Da fare: capire su quali browser e telefoni succede (Safari e iPhone per
-  primi) e se si può evitare, per esempio con le API dei due lettori, che
-  sono script di terzi: mai caricarli prima del nostro clic. Da allineare
-  anche le parole: l'informativa dice "quando premi Guarda", ma il tasto
-  ora ha solo l'icona.
 - [ ] **Occhietti nel Cast e nei Crediti: prima versione** (24 dicembre 2026,
   sul deploy di prova). L'utente la fa vedere ai soci e poi la corregge: è la
   parte che teme di più, soprattutto sul telefono. Criterio suo: non
@@ -468,13 +457,20 @@ passi in ordine sono in `storico/2026-12-22-handoff-verso-il-25-dicembre.md`).
   - la **pagina del corto**: copertina pulita (il fotogramma, senza
     scritte), sotto titolo, tagline e logline (la colonna `sinossi`), a
     destra i dati; dove la produzione è CDL c'è il marchio, alto quanto le
-    maiuscole. La tagline va a capo dove in gestione si è premuto Invio;
-    scritta su una riga sola, dopo la prima virgola, se prima non finisce
-    già una frase (`taglineInRighe()` in `comune.js`, anche in Produzioni).
+    maiuscole. La tagline va a capo solo dove si è premuto Invio
+    (`taglineInRighe()` in `comune.js`, anche in Produzioni).
     Il video parte da un solo tasto play al centro, nel colore del corto
     (niente disco al posto del puntatore, niente pillola "Guarda": scelta
     dell'utente, 22 dicembre 2026), e mai da solo, nemmeno aperto dalla
-    Cortoteca: l'informativa dice che si carica solo premendo Guarda. Note di regia su tutta la larghezza; poi il Cast
+    Cortoteca. **Al primo play la domanda sul consenso** (24 dicembre 2026,
+    `chiediConsenso()` in `corto.js`): compare sul nostro fotogramma, "Guarda" o
+    "Non ora"; accettata, vale sei mesi per tutti i corti di quel servizio
+    (`cdl-consenso-video` in `localStorage`, `comune.js`) e nel piede compare
+    "Togli il consenso ai video". Niente scritte sotto lo schermo. Il
+    fotogramma resta sempre il nostro, perché il passaggio dalla galleria lo
+    ingrandisce: per questo su Safari serve un secondo clic, sul play di
+    YouTube (Safari ignora il nostro, provato nel suo motore), e l'utente lo
+    accetta. Note di regia su tutta la larghezza; poi il Cast
     (personaggio sopra e attore sotto, da `interpreti`, con le stesse regole
     dei crediti, `.crediti`) e i Crediti della troupe, con un filo
     sopra ogni voce ma non fra una sezione e l'altra (scelta dell'utente, 23
@@ -1047,13 +1043,13 @@ passi in ordine sono in `storico/2026-12-22-handoff-verso-il-25-dicembre.md`).
 Controllo del 21 dicembre 2026 (`storico/2026-12-21-privacy-e-quota-2027.md`).
 Stato: il sito non ha statistiche, pixel, pulsanti social caricati né
 cookie di profilazione; nel browser salva solo dati tecnici
-(`sessionStorage` per il passaggio fra le pagine, la sessione di Supabase
+(`sessionStorage` per il passaggio fra le pagine, la scelta sui video, la sessione di Supabase
 nelle pagine riservate, un segno in `localStorage` nell'area socio). Per
 questi strumenti tecnici non serve il consenso (art. 122 Codice privacy,
 Linee guida del Garante sui cookie del 10 giugno 2021): **niente banner**.
 L'informativa generale è `assets/doc/informativa-sito-v1.pdf` (sorgente in
-`documenti/`), collegata da "Privacy" nel piede di ogni pagina e dalla nota
-sotto i video; "Note legali" (`note-legali-v1.pdf`) dice chi pubblica, di chi
+`documenti/`), collegata da "Privacy" nel piede di ogni pagina e dalla domanda
+sul consenso ai video; "Note legali" (`note-legali-v1.pdf`) dice chi pubblica, di chi
 sono i contenuti e come segnalarne uno; accanto ai moduli restano le informative dedicate (Contatti,
 soci). **Prima di aggiungere qualcosa, controllare:**
 
@@ -1066,9 +1062,12 @@ soci). **Prima di aggiungere qualcosa, controllare:**
   conto (Supabase, in Irlanda; Netlify; la web app di Google della domanda,
   solo all'invio), elencati nell'informativa.
 - **Contenuti incorporati di altri servizi** (video, mappe, post social,
-  moduli esterni): si caricano solo dopo un clic, con accanto una riga che
-  dice che cosa succede, coi termini e la privacy del servizio (`.nota-video`),
-  in vista prima del clic: il clic è il consenso. **Niente davanti al
+  moduli esterni): si caricano solo dopo un consenso dato lì, prima
+  del caricamento, con una domanda che dice chi riceve che cosa, i collegamenti a
+  termini e privacy del servizio e due scelte di pari peso (`chiediConsenso()` in
+  `corto.js`); si può ricordare la scelta, ma allora si deve poter togliere dal
+  piede. Niente pop-up all'ingresso: chi arriva dritto su un corto non lo
+  vedrebbe. **Niente davanti al
   lettore**, nemmeno trasparente, e mai più basso di 200 px (regole di YouTube,
   "Required Minimum Functionality"): al clic copertina e tasto si tolgono
   dalla pagina (`lettore()` in `corto.js`). YouTube da `youtube-nocookie.com`, Vimeo con `dnt=1`
