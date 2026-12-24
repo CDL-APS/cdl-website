@@ -44,7 +44,7 @@ modificare il foglio e la cartella "Domande di ammissione"):
    | `QUOTE` | `{"2026":5,"2027":10}`: l'anno è quello del giorno della domanda, o il successivo da `CAMPAGNA_DAL` in poi |
    | `CAMPAGNA_DAL` | facoltativa, `AAAA-MM-GG` (per esempio `2026-12-27`): il giorno di dicembre, deciso dal direttivo, da cui domande e rinnovi valgono per l'anno dopo. Vuota: dal 1° gennaio |
    | `STATUTO` | `statuto-cdl-aps-v1`: uguale a `data-versione` della casella dello statuto in `vantaggi-tesseramento.html` |
-   | `INFORMATIVA` | `informativa-soci-v1`: uguale a `data-versione` della casella dell'informativa |
+   | `INFORMATIVA` | `informativa-soci-v2`: uguale a `data-versione` della casella dell'informativa |
    | `STATUTO_URL` | `https://cdlaps.com/assets/doc/statuto-cdl-aps-v1.pdf` (per le prove, l'indirizzo del deploy di prova) |
    | `URL_CONFERMA` | l'indirizzo `/exec` del secondo deployment (passo 7); senza, la mail a ciao@ non ha il tasto |
 

@@ -55,7 +55,7 @@ ul { margin: 0 0 2.4mm; padding-left: 5mm; }
 .ufficio span:first-child { text-transform: uppercase; font-weight: 900; }
 .ufficio i { display: inline-block; width: 22mm; border-bottom: 0.75pt solid #1d1d1b; }
 .carta .piede { margin-top: 2mm; padding-top: 0; border-top: 0; font-size: 7.2pt; text-align: center; }
-.carta__informativa { break-before: page; font-size: 8.8pt; line-height: 1.42; }
+.carta__informativa { break-before: page; font-size: 8.4pt; line-height: 1.37; }
 .carta__informativa h1 { font-size: 12pt; }
 .carta__informativa .carta__testa { margin-bottom: 1mm; }
 .carta__informativa .sotto { margin-bottom: 2.4mm; }

@@ -9,9 +9,15 @@ Convenzioni e funzionamento del sito: `CLAUDE.md`.
 
 1. **Unione in `main`**: il 25 dicembre, decisa dall'utente. Il branch è su
    GitHub con tutto il lavoro del 23 e del 24.
-2. **Informativa soci v2** (punto 2 del piano): è il passo che blocca gli
-   altri. Va pronta e riletta dall'utente in tempo per incollare gli script di
-   Google **entro il 24**.
+2. **Documenti legali, approvati per ora dall'utente** (24 dicembre; una
+   revisione vera è fra le cose da fare, senza fretta): informativa soci
+   v2, informativa del sito aggiornata, note legali, modulo cartaceo 2027. Le
+   pagine li collegano già. All'unione la web app delle iscrizioni deve avere
+   `INFORMATIVA` = `informativa-soci-v2`, altrimenti rifiuta le domande.
+3. L'elenco della verifica legale del 24 dicembre è dell'utente, fuori dal
+   repository, che è pubblico.
+4. Ogni gennaio: cancellare da `privato.soci` le righe di due anni prima e gli
+   account di chi non è più socio da 12 mesi (informativa soci v2, punto 6).
 
 ## Fatto il 24 dicembre (dettagli in `CLAUDE.md`)
 

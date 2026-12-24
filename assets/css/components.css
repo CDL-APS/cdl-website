@@ -323,6 +323,7 @@ a:hover > .cornice img, a.cornice:hover img { transform: scale(1.03); }
 .piede__collegamenti a:hover, .piede__collegamenti a:focus-visible { text-decoration-color: currentColor; }
 .piede__collegamenti svg { width: 13px; height: 13px; flex: none; }
 .piede__dati { font-size: 13px; line-height: 1.7; color: rgba(247, 247, 247, 0.78); }
+.piede__dati a { display: inline-block; padding: 6px 0; margin: -6px 0; text-decoration: underline; text-underline-offset: 3px; }
 
 
 /* --------------------------------------------------------------------------

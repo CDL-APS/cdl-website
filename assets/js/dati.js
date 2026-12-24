@@ -298,7 +298,7 @@ function getEmbedUrl(url) {
   const ytMatch = url.match(ytRegex);
   // youtube-nocookie e dnt=1: i due servizi nella modalità che salva meno
   // dati nel browser (informativa del sito)
-  if (ytMatch) return `https://www.youtube-nocookie.com/embed/${ytMatch[1]}?autoplay=0&rel=0&modestbranding=1`;
+  if (ytMatch) return `https://www.youtube-nocookie.com/embed/${ytMatch[1]}?autoplay=0&rel=0`;
 
   const vimeoRegex = /(?:vimeo\.com\/|player\.vimeo\.com\/video\/)([0-9]+)/i;
   const vimeoMatch = url.match(vimeoRegex);

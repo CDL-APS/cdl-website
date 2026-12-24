@@ -6,7 +6,8 @@ I PDF in `assets/doc/` nascono da questi file HTML (stile comune in
 | Sorgente | PDF | Dove si usa |
 |---|---|---|
 | `informativa-contatti-v1.html` | `assets/doc/informativa-contatti-v1.pdf` | modulo di Contatti |
-| `informativa-soci-v1.html` | `assets/doc/informativa-soci-v1.pdf` | domanda di ammissione (e copiata nel modulo cartaceo) |
+| `informativa-soci-v2.html` | `assets/doc/informativa-soci-v2.pdf` | domanda di ammissione, rinnovo, area socio (e copiata nel modulo cartaceo). La v1 resta per chi l'ha già letta |
+| `note-legali-v1.html` | `assets/doc/note-legali-v1.pdf` | "Note legali" nel piede di tutte le pagine: chi pubblica, diritti, segnalazioni |
 | `informativa-sito-v1.html` | `assets/doc/informativa-sito-v1.pdf` | "Privacy" nel piede di tutte le pagine, nota sotto i video |
 | `domanda-ammissione-socio-2026.html` | `assets/doc/domanda-ammissione-socio-2026.pdf` | modulo cartaceo del 2026 (non più collegato) |
 | `domanda-ammissione-socio-2027.html` | `assets/doc/domanda-ammissione-socio-2027.pdf` | modulo cartaceo, link nella domanda |
@@ -19,7 +20,8 @@ testi della domanda dal sito (Chi sei, Contatti, Metodo di pagamento,
 dichiarazioni), il riquadro per i minorenni e quello riservato
 all'associazione (numero di tessera); sul retro, su due colonne, una
 copia dell'informativa per i soci, da tenere uguale a
-`informativa-soci-v1.html`. Deve restare in due facciate: dopo una
+`informativa-soci-v2.html` tranne le parti sull'area socio, che lì non ci
+stanno (il testo rimanda a quello completo). Deve restare in due facciate: dopo una
 modifica, controlla il numero di pagine del PDF. Ogni anno (o quota) nuovo: file nuovo e link
 nuovo in `vantaggi-tesseramento.html`.
 
@@ -29,7 +31,7 @@ e `--allow-file-access-from-files` permette a Chrome di leggerli da disco):
 
 ```bash
 C="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
-f=informativa-soci-v1
+f=informativa-soci-v2
 "$C" --headless=new --no-pdf-header-footer --allow-file-access-from-files --virtual-time-budget=8000 \
   --print-to-pdf="assets/doc/$f.pdf" "file://$PWD/documenti/$f.html"
 ```

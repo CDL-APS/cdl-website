@@ -76,6 +76,10 @@ passi in ordine sono in `storico/2026-12-22-handoff-verso-il-25-dicembre.md`).
   sul deploy di prova). L'utente la fa vedere ai soci e poi la corregge: è la
   parte che teme di più, soprattutto sul telefono. Criterio suo: non
   appesantire, movimenti lenti e solo al passaggio o al clic.
+- [ ] **Far revisionare i testi legali** (priorità bassa, 24 dicembre 2026:
+  l'utente li ha approvati così per ora): informativa soci v2, informativa del
+  sito, note legali, licenze della Cortoteca. Una modifica dopo la
+  pubblicazione vuole una versione nuova, col nome nuovo.
 - [ ] **Filtro per genere con gli occhi** (proposta mia, 24 dicembre 2026, da
   confermare): un occhietto per ogni genere che c'è in Cortoteca al posto
   delle parole.
@@ -1021,7 +1025,8 @@ questi strumenti tecnici non serve il consenso (art. 122 Codice privacy,
 Linee guida del Garante sui cookie del 10 giugno 2021): **niente banner**.
 L'informativa generale è `assets/doc/informativa-sito-v1.pdf` (sorgente in
 `documenti/`), collegata da "Privacy" nel piede di ogni pagina e dalla nota
-sotto i video; accanto ai moduli restano le informative dedicate (Contatti,
+sotto i video; "Note legali" (`note-legali-v1.pdf`) dice chi pubblica, di chi
+sono i contenuti e come segnalarne uno; accanto ai moduli restano le informative dedicate (Contatti,
 soci). **Prima di aggiungere qualcosa, controllare:**
 
 - **Niente risorse da altri server al caricamento della pagina**: caratteri,
@@ -1034,8 +1039,11 @@ soci). **Prima di aggiungere qualcosa, controllare:**
   solo all'invio), elencati nell'informativa.
 - **Contenuti incorporati di altri servizi** (video, mappe, post social,
   moduli esterni): si caricano solo dopo un clic, con accanto una riga che
-  dice che cosa succede e il link "Privacy" (`.nota-video` in
-  `components.css`); YouTube da `youtube-nocookie.com`, Vimeo con `dnt=1`
+  dice che cosa succede, coi termini e la privacy del servizio (`.nota-video`),
+  in vista prima del clic: il clic è il consenso. **Niente davanti al
+  lettore**, nemmeno trasparente, e mai più basso di 200 px (regole di YouTube,
+  "Required Minimum Functionality"): al clic copertina e tasto si tolgono
+  dalla pagina (`lettore()` in `corto.js`). YouTube da `youtube-nocookie.com`, Vimeo con `dnt=1`
   (`getEmbedUrl()` in `dati.js`). Mai un `<iframe>` che parte da solo.
 - **Statistiche, pixel, cookie non tecnici**: non si aggiungono senza un
   banner di consenso vero (rifiuto facile quanto l'accettazione, nessun

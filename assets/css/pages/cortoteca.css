@@ -275,9 +275,11 @@ html:has(.fondo-sala) { background: var(--nero-sala); }
 html.sala-aperta { overflow: hidden; }
 .sala-corto {
   position: fixed; inset: 0; z-index: 9; overflow-y: auto; overscroll-behavior: contain;
-  padding-bottom: clamp(96px, 11vw, 168px);
+  --fondo-sala: clamp(96px, 11vw, 168px); padding-bottom: var(--fondo-sala);
   background: var(--nero-sala); color: var(--inchiostro);
 }
+/* la nota del video si ferma sul bordo della finestra, non sopra il margine della sala */
+.sala-corto .schermo--lettore:not(.is-in-onda) + .nota-video { bottom: calc(var(--fondo-sala) * -1); }
 .sala-corto > section { position: relative; }
 .sala-corto__chiudi {
   /* nel margine destro, all'altezza dello schermo */

@@ -79,9 +79,12 @@ function coloraCorto(o, radice) {
 }
 
 /* Lo schermo del corto come lettore. Il fotogramma fa da copertina, col tasto
-   play al centro; toccando lo schermo (o con Invio) il video parte e la
-   copertina si dissolve. Non parte mai da solo, nemmeno aperto dalla
-   Cortoteca: l'informativa dice che il video si carica solo premendo Guarda. */
+   play al centro; toccando lo schermo (o con Invio) copertina e tasto se ne
+   vanno e parte il video. YouTube vieta qualsiasi elemento davanti al suo
+   lettore, anche trasparente, e lo vuole di almeno 200 × 200 px (Required
+   Minimum Functionality). Non parte mai da solo, nemmeno aperto dalla
+   Cortoteca: il clic, con la nota sotto lo schermo, è il consenso di chi
+   guarda (informativa del sito, punto 4). */
 function lettore(schermo, embed, titolo) {
   schermo.classList.add('schermo--lettore');
   schermo.setAttribute('role', 'button');
@@ -93,7 +96,11 @@ function lettore(schermo, embed, titolo) {
   // sapere che cosa succede (informativa del sito)
   const servizio = embed.includes('vimeo') ? 'Vimeo' : 'YouTube';
   if (!schermo.nextElementSibling?.classList.contains('nota-video')) {
-    schermo.insertAdjacentHTML('afterend', `<p class="nota-video">Il video arriva da ${servizio}: premendo il tasto, ${servizio} riceve l’indirizzo IP del tuo dispositivo e può salvare dati nel browser. <a href="/assets/doc/informativa-sito-v1.pdf" target="_blank" rel="noopener">Privacy</a></p>`);
+const [termini, privacy] = servizio === 'Vimeo'
+      ? ['https://vimeo.com/legal/terms', 'https://vimeo.com/legal/privacy']
+      : ['https://www.youtube.com/t/terms', 'https://policies.google.com/privacy'];
+    const fuori = (href, testo) => `<a href="${href}" target="_blank" rel="noopener">${testo}</a>`;
+    schermo.insertAdjacentHTML('afterend', `<p class="nota-video">Premendo play acconsenti a caricare il video da ${servizio}, che riceve il tuo indirizzo IP e può salvare dati nel browser. ${fuori(termini, 'Termini')} e ${fuori(privacy, 'privacy di ' + (servizio === 'Vimeo' ? 'Vimeo' : 'Google'))}, ${fuori('/assets/doc/informativa-sito-v1.pdf', 'la nostra informativa')}.</p>`);
   }
 
   let partito = false;
@@ -106,10 +113,9 @@ function lettore(schermo, embed, titolo) {
     video.allow = 'autoplay; fullscreen; picture-in-picture';
     video.allowFullscreen = true;
     video.src = indirizzo;
-    // il video entra sotto la copertina, che si dissolve quando è pronto
-    schermo.querySelector('.cornice').prepend(video);
-    video.addEventListener('load', () => schermo.classList.add('is-in-onda'), { once: true });
-    setTimeout(() => schermo.classList.add('is-in-onda'), 2500);
+    schermo.querySelectorAll('.cornice img, .schermo__play').forEach((el) => el.remove());
+    schermo.classList.add('is-in-onda');
+    schermo.querySelector('.cornice').append(video);
     schermo.removeAttribute('role');
     schermo.removeAttribute('tabindex');
     schermo.removeAttribute('aria-label');
