@@ -1,0 +1,10 @@
+CORTOTECA: OCCHIETTI CHE LAVORANO E PLAY
+
+occhietti/svg    16 ruoli, uno per file: da usare sul sito
+occhietti/png    gli stessi in PNG trasparente, larghi 1050 px
+occhietti/tutti_insieme.png    il foglio con tutti
+play/play        il play arancione da solo, SVG e PNG
+play/bottone_cortoteca    il bottone nero con play e lettering, SVG e PNG
+
+Gli occhietti sono pensati per lo sfondo nero: il bordo che stacca gli oggetti è nero.
+Misura minima consigliata: 50 px. Arancio #ff751f, nero #000000, bianco #f7f7f7, rosso #e8112d.

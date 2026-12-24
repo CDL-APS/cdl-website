@@ -149,11 +149,11 @@ dalla gestione, perché le usa anche `area-socio.js`.
 
 ## Da fare più avanti, congelato con la pausa
 
-- Ordinamenti della Cortoteca: "Per nome", "Per regista" e "A-Z" (oggi
-  "Per anno" e "Per nome"). "Per regista" raggruppa i corti sotto il nome di
-  ciascun regista; il nome apre un pop-up con alcune informazioni sul
-  regista, che ogni socio può modificare dall'area socio.
-- Ricerca globale: cerca un nome in tutte le informazioni di un corto, non
+- ~~Ordinamenti della Cortoteca~~: fatti il 24 dicembre 2026 (anno, titolo e
+  autore, nei due versi; per autore i corti stanno sotto il nome del
+  regista). Resta il pop-up: il nome apre alcune informazioni sul regista,
+  che ogni socio può modificare dall'area socio.
+- ~~Ricerca globale~~ (fatta il 24 dicembre 2026): cerca un nome in tutte le informazioni di un corto, non
   solo titolo e regista ("Andrea" trova il corto Andrea e tutti quelli con
   un attore o una maestranza che si chiama Andrea).
 - Regolamento, licenza e delibera della Cortoteca: sono ancora bozze per il

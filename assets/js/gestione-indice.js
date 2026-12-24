@@ -84,7 +84,7 @@ function destinazione(riga) {
         testo: [o.regista && 'Regia di ' + o.regista, o.anno].filter(Boolean).join(', '),
         invito: 'Apri la scheda del corto',
         immagine: o.fotogramma,
-        colore: o.colore,
+        colore: coloreTitoloGrafico(o), // come in home.js
         lettering: letteringOpera(o)
       }
     };

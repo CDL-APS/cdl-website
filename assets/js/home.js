@@ -85,9 +85,10 @@ function ricavaSlide(riga, eventi, opere) {
       titolo: opera.titolo,
       testo: [opera.regista && 'Regia di ' + opera.regista, opera.anno].filter(Boolean).join(', '),
       immagine: opera.fotogramma,
-      colore: opera.colore,
+      // il titolo grafico può restare nei suoi colori (colora_titolo)
+      colore: coloreTitoloGrafico(opera),
       lettering: letteringOpera(opera),
-      accento: COLORI_LETTERING[opera.codice] || null,
+      accento: opera.colora_titolo === false ? opera.colore : null,
       href: indirizzoOpera(opera),
       invito: 'Apri la scheda del corto',
     };
@@ -139,7 +140,7 @@ function slideContenuto(riga, eventi, opere, prima) {
   slide.nome = d.titolo;
   if (d.fondo) slide.style.setProperty('--fondo-slide', d.fondo);
   if (d.colore) slide.style.setProperty('--colore-slide', d.colore);
-  // il colore del corto sul tasto al passaggio (COLORI_LETTERING)
+  // il colore del corto sul tasto al passaggio, se il lettering resta nei suoi
   if (d.accento) { slide.style.setProperty('--accento-slide', d.accento); slide.classList.add('vetrina__slide--accento'); }
   const coloreTesto = d.coloreTesto || (d.testoColore && !d.immagine ? d.testoColore : null);
   if (coloreTesto) {

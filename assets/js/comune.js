@@ -214,10 +214,15 @@ function dataBreve(giorno) {
   return new Date(giorno + 'T12:00:00').toLocaleDateString('it-IT', { day: 'numeric', month: 'short', year: 'numeric' }).replace('.', '');
 }
 
-// Durata in minuti, se l'opera ce l'ha
+// Un testo per i confronti: minuscolo e senza accenti ("Relatività" → "relativita")
+function semplice(testo) {
+  return String(testo ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+}
+
+// Durata in minuti, se l'opera ce l'ha: 10' (mai "min", scelta dell'utente)
 function durata(opera) {
   const minuti = Number(opera.durata);
-  return minuti > 0 ? `${minuti} min` : '';
+  return minuti > 0 ? `${minuti}'` : '';
 }
 
 /* ---- La tagline in righe: gli a capo sono quelli scritti in gestione (Invio
@@ -246,7 +251,8 @@ function taglineInRighe(tagline) {
    Se l'immagine non arriva, al suo posto compare il titolo scritto.
    Se l'opera ha un colore (colonna colore, da gestione) il titolo grafico
    prende quel colore: l'immagine fa da maschera a un fondo pieno, così la
-   forma resta quella del file. Con colora: false (Produzioni, che lo vuole
+   forma resta quella del file (coloreTitoloGrafico in dati.js: in gestione si
+   può scegliere di lasciarlo nei suoi colori). Con colora: false (Produzioni, che lo vuole
    nero) resta com'è. ---- */
 // TITOLI_GRAFICI sta in dati.js: lo usa anche la vetrina della home (e la gestione)
 const caratteriTitolo = new Map();
@@ -260,7 +266,7 @@ function titoloScritto(opera, classe = '') {
 }
 
 function titoloGrafico(opera, { classe = '', alt = opera.titolo, colora = true } = {}) {
-  const colore = colora && /^#[0-9a-f]{6}$/i.test(opera.colore || '') ? opera.colore : null;
+  const colore = colora ? coloreTitoloGrafico(opera) : null;
   const testo = () => {
     const span = titoloScritto(opera, classe);
     if (colore) span.style.color = colore;
@@ -658,33 +664,39 @@ function preparaVideo(radice) {
   });
 }
 
-/* ---- Scelte a pillole (.scelte: vista e ordine della Cortoteca): la
+/* ---- Scelte a pillole (.scelte: gli strumenti della Cortoteca): la
    pillola scivola dalla scelta di prima a quella nuova. Sopra le scelte va
    una loro copia a colori invertiti (aria-hidden, senza clic), ritagliata
-   con clip-path sulla scelta accesa; le regole in components.css. ---- */
+   con clip-path sulla scelta accesa; le regole in components.css. Una scelta
+   è l'etichetta di un radio o un tasto con aria-pressed: coi tasti può non
+   essercene nessuna accesa, e chi li cambia (anche solo la scritta) manda un
+   evento change al gruppo. ---- */
 function preparaScelte(radice = document) {
   radice.querySelectorAll('.scelte').forEach((gruppo) => {
     if (gruppo.classList.contains('con-pillola')) return;
     const etichette = [...gruppo.querySelectorAll(':scope > .scelta')];
-    const radio = etichette.map((e) => document.getElementById(e.htmlFor));
-    if (!etichette.length || radio.some((r) => !r)) return;
+    const accesa = (e) => (e.htmlFor ? document.getElementById(e.htmlFor)?.checked : e.getAttribute('aria-pressed') === 'true');
+    if (!etichette.length || etichette.some((e) => e.htmlFor && !document.getElementById(e.htmlFor))) return;
     const pillola = document.createElement('div');
     pillola.className = 'scelte__pillola';
     pillola.setAttribute('aria-hidden', 'true');
-    etichette.forEach((e) => {
+    const copie = etichette.map((e) => {
       const copia = document.createElement('span');
       copia.className = e.className;
-      copia.innerHTML = e.innerHTML;
       pillola.append(copia);
+      return copia;
     });
     gruppo.append(pillola);
     gruppo.classList.add('con-pillola');
 
     let attuale = -1;
     const posa = (anima) => {
-      const i = radio.findIndex((r) => r.checked);
-      if (i < 0) return;
-      if (!anima) pillola.classList.remove('verso-destra', 'verso-sinistra');
+      copie.forEach((copia, n) => { if (copia.innerHTML !== etichette[n].innerHTML) copia.innerHTML = etichette[n].innerHTML; });
+      const i = etichette.findIndex(accesa);
+      pillola.classList.toggle('is-spenta', i < 0);
+      if (i < 0) { attuale = -1; return; }
+      // la prima che si accende compare al suo posto, senza scivolare
+      if (!anima || attuale < 0) pillola.classList.remove('verso-destra', 'verso-sinistra');
       else if (i !== attuale) {
         pillola.classList.toggle('verso-destra', i > attuale);
         pillola.classList.toggle('verso-sinistra', i < attuale);

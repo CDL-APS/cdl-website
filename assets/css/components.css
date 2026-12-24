@@ -326,8 +326,9 @@ a:hover > .cornice img, a.cornice:hover img { transform: scale(1.03); }
 
 
 /* --------------------------------------------------------------------------
-   Scelte a pillole (vista e ordine della Cortoteca, motivo del modulo di
-   Contatti): radio veri, nascosti, con l'etichetta come pillola
+   Scelte a pillole (gli strumenti della Cortoteca, il motivo del modulo di
+   Contatti): radio veri, nascosti, con l'etichetta come pillola, o tasti con
+   aria-pressed (ordine e filtro della Cortoteca)
    -------------------------------------------------------------------------- */
 .scelte { display: flex; padding: 3px; gap: 3px; border: 2px solid var(--inchiostro); border-radius: 999px; }
 .scelte input { position: absolute; opacity: 0; pointer-events: none; }
@@ -338,9 +339,10 @@ a:hover > .cornice img, a.cornice:hover img { transform: scale(1.03); }
 }
 /* La pillola è alta 38 px, ma si tocca su 44: l'area sconfina nel bordo del gruppo */
 .scelte .scelta::after { content: ''; position: absolute; inset: -3px 0; }
+button.scelta { border: 0; background: none; font-family: inherit; line-height: inherit; color: inherit; }
 .scelta svg { width: 15px; height: 15px; }
-.scelte input:checked + .scelta { background: var(--inchiostro); color: var(--fondo); }
-.scelte input:focus-visible + .scelta { outline: 3px solid var(--inchiostro); outline-offset: 3px; }
+.scelte :is(input:checked + .scelta, .scelta[aria-pressed='true']) { background: var(--inchiostro); color: var(--fondo); }
+.scelte :is(input:focus-visible + .scelta, .scelta:focus-visible) { outline: 3px solid var(--inchiostro); outline-offset: 3px; }
 
 /* La pillola che scivola (preparaScelte in comune.js): sopra le scelte c'è
    una loro copia a colori invertiti, e la pillola è il ritaglio che la
@@ -350,18 +352,21 @@ a:hover > .cornice img, a.cornice:hover img { transform: scale(1.03); }
 @property --pillola-sx { syntax: "<length>"; inherits: false; initial-value: 0px; }
 @property --pillola-dx { syntax: "<length>"; inherits: false; initial-value: 0px; }
 .scelte.con-pillola { position: relative; }
-.scelte.con-pillola input:checked + .scelta { background: none; color: inherit; }
+.scelte.con-pillola :is(input:checked + .scelta, .scelta[aria-pressed='true']) { background: none; color: inherit; }
 .scelte__pillola {
   position: absolute; inset: 3px; display: flex; gap: 3px;
   background: var(--inchiostro); color: var(--fondo); pointer-events: none;
   clip-path: inset(0 var(--pillola-dx) 0 var(--pillola-sx) round 999px);
+  transition: opacity 0.2s linear;
 }
+/* con i tasti può non essere accesa nessuna scelta */
+.scelte__pillola.is-spenta { opacity: 0; }
 .scelte__pillola .scelta { transition: none; }
 .scelte__pillola.verso-destra {
-  transition: --pillola-dx 480ms cubic-bezier(.22, .8, .2, 1), --pillola-sx 620ms cubic-bezier(.5, 0, .1, 1);
+  transition: --pillola-dx 480ms cubic-bezier(.22, .8, .2, 1), --pillola-sx 620ms cubic-bezier(.5, 0, .1, 1), opacity 0.2s linear;
 }
 .scelte__pillola.verso-sinistra {
-  transition: --pillola-sx 480ms cubic-bezier(.22, .8, .2, 1), --pillola-dx 620ms cubic-bezier(.5, 0, .1, 1);
+  transition: --pillola-sx 480ms cubic-bezier(.22, .8, .2, 1), --pillola-dx 620ms cubic-bezier(.5, 0, .1, 1), opacity 0.2s linear;
 }
 @media (prefers-reduced-motion: reduce) {
   .scelte__pillola { transition: none !important; }

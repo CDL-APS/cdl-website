@@ -2,8 +2,9 @@
    CORTOTECA (cortoteca.html)
    Nero pieno, scritte e dettagli nel colore della Cortoteca (--cortoteca). Il nome a tutta larghezza; sotto, la
    frase in una colonna a sinistra e, a destra, gli strumenti (ricerca,
-   vista, ordine e filtro sullo streaming) e le opere, in due viste: galleria (solo i fotogrammi, col titolo sopra) e
-   lista (i titoli, col fotogramma a fianco). In fondo
+   ordine, filtro sullo streaming e vista, quasi solo icone) e le opere, in
+   due viste: galleria (solo i fotogrammi, col titolo sopra) e lista (i
+   titoli, col fotogramma e il titolo grafico a fianco). In fondo
    restano solo gli occhi, che spuntano da dietro il piede colorato.
    Un corto si apre qui sopra, nella sala: la pagina carica anche
    pages/opera.css, prima di questo foglio.
@@ -18,7 +19,7 @@
 html:has(.fondo-sala) { background: var(--nero-sala); }
 
 /* --------------------------------------------------------------------------
-   Testata e strumenti: ricerca, vista, ordine
+   Testata e strumenti: ricerca, ordine, filtro, vista
    -------------------------------------------------------------------------- */
 /* Il lettering, in prova al posto del nome in Montserrat: li tiene tutti e
    due l'HTML, e con parola--lettering si vede questo. Le due O sono occhi */
@@ -35,12 +36,24 @@ html:has(.fondo-sala) { background: var(--nero-sala); }
 .intro-cortoteca .presentazione {
   margin: 0; padding: 0; border: 0;
   font-size: 16px; font-weight: 500; line-height: 1.45; letter-spacing: 0; color: var(--inchiostro);
+  /* in prova (24 dicembre 2026): giustificato; la sillabazione evita i buchi
+     fra le parole */
+  text-align: justify; -webkit-hyphens: auto; hyphens: auto; hyphenate-limit-chars: 6 3 3;
 }
 .invito-soci { margin-top: 20px; font-size: 15px; }
-.strumenti { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-.hero--cortoteca .strumenti { margin-top: clamp(20px, 2.4vw, 36px); }
+/* Scorrendo, gli strumenti si fermano sotto la barra (su tutti gli schermi) e
+   così il testo nella colonna di sinistra. Il fondo nero, un po' più largo
+   dei fotogrammi ingranditi, li fa sparire dietro; il bordo è sfumato. */
+.banco { --sopra: clamp(20px, 2.4vw, 36px); }
+.strumenti {
+  position: sticky; top: var(--nav); z-index: 5; margin-top: calc(var(--sopra) - 12px); padding: 12px 0;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+}
+.strumenti::before { content: ''; position: absolute; inset: 0 -12px -10px; z-index: -1; background: linear-gradient(var(--nero-sala) calc(100% - 10px), transparent); pointer-events: none; }
+/* chi arriva col Tab su un corto lo trova sotto gli strumenti, non dietro */
+.scheda-corto, .riga { scroll-margin-top: calc(var(--nav) + 84px); }
 .campo {
-  flex: 1 1 180px; min-width: 0; height: 48px;
+  flex: 1 1 110px; min-width: 0; height: 48px;
   display: flex; align-items: center; gap: 10px; padding: 0 18px;
   border: 2px solid var(--inchiostro); border-radius: 999px; cursor: text;
 }
@@ -49,68 +62,133 @@ html:has(.fondo-sala) { background: var(--nero-sala); }
 .campo input::placeholder { color: var(--tenue); text-overflow: ellipsis; }
 .campo:focus-within { outline: 3px solid var(--inchiostro); outline-offset: 2px; }
 .campo input:focus-visible { outline: none; }
-/* La ricerca riempie la riga con vista e ordine; il filtro sullo streaming
-   va da sé nella riga sotto */
+/* Tutto su una riga: la ricerca prende il posto che avanza. Le icone sono
+   larghe 44 px; il nome compare al passaggio (data-nota), dopo un attimo */
+.scelta--icona { justify-content: center; width: 44px; padding: 0; }
+.scelta--icona svg { width: 18px; height: 18px; }
+/* la ricerca si svuota con una crocetta del colore della pagina */
+.campo input::-webkit-search-cancel-button {
+  appearance: none; width: 18px; height: 18px; background: currentColor; cursor: pointer;
+  -webkit-mask: var(--crocetta) center / contain no-repeat; mask: var(--crocetta) center / contain no-repeat;
+  --crocetta: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6 6 18'/%3E%3C/svg%3E");
+}
+/* Azzera: un cerchio con la crocetta, che al clic fa mezzo giro (cortoteca.js) */
+.azzera {
+  position: relative; display: grid; place-items: center; flex: 0 0 auto; width: 48px; height: 48px; padding: 0;
+  border: 2px solid var(--inchiostro); border-radius: 50%; background: none; color: inherit; cursor: pointer;
+  transition: color 0.15s var(--ease);
+}
+.azzera svg { width: 18px; height: 18px; }
+.azzera:focus-visible { outline: 3px solid var(--inchiostro); outline-offset: 3px; }
+@media (hover: hover) { .azzera:hover { color: var(--chiaro); } }
+/* il filtro CDL: il marchio al posto di un'icona */
+.scelte--cdl .logo { width: 36px; }
+.da-a { display: inline-flex; align-items: center; gap: 4px; }
+.da-a > span { display: inline-block; }
+.da-a svg { width: 12px; height: 12px; }
+.da-a--uno > :not(:first-child) { display: none; } /* corti di un anno solo */
+.strumenti .scelta { white-space: nowrap; }
+@media (hover: hover) {
+  .strumenti .scelta:hover { color: var(--chiaro); }
+  .scelte__pillola .scelta { color: inherit; }
+  [data-nota]::before {
+    content: attr(data-nota); position: absolute; left: 50%; top: calc(100% + 9px); z-index: 6;
+    padding: 6px 12px; border-radius: 999px; background: var(--chiaro); color: var(--nero);
+    font-size: 13px; font-weight: 700; line-height: 1.2; white-space: nowrap; pointer-events: none;
+    opacity: 0; translate: -50% -5px; transition: opacity 0.15s linear, translate 0.2s var(--ease);
+  }
+  [data-nota]:is(:hover, :focus-visible)::before { opacity: 1; translate: -50% 0; transition-delay: 0.4s; }
+}
+@media (max-width: 1239px) {
+  .secolo { display: inline-block; width: 0.28em; overflow: hidden; vertical-align: bottom; text-indent: -9em; }
+  .secolo::before { content: '’'; float: left; text-indent: 0; }
+}
 
-.intro-cortoteca, #opere { margin-top: 24px; }
+.intro-cortoteca { margin-top: 24px; }
+#opere { margin-top: 12px; }
+@media (min-width: 1110px) {
+  .intro-cortoteca .presentazione { -webkit-hyphens: manual; hyphens: manual; }
+}
 /* nella colonna stretta l'invito va su due righe: il filo resta sotto la seconda */
 @media (min-width: 1024px) and (max-width: 1239px) {
   .invito-soci .link { padding-bottom: 14px; line-height: 1.35; }
 }
 @media (min-width: 1024px) {
-  /* l'ultima riga prende lo spazio che avanza: con pochi risultati la frase,
-     più alta delle opere, non sposta gli strumenti */
-  .impianto { grid-template-rows: auto auto 1fr; }
-  .impianto > .intro-cortoteca { grid-column: 1 / span 3; grid-row: 2 / span 2; margin-top: clamp(20px, 2.4vw, 36px); }
-  .impianto > :is(.strumenti, #opere) { grid-column: 4 / -1; }
-  /* il testo riempie la colonna; la prima riga parte in cima agli strumenti */
-  .intro-cortoteca .presentazione { margin-top: -0.25em; font-size: clamp(17px, 1.65vw, 23px); line-height: 1.35; }
+  .impianto > .intro-cortoteca { grid-column: 1 / span 3; position: sticky; top: calc(var(--nav) + 12px); margin-top: clamp(20px, 2.4vw, 36px); }
+  .impianto > .banco { grid-column: 4 / -1; }
+  /* il testo riempie la colonna; la prima riga parte in cima agli strumenti.
+     Il corpo segue la larghezza della colonna, così le righe cadono uguali a
+     ogni misura: 7,25% è il rapporto che le chiude meglio, con un solo a
+     capo dentro parola (sco-prire, nell'HTML). Se il testo cambia va cercato
+     di nuovo, o si torna alla sillabazione automatica */
+  .intro-cortoteca { container-type: inline-size; }
+  .intro-cortoteca .presentazione { margin-top: -0.25em; font-size: max(16px, 7.25cqi); line-height: 1.35; }
   /* i fotogrammi sono più stretti: i titoli scritti si adeguano */
   .impianto .targa__titolo { font-size: clamp(18px, 1.9vw, 27px); }
-  /* nella lista i titoli prendono un po' più posto, così i dati stanno su una riga */
-  .impianto #opere > .grid { grid-template-columns: minmax(0, 9fr) minmax(0, 11fr); }
-  .impianto #opere > .grid > * { grid-column: auto; }
-  .impianto .riga__dati { font-size: 14px; }
+  /* nella lista le righe prendono un po' più posto, così i dati stanno su una riga */
+  #opere > .grid { grid-template-columns: minmax(0, 9fr) minmax(0, 11fr); }
+  #opere > .grid > * { grid-column: auto; }
 }
 
+/* Per autore: il nome sopra i suoi corti, in galleria e nella lista. Chiaro e
+   in minuscolo, per non confondersi coi titoli dei corti */
+.autore h2 { font-size: clamp(20px, 1.8vw, 26px); font-weight: 700; line-height: 1.1; letter-spacing: -0.02em; text-transform: none; color: var(--chiaro); }
+.galleria > .autore { grid-column: 1 / -1; }
+.galleria > .autore:not(:first-child) { margin-top: clamp(12px, 1.6vw, 24px); }
+.righe > .autore { padding: 26px 0 12px; border-bottom: 1px solid var(--filo); }
+.righe > .autore:first-child { padding-top: 16px; }
+
+#opere { position: relative; }
+.avviso .link { border: 0; padding: 0; margin-left: 0.4em; font-size: inherit; color: inherit; cursor: pointer; }
+
 /* --------------------------------------------------------------------------
-   Lista: l'indice dei titoli e, a fianco, il fotogramma di quello su cui ci
-   si trova. Il fotogramma resta fermo sotto la barra mentre la lista scorre,
-   così si vede anche quando la lista è lunga.
+   Lista: ogni corto è presentato come sotto il fotogramma in galleria (le
+   classi della didascalia), nel suo colore; a fianco il fotogramma di quello
+   su cui ci si trova, col lettering e la tagline sotto. Restano fermi sotto
+   la barra mentre la lista scorre, così si vedono anche quando è lunga.
    -------------------------------------------------------------------------- */
 #opere > .grid { align-items: start; }
 .righe { border-top: 1px solid var(--filo); }
-.riga {
-  display: grid; grid-template-columns: 18px minmax(0, 1fr); align-items: center; gap: 3px 16px;
-  padding: 12px 0; border-bottom: 1px solid var(--filo);
-  color: var(--tenue); transition: color 0.15s var(--ease);
+.righe > li { --titolo: var(--cortoteca); }
+.riga :is(.didascalia__titolo, .didascalia__guarda) { color: var(--cortoteca); transition: color 0.2s linear; }
+.riga { display: block; padding: 14px 0 15px; border-bottom: 1px solid var(--filo); transition: border-color 0.2s linear; }
+@media (min-width: 1024px) { /* più stretto il fotogramma a fianco non c'è: niente da segnare */
+  .is-attivo .riga { border-color: var(--titolo); }
+  .is-attivo .riga :is(.didascalia__titolo, .didascalia__guarda) { color: var(--titolo); }
 }
-.riga__play { width: 12px; height: 12px; grid-row: 1 / span 2; }
-.riga__titolo { grid-column: 2; font-family: var(--f-titoli); font-weight: 900; text-transform: uppercase; font-size: clamp(19px, 1.85vw, 26px); line-height: 1.02; letter-spacing: var(--titoli-spazio); }
-.riga__dati { grid-column: 2; font-size: 15px; line-height: 1.4; }
+.riga__testo { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 3px 12px; }
 .riga__mini { display: none; }
-.riga.is-attiva, .riga:hover, .riga:focus-visible { color: var(--inchiostro); }
-.riga.is-attiva .riga__titolo { color: var(--chiaro); }
 
 /* Il fotogramma a fianco è uno schermo acceso in sala: un filo colorato lo
-   stacca dal nero e un alone lo fa emergere. Parte all'altezza della prima
-   riga; l'unico comando è un pulsantino nell'angolo. */
-.palco { position: sticky; top: calc(var(--nav) + 24px); }
+   stacca dal nero e un alone lo fa emergere, tutti e due del colore del
+   corto. Parte all'altezza della prima riga; l'unico comando è un pulsantino
+   nell'angolo. */
+.palco { --titolo: var(--cortoteca); position: sticky; top: calc(var(--nav) + 84px); }
+.palco__still { position: relative; }
+/* Il lettering, sempre largo uguale e centrato sotto il fotogramma: i disegni
+   vanno da quasi quadrati a una riga sola, quindi cambia l'altezza. Sotto, la
+   tagline */
+.palco__titolo { width: 60%; margin: clamp(20px, 1.9vw, 28px) auto 0; font-family: var(--f-titoli); font-weight: 900; line-height: 1; text-align: center; text-transform: uppercase; letter-spacing: var(--titoli-spazio); }
+.palco__titolo .titolo-ritagliato { width: 100%; }
+.palco__titolo .titolo-ritagliato:not(.is-ritagliato) img { width: 100%; height: auto; }
+.palco__frase { margin-top: 16px; font-size: 17px; font-weight: 600; line-height: 1.35; text-align: center; text-wrap: balance; color: var(--chiaro); }
+.palco > :is(.palco__titolo, .palco__frase) { animation: accendi 0.35s var(--ease) both; }
 .palco__schermo {
   border-radius: 14px;
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--cortoteca) 32%, transparent), 0 24px 90px -24px color-mix(in srgb, var(--cortoteca) 32%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--titolo) 32%, transparent), 0 24px 90px -24px color-mix(in srgb, var(--titolo) 40%, transparent);
 }
 .palco__schermo img { animation: accendi 0.35s var(--ease) both; }
 @keyframes accendi { from { opacity: 0; } }
 .palco__azione {
   position: absolute; left: 16px; bottom: 16px; z-index: 1;
   display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px;
-  border-radius: 999px; background: var(--cortoteca); color: var(--nero); font-size: 15px; font-weight: 700;
+  border-radius: 999px; background: var(--titolo); color: var(--sul-titolo, var(--nero)); font-size: 15px; font-weight: 700;
+  box-shadow: 0 2px 16px rgba(0, 0, 0, 0.3); /* un corto bianco su un fotogramma bianco */
   transition: background-color 0.15s var(--ease), transform 0.15s var(--ease);
 }
 .palco__azione svg { width: 12px; height: 13px; }
 .palco__azione .freccia { width: 15px; height: 15px; }
-.palco__azione:hover { background: var(--chiaro); transform: translateY(-1px); }
+.palco__azione:hover { background: var(--chiaro); color: var(--nero); transform: translateY(-1px); }
 .palco__azione:active { transform: translateY(1px) scale(0.985); }
 
 /* --------------------------------------------------------------------------
@@ -160,13 +238,20 @@ html:has(.fondo-sala) { background: var(--nero-sala); }
 .didascalia__guarda svg { width: 12px; height: 13px; }
 .didascalia__dati { grid-column: 1 / -1; font-size: 14px; font-weight: 500; line-height: 1.4; color: var(--chiaro); }
 
+/* La platea: gli occhi del genere del corto aperto, nella colonna di sinistra
+   sotto il testo (occhietti.js). Le misure partono dal fondo del testo. Il
+   disegno è un po' più largo del disco (660 × 700 contro 563, col centro a
+   330 e 340): la larghezza dell'occhietto è il disco */
+.platea { position: absolute; left: 0; right: 0; top: 100%; height: 0; pointer-events: none; }
+.platea .occhietto { position: absolute; translate: -50% -50%; aspect-ratio: 1; }
+.platea .occhietto svg { position: absolute; width: calc(100% * 660 / 563); left: calc(-100% * 48.5 / 563); top: calc(-100% * 58.5 / 563); }
+
 /* Occhi della Cortoteca: pochi, piccoli, solo dove non c'è contenuto. In
    galleria occupano l'ultimo posto della griglia, se l'ultima fila ha
-   davvero un vuoto; in chiusura spuntano da dietro il piede. */
+   davvero un vuoto (cortoteca.js); in chiusura spuntano da dietro il piede. */
 .galleria__vuoto { position: relative; grid-column-end: -1; aspect-ratio: 16 / 9; }
 .occhi-chiusura { position: relative; align-self: stretch; min-height: 150px; }
 .occhi-chiusura .occhio-vivo, .galleria__vuoto .occhio-vivo { position: absolute; left: var(--x); top: var(--y); width: var(--d); translate: -50% -50%; }
-.galleria__vuoto:nth-child(3n + 1) { display: none; }
 @media (max-width: 1023px) {
   .occhi-chiusura { min-height: 96px; max-width: 260px; }
 }
@@ -209,35 +294,59 @@ html.sala-aperta { overflow: hidden; }
    Adattamenti
    -------------------------------------------------------------------------- */
 @media (max-width: 1023px) {
-  .strumenti { order: 1; }
-  #opere { order: 2; }
   .intro-cortoteca .presentazione { max-width: 620px; }
   .galleria { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-  .galleria__vuoto:nth-child(3n + 1) { display: block; }
-  .galleria__vuoto:nth-child(2n + 1) { display: none; }
   .palco { display: none; }
-  .riga { grid-template-columns: 112px minmax(0, 1fr); gap: 2px 14px; color: var(--inchiostro); }
-  .riga__mini { display: block; grid-column: 1; grid-row: 1 / span 2; position: relative; width: 112px; aspect-ratio: 16 / 10; overflow: hidden; border-radius: 10px; background: #000; }
+  .riga { display: grid; grid-template-columns: 112px minmax(0, 1fr); align-items: center; gap: 14px; padding: 12px 0; }
+  .riga .didascalia__guarda { font-size: 0; gap: 0; } /* basta il play: il posto va al titolo */
+  .riga .didascalia__guarda svg { width: 15px; height: 16px; }
+  .riga__mini { display: block; position: relative; width: 112px; aspect-ratio: 16 / 10; overflow: hidden; border-radius: 10px; background: #000; }
   .riga__mini img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .riga__play { display: none; }
 }
 
-/* dove la riga è stretta la vista si sceglie dalle sole icone, e il posto va
-   alla ricerca */
-@media (max-width: 1239px) {
-  .strumenti .scelta__nome { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+/* una riga sola anche nella colonna stretta: la ricerca cede il posto */
+@media (min-width: 768px) and (max-width: 1239px) {
+  .strumenti { gap: 8px; }
+  .campo { flex-basis: 100px; padding: 0 14px; gap: 8px; }
+}
+/* dove il campo è stretto la sua crocetta ruberebbe il posto: c'è Azzera */
+@media (max-width: 1109px) {
+  .campo input::-webkit-search-cancel-button { display: none; }
+}
+@media (min-width: 768px) and (max-width: 1109px) {
+  .strumenti { gap: 6px; }
+  .strumenti .scelta--icona { width: 38px; }
+  .strumenti .scelta:not(.scelta--icona) { padding: 0 10px; }
+}
+@media (max-width: 767px) {
+  /* gli strumenti in due righe: ricerca, CDL e vista; ordine, streaming e azzera */
+  .strumenti { gap: 8px; }
+  .campo { flex: 1 1 calc(100% - 187px); } /* il posto di CDL e della vista, e poi si va a capo */
+  .scelte--cdl .scelta { padding: 0 14px; }
+  .scelte--cdl, .scelte--vista { order: 1; }
+  .scelte--ordine { order: 2; flex: 1 1 auto; }
+  .scelte--ordine .scelta { flex: 1 1 auto; justify-content: center; }
+  .scelte--visione, .azzera { order: 3; }
 }
 @media (max-width: 639px) {
-  /* gli strumenti in tre righe: ricerca; vista e ordine; filtro */
-  .campo { flex-basis: 100%; }
-  .strumenti .scelta { padding: 0 13px; font-size: 14px; }
-  .strumenti .scelta__resto { display: none; }
+  .strumenti { gap: 8px 6px; }
+  .campo { flex-basis: calc(100% - 172px); padding: 0 14px; gap: 8px; }
+  .strumenti .scelta { font-size: 13px; }
+  .strumenti .scelta--icona { width: 38px; }
+  .strumenti .scelta:not(.scelta--icona) { padding: 0 7px; }
+  .strumenti .scelte--cdl .scelta { padding: 0 12px; }
   /* la crocetta in alto coprirebbe il fotogramma: va in basso, sotto il pollice */
   .sala-corto__chiudi { top: auto; bottom: calc(16px + env(safe-area-inset-bottom)); right: 16px; box-shadow: 0 0 0 3px var(--nero-sala); }
   .galleria { grid-template-columns: minmax(0, 1fr); }
-  .galleria__vuoto, .galleria__vuoto:nth-child(3n + 1) { display: none; }
 }
 
+/* i telefoni più stretti: azzera sale accanto alla ricerca */
+@media (max-width: 374px) {
+  .azzera { order: 1; }
+  .campo { flex-basis: calc(100% - 228px); padding: 0 10px; gap: 6px; }
+  .campo input { font-size: 14px; }
+}
 @media (max-width: 359px) {
-  .strumenti .scelte--visione .scelta { padding: 0 9px; font-size: 13px; white-space: nowrap; }
+  .strumenti .scelta--icona { width: 34px; }
+  .campo input::placeholder { color: transparent; } /* resta la lente */
 }

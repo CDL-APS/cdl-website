@@ -9,7 +9,7 @@
    - Opere ed Eventi: elenco e modifica;
    - Rullino: le foto che scorrono in home (in gestione-rullino.js, caricato
      dopo questo file);
-   - Soci: stato della sincronizzazione con il foglio e collegamenti personali.
+   - Soci: la tabella dei soci dal foglio, con la quota e i collegamenti personali.
 
    Tutte le scritture passano dal client di Supabase con la sessione di chi ha
    fatto l'accesso: le regole del database (RLS) lasciano scrivere solo i
@@ -39,6 +39,7 @@ const stato = {
   proposte: [],      // righe di proposte_da_rivedere()
   proposta: null,    // proposta aperta in revisione
   soci: null,        // righe di elenco_soci(), lette una volta per sessione
+  vistaSoci: { filtro: 'tutti', cerca: '', ordina: 'nome', verso: 1 }, // come si guarda la tabella dei soci
   titolare: '',      // email del socio a cui era attribuita l'opera aperta
   fattoreInAttesa: null
 };
@@ -221,7 +222,7 @@ $('modulo-attiva').addEventListener('submit', async (e) => {
 /* --------------------------------------------------------------------------
    Da sistemare: solo ciò che chiede un'azione. Le informazioni stanno
    altrove: i ritiri e le revoche fra le ultime attività, i soci senza email
-   come nota nella scheda Soci (non tutti vogliono proporre un corto).
+   fra i filtri della scheda Soci (non tutti vogliono proporre un corto).
    -------------------------------------------------------------------------- */
 async function caricaAvvisi() {
   const { data, error } = await client.rpc('avvisi');
@@ -457,7 +458,7 @@ async function mostraElenco() {
   $('pannello-soci').hidden = ferma || stato.scheda !== 'soci';
   $('bozze-in-corso').hidden = true; // la riempie elencoProposte
   $('dashboard').hidden = stato.scheda !== 'dashboard';
-  $('elenco').hidden = stato.scheda === 'dashboard';
+  $('elenco').hidden = stato.scheda === 'dashboard' || !$('pannello-soci').hidden; // i soci hanno la loro tabella
 
   // Gli avvisi (contatore nella barra, segni negli elenchi) riguardano la
   // Cortoteca: con la Cortoteca in pausa non si chiedono
@@ -721,73 +722,149 @@ function scadenzaCollegamento(creato) {
   return new Date(new Date(creato).getTime() + GIORNI_COLLEGAMENTO * 864e5);
 }
 
+/* Il testo della colonna Area socio e un peso per metterla in ordine */
 function statoCollegamento(s) {
-  if (s.ultimo_accesso) return 'collegamento usato il ' + formattaData(s.ultimo_accesso);
-  if (!s.invito_creato_il) return '';
+  if (s.ultimo_accesso) return { testo: 'Entrato ' + dataBreve(s.ultimo_accesso), peso: 3, quando: s.ultimo_accesso };
+  if (!s.invito_creato_il) return { testo: '', peso: 0, quando: '' };
   const scade = scadenzaCollegamento(s.invito_creato_il);
   return scade > new Date()
-    ? 'collegamento da usare entro il ' + formattaData(scade)
-    : 'collegamento scaduto';
+    ? { testo: 'Link valido fino ' + dataBreve(scade, 'al'), peso: 2, quando: s.invito_creato_il }
+    : { testo: 'Link scaduto', peso: 1, quando: s.invito_creato_il };
+}
+
+/* "il 12 gen", "l'8 mar", con l'anno solo se non è quello in corso; la
+   preposizione "al" dà "al 12 gen", "all'8 mar" */
+function dataBreve(quando, articolo = 'il') {
+  const data = typeof quando === 'string' && quando.length <= 10 ? new Date(quando + 'T12:00:00') : new Date(quando);
+  const prima = [8, 11].includes(data.getDate()) ? { il: "l'", al: "all'" }[articolo] : articolo + ' ';
+  const giorno = data.toLocaleDateString('it-IT', { day: 'numeric', month: 'short', year: data.getFullYear() === new Date().getFullYear() ? undefined : 'numeric' });
+  return (prima + giorno).replaceAll(' ', '\u00a0'); // la data non si spezza a fine riga
+}
+
+/* In regola con la quota. Il database lo decide dall'email
+   (privato.email_in_regola): per chi non ce l'ha risponde sempre no, quindi
+   qui vale la stessa regola sulla sua riga, coi giorni di tolleranza di
+   privato.giorni_tolleranza(). */
+const GIORNI_TOLLERANZA = 60;
+const inRegola = (s) => s.in_regola
+  || (!s.email && s.pagato && new Date() < new Date(s.anno + 1, 0, 1 + GIORNI_TOLLERANZA));
+
+/* I filtri della tabella: una voce per ogni anno di quota che c'è, così
+   durante la campagna si vede chi ha già rinnovato. Quelli vuoti non si
+   mostrano. */
+function filtriSoci() {
+  const anni = [...new Set(stato.soci.filter((s) => s.pagato).map((s) => s.anno))].sort((a, b) => b - a);
+  return [
+    { id: 'tutti', nome: 'Tutti', vale: () => true },
+    ...anni.map((anno) => ({ id: 'quota-' + anno, nome: 'Quota ' + anno, vale: (s) => s.pagato && s.anno === anno })),
+    { id: 'fuori', nome: 'Non in regola', vale: (s) => !inRegola(s) },
+    { id: 'senza-email', nome: 'Senza email', vale: (s) => !s.email }
+  ].map((f) => ({ ...f, quanti: stato.soci.filter(f.vale).length }))
+    .filter((f) => f.id === 'tutti' || f.quanti);
+}
+
+const ORDINE_SOCI = {
+  numero: (s) => s.numero,
+  nome: (s) => s.nome,
+  quota: (s) => `${s.anno} ${s.pagato ? 1 : 0} ${s.data_pagamento || ''}`,
+  area: (s) => { const c = statoCollegamento(s); return `${c.peso} ${c.quando}`; }
+};
+
+const CATENA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>';
+
+function rigaSocio(s) {
+  // Un'email lunga va a capo dopo la chiocciola, non a metà parola
+  const email = (e) => esc(e).replace('@', '@<wbr>');
+  const collegamento = statoCollegamento(s).testo;
+  let quota;
+  if (!inRegola(s)) quota = `<span class="g-segno g-segno--allarme">Non in regola</span> <span>${s.anno}${s.pagato ? '' : ' non pagata'}</span>`;
+  else if (!s.pagato) quota = `<b>${s.anno}</b> <span>da pagare</span>`;
+  else quota = `<b>${s.anno}</b> <span>pagata${s.data_pagamento ? ' ' + dataBreve(s.data_pagamento) : ''}</span>`;
+  return `
+    <tr>
+      <td class="g-soci__n">${esc(s.numero)}</td>
+      <td class="g-soci__nome">${esc(s.nome)}</td>
+      <td class="g-soci__email">${s.email ? email(s.email) : '<span class="g-soci__manca">senza email</span>'}${s.email_precedente ? `<small>prima ${email(s.email_precedente)}</small>` : ''}</td>
+      <td class="g-soci__quota">${quota}${collegamento ? ` <span class="g-soci__tel">· ${collegamento.toLowerCase()}</span>` : ''}</td>
+      <td class="g-soci__area">${collegamento || '–'}</td>
+      <td class="g-soci__azione"><button type="button" class="btn" data-invito="${stato.soci.indexOf(s)}" aria-label="Copia link di ${esc(s.nome)}"${s.email ? '' : ' disabled'}>${CATENA}<span>Copia link</span></button></td>
+    </tr>`;
+}
+
+/* Le righe secondo ricerca, filtro e ordine scelti */
+function mostraSoci() {
+  const vista = stato.vistaSoci;
+  const semplice = (t) => String(t || '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+  const cercato = semplice(vista.cerca.trim());
+  const chiave = ORDINE_SOCI[vista.ordina];
+  const confronta = (a, b) => a.localeCompare(b, 'it', { numeric: true });
+  const righe = stato.soci
+    .filter(filtriSoci().find((f) => f.id === vista.filtro).vale)
+    .filter((s) => !cercato || [s.nome, s.email, s.email_precedente, s.numero].some((t) => semplice(t).includes(cercato)))
+    .sort((a, b) => confronta(chiave(a), chiave(b)) * vista.verso || confronta(a.nome, b.nome));
+  $('righe-soci').innerHTML = righe.map(rigaSocio).join('');
+  $('tabella-soci').hidden = !righe.length;
+  $('soci-niente').hidden = !!righe.length;
+  $('soci-niente').textContent = stato.soci.length ? 'Nessun socio trovato.' : 'Nessun socio: collega il foglio e sincronizza.';
+  $('filtri-soci').querySelectorAll('[data-filtro]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.filtro === vista.filtro));
+  $('tabella-soci').querySelectorAll('[data-ordina]').forEach((b) => {
+    if (b.dataset.ordina === vista.ordina) b.parentElement.setAttribute('aria-sort', vista.verso > 0 ? 'ascending' : 'descending');
+    else b.parentElement.removeAttribute('aria-sort');
+  });
 }
 
 async function elencoSoci() {
-  const elenco = $('elenco');
   const sync = stato.avvisi?.sincronizzazione || {};
-  // A cavallo dell'anno le schede vive sono due (chi ha pagato già per l'anno
-  // dopo sta in quella nuova)
-  const oggi = new Date().getFullYear();
-  const schede = Object.values(sync.anni || (sync.quando ? { [sync.anno]: sync } : {}))
-    .filter((s) => Math.abs(s.anno - oggi) <= 1)
-    .sort((a, b) => b.anno - a.anno);
-  $('stato-sync').textContent = schede.length
-    ? schede.map((s) => `${s.righe} soci del ${s.anno}`).join(' e ') + `, aggiornati dal foglio il ${formattaDataOra(sync.quando)}.`
-    : 'Il foglio dei soci non è ancora collegato.';
+  $('stato-sync').textContent = sync.quando ? 'Dal foglio: ' + quandoBreve(sync.quando) : 'Il foglio dei soci non è ancora collegato.';
   $('collega-foglio').open = !sync.quando;
-  // Una nota, non una cosa da sistemare: senza email il socio non riceve il
-  // collegamento, ma serve solo a chi vuole proporre un corto
-  const senzaEmail = [...new Set(schede.flatMap((s) => s.senza_email || []))];
-  $('soci-senza-email').hidden = !senzaEmail.length;
-  $('soci-senza-email').textContent = senzaEmail.length
-    ? `Senza email nel foglio: ${senzaEmail.join(', ')}. Non possono ricevere il collegamento personale; serve solo a chi vuole proporre un corto alla Cortoteca.`
-    : '';
+  if (!stato.soci) {
+    $('soci-niente').hidden = false;
+    $('soci-niente').textContent = 'Caricamento…';
+  }
 
-  let soci;
   try {
-    soci = await caricaSoci(true);
+    await caricaSoci(true);
   } catch (errore) {
-    elenco.innerHTML = `<li class="g-vuoto">${esc(messaggioErrore(errore))}</li>`;
+    $('tabella-soci').hidden = true;
+    $('soci-niente').hidden = false;
+    $('soci-niente').textContent = messaggioErrore(errore);
     return;
   }
   if (stato.scheda !== 'soci') return;
-  if (!soci.length) {
-    elenco.innerHTML = '<li class="g-vuoto">Nessun socio: collega il foglio e sincronizza.</li>';
-    return;
-  }
 
-  elenco.innerHTML = soci.map((s, i) => {
-    const quota = s.pagato
-      ? 'quota ' + s.anno + (s.data_pagamento ? ' pagata il ' + formattaData(s.data_pagamento) : ' pagata')
-      : 'quota ' + s.anno + ' non pagata';
-    const accesso = statoCollegamento(s);
-    const cambio = s.email_precedente ? 'prima ' + s.email_precedente : '';
-    const dati = ['n. ' + s.numero, s.email || 'senza email', cambio, quota, accesso].filter(Boolean).map(esc).join(' · ');
-    return `
-      <li>
-        <div class="g-riga g-riga--ferma">
-          <span class="g-riga-titolo">${esc(s.nome)}</span>
-          <span class="g-riga-dati">${dati}</span>
-          <span class="g-segni g-segni--soci">
-            <span class="g-segno ${s.in_regola ? 'g-segno--pubblicata' : 'g-segno--allarme'}">${s.in_regola ? 'In regola' : 'Non in regola'}</span>
-            <button type="button" class="btn" data-invito="${i}" ${s.email ? '' : 'disabled'}>${s.invito_creato_il ? 'Nuovo collegamento' : 'Copia il collegamento'}</button>
-          </span>
-        </div>
-      </li>`;
-  }).join('');
+  const filtri = filtriSoci();
+  if (!filtri.some((f) => f.id === stato.vistaSoci.filtro)) stato.vistaSoci.filtro = 'tutti';
+  $('filtri-soci').innerHTML = stato.soci.length
+    ? filtri.map((f) => `<button type="button" class="btn" data-filtro="${f.id}">${f.nome} <b>${f.quanti}</b></button>`).join('')
+    : '';
+  mostraSoci();
 }
+
+$('cerca-soci').addEventListener('input', (e) => {
+  if (!stato.soci) return;
+  stato.vistaSoci.cerca = e.target.value;
+  mostraSoci();
+});
+
+$('filtri-soci').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-filtro]');
+  if (!b) return;
+  stato.vistaSoci.filtro = b.dataset.filtro;
+  mostraSoci();
+});
+
+$('tabella-soci').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-ordina]');
+  if (!b) return;
+  const vista = stato.vistaSoci;
+  if (vista.ordina === b.dataset.ordina) vista.verso *= -1;
+  else { vista.ordina = b.dataset.ordina; vista.verso = 1; }
+  mostraSoci();
+});
 
 /* Crea il collegamento personale di un socio e lo copia, già dentro un
    messaggio pronto da incollare. Il collegamento si vede una volta sola. */
-$('elenco').addEventListener('click', async (e) => {
+$('righe-soci').addEventListener('click', async (e) => {
   const b = e.target.closest('[data-invito]');
   if (!b) return;
   const socio = stato.soci[Number(b.dataset.invito)];
@@ -828,7 +905,10 @@ $('elenco').addEventListener('click', async (e) => {
   } catch {
     prompt('Copia il collegamento e mandalo al socio:', indirizzo);
   }
-  elencoSoci();
+  // La tabella si riscrive: il fuoco torna sul tasto dello stesso socio
+  await elencoSoci();
+  const posto = stato.soci.findIndex((s) => s.anno === socio.anno && s.numero === socio.numero);
+  $('righe-soci').querySelector(`[data-invito="${posto}"]`)?.focus({ preventScroll: true });
 });
 
 $('modulo-chiave').addEventListener('submit', async (e) => {
@@ -1351,7 +1431,7 @@ async function apriOpera(id) {
   nascondiAvviso();
   apriModulo();
   const modulo = $('modulo-opera');
-  let opera = { anno: new Date().getFullYear(), pubblicata: false, generi: [] };
+  let opera = { anno: new Date().getFullYear(), pubblicata: false, colora_titolo: true, generi: [] };
   let interpreti = [];
 
   if (id) {
@@ -1593,6 +1673,7 @@ async function apriRevisione(proposta) {
     video_url: soloScheda ? '' : dati.video_url,
     produzione_cdl: false,
     collaborazione_cdl: false,
+    colora_titolo: true,
     solo_scheda: soloScheda,
     pubblicata: true
   });

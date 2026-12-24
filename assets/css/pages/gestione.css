@@ -152,7 +152,7 @@
 .g-attivita-tipo { font-size: 14px; font-weight: 800; }
 
 /* --------------------------------------------------------------------------
-   Elenchi di opere, eventi, proposte e soci: righe separate da un filo che,
+   Elenchi di opere, eventi e proposte: righe separate da un filo che,
    al passaggio, si stendono su una fascia bianca
    -------------------------------------------------------------------------- */
 .g-riga {
@@ -180,34 +180,98 @@ a.g-riga:hover { background: #fff; box-shadow: -14px 0 0 #fff, 14px 0 0 #fff; }
 .g-segno--allarme { background: var(--rosso); color: #fff; }
 /* una correzione, non una proposta nuova */
 .g-segno--modifica { background: var(--lilla); color: var(--nero); }
-/* Riga che non si apre: soci, proposte già decise */
+/* Riga che non si apre: proposte già decise */
 .g-riga--ferma { cursor: default; }
-/* Soci: il bollino della quota e il tasto del collegamento in due colonne
-   di larghezza fissa, così stanno incolonnati da una riga all'altra */
-.g-segni--soci { display: grid; grid-template-columns: 8.5rem 13.5rem; align-items: center; gap: 10px; }
-.g-segni--soci .g-segno { justify-content: center; }
-.g-segni--soci .btn { justify-content: center; width: 100%; }
 
 /* "Espandi" sotto le ultime attività */
 .g-espandi-riga { display: flex; justify-content: center; margin-top: 20px; }
 
-/* Scheda Soci: stato della sincronizzazione e collegamento del foglio */
-.g-pannello {
-  display: flex; flex-direction: column; gap: 8px;
-  padding-bottom: 16px; border-bottom: 1px solid var(--filo);
-  font-size: 16px; line-height: 1.55; color: var(--tenue);
-}
-/* "Collega il foglio" si apre e si chiude: la freccia lo dice */
 .g-nota-tenue { max-width: 68ch; font-size: 15px; line-height: 1.5; color: var(--tenue); }
 .g-bozze { margin-bottom: 8px; }
-.g-pannello summary { display: inline-flex; align-items: center; gap: 10px; align-self: flex-start; min-height: 44px; list-style: none; font-weight: 800; color: var(--nero); cursor: pointer; }
-.g-pannello summary::-webkit-details-marker { display: none; }
-.g-pannello summary::after {
-  content: ''; width: 8px; height: 8px; margin-top: -4px;
-  border-right: 2.5px solid currentColor; border-bottom: 2.5px solid currentColor;
+
+/* --------------------------------------------------------------------------
+   Scheda Soci: ricerca e filtri per quota su una riga, lo stato del foglio, e
+   una tabella con una riga per socio. Sotto i 1100 px la tabella diventa un
+   elenco: nome, email, quota e il tasto del collegamento a destra.
+   -------------------------------------------------------------------------- */
+.g-soci-strumenti { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
+.g-soci-cerca { position: relative; flex: 1 1 260px; max-width: 420px; }
+.g-soci-cerca svg { position: absolute; left: 15px; top: 50%; width: 17px; height: 17px; translate: 0 -50%; pointer-events: none; }
+.g-soci-cerca input {
+  width: 100%; min-height: 46px; padding: 0 16px 0 42px;
+  border: 2px solid var(--nero); border-radius: 999px; background: #fff;
+  font: inherit; font-size: 16px; font-weight: 500; -webkit-appearance: none; appearance: none;
+}
+.g-soci-filtri { display: flex; flex-wrap: wrap; gap: 8px; }
+.g-soci-filtri .btn { min-height: 46px; padding: 0 16px; gap: 7px; font-size: 15px; }
+.g-soci-filtri .btn[aria-pressed=true] { background: var(--nero); color: var(--chiaro); }
+.g-soci-filtri b { font-weight: 500; opacity: 0.65; }
+
+.g-soci-foglio { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 16px; margin: 14px 0 6px; font-size: 14px; color: var(--tenue); }
+.g-soci-foglio details[open] { flex: 1 0 100%; padding-bottom: 20px; }
+/* "Collega il foglio" si apre e si chiude: la freccia lo dice */
+.g-soci-foglio summary { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; list-style: none; font-weight: 700; color: var(--nero); cursor: pointer; }
+.g-soci-foglio summary::-webkit-details-marker { display: none; }
+.g-soci-foglio summary:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.g-soci-foglio summary::after {
+  content: ''; width: 7px; height: 7px; margin-top: -4px;
+  border-right: 2px solid currentColor; border-bottom: 2px solid currentColor;
   transform: rotate(45deg); transition: transform 0.2s var(--ease), margin 0.2s var(--ease);
 }
-.g-pannello details[open] summary::after { margin-top: 4px; transform: rotate(-135deg); }
+.g-soci-foglio details[open] summary::after { margin-top: 4px; transform: rotate(-135deg); }
+
+.g-soci { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.3; }
+.g-soci[hidden] { display: none; }
+/* le intestazioni restano sotto la barra mentre si scorre */
+.g-soci th { position: sticky; top: var(--nav); z-index: 2; padding: 0 16px 0 0; background: var(--chiaro); box-shadow: inset 0 -2px 0 var(--nero); text-align: left; font-size: 14px; font-weight: 700; }
+.g-soci th button { display: inline-flex; align-items: center; gap: 6px; min-width: 44px; min-height: 44px; padding: 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; }
+.g-soci th button::after { content: ''; width: 7px; height: 7px; margin-top: -4px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; rotate: 45deg; opacity: 0.25; }
+.g-soci th[aria-sort] button::after { opacity: 1; }
+.g-soci th[aria-sort=descending] button::after { margin-top: 4px; rotate: 225deg; }
+.g-soci td { height: 52px; padding: 4px 16px 4px 0; border-bottom: 1px solid var(--filo); }
+.g-soci tbody tr:hover td { background: #fff; }
+.g-soci__n { width: 62px; font-variant-numeric: tabular-nums; }
+td.g-soci__n { color: var(--tenue); }
+.g-soci__nome { font-size: 16px; font-weight: 700; }
+.g-soci__email { overflow-wrap: break-word; }
+.g-soci__email small { display: block; font-size: 13px; color: var(--tenue); }
+.g-soci__manca { color: var(--tenue); }
+.g-soci__quota { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.g-soci__quota:has(.g-segno) { white-space: normal; }
+.g-soci__quota > span { white-space: nowrap; }
+.g-soci__quota b { font-weight: 700; }
+.g-soci__quota > span:not(.g-segno), .g-soci__area { color: var(--tenue); }
+.g-soci__quota > .g-soci__tel { display: none; }
+.g-soci__area { white-space: nowrap; }
+.g-soci .g-segno { min-height: 26px; padding: 0 11px; }
+.g-soci .g-soci__azione { width: 1%; padding-right: 0; text-align: right; }
+.g-soci__azione .btn { min-height: 44px; padding: 0 16px; font-size: 14px; }
+.g-soci__azione svg { flex: 0 0 auto; width: 16px; height: 16px; }
+
+/* sotto i 1240 px del tasto resta l'icona: lo spazio serve a nomi ed email */
+@media (max-width: 1239px) {
+  .g-soci__azione .btn { width: 44px; padding: 0; }
+  .g-soci__azione .btn span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+@media (max-width: 960px) {
+  .g-soci-cerca { flex-basis: 100%; max-width: none; }
+  /* i filtri scorrono col dito, su una riga sola */
+  .g-soci-filtri { flex-wrap: nowrap; margin: 0 calc(var(--gut) * -1); padding: 0 var(--gut); overflow-x: auto; scrollbar-width: none; }
+  .g-soci-filtri .btn { flex: 0 0 auto; }
+}
+@media (max-width: 1099px) {
+  .g-soci thead { display: none; }
+  .g-soci, .g-soci tbody { display: block; }
+  .g-soci tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 1px 12px; padding: 10px 0; border-bottom: 1px solid var(--filo); }
+  .g-soci td { display: block; grid-column: 1; height: auto; padding: 0; border: 0; }
+  .g-soci__email { font-size: 14px; }
+  .g-soci__quota { font-size: 13px; }
+  .g-soci__quota { white-space: normal; }
+  .g-soci .g-soci__n, .g-soci .g-soci__area { display: none; }
+  .g-soci__quota > .g-soci__tel { display: inline; }
+  .g-soci .g-soci__azione { grid-column: 2; grid-row: 1 / span 3; width: auto; }
+}
+
 .g-chiave { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; margin-top: 12px; }
 .g-chiave .g-campo { flex: 1; min-width: min(100%, 22rem); }
 .g-chiave input { font-family: ui-monospace, 'SF Mono', Menlo, monospace; }
@@ -495,8 +559,5 @@ h4.g-blocco__nome { font-size: 16px; }
   /* i segni vanno sotto titolo e dati: a fianco li stringerebbero */
   .g-riga { grid-template-columns: minmax(0, 1fr); }
   .g-segni { grid-row: auto; grid-column: 1; justify-content: flex-start; }
-  /* Soci: bollino e tasto della loro misura, il tasto va a capo se non c'entra */
-  .g-segni--soci { display: flex; flex-wrap: wrap; }
-  .g-segni--soci .btn { width: auto; min-height: 44px; padding: 0 16px; font-size: 14px; }
   .g-attivita li { grid-template-columns: 1fr; gap: 2px; }
 }

@@ -110,7 +110,7 @@ const COLONNE_OPERE = [
   'id', 'codice', 'titolo', 'anno', 'durata', 'regista', 'produzione', 'produzione_cdl', 'collaborazione_cdl',
   'generi', 'tagline', 'sinossi', 'note_regia', 'fotogramma', 'video_url', 'letterboxd_url', 'imdb_url',
   'sceneggiatura', 'produttore', 'fotografia', 'montaggio', 'colonna_sonora', 'scenografia', 'trucco', 'costumi',
-  'suono', 'altri_ruoli', 'titolo_png', 'titolo_font', 'colore', 'solo_scheda', 'pubblicata'
+  'suono', 'altri_ruoli', 'titolo_png', 'titolo_font', 'colore', 'colora_titolo', 'solo_scheda', 'pubblicata'
 ].join(',');
 
 const COLONNE_EVENTI = [
@@ -202,13 +202,14 @@ function titoloLocale(codice) {
   return file ? `assets/img/film/titoli/${file}` : null;
 }
 
-/* I corti il cui titolo grafico resta nei suoi colori anche dove gli altri
-   diventano neri (Produzioni), col colore del corto: codice → #rrggbb. Il
-   colore non sta in opere.colore, che ricolorerebbe il lettering tutto in
-   quel colore; serve al passaggio sul tasto della slide in home. */
-const COLORI_LETTERING = {
-  lagrandebuca: '#a51414',
-};
+/* Il colore del titolo grafico: quello del corto, o null se il titolo resta
+   coi colori del suo file, perché il corto non ha un colore o perché in
+   gestione è spenta "Colora anche il titolo grafico" (colora_titolo: un
+   lettering a più colori, come quello della Grande Buca). */
+function coloreTitoloGrafico(opera) {
+  if (opera.colora_titolo === false) return null;
+  return /^#[0-9a-f]{6}$/i.test(opera.colore || '') ? opera.colore : null;
+}
 
 /* Gli indirizzi delle pagine sono senza ".html" (dal 10 dicembre 2026,
    storico/2026-12-10-piano-senza-html.md): cdlaps.com/eventi, non

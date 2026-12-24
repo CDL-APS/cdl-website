@@ -72,28 +72,13 @@ passi in ordine sono in `storico/2026-12-22-handoff-verso-il-25-dicembre.md`).
   sono script di terzi: mai caricarli prima del nostro clic. Da allineare
   anche le parole: l'informativa dice "quando premi Guarda", ma il tasto
   ora ha solo l'icona.
-- [ ] **Occhietti nel Cast e nei Crediti del corto** (uno per ruolo, disegni
-  consegnati il 23 dicembre 2026): in attesa. L'utente ha visto tre
-  anteprime e teme che appesantiscano la pagina; ne parla con gli altri.
-- [ ] **Occhi secondo il genere del corto** (idea dell'utente, 22 e 23
-  dicembre 2026; si fa quando ci sono i disegni). Quando in galleria un
-  corto si apre (`apri()` in `galleriaAFuoco`, `cortoteca.js`: vale per
-  puntatore, tastiera e tocco), nello spazio vuoto della sua fila, sotto i
-  vicini, spuntano due o tre occhi con un'espressione del suo genere.
-  Come: un solo gruppo di occhi per la galleria, spostato di fila in fila
-  (posizione assoluta, `transform` e `opacity` come la didascalia), e in
-  `occhi.js` un umore imposto da fuori accanto a quelli che ci sono già
-  (`cuore`, `sorpreso`, `infastidito`, `arrabbiato`). I generi nel database
-  sono testo libero ("thriller psicologico metafisico"): si cerca una parola
-  chiave dentro, e con più generi gli occhi se li dividono. Su telefono la
-  fila è di un corto solo: spuntano da dietro il bordo del fotogramma.
-  **I disegni li prepara l'utente a parte e li consegna** (23 dicembre
-  2026): fino ad allora non si fa niente. Proposta da confermare: thriller e
-  horror spaventati che tremano (da `sorpreso`), drammatico con una lacrima,
-  commedia strizzati dal ridere, romantico coi cuori (c'è già), mistero
-  socchiusi di lato (da `infastidito`); senza genere restano curiosi. Da
-  decidere: che cosa fanno quando dormono (2-7). Al 23 dicembre 2026 manca
-  il genere della Grande Buca.
+- [ ] **Occhietti nel Cast e nei Crediti: prima versione** (24 dicembre 2026,
+  sul deploy di prova). L'utente la fa vedere ai soci e poi la corregge: è la
+  parte che teme di più, soprattutto sul telefono. Criterio suo: non
+  appesantire, movimenti lenti e solo al passaggio o al clic.
+- [ ] **Filtro per genere con gli occhi** (proposta mia, 24 dicembre 2026, da
+  confermare): un occhietto per ogni genere che c'è in Cortoteca al posto
+  delle parole.
 - [ ] Short Talks: scegliere dalla gestione le foto del carosello della
   pagina `short-talks.html` (e del blocco in Eventi), oggi scritte
   nell'HTML: serve una tabella (con migrazione e permessi), una sezione in
@@ -141,7 +126,8 @@ passi in ordine sono in `storico/2026-12-22-handoff-verso-il-25-dicembre.md`).
   File comuni: `dati.js` (lettura di opere ed eventi, per primo), `comune.js`
   (scritte a tutta larghezza, occhi, rullini, schede, titolo grafico,
   passaggi fra le pagine: su tutte le pagine pubbliche, dopo `dati.js` dove
-  c'è), `corto.js` (la pagina del corto: `opera.html` e la sala di
+  c'è), `occhietti.js` (i disegni animati di generi e mestieri, in
+  `opera.html` e `cortoteca.html`, prima di `corto.js`), `corto.js` (la pagina del corto: `opera.html` e la sala di
   `cortoteca.html`), `occhi.js` (gli occhi della Cortoteca, in
   `cortoteca.html` e `index.html`, prima di `cortoteca.js` e `home.js`), `modello-evento.js` (la pagina di un evento composta
   dal database: `evento.html` e la sala), `sala-evento.js` (la sala
@@ -391,7 +377,7 @@ passi in ordine sono in `storico/2026-12-22-handoff-verso-il-25-dicembre.md`).
     solo quella e compare in Dashboard (`segnala_errore_sync`) e per mail;
   - un socio che **cambia email** nel foglio: le sue opere seguono da sole il
     nuovo indirizzo, l'account quando apre un collegamento nuovo. In Soci la
-    riga dice "prima …" e "Copia il collegamento" chiede se è la stessa
+    riga dice "prima …" e "Copia link" chiede se è la stessa
     persona (`crea_invito` con `p_sposta`; lo spostamento lo fa la Edge
     Function). Il suggerimento si basa sul nome: decide il redattore;
   - le opere di un socio che non rinnova non spariscono da sole: compaiono
@@ -431,6 +417,11 @@ passi in ordine sono in `storico/2026-12-22-handoff-verso-il-25-dicembre.md`).
     titoli definitivi: ricaricarli dalla gestione come PNG è solo una
     questione di ordine, perché stiano nel database come quelli degli altri
     corti (voce nel da fare della Cortoteca);
+  - **il colore e il titolo grafico** (24 dicembre 2026,
+    `20261224180000_colora_titolo.sql`): in gestione la casella "Colora anche
+    il titolo grafico" (`opere.colora_titolo`, accesa di norma) decide se il
+    colore del corto va anche sul lettering; spenta, il lettering resta coi
+    colori del file (`coloreTitoloGrafico()` in `dati.js`);
   - il **colore della pagina del corto** (`--titolo`): `opere.colore`
     (`#rrggbb`, campo in gestione), poi il colore dell'SVG provvisorio, poi
     l'arancio della Cortoteca. In gestione il campo propone i colori che
@@ -461,7 +452,9 @@ passi in ordine sono in `storico/2026-12-22-handoff-verso-il-25-dicembre.md`).
     (personaggio sopra e attore sotto, da `interpreti`, con le stesse regole
     dei crediti, `.crediti`) e i Crediti della troupe, con un filo
     sopra ogni voce ma non fra una sezione e l'altra (scelta dell'utente, 23
-    dicembre 2026), un nome per riga (i valori separati da virgole diventano un elenco). Un titolo
+    dicembre 2026), un nome per riga (i valori separati da virgole diventano un elenco);
+    la regia apre i crediti. Da 1024 px i titoli Cast e Crediti stanno a
+    sinistra (`.coda`), coi loro occhietti (vedi "Gli occhietti"). Un titolo
     grafico scuro diventa bianco, uno con `colore` prende `--titolo`.
 - **Gli occhi della Cortoteca** (`occhi.js`, classe `.occhio-vivo`, dal 22
   dicembre 2026; quelli della 404 restano `.occhio`, in `comune.js`):
@@ -477,15 +470,60 @@ passi in ordine sono in `storico/2026-12-22-handoff-verso-il-25-dicembre.md`).
   `?ora=23` nell'indirizzo finge un'ora, per le prove. Disegni e tempi
   vengono dal pacchetto "Cortoteca_per_il_sito", di cui l'utente ha voluto
   solo gli occhi e il lettering (niente player, avatar, idee).
+- **Gli occhietti** (`occhietti.js`, disegni dell'utente del 24 dicembre 2026
+  in `assets/img/occhietti/`: 24 generi e 16 mestieri, SVG col movimento
+  dentro). Si inseriscono nella pagina, non in un `<img>`, per poterli fermare
+  e rallentare (`PASSO_OCCHIETTI`): regole e id del file vengono resi unici da
+  `leggiDisegno()`. Genere e ruolo sono testo libero: il disegno si trova
+  dalle parole (`DISEGNI_GENERI`, `DISEGNI_MESTIERI`; videoclip usa Musical);
+  senza corrispondenza, gli occhi curiosi (`standard`).
+  - **In galleria** (`platea`): aperto un corto, due o tre occhi del suo
+    genere spuntano uno alla volta nella colonna di sinistra, sotto il testo,
+    in posti e misure sempre diversi. Attorno ai fotogrammi l'utente li ha
+    provati e scartati (24 dicembre 2026). Sotto i 1024 px, dove la colonna
+    non c'è, non escono. Escono anche di notte (2-7), quando gli altri
+    dormono.
+  - La commedia (`commedia-3.svg`) è ridisegnata qui su richiesta
+    dell'utente: dall'arco del suo disegno, con una risatina, la palpebra sale
+    e la guancia scende fino a un occhio tondo, poi si richiude. Solo parti
+    che si muovono, niente dissolvenze, come negli altri disegni. Se non
+    piace si torna all'originale del pacchetto.
+  - **In Cast e Crediti** (`accendiMestieri`): un occhio solo per sezione,
+    fermo; col puntatore su una voce prende il suo mestiere e fa il gesto,
+    piano, finendolo sempre. Sotto i 1024 px è piccolo, seduto sul filo della
+    prima voce, e salta su quella che si tocca.
+  - Il lettering della testata non cambia col genere (scelta dell'utente):
+    resta quello vivo di `occhi.js`.
 - **Impianto della Cortoteca** (23 dicembre 2026, da un riferimento
   dell'utente; `.impianto` in `cortoteca.css`): il nome; sotto, la frase e
   "Sei socio?" nelle prime tre colonne, da subito sotto il nome, e nelle
-  altre nove gli strumenti e i corti, allineati a sinistra fra loro. Gli
-  strumenti: su una riga ricerca (che riempie lo spazio), vista e ordine;
-  sotto, il filtro "Tutto / Streaming disponibile / Solo anteprima"
-  (`visione`; anteprima = senza video, `streamingDisponibile()`). Sotto i
-  1240 px la vista mostra solo le icone. Sotto i 1024 px una colonna sola, con
-  la frase prima degli strumenti.
+  altre nove gli strumenti e i corti, allineati a sinistra fra loro. Sotto i
+  1024 px una colonna sola, con la frase prima degli strumenti. La frase è
+  giustificata, in prova dal 24 dicembre 2026: il corpo è in proporzione alla
+  colonna (7,25%) perché le righe cadano bene a ogni misura, con un solo
+  `&shy;` (sco-prire); se il testo cambia il rapporto va cercato di nuovo.
+- **Gli strumenti della Cortoteca** (24 dicembre 2026; l'utente vuole meno
+  testo possibile): una riga, su telefono due. Ricerca; ordine "2026 → 2024",
+  "A → Z" e autore (l'omino); filtro CDL (il marchio: corti prodotti o in
+  collaborazione), che si somma a quello streaming o solo anteprima (senza
+  video, `streamingDisponibile()`); Azzera (il cerchio con la crocetta, che
+  fa mezzo giro: ricerca, filtri e ordine come all'inizio); vista. Scorrendo, strumenti e testo
+  restano sotto la barra (`position: sticky`; gli strumenti stanno con le
+  opere in `.banco`); sotto i 1024 px solo gli strumenti. Usandoli da più in
+  basso si torna al primo corto (`ridisegna()`). Il tasto dell'ordine acceso, premuto di
+  nuovo, lo rovescia, e quello del filtro lo toglie. Il nome dei tasti compare
+  al passaggio (`data-nota`) e sta in `aria-label`. "Per autore" raggruppa i
+  corti sotto il nome del regista. La ricerca guarda titolo, regia, generi,
+  anno, produzione, troupe e cast (`vociDi()`); se il nome trovato non si
+  vede già, prende il posto del regista nei dati ("Nome Cognome, montaggio").
+- **La vista a lista** (24 dicembre 2026, scelte dell'utente): ogni corto è
+  presentato come sotto il fotogramma in galleria (`presenta()`: titolo in
+  minuscolo, "Guarda" e sotto i dati), in arancio; prende il suo colore solo
+  la riga su cui ci si trova (i colori di tutti insieme erano troppo simili). A destra il fotogramma,
+  con alone e tasto del colore del corto; sotto, il lettering centrato, sempre
+  largo il 60% del fotogramma (cambia l'altezza: i disegni vanno da 1,4:1 a
+  27:1), e la tagline.
+- **La durata** si scrive con l'apostrofo, 10', mai "min" (`durata()`).
 - **La galleria della Cortoteca** (23 dicembre 2026, `galleriaAFuoco`): il
   corto sotto il puntatore cresce di poco (`--ingrandito`, mai fino ai
   vicini, che non si scuriscono più), perde il titolo sopra e apre sotto la
@@ -521,6 +559,16 @@ passi in ordine sono in `storico/2026-12-22-handoff-verso-il-25-dicembre.md`).
   composta, come OFF #1): gli altri eventi si mettono in evidenza dalla
   Dashboard, e i loro dati si aprono col tasto "Modifica" in Pagine del
   sito.
+- **La scheda Soci** (23 dicembre 2026, anteprima approvata dall'utente): una
+  tabella, una riga per socio (`rigaSocio()` in `gestione.js`): numero, nome,
+  email, quota ("2026 pagata il 12 gen", "Non in regola"), area socio
+  (entrato, link valido o scaduto), "Copia link". Ricerca, ordine per
+  colonna e filtri coi conteggi: uno per ogni anno di quota pagata che c'è
+  (durante la campagna "Quota 2027" dice chi ha già rinnovato, "Quota 2026"
+  chi manca), Non in regola, Senza email. Il database dà "non in regola" a chi
+  non ha email: per loro decide `inRegola()` nella pagina, con la stessa regola
+  sulla riga. Sotto i 1240 px il tasto è solo l'icona, sotto i 1100 px la
+  tabella diventa un elenco.
 - **Dashboard di gestione**: dove la gestione si apre. In cima l'indice
   delle sezioni (`#indice-dashboard`, sul computer resta sotto la barra),
   poi le sezioni, che si aprono e si chiudono (`.g-sezione`, `<details>`; il
@@ -543,7 +591,7 @@ passi in ordine sono in `storico/2026-12-22-handoff-verso-il-25-dicembre.md`).
   sono solo con la Cortoteca accesa (`data-cortoteca`): "Da
   sistemare" contiene solo ciò che chiede un'azione: le
   informazioni vanno altrove (ritiri e revoche fra le ultime attività, i
-  soci senza email come nota nella scheda Soci); i numeri e le ultime attività arrivano da
+  soci senza email fra i filtri della scheda Soci); i numeri e le ultime attività arrivano da
   `public.cruscotto()`. Chi ha fatto l'ultima modifica a un'opera o a un
   evento lo scrive un trigger in `modificato_da`.
 - **Header di sicurezza.** `netlify.toml` dà a `gestione.html` e
@@ -748,10 +796,10 @@ passi in ordine sono in `storico/2026-12-22-handoff-verso-il-25-dicembre.md`).
   nei titoli; in fondo la torre e "Guardalo in streaming", verso la
   scheda in Cortoteca. Il titolo grafico ha due file: `lagrandebuca-crema.png`, con
   "La Rabbia", nella pagina; `lagrandebuca-titolo.png`, senza, per la slide
-  della home e Produzioni (`TITOLI_GRAFICI`). `COLORI_LETTERING` (`dati.js`)
-  tiene il suo lettering nei suoi colori anche in Produzioni (gli altri
-  titoli lì diventano neri) e dà il rosso del corto al tasto della slide al
-  passaggio. Foto in `assets/img/film/la-grande-buca/`, ognuna anche
+  della home e Produzioni (`TITOLI_GRAFICI`). Il corto ha
+  `colora_titolo` spenta: il lettering resta nei suoi colori dappertutto,
+  anche se il corto ha un colore, che va solo alla pagina, al titolo scritto e
+  al tasto della slide al passaggio. Foto in `assets/img/film/la-grande-buca/`, ognuna anche
   a 1200 px. L'indirizzo del video sta solo in `video_url`. YouTube rifiuta gli embed senza Referer (errore 153): il
   sito manda `strict-origin-when-cross-origin` (`netlify.toml`), non va
   stretto. Il fotogramma `opere/lagrandebuca.jpg` non è nello spazio

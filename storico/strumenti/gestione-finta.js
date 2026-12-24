@@ -37,10 +37,14 @@ const sessione = { access_token: jwt, refresh_token: 'r', token_type: 'bearer', 
 
 const iso = (giorni) => new Date(Date.now() - giorni * 864e5).toISOString();
 const soci = [
-  { numero: 1, anno: 2026, nome: 'Francesco Pasquinelli', email: 'francesco@example.org', pagato: true, data_pagamento: '2026-01-12', in_regola: true, ultimo_accesso: iso(3), invito_creato_il: iso(20) },
-  { numero: 2, anno: 2026, nome: 'Gabriele Rattini', email: 'gabriele@example.org', pagato: false, in_regola: false, invito_creato_il: iso(40) },
-  { numero: 3, anno: 2026, nome: 'Alessandra Maria Giovanna Bartolomei-Castiglioni', email: 'alessandra.bartolomei.castiglioni@example.org', pagato: true, data_pagamento: '2026-02-01', in_regola: true, email_precedente: 'alessandra.vecchia@example.org' },
-  { numero: 4, anno: 2026, nome: 'Socio senza email', email: null, pagato: true, in_regola: true },
+  { numero: '001', anno: 2026, nome: 'Francesco Pasquinelli', email: 'francesco@example.org', pagato: true, data_pagamento: '2026-01-12', in_regola: true, ultimo_accesso: iso(3), invito_creato_il: iso(20) },
+  { numero: '002', anno: 2026, nome: 'Gabriele Rattini', email: 'gabriele@example.org', pagato: false, in_regola: false, invito_creato_il: iso(40) },
+  { numero: '003', anno: 2026, nome: 'Alessandra Maria Giovanna Bartolomei-Castiglioni', email: 'alessandra.bartolomei.castiglioni@example.org', pagato: true, data_pagamento: '2026-02-01', in_regola: true, email_precedente: 'alessandra.vecchia@example.org' },
+  // senza email il database risponde sempre "non in regola"
+  { numero: '004', anno: 2026, nome: 'Socio senza email', email: null, pagato: true, data_pagamento: '2026-03-08', in_regola: false },
+  { numero: '005', anno: 2027, nome: 'Niccolò Già Rinnovato', email: 'niccolo@example.org', pagato: true, data_pagamento: iso(0).slice(0, 10), in_regola: true, invito_creato_il: iso(2) },
+  // due soci con la stessa email, uno solo ha pagato
+  { numero: '012', anno: 2026, nome: 'Ada Stessa Email', email: 'niccolo@example.org', pagato: false, in_regola: true, invito_creato_il: iso(2) },
 ];
 const RPC = {
   sono_redattore: true,
@@ -62,6 +66,7 @@ const RPC = {
     { id: 3, stato: 'approvata', socio_nome: 'Francesco Pasquinelli', inviata_il: iso(30), opera_id: opere[0].id, dati: { titolo: 'Interzona' } },
   ],
   elenco_soci: soci,
+  crea_invito: 'a'.repeat(64),
   soci_con_bozze: [{ nome: 'Gabriele Rattini' }, { nome: 'Alessandra Maria Giovanna Bartolomei-Castiglioni' }],
   opere_titolari: [{ opera_id: opere[0].id, email: 'francesco@example.org', nome: 'Francesco Pasquinelli', licenza_attiva: true }],
 };
@@ -169,6 +174,12 @@ function tabella(nome, url) {
   await passo('06-short-talks', async () => { await p.evaluate(() => [...document.querySelectorAll('[data-annulla]')].find((x) => x.offsetParent)?.click()); await attendi(300); await scheda('eventi'); });
   await passo('07-modulo-evento', () => p.evaluate(() => document.querySelector('#elenco button.g-riga')?.click()));
   await passo('09-soci', async () => { await p.evaluate(() => [...document.querySelectorAll('[data-annulla]')].find((x) => x.offsetParent)?.click()); await attendi(300); await scheda('soci'); });
+  const nomiSoci = () => p.evaluate(() => [...document.querySelectorAll('.g-soci__nome')].map((x) => x.textContent).join(', '));
+  console.log('  per nome:', await nomiSoci());
+  await passo('09b-soci-filtro', () => clic('[data-filtro="fuori"]'));
+  console.log('  non in regola:', await nomiSoci());
+  await passo('09c-soci-ricerca', () => p.evaluate(() => { document.querySelector('[data-filtro="tutti"]').click(); const c = document.querySelector('#cerca-soci'); c.value = 'niccolo'; c.dispatchEvent(new Event('input')); }));
+  console.log('  cercando "niccolo":', await nomiSoci());
   const nuovo = await p.$('#nuovo, [data-nuovo], .g-nuovo');
   console.log('tasto nuovo:', !!nuovo);
   await passo('10-sicurezza', () => p.evaluate(() => [...document.querySelectorAll('button')].find((x) => /Sicurezza/.test(x.textContent))?.click()));

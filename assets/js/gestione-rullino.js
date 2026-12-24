@@ -92,7 +92,7 @@ async function caricaFonti() {
   }
   if (!rullino.opere) {
     const { data, error } = await client.from('opere')
-      .select('id, codice, titolo, anno, regista, fotogramma, titolo_png, colore, produzione_cdl, collaborazione_cdl, pubblicata')
+      .select('id, codice, titolo, anno, regista, fotogramma, titolo_png, colore, colora_titolo, produzione_cdl, collaborazione_cdl, pubblicata')
       .order('anno', { ascending: false }).order('id', { ascending: false });
     if (error) throw error;
     rullino.opere = data;

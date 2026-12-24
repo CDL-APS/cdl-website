@@ -1,81 +1,119 @@
-# 23 dicembre 2026 – Handoff: Cortoteca rifinita, ora il lancio del 25
+# 23 dicembre 2026, sera – Handoff: gestione riordinata, ora il lancio del 25
 
 **Si riparte da qui.** Aggiorna, senza sostituirlo, il piano di
 `storico/2026-12-22-handoff-verso-il-25-dicembre.md`: quel documento resta
 la guida passo per passo per il 25; qui c'è solo che cosa è cambiato.
 Convenzioni e funzionamento del sito: `CLAUDE.md`.
 
+## Prima cosa da fare
+
+1. **Unione in `main`**: il 25 dicembre, decisa dall'utente. Il branch è su
+   GitHub con tutto il lavoro del 23 e del 24.
+2. **Informativa soci v2** (punto 2 del piano): è il passo che blocca gli
+   altri. Va pronta e riletta dall'utente in tempo per incollare gli script di
+   Google **entro il 24**.
+
+## Fatto il 24 dicembre (dettagli in `CLAUDE.md`)
+
+- **Occhietti animati** dell'utente: aperto un corto in galleria, due o tre
+  spuntano nella colonna di sinistra, secondo il genere; in Cast e Crediti un occhio fa il mestiere
+  della voce. File nuovi: `assets/js/occhietti.js`, `assets/img/occhietti/`.
+- **Strumenti della Cortoteca** senza parole: anno e titolo nei due versi,
+  autore, streaming o anteprima, vista; ricerca in tutti i nomi.
+- Lista rifatta coi colori dei corti, lettering a larghezza fissa e tagline.
+  Frase giustificata, in prova.
+- Database: genere della Grande Buca, `videoclip` (e in `data/opere.json`).
+- Sul deploy di prova dal pomeriggio del 24: l'utente lo mostra ai soci e
+  torna con le correzioni, soprattutto su Cast e Crediti.
+- Testo e strumenti seguono lo scorrimento; filtro col marchio CDL; nella
+  lista il colore del corto solo sulla riga attiva.
+- Casella "Colora anche il titolo grafico" in gestione, con la migrazione
+  `20261224180000_colora_titolo.sql` **applicata**; tasto Azzera fra i filtri.
+- **La Grande Buca**: l'utente toglie il colore dalla gestione, perché online
+  (`main` è senza la casella) ricolorava il lettering in home. **Dopo l'unione
+  va rimesso** `#a51414`: la casella per lei è già spenta.
+- `data/opere.json` rifatto dal database, con Due Stupidi.
+
 ## Dove siamo
 
-- Branch `quota-2027`, tutto su GitHub. **Non è unito a `main`: cdlaps.com è
-  ancora quello di prima.** Nessuna pull request aperta.
-- Deploy di prova `https://quota-2027--cdl-aps.netlify.app`, fermo al commit
-  `0007b79`: gestione riordinata e occhi nella home non ci sono ancora. Usa il
-  database vero.
-- Chi ha una pagina di gestione o area socio aperta da prima deve ricaricarla:
-  il codice vecchio dà errori che non esistono più.
+- Branch `quota-2027`. **Non è unito a `main`: cdlaps.com è ancora quello di
+  prima.** Nessuna pull request aperta.
+- Deploy di prova `https://quota-2027--cdl-aps.netlify.app`, aggiornato il 24
+  con tutto. Usa il **database vero**.
+- Le versioni `?v=` nell'HTML sono quelle già pubblicate: un altro ritocco a
+  un CSS o a un JS vuole la lettera dopo.
+- Chi ha gestione o area socio aperte da prima deve ricaricarle.
 
 ## Fatto il 22 e 23 dicembre (dettagli nei commit e in `CLAUDE.md`)
 
-- Modifiche ai corti già in Cortoteca, proposte dal socio e approvate dai
-  redattori (`c85f402`); la revisione mostra solo i campi cambiati, limiti di
-  peso ai file (`68ce6a8`).
-- Lettering, occhi, impianto della pagina, filtro streaming, galleria con la
-  didascalia sotto la cover, play e bottone nuovi, esito in pagina col tasto
-  "Scrivi al socio" (`b217ce2`, `c7778f7`, `764ced6`, `0007b79`).
-- **Giro completo provato con un socio vero**: una proposta e quattro
-  modifiche inviate, firmate e approvate sul database vero.
+- Modifiche ai corti già in Cortoteca (`c85f402`), revisione coi soli campi
+  cambiati e limiti di peso ai file (`68ce6a8`), galleria, lettering, occhi,
+  play, "Scrivi al socio" (`b217ce2`, `c7778f7`, `764ced6`, `0007b79`). Giro
+  completo provato con un socio vero.
+- Gestione in quattro schede, Dashboard a sezioni, occhi della Cortoteca nella
+  home, limiti della web app delle iscrizioni (`67fdd5f`).
+- Scheda Soci a tabella, dall'anteprima approvata dall'utente (`CLAUDE.md`, "La
+  scheda Soci").
 
-## Che cosa cambia nel piano del 22 dicembre
+## Il piano del 22 dicembre, a che punto è
 
 | Punto del piano | Stato |
 |---|---|
 | 1. Limiti della web app delle iscrizioni | codice pronto (`VERSIONE` `2026-12-23a`), provato con `storico/strumenti/iscrizioni-finte.js`; va in funzione col punto 3 |
-| 2. Informativa soci v2 | **da fare, è il prossimo passo**; la licenza v2 è già in vigore |
-| 3. Script di Google (li incolla l'utente) | da fare, dopo 1 e 2, entro il 24 |
+| 2. Informativa soci v2 | **da fare**; la licenza v2 è già in vigore |
+| 3. Script di Google (li incolla l'utente) | da fare dopo il 2, entro il 24, una volta sola: gli è stato detto di non incollare ancora niente |
 | 4. Invio di un corto | fatto |
 | 4. Rinnovo vero di prova | da fare, dopo il punto 3 |
 | 4. Sincronizzazione notturna dopo la migrazione | fatta: 63 righe il 23 alle 4:20, nessuna scartata |
 | 5. Mail ai soci | da scrivere con l'utente |
-| 6. Messa online | da fare; il push c'è già. CSS e JS hanno la versione giusta |
+| 6. Messa online | da fare: pull request e unione il 25, col suo ok |
 | Tre corti in galleria senza firma | risolto: hanno tutti la licenza v2 attiva |
 | Come adottare licenza e regolamento | ancora da decidere (utente) |
 
-## Prima dei punti qui sopra: le richieste del 23 dicembre sera
-
-- Fatti, provati solo in locale con una sessione finta: riordino della gestione (quattro schede, Dashboard a
-  sezioni, niente descrizioni; `CLAUDE.md`, "Le schede di gestione") e occhi
-  nuovi nella home.
-- **Scheda Soci**: proposta all'utente un'anteprima (una tabella compatta con
-  ricerca, filtri per quota e ordine per colonna); si applica se la approva.
-- Occhietti nel Cast e nei Crediti: decide l'utente.
-
 ## In attesa dell'utente
 
-- **Titolo grafico di "Due Stupidi"**: è online e pesa 4,6 MB (4352 px di
-  larghezza), tre volte il limite nuovo; la galleria lo scarica intero.
-  Serve un file più leggero, dal socio o caricato in gestione.
-- Durate mancanti: Andrea, La Grande Buca, Interzona. Genere mancante: La
-  Grande Buca.
+- **Gestione col suo accesso vero** (Dashboard e Soci) e **iPhone**: gli è
+  stato chiesto di provarli sul deploy.
+- **Il parere dei soci** sul deploy di prova: occhietti in galleria e nei
+  crediti, strumenti, frase giustificata.
+- **Filtro per genere con gli occhi** al posto delle parole: proposto il 24,
+  aspetta un sì.
+- **Titolo grafico di "Due Stupidi"**: online pesa 4,6 MB, tre volte il limite
+  nuovo. Serve un file più leggero.
+- Durate mancanti: Andrea, La Grande Buca, Interzona.
 - Interzona e Quarto Livello dicono "Streaming in arrivo": se il video non
   arriverà, segnarli come sola scheda.
-- **Animazioni degli occhi per genere**: le prepara l'utente e le consegna.
-  Fino ad allora non si fa niente; il piano è nel "Da fare" di `CLAUDE.md`.
-- "Scrivi al socio" apre il programma di posta predefinito: l'utente deve dire
-  se funziona o se preferisce Gmail nel browser.
-- Lettering o nome in Montserrat nella testata: il lettering è "in prova".
+- "Scrivi al socio" apre il programma di posta predefinito: dire se funziona o
+  se preferisce Gmail nel browser.
+- Lettering o nome in Montserrat nella testata della Cortoteca: è "in prova".
 
 ## Mai provato
 
-- Safari e un iPhone vero: galleria (doppio tocco), occhi, bottone
-  dell'header (SVG richiamato con `<use>`), modulo dell'area socio.
+- La gestione nuova con un accesso vero: solo con la sessione finta, in locale
+  e sul deploy (con la CSP).
+- Un iPhone vero: galleria (doppio tocco), occhi, bottone dell'header (SVG
+  richiamato con `<use>`), area socio, tabella dei soci. Il 24 Cortoteca e
+  pagina del corto sono state viste ferme nel motore di Safari del Mac: a
+  posto, ma i movimenti lì non sono provati.
 - Un rinnovo vero con la web app nuova.
+
+## Come provare
+
+- Gestione: `storico/strumenti/gestione-finta.js` (istruzioni in cima), a 1280
+  e 375. Per provarla **sul deploy** basta cambiare l'indirizzo in una copia:
+  le risposte del database restano finte, la CSP è quella vera.
+- "Copia link" con un accesso vero crea un collegamento vero e **annulla quello
+  precedente** del socio: non premerlo per prova.
+- Iscrizioni: `node storico/strumenti/iscrizioni-finte.js`.
 
 ## Come lavorare con l'utente
 
-- In italiano, resoconti brevi: solo problemi e cose da fare.
+- In italiano, resoconti brevi: solo problemi e cose da fare. In gestione,
+  niente descrizioni sotto i titoli.
+- Per una novità grafica: prima un'anteprima, si applica quando la approva.
 - Deploy di prova sempre con lo stesso alias, **mai `--prod`**; commit e push
-  solo quando li chiede. Ogni pubblicazione di `main` costa crediti Netlify.
+  solo quando li chiede. Il deploy di prova non consuma crediti Netlify, ogni
+  pubblicazione di `main` sì.
 - Il repository è pubblico: niente segreti né dati personali.
 - Le interazioni si provano muovendo davvero il puntatore, e a 375 px.
 
@@ -83,8 +121,8 @@ Convenzioni e funzionamento del sito: `CLAUDE.md`.
 
 Quasi tutto si fa con le istruzioni di `CLAUDE.md`. Se servono:
 
-- `engineering:deploy-checklist` prima di unire il branch in `main` il 25;
-- `code-review` sul branch prima della pull request: la modifica è grande;
-- `claude-for-nonprofits:org-voice-guide` per la mail di rinnovo ai soci;
 - `anthropic-skills:pdf` per controllare il PDF dell'informativa soci v2;
+- `claude-for-nonprofits:org-voice-guide` per la mail di rinnovo ai soci;
+- `code-review` sul branch prima della pull request: la modifica è grande;
+- `engineering:deploy-checklist` prima di unire il branch in `main` il 25;
 - `frontend-design:frontend-design` quando arrivano i disegni degli occhi.

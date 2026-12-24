@@ -37,8 +37,8 @@ async function paginaProduzioni() {
   const grafica = titoloGrafico(primo, { colora: false });
   if (grafica) titolo.replaceChildren(grafica);
   else titolo.textContent = primo.titolo;
-  // un lettering a colori (COLORI_LETTERING) non diventa nero
-  titolo.classList.toggle('primo-piano__titolo--colori', Boolean(grafica && COLORI_LETTERING[primo.codice]));
+  // un titolo grafico che resta nei suoi colori non diventa nero
+  titolo.classList.toggle('primo-piano__titolo--colori', Boolean(grafica && primo.colora_titolo === false));
   box.querySelector('.primo-piano__frase').innerHTML = taglineInRighe(primo.tagline);
   // I dati su righe distinte: regista / genere / anno, durata
   box.querySelector('.primo-piano__dati').innerHTML = [

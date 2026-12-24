@@ -5,15 +5,18 @@
    streaming lo schermo è anche il lettore. Sotto, a sinistra, il titolo
    (grafico se c'è), la tagline e la logline (la sinossi); a destra i dati.
    Poi le note di regia, per tutta la larghezza, il cast (personaggio e
-   attore) e i crediti della troupe, un nome per riga. Si appoggia a
-   dati.js e comune.js.
+   attore) e i crediti della troupe, un nome per riga, ognuno con l'occhietto
+   dei mestieri (occhietti.js). Si appoggia a dati.js, comune.js e
+   occhietti.js.
    ========================================================================== */
 
-/* I crediti, nell'ordine in cui compaiono. Regia e produzione stanno già
-   nei dati accanto alla sinossi. La chiave è la colonna di opere; i ruoli
-   vuoti si saltano. Poi vengono i ruoli senza colonna (altri_ruoli), nel
-   loro ordine. Il cast ha una sezione sua. */
+/* I crediti, nell'ordine in cui compaiono. La regia li apre anche se sta già
+   nei dati accanto alla sinossi, dove resta la produzione. La chiave è la
+   colonna di opere; i ruoli vuoti si saltano. Poi vengono i ruoli senza
+   colonna (altri_ruoli), nel loro ordine. Il cast ha una sezione sua. La
+   ricerca della Cortoteca guarda gli stessi ruoli. */
 const CREDITI = [
+  ['Regia', 'regista'],
   ['Produttore', 'produttore'],
   ['Fotografia', 'fotografia'],
   ['Sceneggiatura', 'sceneggiatura'],
@@ -132,6 +135,22 @@ function vocePresentata(nome, valore) {
 const MARCHIO_LETTERBOXD = '<svg class="marchio-servizio" viewBox="0 0 46 18" aria-hidden="true"><circle cx="9" cy="9" r="8" fill="#ff8000"/><circle cx="23" cy="9" r="8" fill="#00e054"/><circle cx="37" cy="9" r="8" fill="#40bcf4"/></svg>';
 const MARCHIO_IMDB = '<svg class="marchio-servizio marchio-servizio--imdb" viewBox="0 0 64 32" aria-hidden="true"><rect width="64" height="32" rx="5" fill="#f5c518"/><text x="32" y="23" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="900" letter-spacing="-0.5" fill="#000">IMDb</text></svg>';
 
+/* Il titolo sotto la copertina, e sotto il fotogramma della lista in
+   Cortoteca: grafico (l'immagine ha il titolo come alt, ritagliata sul
+   disegno), o scritto. Sul fondo nero il titolo grafico prende il colore del
+   corto (--titolo) se l'opera ne ha uno, o diventa chiaro se il disegno è
+   troppo scuro (vedi opera.css). */
+function scriviTitolo(o, dove) {
+  const grafica = titoloGrafico(o, { classe: 'corto__titolo-font', colora: false });
+  if (grafica && grafica.tagName === 'IMG') {
+    const riquadro = ritagliaTitolo(grafica);
+    riquadro.classList.toggle('is-tinto', Boolean(coloreTitoloGrafico(o)));
+    dove.replaceChildren(riquadro);
+  } else if (grafica) dove.replaceChildren(grafica);
+  else dove.textContent = o.titolo;
+  dove.classList.toggle('corto__titolo--grafico', Boolean(grafica));
+}
+
 /* Riempie la pagina del corto. radice è dove si posa il colore del corto
    (il body della pagina, o la sala aperta dentro la Cortoteca). */
 function mostraCorto(o, radice) {
@@ -141,18 +160,7 @@ function mostraCorto(o, radice) {
   // Lo schermo: il fotogramma, senza scritte
   const schermo = document.getElementById('schermo');
   schermo.querySelector('.cornice').append(nuovaImmagine(o.fotogramma));
-  // Sotto, il titolo: grafico (l'immagine ha il titolo come alt), o scritto.
-  // Sul fondo nero il titolo grafico prende il colore della pagina (--titolo)
-  // se l'opera ne ha uno, o se il disegno è troppo scuro (vedi opera.css)
-  const grafica = titoloGrafico(o, { classe: 'corto__titolo-font', colora: false });
-  const titolo = document.getElementById('titolo-corto');
-  if (grafica && grafica.tagName === 'IMG') {
-    const riquadro = ritagliaTitolo(grafica);
-    riquadro.classList.toggle('is-tinto', /^#[0-9a-f]{6}$/i.test(o.colore || ''));
-    titolo.replaceChildren(riquadro);
-  } else if (grafica) titolo.replaceChildren(grafica);
-  else titolo.textContent = o.titolo;
-  titolo.classList.toggle('corto__titolo--grafico', Boolean(grafica));
+  scriviTitolo(o, document.getElementById('titolo-corto'));
 
   document.getElementById('corto-frase').innerHTML = taglineInRighe(o.tagline);
   document.getElementById('corto-sinossi').textContent = o.sinossi || '';
@@ -197,10 +205,11 @@ function mostraCorto(o, radice) {
   }
 
   // Cast e troupe: un nome per riga, senza virgole. Un ruolo con più nomi
-  // (scritti nel modulo separati da virgole) diventa un elenco.
-  const elenco = (nome, nomi, classe = '') => {
+  // (scritti nel modulo separati da virgole) diventa un elenco. Ogni voce
+  // porta il disegno del suo mestiere (accendiMestieri, in occhietti.js)
+  const elenco = (nome, nomi) => {
     const righe = nomi.filter(pieno);
-    return righe.length ? `<div${classe ? ` class="${classe}"` : ''}><dt>${esc(nome)}</dt>${righe.map((n) => `<dd>${esc(n)}</dd>`).join('')}</div>` : '';
+    return righe.length ? `<div data-disegno="${disegnoMestiere(nome)}"><dt>${esc(nome)}</dt>${righe.map((n) => `<dd>${esc(n)}</dd>`).join('')}</div>` : '';
   };
   const nomi = (valore) => (pieno(valore) ? String(valore).split(/\s*[,;\n]\s*/) : []);
   const altri = (Array.isArray(o.altri_ruoli) ? o.altri_ruoli : [])
@@ -211,7 +220,9 @@ function mostraCorto(o, radice) {
   ].join('');
   if (crediti) {
     document.getElementById('crediti').innerHTML = crediti;
-    document.getElementById('blocco-crediti').hidden = false;
+    const blocco = document.getElementById('blocco-crediti');
+    blocco.hidden = false;
+    accendiMestieri(blocco);
   }
 
   // Il cast, come i crediti: sopra il personaggio, sotto l'attore, nell'ordine
@@ -219,7 +230,9 @@ function mostraCorto(o, radice) {
   const interpreti = (o.interpreti || []).filter((i) => i && pieno(i.nome));
   if (interpreti.length) {
     document.getElementById('cast').innerHTML = interpreti.map((i) =>
-      `<div>${pieno(i.ruolo) ? `<dt>${esc(i.ruolo)}</dt>` : '<dt class="sr-only">Interprete</dt>'}<dd>${esc(i.nome)}</dd></div>`).join('');
-    document.getElementById('blocco-cast').hidden = false;
+      `<div data-disegno="mestieri/cast">${pieno(i.ruolo) ? `<dt>${esc(i.ruolo)}</dt>` : '<dt class="sr-only">Interprete</dt>'}<dd>${esc(i.nome)}</dd></div>`).join('');
+    const blocco = document.getElementById('blocco-cast');
+    blocco.hidden = false;
+    accendiMestieri(blocco);
   }
 }

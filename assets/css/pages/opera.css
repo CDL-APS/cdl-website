@@ -86,12 +86,32 @@ html:has(.pagina-corto) { background: var(--nero-sala); }
    le maiuscole del testo (0,7 em in Montserrat) e posato sulla linea di base */
 .logo--testo { display: inline-block; vertical-align: baseline; height: 0.7em; width: auto; color: currentColor; }
 .corto__dati dd, .crediti dd { margin: 2px 0 0; font-size: 17px; font-weight: 600; }
-/* Crediti e cast, uguali: un filo sopra ogni voce, il ruolo (o il
-   personaggio) e sotto i nomi */
-.crediti { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px var(--gap); }
-.crediti > div { padding-top: 12px; border-top: 1px solid var(--filo); }
+/* Crediti e cast, uguali: a sinistra il titolo con l'occhietto, a destra le
+   voci su due colonne, un filo sopra ognuna, il ruolo (o il personaggio) e
+   sotto i nomi */
+.coda { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); align-items: start; }
+.coda__lato { grid-column: 1 / span 4; position: sticky; top: calc(var(--nav) + 24px); }
+.crediti { grid-column: 5 / -1; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px var(--gap); }
+.crediti > div { position: relative; padding-top: 12px; border-top: 1px solid var(--filo); transition: border-color 0.25s linear; }
+.crediti > .is-qui { border-top-color: var(--titolo); }
+
+/* L'occhietto dei mestieri (accendiMestieri, in occhietti.js): uno per
+   sezione, fermo finché non ci si ferma su una voce. Il disco è due terzi
+   del disegno, il resto è l'arnese; il disegno di prima svanisce sopra il
+   nuovo. Nel cast, dove il mestiere è uno solo, sta accanto al titolo. */
+.mestiere { display: block; position: relative; aspect-ratio: 880 / 810; pointer-events: none; }
+.mestiere .occhietto { position: absolute; inset: 0; }
+.occhietto { display: block; }
+.occhietto svg { display: block; width: 100%; height: auto; overflow: visible; }
+/* il disco (all'11% del disegno) sotto l'inizio del titolo */
+.coda__lato .mestiere { --l: clamp(150px, 15vw, 210px); width: var(--l); margin: -10px 0 0 calc(var(--l) * -0.112); }
+#blocco-cast .coda__lato { display: flex; align-items: center; gap: 10px; }
+#blocco-cast .coda__lato .blocco-pagina__testa { margin-bottom: 0; }
+#blocco-cast .coda__lato .mestiere { --l: 104px; margin: -14px 0; }
 /* Niente fili fra le sezioni (scelta dell'utente): le separa lo spazio */
 .pagina-corto .blocco-pagina--diviso > .wrap { padding-top: 0; border-top: 0; }
+/* l'occhietto accanto al titolo è più alto della riga: non va tagliato */
+.pagina-corto .blocco-pagina--diviso { overflow: visible; }
 /* Le note di regia per esteso, su tutta la larghezza del contenuto */
 .note-regia { display: grid; gap: 1em; font-size: clamp(17px, 1.35vw, 19px); line-height: 1.6; color: var(--tenue); }
 
@@ -100,5 +120,13 @@ html:has(.pagina-corto) { background: var(--nero-sala); }
 
 @media (max-width: 1023px) {
   .corto__testo, .corto__dati { grid-column: 1 / -1; }
-  .crediti { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* Una colonna: il titolo sopra. L'occhietto è piccolo, seduto sul filo
+     della voce, a destra; l'angolo resta libero in tutte, così nessun ruolo
+     si sposta quando ci salta sopra */
+  .coda { display: block; }
+  .coda__lato { position: static; }
+  #blocco-cast .coda__lato .blocco-pagina__testa { margin-bottom: clamp(18px, 2vw, 28px); }
+  .crediti { row-gap: 26px; }
+  .crediti dt:not(.sr-only) { padding-right: 58px; }
+  .crediti .mestiere { position: absolute; right: -4px; top: 0; width: 66px; margin-top: -34px; }
 }

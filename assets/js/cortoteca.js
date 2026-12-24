@@ -1,92 +1,319 @@
 /* ==========================================================================
    CORTOTECA (cortoteca.html) — le opere dei soci in due viste, galleria e
-   lista, con ricerca, ordine e filtro sullo streaming; il corto si apre nella sala, sopra la
+   lista, con la ricerca, l'ordine (per anno, titolo o autore, nei due versi)
+   e i filtri, streaming e partecipazione di CDL; il corto si apre nella sala, sopra la
    galleria, con la pagina del corto (corto.js). Si appoggia a dati.js,
-   comune.js, corto.js e occhi.js.
+   comune.js, occhietti.js, corto.js e occhi.js.
    La vista si può scegliere anche dall'indirizzo (?vista=galleria,
    ?vista=lista).
    ========================================================================== */
 
+const alfabeto = (a, b) => a.localeCompare(b, 'it', { sensitivity: 'base', numeric: true });
+
+/* ---- Gli strumenti ----
+   Il meno testo possibile (richiesta dell'utente, 24 dicembre 2026): icone,
+   e i due ordini scritti come si leggono, "2026 → 2024" e "A → Z". Il tasto
+   dice l'ordine che dà; quello acceso, premuto di nuovo, si rovescia. Il nome
+   di ogni tasto compare al passaggio (data-nota) e lo leggono i lettori di
+   schermo (aria-label). */
+const DETTO_ORDINE = {
+  anno: ['Dal più recente', 'Dal meno recente'],
+  titolo: ['Per titolo, dalla A alla Z', 'Per titolo, dalla Z alla A'],
+  autore: ['Per autore, dalla A alla Z', 'Per autore, dalla Z alla A'],
+};
+
+let pubblico = null; // gli occhi sotto il testo (platea, in occhietti.js)
+
 async function avviaCortoteca() {
+  pubblico = platea(document.querySelector('.intro-cortoteca'));
   const contenitore = document.getElementById('opere');
   const cerca = document.getElementById('db-search');
+  const ordini = [...document.querySelectorAll('[data-ordine]')];
+  const visioni = [...document.querySelectorAll('[data-visione]')];
+  const conCdl = document.querySelector('[data-cdl]');
+  const azzera = document.querySelector('.azzera');
   const richiesta = new URLSearchParams(location.search).get('vista');
   if (richiesta === 'galleria' || richiesta === 'lista') document.getElementById('vista-' + richiesta).checked = true;
 
   let opere = [];
-  const disegna = () => {
-    const testo = cerca.value.toLowerCase().trim();
-    const perAnno = document.getElementById('ordine-anno').checked;
-    const vista = document.getElementById('vista-galleria').checked ? 'galleria' : 'lista';
-    const visione = document.querySelector('input[name="visione"]:checked').value;
-    const scelte = opere.filter((o) =>
-      [o.titolo, o.regista, o.produzione].some((t) => (t || '').toLowerCase().includes(testo))
-      && (visione === 'tutto' || streamingDisponibile(o) === (visione === 'streaming')));
-    scelte.sort(perAnno ? dallaPiuRecente : (a, b) => a.titolo.localeCompare(b.titolo));
+  let ordine = 'anno';
+  let visione = null; // 'streaming', 'anteprima' (senza video) o tutto
+  let cdl = false; // solo i corti con CDL, prodotti o in collaborazione
+  // 1 dal più recente e dalla A, -1 al contrario. Ogni ordine ricorda il suo
+  const versi = { anno: 1, titolo: 1, autore: 1 };
+  const capi = { titolo: ['A', 'Z'] };
 
+  const scriviStrumenti = () => {
+    ordini.forEach((tasto) => {
+      const nome = tasto.dataset.ordine;
+      const dritto = versi[nome] > 0;
+      if (capi[nome]) {
+        const scritte = dritto ? capi[nome] : [...capi[nome]].reverse();
+        tasto.querySelectorAll('.da-a > span').forEach((capo, i) => { capo.innerHTML = scritte[i]; });
+      }
+      tasto.setAttribute('aria-pressed', String(nome === ordine));
+      tasto.setAttribute('aria-label', DETTO_ORDINE[nome][dritto ? 0 : 1]);
+    });
+    visioni.forEach((tasto) => tasto.setAttribute('aria-pressed', String(tasto.dataset.visione === visione)));
+    conCdl.setAttribute('aria-pressed', String(cdl));
+    // la pillola che scivola copia le scritte (preparaScelte, in comune.js)
+    document.querySelectorAll('.scelte--ordine, .scelte--visione, .scelte--cdl').forEach((g) => g.dispatchEvent(new Event('change')));
+  };
+
+  // I due capi dell'ordine si scambiano di posto, passando uno sopra e uno sotto
+  const incrocia = (tasto) => {
+    if (FERMO) return;
+    const copia = tasto.parentElement.querySelector(`.scelte__pillola .scelta:nth-child(${ordini.indexOf(tasto) + 1})`);
+    [tasto, copia].forEach((dove) => {
+      const [primo, ultimo] = dove ? dove.querySelectorAll('.da-a > span') : [];
+      if (!ultimo) return;
+      const salto = ultimo.offsetLeft - primo.offsetLeft;
+      const modo = { duration: 380, easing: 'ease-in-out' };
+      primo.animate([{ transform: `translate(${salto}px, 0)` }, { transform: `translate(${salto / 2}px, -9px)` }, { transform: 'none' }], modo);
+      ultimo.animate([{ transform: `translate(${-salto}px, 0)` }, { transform: `translate(${-salto / 2}px, 9px)` }, { transform: 'none' }], modo);
+    });
+  };
+
+  const disegna = () => {
+    const parole = semplice(cerca.value).split(/\s+/).filter(Boolean);
+    const vista = document.getElementById('vista-galleria').checked ? 'galleria' : 'lista';
+    const scelte = opere.filter((o) =>
+      (!visione || streamingDisponibile(o) === (visione === 'streaming'))
+      && (!cdl || o.produzione_cdl || o.collaborazione_cdl)
+      && parole.every((p) => vociDi(o).some((v) => v.semplice.includes(p))));
+
+    pubblico.svuota();
     contenitore.replaceChildren();
     contenitore.dataset.vista = vista;
     if (!scelte.length) {
       const avviso = document.createElement('p');
       avviso.className = 'avviso';
-      avviso.textContent = opere.length
-        ? 'Nessuna opera trovata. Prova con un altro titolo o un altro nome' + (visione === 'tutto' ? '.' : ', o scegli "Tutto".')
-        : 'Le opere non si riescono a caricare. Riprova fra poco.';
+      avviso.setAttribute('role', 'status');
+      avviso.textContent = opere.length ? 'Nessun corto trovato.' : 'Le opere non si riescono a caricare. Riprova fra poco.';
       contenitore.append(avviso);
+      if (opere.length) {
+        const tutto = document.createElement('button');
+        tutto.type = 'button';
+        tutto.className = 'link';
+        tutto.textContent = 'Mostra tutto';
+        tutto.addEventListener('click', () => azzera.click());
+        avviso.append(' ', tutto);
+      }
       return;
     }
-    (vista === 'galleria' ? galleriaAFuoco : listaConPalco)(scelte, contenitore);
+    (vista === 'galleria' ? galleriaAFuoco : listaConPalco)(ordinate(scelte, ordine, versi[ordine]), contenitore, parole);
   };
 
-  document.querySelectorAll('input[name="ordine"], input[name="vista"], input[name="visione"]').forEach((r) => r.addEventListener('change', disegna));
-  cerca.addEventListener('input', disegna);
+  // Da uno strumento: se si era già scesi fra i corti, si torna al primo
+  const ridisegna = () => {
+    disegna();
+    const strumenti = document.querySelector('.strumenti');
+    const inizio = strumenti.parentElement.getBoundingClientRect().top + (parseFloat(getComputedStyle(strumenti).marginTop) || 0);
+    const barra = document.querySelector('.nav').offsetHeight;
+    if (inizio < barra) window.scrollBy(0, inizio - barra);
+  };
+
+  ordini.forEach((tasto) => tasto.addEventListener('click', () => {
+    const nome = tasto.dataset.ordine;
+    const acceso = nome === ordine;
+    if (acceso) versi[nome] = -versi[nome];
+    ordine = nome;
+    scriviStrumenti();
+    if (acceso) incrocia(tasto);
+    ridisegna();
+  }));
+  visioni.forEach((tasto) => tasto.addEventListener('click', () => {
+    visione = visione === tasto.dataset.visione ? null : tasto.dataset.visione;
+    scriviStrumenti();
+    ridisegna();
+  }));
+  conCdl.addEventListener('click', () => {
+    cdl = !cdl;
+    scriviStrumenti();
+    ridisegna();
+  });
+  // Azzera: ricerca, filtri e ordine come all'inizio (la vista resta). La
+  // crocetta fa mezzo giro e si ritrova com'era
+  azzera.addEventListener('click', () => {
+    if (!FERMO) azzera.firstElementChild.animate([{ rotate: '0deg' }, { rotate: '180deg' }], { duration: 480, easing: CURVA_PASSAGGIO });
+    cerca.value = '';
+    visione = null;
+    cdl = false;
+    ordine = 'anno';
+    Object.keys(versi).forEach((nome) => { versi[nome] = 1; });
+    scriviStrumenti();
+    ridisegna();
+  });
+  document.querySelectorAll('input[name="vista"]').forEach((r) => r.addEventListener('change', ridisegna));
+  cerca.addEventListener('input', ridisegna);
+
   try {
     opere = await caricaOpere();
   } catch (errore) {
     console.error(errore);
   }
+  // Gli anni del tasto sono quelli dei corti che ci sono. Il secolo sta a
+  // parte: dove lo spazio è poco diventa un apostrofo (cortoteca.css)
+  const anni = opere.map((o) => Number(o.anno)).filter(Boolean);
+  if (anni.length) {
+    capi.anno = [Math.max(...anni), Math.min(...anni)].map((a) => `<span class="secolo">${String(a).slice(0, 2)}</span>${String(a).slice(2)}`);
+    document.querySelector('[data-ordine="anno"] .da-a')?.classList.toggle('da-a--uno', capi.anno[0] === capi.anno[1]);
+  }
+  scriviStrumenti();
   disegna();
 }
 
-/* Vista a lista: l'indice dei titoli e, a fianco, il fotogramma dell'opera
-   su cui ci si trova, fermo sotto la barra mentre la lista scorre (vedi
-   cortoteca.css). Sotto ogni titolo: regista, genere, durata, anno. */
-function listaConPalco(scelte, contenitore) {
+/* Le opere nell'ordine scelto, in gruppi: uno solo senza nome per anno e per
+   titolo; per autore uno per ogni regista, col suo nome, e dentro i suoi corti
+   dal più recente (un corto con due registi, separati da una virgola, sta con
+   tutti e due). */
+function ordinate(opere, ordine, verso) {
+  if (ordine !== 'autore') {
+    const confronto = ordine === 'anno' ? dallaPiuRecente : (a, b) => alfabeto(a.titolo, b.titolo);
+    return [{ autore: null, opere: [...opere].sort((a, b) => verso * confronto(a, b)) }];
+  }
+  const gruppi = new Map();
+  opere.forEach((o) => {
+    const registi = String(o.regista || '').split(/\s*[,;]\s*/).filter(Boolean);
+    (registi.length ? registi : ['Altri corti']).forEach((autore) => {
+      const chiave = semplice(autore).trim();
+      if (!gruppi.has(chiave)) gruppi.set(chiave, { autore: autore.trim(), opere: [] });
+      gruppi.get(chiave).opere.push(o);
+    });
+  });
+  gruppi.forEach((g) => g.opere.sort(dallaPiuRecente));
+  return [...gruppi.values()].sort((a, b) => verso * alfabeto(a.autore, b.autore));
+}
+
+/* ---- La ricerca ----
+   Cerca in tutto ciò che di un corto ha un nome: titolo, regia, generi, anno,
+   produzione, troupe, attori e personaggi. Ogni voce tiene il ruolo; quelle
+   senza ruolo si vedono già accanto al corto. */
+const vociLette = new WeakMap();
+function vociDi(o) {
+  if (!vociLette.has(o)) {
+    const nomi = (valore) => String(valore ?? '').split(/\s*[,;\n]\s*/).filter(Boolean);
+    vociLette.set(o, [
+      ...[o.titolo, o.regista, o.anno, ...(o.generi || [])].map((testo) => ({ testo })),
+      ...[['Produzione', 'produzione'], ...CREDITI].flatMap(([ruolo, colonna]) => nomi(o[colonna]).map((testo) => ({ testo, ruolo: ruolo.toLowerCase() }))),
+      ...(Array.isArray(o.altri_ruoli) ? o.altri_ruoli : []).flatMap((r) => nomi(r?.nome).map((testo) => ({ testo, ruolo: String(r.ruolo || 'troupe').toLowerCase() }))),
+      ...(o.interpreti || []).map((i) => ({ testo: i.nome || '', ruolo: i.ruolo || 'cast', personaggio: i.ruolo || '' })),
+    ].map((v) => ({ ...v, semplice: semplice(`${v.testo ?? ''} ${v.personaggio || ''}`) })));
+  }
+  return vociLette.get(o);
+}
+
+/* La riga di dati di un corto: regista (non sotto il suo nome), durata, anno.
+   Se la ricerca l'ha trovato per qualcosa che non si
+   vede, un nome della troupe o del cast, al posto del regista c'è quello:
+   "Nome Cognome, montaggio". */
+function rigaDati(o, parole, regista) {
+  const voci = vociDi(o);
+  const nascosta = parole.find((p) => !voci.some((v) => !v.ruolo && v.semplice.includes(p)));
+  const trovata = nascosta && (voci.find((v) => v.ruolo && parole.every((p) => v.semplice.includes(p)))
+    || voci.find((v) => v.ruolo && v.semplice.includes(nascosta)));
+  return [
+    trovata ? `${trovata.testo}, ${trovata.ruolo}` : regista && o.regista,
+    durata(o), o.anno,
+  ].filter(Boolean).join('\u00a0· '); // il punto resta in fondo alla riga, mai a capo
+}
+
+/* Come si presenta un corto, uguale sotto il fotogramma in galleria e nelle
+   righe della lista: titolo e "Guarda" nel suo colore (coloraDidascalia),
+   sotto i dati. */
+function presenta(o, parole, regista) {
+  return `
+    <span class="didascalia__titolo">${esc(o.titolo)}</span>
+    ${streamingDisponibile(o) ? `<span class="didascalia__guarda">${PLAY}Guarda</span>` : ''}
+    <span class="didascalia__dati">${esc(rigaDati(o, parole, regista))}</span>`;
+}
+
+// Il nome dell'autore sopra i suoi corti, in tutte e due le viste
+function testaAutore(autore) {
+  const li = document.createElement('li');
+  li.className = 'autore';
+  li.innerHTML = `<h2>${esc(autore)}</h2>`;
+  return li;
+}
+
+/* Vista a lista: i corti presentati come in galleria (presenta), nel colore
+   della Cortoteca; quello su cui ci si trova prende il suo. A fianco, il
+   fotogramma di quello su cui ci si trova, con l'alone del suo colore;
+   sotto, il lettering, centrato e sempre della stessa larghezza, e la
+   tagline. Resta fermo sotto la barra mentre la lista scorre (vedi
+   cortoteca.css). */
+function listaConPalco(gruppi, contenitore, parole) {
   contenitore.innerHTML = '<div class="grid"><ol class="righe span-5"></ol><div class="palco span-7 start-6"></div></div>';
   const elenco = contenitore.querySelector('.righe');
   const palco = contenitore.querySelector('.palco');
+  const titoli = new Map(); // opera → il suo lettering, già ritagliato
+  let attivo = null;
 
-  const attiva = (i) => {
-    const o = scelte[i];
-    const guardabile = streamingDisponibile(o);
-    elenco.querySelectorAll('.riga').forEach((r, n) => r.classList.toggle('is-attiva', n === i));
+  const attiva = (o, li) => {
+    if (li === attivo) return;
+    attivo?.classList.remove('is-attivo');
+    attivo = li;
+    li.classList.add('is-attivo');
+    // il colore può arrivare dopo (dall'SVG del titolo)
+    li.colore.then(() => {
+      if (li === attivo) ['--titolo', '--sul-titolo'].forEach((v) => palco.style.setProperty(v, li.style.getPropertyValue(v)));
+    });
     palco.innerHTML = `
-      <a class="cornice palco__schermo" href="${esc(schedaCortoteca(o))}" tabindex="-1" aria-hidden="true"></a>
-      <a class="palco__azione" href="${esc(schedaCortoteca(o))}">
-        ${guardabile ? PLAY + 'Guarda' : 'Informazioni' + FRECCIA_SU}
-        <span class="sr-only">: ${esc(o.titolo)}</span>
-      </a>`;
+      <div class="palco__still">
+        <a class="cornice palco__schermo" href="${esc(schedaCortoteca(o))}" tabindex="-1" aria-hidden="true"></a>
+        <a class="palco__azione" href="${esc(schedaCortoteca(o))}">
+          ${streamingDisponibile(o) ? PLAY + 'Guarda' : 'Informazioni' + FRECCIA_SU}
+          <span class="sr-only">: ${esc(o.titolo)}</span>
+        </a>
+      </div>`;
     palco.querySelector('.cornice').append(nuovaImmagine(o.fotogramma));
+    if (!titoli.has(o)) {
+      const titolo = document.createElement('p');
+      titolo.className = 'corto__titolo palco__titolo';
+      titolo.setAttribute('aria-hidden', 'true'); // è già scritto nella riga
+      coloraCorto(o, titolo);
+      scriviTitolo(o, titolo);
+      titoli.set(o, titolo);
+    }
+    const titolo = titoli.get(o);
+    palco.append(titolo);
+    if (o.tagline) palco.insertAdjacentHTML('beforeend', `<p class="palco__frase">${taglineInRighe(o.tagline)}</p>`);
+    allargaTitolo(titolo);
+    caratteriTitolo.get(o.codice)?.then(() => allargaTitolo(titolo), () => {});
   };
 
-  scelte.forEach((o, i) => {
-    const guardabile = streamingDisponibile(o);
-    const dati = [o.regista, generePrincipale(o), durata(o), o.anno].filter(Boolean).join(' · ');
-    const li = document.createElement('li');
-    li.innerHTML = `
+  gruppi.forEach(({ autore, opere }) => {
+    if (autore) elenco.append(testaAutore(autore));
+    opere.forEach((o) => {
+      const li = document.createElement('li');
+      li.innerHTML = `
       <a class="riga" href="${esc(schedaCortoteca(o))}">
         <span class="riga__mini"></span>
-        ${guardabile ? PLAY.replace('<svg', '<svg class="riga__play"') : '<span class="riga__play"></span>'}
-        <span class="riga__titolo">${esc(o.titolo)}</span>
-        <span class="riga__dati">${esc(dati)}</span>
+        <span class="riga__testo">${presenta(o, parole, !autore)}</span>
       </a>`;
-    const riga = li.firstElementChild;
-    riga.querySelector('.riga__mini').append(nuovaImmagine(o.fotogramma));
-    riga.addEventListener('pointerenter', () => attiva(i));
-    riga.addEventListener('focus', () => attiva(i));
-    elenco.append(li);
+      li.colore = coloraDidascalia(o, li);
+      const riga = li.firstElementChild;
+      riga.querySelector('.riga__mini').append(nuovaImmagine(o.fotogramma));
+      riga.addEventListener('pointerenter', () => attiva(o, li));
+      riga.addEventListener('focus', () => attiva(o, li));
+      elenco.append(li);
+    });
   });
-  attiva(0);
+  attiva(gruppi[0].opere[0], elenco.querySelector('.riga').parentElement);
+}
+
+/* Un titolo scritto (un corto senza lettering) prende la larghezza degli
+   altri: il corpo si misura, fra 24 e 64 px; se è lungo va a capo */
+function allargaTitolo(titolo) {
+  if (!titolo.isConnected || titolo.querySelector('img')) return;
+  const testo = titolo.firstElementChild || titolo;
+  const riga = document.createRange();
+  riga.selectNodeContents(testo);
+  testo.style.whiteSpace = 'nowrap';
+  titolo.style.fontSize = '40px';
+  const largo = riga.getBoundingClientRect().width;
+  if (largo) titolo.style.fontSize = Math.min(64, Math.max(24, 39 * titolo.clientWidth / largo)).toFixed(1) + 'px';
+  testo.style.whiteSpace = '';
 }
 
 /* Vista a galleria: solo i fotogrammi, e su ognuno il titolo (grafico se
@@ -98,33 +325,32 @@ function listaConPalco(scelte, contenitore) {
    Lo spazio non sposta davvero la pagina: le file sotto scendono con un
    transform (--giu), e il posto per l'ultima fila c'è già (--didascalia).
    Così il movimento resta fluido, anche cambiando corto a metà.
-   Nell'ultimo posto della griglia, dove non c'è un fotogramma, due occhi
-   guardano i corti. */
+   Intanto, nella colonna di sinistra, spuntano gli occhi del suo genere
+   (platea, in occhietti.js).
+   Nell'ultimo posto della griglia, se è senza corto, due occhi guardano. */
 const ATTESA_CHIUSURA = 140; // passando fra due corti non si chiude e riapre
 let chiudiDidascalia = () => {};
 
-function galleriaAFuoco(scelte, contenitore) {
+function galleriaAFuoco(gruppi, contenitore, parole) {
   const griglia = document.createElement('ul');
   griglia.className = 'galleria';
-  scelte.forEach((o) => {
-    const dati = [o.regista, durata(o), o.anno].filter(Boolean).join(' · ');
-    const li = document.createElement('li');
-    li.className = 'posto';
-    li.innerHTML = `
+  gruppi.forEach(({ autore, opere }) => {
+    if (autore) griglia.append(testaAutore(autore));
+    opere.forEach((o) => {
+      const li = document.createElement('li');
+      li.className = 'posto';
+      li.innerHTML = `
       <a class="scheda-corto" href="${esc(schedaCortoteca(o))}">
         <span class="still"><span class="cornice"></span><span class="targa" aria-hidden="true"></span></span>
-        <span class="didascalia">
-          <span class="didascalia__titolo">${esc(o.titolo)}</span>
-          ${streamingDisponibile(o) ? `<span class="didascalia__guarda">${PLAY}Guarda</span>` : ''}
-          <span class="didascalia__dati">${esc(dati)}</span>
-        </span>
+        <span class="didascalia">${presenta(o, parole, !autore)}</span>
       </a>`;
-    const still = li.querySelector('.still');
-    still.querySelector('.cornice').append(nuovaImmagine(o.fotogramma));
-    still.querySelector('.targa').append(titoloGrafico(o, { classe: 'targa__titolo' }) || titoloScritto(o, 'targa__titolo'));
-    coloraDidascalia(o, li);
-    li.firstElementChild.opera = o;
-    griglia.append(li);
+      const still = li.querySelector('.still');
+      still.querySelector('.cornice').append(nuovaImmagine(o.fotogramma));
+      still.querySelector('.targa').append(titoloGrafico(o, { classe: 'targa__titolo' }) || titoloScritto(o, 'targa__titolo'));
+      coloraDidascalia(o, li);
+      li.firstElementChild.opera = o;
+      griglia.append(li);
+    });
   });
   const vuoto = document.createElement('li');
   vuoto.className = 'galleria__vuoto';
@@ -133,7 +359,6 @@ function galleriaAFuoco(scelte, contenitore) {
     + '<span class="occhio-vivo" style="--x:63%;--y:60%;--d:12%"></span>';
   griglia.append(vuoto);
   contenitore.append(griglia);
-  accendiOcchiVivi(vuoto);
 
   const posti = [...griglia.querySelectorAll('.posto')];
   const alta = (li) => li.querySelector('.didascalia').offsetHeight;
@@ -143,13 +368,17 @@ function galleriaAFuoco(scelte, contenitore) {
   // La fila del corto aperto si allarga quanto la sua didascalia più alta
   const disponi = () => {
     const fila = aperto ? aperto.offsetTop : Infinity;
-    const giu = Math.max(0, ...posti.filter((li) => li.offsetTop === fila).map(alta));
+    const vicini = posti.filter((li) => li.offsetTop === fila);
+    const giu = Math.max(0, ...vicini.map(alta));
     [...griglia.children].forEach((li) => li.style.setProperty('--giu', (li.offsetTop > fila ? giu : 0) + 'px'));
   };
   const misura = () => {
     if (!griglia.isConnected) return;
-    // il fotogramma cresce, per lato, di due quinti dello spazio fra un corto e l'altro
     const spazio = parseFloat(getComputedStyle(griglia).rowGap) || 0;
+    // il posto vuoto c'è solo se l'ultima fila ne ha uno
+    const ultimo = posti[posti.length - 1];
+    vuoto.hidden = ultimo.offsetLeft + ultimo.offsetWidth > griglia.clientWidth - 4;
+    // il fotogramma cresce, per lato, di due quinti dello spazio fra un corto e l'altro
     griglia.style.setProperty('--ingrandito', 1 + (spazio * 0.8) / (posti[0].offsetWidth || 1));
     griglia.style.setProperty('--didascalia', Math.max(...posti.map(alta)) + 'px');
     disponi();
@@ -161,6 +390,9 @@ function galleriaAFuoco(scelte, contenitore) {
     aperto = li;
     aperto?.classList.add('is-aperto');
     disponi();
+    if (!aperto) { pubblico.svuota(); return; }
+    const r = aperto.getBoundingClientRect();
+    pubblico.chiama(disegniGenere(aperto.firstElementChild.opera), r.top + r.height / 2);
   };
   chiudiDidascalia = () => apri(null);
 
@@ -183,21 +415,27 @@ function galleriaAFuoco(scelte, contenitore) {
       if (tocco && li !== aperto) { e.preventDefault(); apri(li); return; }
       if (FERMO) return;
       e.preventDefault();
+      pubblico.svuota();
       passaggioCorto(li.querySelector('.still'), (pulisci) => apriSala(scheda.opera, scheda, pulisci));
     });
   });
   griglia.addEventListener('focusout', (e) => {
     if (e.target.matches(':focus-visible') && !griglia.contains(e.relatedTarget)) chiudiDidascalia();
   });
+  misura();
+  accendiOcchiVivi(vuoto);
   new ResizeObserver(misura).observe(griglia);
   document.fonts?.ready.then(misura);
+  // i disegni dei generi che ci sono, pronti al primo passaggio (col dito non escono)
+  if (PUNTATORE) new Set(posti.flatMap((li) => disegniGenere(li.firstElementChild.opera))).forEach((d) => leggiDisegno(d).catch(() => {}));
 }
 
 /* Il colore del corto per la didascalia (--titolo): quello della sua pagina
    (coloraCorto), o quello del suo lettering. Sul nero, in piccolo, un colore
-   scuro non si leggerebbe: lo si schiarisce quanto basta. */
+   scuro non si leggerebbe: lo si schiarisce quanto basta. --sul-titolo è la
+   scritta che si legge sopra quel colore (il tasto della lista). */
 async function coloraDidascalia(o, li) {
-  let colore = [o.colore, COLORI_LETTERING[o.codice]].find((c) => /^#[0-9a-f]{6}$/i.test(c || ''));
+  let colore = /^#[0-9a-f]{6}$/i.test(o.colore || '') ? o.colore : null;
   if (!colore && !o.titolo_png && !o.titolo_font && /\.svg$/.test(TITOLI_GRAFICI.get(o.codice) || '')) {
     colore = await coloreTitolo(o.codice).catch(() => null);
   }
@@ -210,7 +448,9 @@ async function coloraDidascalia(o, li) {
   const toni = [];
   for (let q = 0; q <= 1; q += 0.05) toni.push(esadecimale(canali.map((c) => c * (1 + (massimo - 1) * q))));
   for (let q = 0.05; q <= 1; q += 0.05) toni.push(esadecimale(canali.map((c) => c * massimo + (255 - c * massimo) * q)));
-  li.style.setProperty('--titolo', toni.find((t) => contrastoColNero(t) >= 3.6) || 'var(--chiaro)');
+  const scelto = toni.find((t) => contrastoColNero(t) >= 3.6);
+  li.style.setProperty('--titolo', scelto || 'var(--chiaro)');
+  if (scelto && contrastoColNero(scelto) < 4.5) li.style.setProperty('--sul-titolo', 'var(--chiaro)');
 }
 
 /* ---- Il passaggio dalla galleria al corto ----
