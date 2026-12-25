@@ -407,8 +407,6 @@ function allargaTitolo(titolo) {
    Lo spazio non sposta davvero la pagina: le file sotto scendono con un
    transform (--giu), e il posto per l'ultima fila c'è già (--didascalia).
    Così il movimento resta fluido, anche cambiando corto a metà.
-   Da 1024 px la didascalia del corto in evidenza esce invece di lato, nel posto
-   libero accanto a lui (.galleria__accanto): le file restano ferme.
    Intanto, nella colonna di sinistra, spuntano gli occhi del suo genere
    (platea, in occhietti.js). */
 const ATTESA_CHIUSURA = 140; // passando fra due corti non si chiude e riapre
@@ -439,17 +437,16 @@ function galleriaAFuoco(gruppi, contenitore, parole, evidenza = null) {
       griglia.append(li);
     });
   });
-  const primo = griglia.querySelector('.posto--evidenza');
-  const accanto = document.createElement('li');
-  accanto.className = 'galleria__accanto';
-  accanto.setAttribute('aria-hidden', 'true');
-  accanto.innerHTML = '<span class="occhio-vivo" style="--x:36%;--d:23%"></span>'
-    + '<span class="occhio-vivo" style="--x:63%;--d:16%"></span>';
-  primo?.after(accanto);
+  // accanto al corto in evidenza, sopra, un posto libero con due occhi (cortoteca.css)
+  griglia.querySelector('.posto--evidenza')?.insertAdjacentHTML('afterend', `
+    <li class="galleria__accanto" aria-hidden="true">
+      <span class="occhio-vivo" style="--x:44.5%;--y:56%;--d:11%"></span>
+      <span class="occhio-vivo" style="--x:56.5%;--y:58.5%;--d:7.5%"></span>
+    </li>`);
   contenitore.append(griglia);
 
   const posti = [...griglia.querySelectorAll('.posto')];
-  const alta = (li) => (li === primo && accanto.offsetWidth ? 0 : li.querySelector('.didascalia').offsetHeight);
+  const alta = (li) => li.querySelector('.didascalia').offsetHeight;
   let aperto = null;
   let attesa = 0;
 
@@ -460,7 +457,7 @@ function galleriaAFuoco(gruppi, contenitore, parole, evidenza = null) {
     const fondo = (li) => li.offsetTop + li.offsetHeight;
     const fine = aperto ? fondo(aperto) - 2 : Infinity;
     const vicini = posti.filter((li) => aperto && Math.abs(fondo(li) - fondo(aperto)) < 2);
-    const giu = aperto && !alta(aperto) ? 0 : Math.max(0, ...vicini.map(alta));
+    const giu = Math.max(0, ...vicini.map(alta));
     [...griglia.children].forEach((li) => li.style.setProperty('--giu', (li.offsetTop > fine ? giu : 0) + 'px'));
   };
   const misura = () => {
@@ -512,7 +509,7 @@ function galleriaAFuoco(gruppi, contenitore, parole, evidenza = null) {
     if (e.target.matches(':focus-visible') && !griglia.contains(e.relatedTarget)) chiudiDidascalia();
   });
   misura();
-  if (primo) accendiOcchiVivi(accanto);
+  accendiOcchiVivi(griglia);
   new ResizeObserver(misura).observe(griglia);
   document.fonts?.ready.then(misura);
   // i disegni dei generi che ci sono, pronti al primo passaggio (col dito non escono)

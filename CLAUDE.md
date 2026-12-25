@@ -619,13 +619,13 @@ Cortoteca. Com'è andato il lancio e che cosa resta:
   tutto sotto i 1024 px; sul telefono è in 16:9 come gli altri, perché un
   quadrato tagliava i volti ai lati), col titolo più grande, la tagline e un filo del suo colore, senza
   etichette (`.posto--evidenza`). Niente alone attorno: scorrendo, la fascia
-  degli strumenti lo tagliava. Si apre come gli altri, ma da
-  1024 px la didascalia esce di lato, nel posto libero in alto a destra
-  (`.galleria__accanto`), e il corto dopo sta nella fila di sotto: un corto in
-  quel posto, aprendosi, farebbe scendere tutto tranne lui, che occupa due file.
-  Lì due occhi spuntano da dietro il corto di sotto e si abbassano quando escono
-  i dati. Provati e scartati dall'utente: titolo e dati dentro il fotogramma,
-  accorciare il corto di sotto. Vale solo finché non si tocca uno strumento:
+  degli strumenti lo tagliava. Si apre come tutti gli altri.
+  Da 1024 px accanto a lui, in alto, c'è un posto libero con due occhi piccoli
+  (`.galleria__accanto`) e il corto dopo sta nella fila di sotto: un corto in quel
+  posto, aprendosi, farebbe scendere tutto tranne lui, che occupa due file. **Per
+  quello spazio l'utente sta pensando a qualcosa** (25 dicembre 2026). Provati e
+  scartati: titolo e dati dentro il fotogramma o nel posto libero, occhi che
+  spuntano da dietro il corto di sotto, corto di sotto che si accorcia. Vale solo finché non si tocca uno strumento:
   anche Azzera lo riporta alla sua misura e al suo posto, e i corti scivolano
   (`rimetti()` in `cortoteca.js`); nella lista non c'è. Si sceglie con la
   puntina in fondo alla riga, nell'elenco delle opere in gestione
