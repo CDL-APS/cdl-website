@@ -15,12 +15,17 @@ const alfabeto = (a, b) => a.localeCompare(b, 'it', { sensitivity: 'base', numer
    e i due ordini scritti come si leggono, "2026 → 2024" e "A → Z". Il tasto
    dice l'ordine che dà; quello acceso, premuto di nuovo, si rovescia. Il nome
    di ogni tasto compare al passaggio (data-nota) e lo leggono i lettori di
-   schermo (aria-label). */
+   schermo (aria-label). Dove il passaggio non c'è (telefono e tablet) gli
+   stessi tasti sono scritti a parole, nel pannello di "Filtri"; dappertutto,
+   toccato uno strumento, una frase dice che cosa si sta guardando (25 dicembre
+   2026). */
 const DETTO_ORDINE = {
   anno: ['Dal più recente', 'Dal meno recente'],
-  titolo: ['Per titolo, dalla A alla Z', 'Per titolo, dalla Z alla A'],
-  autore: ['Per autore, dalla A alla Z', 'Per autore, dalla Z alla A'],
+  titolo: ['Dalla A alla Z', 'Dalla Z alla A'],
+  autore: ['Per autore', 'Per autore, dalla Z'],
 };
+const ROVESCIA = '<svg class="rovescia" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 20V4M4 8l4-4 4 4M16 4v16M12 16l4 4 4-4"/></svg>';
+const quanti = (n) => (n === 1 ? '1 corto' : `${n} corti`);
 
 let pubblico = null; // gli occhi sotto il testo (platea, in occhietti.js)
 
@@ -29,16 +34,25 @@ async function avviaCortoteca() {
   const contenitore = document.getElementById('opere');
   const cerca = document.getElementById('db-search');
   const ordini = [...document.querySelectorAll('[data-ordine]')];
-  const visioni = [...document.querySelectorAll('[data-visione]')];
+  const inStreaming = document.querySelector('[data-streaming]');
   const conCdl = document.querySelector('[data-cdl]');
   const azzera = document.querySelector('.azzera');
+  const esito = document.querySelector('.esito');
+  const filtri = document.getElementById('filtri');
+  const tastoFiltri = document.querySelector('.tasto-filtri');
+  const vedi = document.querySelector('.filtri__vedi');
+  ordini.forEach((tasto) => tasto.insertAdjacentHTML('beforeend', '<span class="detto"></span>' + ROVESCIA));
   const richiesta = new URLSearchParams(location.search).get('vista');
   if (richiesta === 'galleria' || richiesta === 'lista') document.getElementById('vista-' + richiesta).checked = true;
 
   let opere = [];
   let ordine = 'anno';
-  let visione = null; // 'streaming', 'anteprima' (senza video) o tutto
+  let streaming = false; // solo i corti che si possono guardare
   let cdl = false; // solo i corti con CDL, prodotti o in collaborazione
+  // Il corto in evidenza (in_evidenza, scelto in gestione) apre la galleria,
+  // grande quanto quattro; al primo strumento toccato, anche Azzera, torna
+  // della sua misura e al suo posto fra gli altri
+  let evidenza = true;
   // 1 dal più recente e dalla A, -1 al contrario. Ogni ordine ricorda il suo
   const versi = { anno: 1, titolo: 1, autore: 1 };
   const capi = { titolo: ['A', 'Z'] };
@@ -52,10 +66,13 @@ async function avviaCortoteca() {
         tasto.querySelectorAll('.da-a > span').forEach((capo, i) => { capo.innerHTML = scritte[i]; });
       }
       tasto.setAttribute('aria-pressed', String(nome === ordine));
-      tasto.setAttribute('aria-label', DETTO_ORDINE[nome][dritto ? 0 : 1]);
+      const detto = DETTO_ORDINE[nome][dritto ? 0 : 1];
+      tasto.querySelector('.detto').textContent = detto;
+      tasto.setAttribute('aria-label', nome === 'titolo' ? `${detto}, per titolo` : detto);
     });
-    visioni.forEach((tasto) => tasto.setAttribute('aria-pressed', String(tasto.dataset.visione === visione)));
+    inStreaming.setAttribute('aria-pressed', String(streaming));
     conCdl.setAttribute('aria-pressed', String(cdl));
+    tastoFiltri.classList.toggle('is-acceso', streaming || cdl || ordine !== 'anno' || versi.anno < 0);
     // la pillola che scivola copia le scritte (preparaScelte, in comune.js)
     document.querySelectorAll('.scelte--ordine, .scelte--visione, .scelte--cdl').forEach((g) => g.dispatchEvent(new Event('change')));
   };
@@ -74,14 +91,33 @@ async function avviaCortoteca() {
     });
   };
 
+  // "5 corti con CDL, dalla A alla Z": quanti sono e che cosa è acceso. Niente,
+  // finché tutto è come all'inizio
+  const scriviEsito = (n) => {
+    vedi.textContent = n ? `Vedi ${quanti(n)}` : 'Nessun corto';
+    const cercato = cerca.value.trim();
+    const ordinati = ordine !== 'anno' || versi.anno < 0 ? DETTO_ORDINE[ordine][versi[ordine] > 0 ? 0 : 1] : '';
+    if (!n || !(streaming || cdl || cercato || ordinati)) { esito.replaceChildren(); return; }
+    const frase = document.createElement('span');
+    frase.textContent = quanti(n) + (streaming ? ' in streaming' : '') + (cdl ? ' con CDL' : '')
+      + (cercato ? ` per «${cercato}»` : '') + (ordinati ? ', ' + ordinati.charAt(0).toLowerCase() + ordinati.slice(1) : '');
+    const togli = document.createElement('button');
+    togli.type = 'button';
+    togli.className = 'link';
+    togli.textContent = 'Azzera';
+    togli.addEventListener('click', () => azzera.click());
+    esito.replaceChildren(frase, togli);
+  };
+
   const disegna = () => {
     const parole = semplice(cerca.value).split(/\s+/).filter(Boolean);
     const vista = document.getElementById('vista-galleria').checked ? 'galleria' : 'lista';
     const scelte = opere.filter((o) =>
-      (!visione || streamingDisponibile(o) === (visione === 'streaming'))
+      (!streaming || streamingDisponibile(o))
       && (!cdl || o.produzione_cdl || o.collaborazione_cdl)
       && parole.every((p) => vociDi(o).some((v) => v.semplice.includes(p))));
 
+    scriviEsito(scelte.length);
     pubblico.svuota();
     contenitore.replaceChildren();
     contenitore.dataset.vista = vista;
@@ -101,16 +137,23 @@ async function avviaCortoteca() {
       }
       return;
     }
-    (vista === 'galleria' ? galleriaAFuoco : listaConPalco)(ordinate(scelte, ordine, versi[ordine]), contenitore, parole);
+    const gruppi = ordinate(scelte, ordine, versi[ordine]);
+    if (vista === 'lista') { listaConPalco(gruppi, contenitore, parole); return; }
+    const primo = evidenza ? gruppi[0].opere.find((o) => o.in_evidenza) : null;
+    if (primo) gruppi[0].opere = [primo, ...gruppi[0].opere.filter((o) => o !== primo)];
+    galleriaAFuoco(gruppi, contenitore, parole, primo);
   };
 
   // Da uno strumento: se si era già scesi fra i corti, si torna al primo
   const ridisegna = () => {
+    const prima = contenitore.querySelector('.posto--evidenza') ? posizioni(contenitore) : null;
+    evidenza = false;
     disegna();
     const strumenti = document.querySelector('.strumenti');
     const inizio = strumenti.parentElement.getBoundingClientRect().top + (parseFloat(getComputedStyle(strumenti).marginTop) || 0);
     const barra = document.querySelector('.nav').offsetHeight;
     if (inizio < barra) window.scrollBy(0, inizio - barra);
+    if (prima) rimetti(contenitore, prima);
   };
 
   ordini.forEach((tasto) => tasto.addEventListener('click', () => {
@@ -122,11 +165,11 @@ async function avviaCortoteca() {
     if (acceso) incrocia(tasto);
     ridisegna();
   }));
-  visioni.forEach((tasto) => tasto.addEventListener('click', () => {
-    visione = visione === tasto.dataset.visione ? null : tasto.dataset.visione;
+  inStreaming.addEventListener('click', () => {
+    streaming = !streaming;
     scriviStrumenti();
     ridisegna();
-  }));
+  });
   conCdl.addEventListener('click', () => {
     cdl = !cdl;
     scriviStrumenti();
@@ -137,7 +180,7 @@ async function avviaCortoteca() {
   azzera.addEventListener('click', () => {
     if (!FERMO) azzera.firstElementChild.animate([{ rotate: '0deg' }, { rotate: '180deg' }], { duration: 480, easing: CURVA_PASSAGGIO });
     cerca.value = '';
-    visione = null;
+    streaming = false;
     cdl = false;
     ordine = 'anno';
     Object.keys(versi).forEach((nome) => { versi[nome] = 1; });
@@ -146,6 +189,25 @@ async function avviaCortoteca() {
   });
   document.querySelectorAll('input[name="vista"]').forEach((r) => r.addEventListener('change', ridisegna));
   cerca.addEventListener('input', ridisegna);
+
+  // Il pannello dei filtri, dove c'è: si apre sopra i corti, che intanto
+  // cambiano; lo chiudono "Vedi…", Esc e un tocco fuori, che non fa altro
+  const apriFiltri = (si) => {
+    filtri.classList.toggle('is-aperto', si);
+    tastoFiltri.setAttribute('aria-expanded', String(si));
+  };
+  tastoFiltri.addEventListener('click', () => apriFiltri(!filtri.classList.contains('is-aperto')));
+  vedi.addEventListener('click', () => { apriFiltri(false); tastoFiltri.focus({ preventScroll: true }); });
+  document.addEventListener('click', (e) => {
+    if (!filtri.classList.contains('is-aperto') || e.target.closest('.filtri, .tasto-filtri')) return;
+    apriFiltri(false);
+    if (!e.target.closest('.strumenti')) { e.preventDefault(); e.stopPropagation(); }
+  }, true);
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !filtri.classList.contains('is-aperto')) return;
+    apriFiltri(false);
+    tastoFiltri.focus({ preventScroll: true });
+  });
 
   try {
     opere = await caricaOpere();
@@ -161,6 +223,26 @@ async function avviaCortoteca() {
   }
   scriviStrumenti();
   disegna();
+}
+
+/* Quando il corto in evidenza torna della sua misura i corti scivolano dal
+   posto di prima a quello nuovo, invece di cambiare di colpo */
+function posizioni(contenitore) {
+  return new Map([...contenitore.querySelectorAll('.scheda-corto')].map((s) => [s.opera.id, s.querySelector('.still').getBoundingClientRect()]));
+}
+function rimetti(contenitore, prima) {
+  if (FERMO) return;
+  contenitore.querySelectorAll('.galleria .scheda-corto').forEach((s) => {
+    const da = prima.get(s.opera.id);
+    if (!da) return;
+    const a = s.getBoundingClientRect();
+    const li = s.parentElement;
+    li.classList.toggle('is-in-viaggio', da.width > a.width * 1.2);
+    s.animate([
+      { transformOrigin: '0 0', transform: `translate(${da.left - a.left}px, ${da.top - a.top}px) scale(${da.width / a.width}, ${da.height / a.height})` },
+      { transformOrigin: '0 0', transform: 'none' },
+    ], { duration: 620, easing: CURVA_PASSAGGIO }).finished.catch(() => {}).then(() => li.classList.remove('is-in-viaggio'));
+  });
 }
 
 /* Le opere nell'ordine scelto, in gruppi: uno solo senza nome per anno e per
@@ -331,7 +413,7 @@ function allargaTitolo(titolo) {
 const ATTESA_CHIUSURA = 140; // passando fra due corti non si chiude e riapre
 let chiudiDidascalia = () => {};
 
-function galleriaAFuoco(gruppi, contenitore, parole) {
+function galleriaAFuoco(gruppi, contenitore, parole, evidenza = null) {
   const griglia = document.createElement('ul');
   griglia.className = 'galleria';
   gruppi.forEach(({ autore, opere }) => {
@@ -348,6 +430,10 @@ function galleriaAFuoco(gruppi, contenitore, parole) {
       still.querySelector('.cornice').append(nuovaImmagine(o.fotogramma));
       still.querySelector('.targa').append(titoloGrafico(o, { classe: 'targa__titolo' }) || titoloScritto(o, 'targa__titolo'));
       coloraDidascalia(o, li);
+      if (o === evidenza) {
+        li.classList.add('posto--evidenza');
+        if (o.tagline) still.querySelector('.targa').insertAdjacentHTML('beforeend', `<span class="targa__frase">${taglineInRighe(o.tagline)}</span>`);
+      }
       li.firstElementChild.opera = o;
       griglia.append(li);
     });
@@ -365,12 +451,15 @@ function galleriaAFuoco(gruppi, contenitore, parole) {
   let aperto = null;
   let attesa = 0;
 
-  // La fila del corto aperto si allarga quanto la sua didascalia più alta
+  // La fila del corto aperto si allarga quanto la sua didascalia più alta:
+  // scende ciò che comincia dove il corto finisce (quello in evidenza occupa
+  // due file, e chi gli sta accanto resta fermo)
   const disponi = () => {
-    const fila = aperto ? aperto.offsetTop : Infinity;
-    const vicini = posti.filter((li) => li.offsetTop === fila);
+    const fondo = (li) => li.offsetTop + li.offsetHeight;
+    const fine = aperto ? fondo(aperto) - 2 : Infinity;
+    const vicini = posti.filter((li) => aperto && Math.abs(fondo(li) - fondo(aperto)) < 2);
     const giu = Math.max(0, ...vicini.map(alta));
-    [...griglia.children].forEach((li) => li.style.setProperty('--giu', (li.offsetTop > fila ? giu : 0) + 'px'));
+    [...griglia.children].forEach((li) => li.style.setProperty('--giu', (li.offsetTop > fine ? giu : 0) + 'px'));
   };
   const misura = () => {
     if (!griglia.isConnected) return;
@@ -379,7 +468,8 @@ function galleriaAFuoco(gruppi, contenitore, parole) {
     const ultimo = posti[posti.length - 1];
     vuoto.hidden = ultimo.offsetLeft + ultimo.offsetWidth > griglia.clientWidth - 4;
     // il fotogramma cresce, per lato, di due quinti dello spazio fra un corto e l'altro
-    griglia.style.setProperty('--ingrandito', 1 + (spazio * 0.8) / (posti[0].offsetWidth || 1));
+    // (quello in evidenza degli stessi pixel, non della stessa proporzione)
+    posti.forEach((li) => li.style.setProperty('--ingrandito', 1 + (spazio * 0.8) / (li.offsetWidth || 1)));
     griglia.style.setProperty('--didascalia', Math.max(...posti.map(alta)) + 'px');
     disponi();
   };
@@ -479,6 +569,9 @@ function passaggioCorto(still, allaFine) {
   copia.classList.add('passaggio-corto');
   copia.setAttribute('aria-hidden', 'true');
   Object.assign(copia.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
+  // Il corto in evidenza non è in 16:9: lo diventa mentre cresce
+  const altezza = still.closest('.posto--evidenza') ? (r.width * 9) / 16 : r.height;
+  copia.querySelector('.cornice').style.cssText = 'aspect-ratio: auto; height: 100%';
   document.body.append(copia);
 
   let partito = false;
@@ -490,9 +583,9 @@ function passaggioCorto(still, allaFine) {
   };
   setTimeout(vai, DURATA_PASSAGGIO + 200);
   copia.animate([
-    { transform: 'none', borderRadius: raggio + 'px' },
+    { transform: 'none', height: r.height + 'px', borderRadius: raggio + 'px' },
     // il raggio cresce con la scala: lo si riduce perché all'arrivo sia quello dello schermo
-    { transform: `translate(${wrap.left - r.left}px, ${arrivo - r.top}px) scale(${scala})`, borderRadius: (raggio / scala) + 'px' },
+    { transform: `translate(${wrap.left - r.left}px, ${arrivo - r.top}px) scale(${scala})`, height: altezza + 'px', borderRadius: (raggio / scala) + 'px' },
   ], { duration: DURATA_PASSAGGIO, easing: CURVA_PASSAGGIO, fill: 'forwards' }).finished.then(vai);
 }
 

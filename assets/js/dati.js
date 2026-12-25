@@ -110,7 +110,7 @@ const COLONNE_OPERE = [
   'id', 'codice', 'titolo', 'anno', 'durata', 'regista', 'produzione', 'produzione_cdl', 'collaborazione_cdl',
   'generi', 'tagline', 'sinossi', 'note_regia', 'fotogramma', 'video_url', 'trailer_url', 'letterboxd_url', 'imdb_url',
   'sceneggiatura', 'produttore', 'fotografia', 'montaggio', 'colonna_sonora', 'scenografia', 'trucco', 'costumi',
-  'suono', 'altri_ruoli', 'titolo_png', 'titolo_font', 'colore', 'colora_titolo', 'solo_scheda', 'pubblicata'
+  'suono', 'altri_ruoli', 'titolo_png', 'titolo_font', 'colore', 'colora_titolo', 'solo_scheda', 'in_evidenza', 'pubblicata'
 ].join(',');
 
 const COLONNE_EVENTI = [

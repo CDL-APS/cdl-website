@@ -496,13 +496,35 @@ function mostraInSviluppo() {
     </li>`;
 }
 
+/* La puntina di un'opera: il corto in evidenza apre la galleria della
+   Cortoteca, grande quanto quattro. Uno solo: metterne uno toglie quello di
+   prima (lo fa il database). Le bozze non ce l'hanno. */
+const PUNTINA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 3h7"/><path d="M9.5 3v6.4L6 13.2V16h12v-2.8l-3.5-3.8V3"/><path d="M12 16v5.5"/></svg>';
+
+function segnaPuntina(tasto, acceso) {
+  const nome = acceso ? 'Togli dall\'evidenza in Cortoteca' : 'Metti in evidenza in Cortoteca';
+  tasto.setAttribute('aria-pressed', String(acceso));
+  tasto.setAttribute('aria-label', `${nome}: ${tasto.dataset.titolo}`);
+  tasto.title = nome;
+}
+
+async function cambiaEvidenza(tasto) {
+  const acceso = tasto.getAttribute('aria-pressed') !== 'true';
+  tasto.disabled = true;
+  const { data, error } = await client.from('opere')
+    .update({ in_evidenza: acceso }).eq('id', Number(tasto.dataset.evidenza)).select('id');
+  tasto.disabled = false;
+  if (error || !data?.length) { avviso(error ? messaggioErrore(error) : 'Non salvato: ricarica la pagina e riprova.', true); return; }
+  document.querySelectorAll('.g-puntina').forEach((t) => segnaPuntina(t, acceso && t === tasto));
+}
+
 async function elencoOpereEventi() {
   const elenco = $('elenco');
   const scheda = stato.scheda;
 
   const richiesta = scheda === 'opere'
     ? client.from('opere')
-        .select('id, titolo, anno, regista, produzione_cdl, collaborazione_cdl, pubblicata')
+        .select('id, titolo, anno, regista, produzione_cdl, collaborazione_cdl, pubblicata, in_evidenza')
         .order('anno', { ascending: false })
         .order('id', { ascending: false })
     : client.from('eventi')
@@ -542,14 +564,20 @@ async function elencoOpereEventi() {
         : '<span class="g-segno g-segno--bozza">Bozza</span>'
     ].join('');
     return `
-      <li>
+      <li${scheda === 'opere' ? ' class="g-con-puntina"' : ''}>
         <button type="button" class="g-riga" data-id="${r.id}">
           <span class="g-riga-titolo">${esc(r.titolo)}</span>
           <span class="g-riga-dati">${dati}</span>
           <span class="g-segni">${segni}</span>
         </button>
+        ${scheda === 'opere' && pubblicato ? `<button type="button" class="g-icona g-puntina" data-evidenza="${r.id}" data-titolo="${esc(r.titolo)}">${PUNTINA}</button>` : ''}
       </li>`;
   }).join('');
+
+  elenco.querySelectorAll('.g-puntina').forEach((tasto) => {
+    segnaPuntina(tasto, Boolean(data.find((r) => r.id === Number(tasto.dataset.evidenza))?.in_evidenza));
+    tasto.addEventListener('click', () => cambiaEvidenza(tasto));
+  });
 
   elenco.querySelectorAll('.g-riga').forEach((riga) => {
     riga.addEventListener('click', () => {

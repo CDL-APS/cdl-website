@@ -198,6 +198,13 @@ a.g-riga:hover { background: #fff; box-shadow: -14px 0 0 #fff, 14px 0 0 #fff; }
 .g-riga-attesa .g-riga { flex: 1 1 420px; border-bottom: 0; }
 .g-riga-attesa .btn { margin-bottom: 14px; }
 @media (min-width: 900px) { .g-riga-attesa .btn { margin-bottom: 0; } }
+/* Le opere: in fondo alla riga la puntina del corto in evidenza. Il suo posto
+   c'è anche nelle bozze, che non ce l'hanno */
+.g-con-puntina { display: grid; grid-template-columns: minmax(0, 1fr) 44px; align-items: center; column-gap: 20px; border-bottom: 1px solid var(--filo); }
+.g-con-puntina .g-riga { border-bottom: 0; }
+.g-puntina { border-color: var(--filo); color: var(--tenue); }
+.g-puntina svg { width: 20px; height: 20px; }
+.g-puntina[aria-pressed="true"] { border-color: var(--cortoteca); background: var(--cortoteca); color: var(--nero); }
 
 /* "Espandi" sotto le ultime attività */
 .g-espandi-riga { display: flex; justify-content: center; margin-top: 20px; }

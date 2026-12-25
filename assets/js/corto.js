@@ -249,11 +249,11 @@ function mostraCorto(o, radice) {
   if (pieno(o.imdb_url) && /^https:\/\/(www\.|m\.)?imdb\.com\//i.test(o.imdb_url)) {
     fuori.push(`<a class="btn btn--servizio" href="${esc(o.imdb_url)}" target="_blank" rel="noopener">${MARCHIO_IMDB}<span class="sr-only">IMDb</span>${ESTERNO}</a>`);
   }
-  if (fuori.length) {
-    const azioni = document.getElementById('corto-azioni');
-    azioni.innerHTML = fuori.join('');
-    azioni.hidden = false;
-  }
+  // Il tasto Condividi, che c'è anche senza Letterboxd e IMDb (condividi.js)
+  const azioni = document.getElementById('corto-azioni');
+  azioni.innerHTML = fuori.join('');
+  if (typeof tastoCondividi === 'function') azioni.append(tastoCondividi(o));
+  azioni.hidden = !azioni.children.length;
 
   const voce = (nome, valore, classe = '') => (pieno(valore) ? `<div${classe ? ` class="${classe}"` : ''}><dt>${esc(nome)}</dt><dd>${esc(valore)}</dd></div>` : '');
   document.getElementById('corto-dati').innerHTML = [

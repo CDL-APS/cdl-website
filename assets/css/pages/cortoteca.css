@@ -104,6 +104,18 @@ html:has(.fondo-sala) { background: var(--nero-sala); }
   .secolo::before { content: '’'; float: left; text-indent: 0; }
 }
 
+/* Le parole dei tasti, "Filtri" e il suo pannello: solo sul telefono e dove il
+   passaggio del puntatore non c'è (in fondo, "Filtri a parole") */
+.filtri, .filtri__riga { display: contents; }
+.detto, .rovescia, .tasto-filtri, .filtri__titolo, .filtri__vedi { display: none; }
+
+/* Che cosa si sta guardando, dopo aver toccato uno strumento */
+.esito { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin: 10px 2px 0; font-size: 17px; font-weight: 600; line-height: 1.35; color: var(--chiaro); }
+.esito:empty { display: none; }
+.esito > span { min-width: 0; overflow-wrap: anywhere; }
+.esito .link { display: none; } /* c'è il tasto Azzera */
+.esito:not(:empty) + #opere { margin-top: 18px; }
+
 .intro-cortoteca { margin-top: 24px; }
 #opere { margin-top: 12px; }
 @media (min-width: 1110px) {
@@ -221,6 +233,23 @@ html:has(.fondo-sala) { background: var(--nero-sala); }
 .is-aperto .targa { opacity: 0; }
 .galleria .targa__titolo { font-size: clamp(22px, 2.4vw, 34px); line-height: 0.95; }
 
+/* Il corto in evidenza: il posto di quattro, col titolo più grande e la
+   tagline. Nessuna scritta lo annuncia: lo dicono la misura e il filo con
+   l'alone nel suo colore, come lo schermo della lista. Su una colonna sola
+   (telefono) è in 16:9 come gli altri: un quadrato taglierebbe i volti ai
+   lati. */
+/* alto quanto due file, anche quando accanto non c'è niente che le tenga aperte */
+.posto--evidenza { grid-column: span 2; grid-row: span 2; padding-bottom: calc((100% - 20px) * 0.5625 + 20px); }
+.posto--evidenza .scheda-corto { position: absolute; inset: 0; }
+.posto--evidenza .still { height: 100%; box-shadow: 0 0 0 1px color-mix(in srgb, var(--titolo) 45%, transparent), 0 0 70px -6px color-mix(in srgb, var(--titolo) 50%, transparent); }
+.posto--evidenza .cornice { height: 100%; aspect-ratio: auto; }
+.posto--evidenza .targa { gap: clamp(14px, 1.7vw, 26px); padding: 0 9%; }
+.posto--evidenza .targa__grafica { width: 78%; max-height: 40%; }
+.posto--evidenza .targa__titolo { font-size: clamp(34px, 4.6vw, 66px); }
+.targa__frase { font-size: clamp(17px, 1.7vw, 25px); font-weight: 700; line-height: 1.25; letter-spacing: -0.01em; text-wrap: balance; }
+/* tornando della sua misura passa sopra ai corti che si spostano (rimetti) */
+.is-in-viaggio { z-index: 1; }
+
 /* La didascalia: sotto il fotogramma, fuori dall'ingombro della griglia. Da
    chiusa non prende il puntatore; da aperta copre anche lo spazio fino alla
    fila sotto, così scendendo non si chiude a metà strada */
@@ -298,6 +327,7 @@ html.sala-aperta { overflow: hidden; }
   .sala-corto__chiudi { right: 2px; }
   .intro-cortoteca .presentazione { max-width: 620px; }
   .galleria { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .posto--evidenza { grid-row: auto; padding-bottom: 56.25%; }
   .palco { display: none; }
   .riga { display: grid; grid-template-columns: 112px minmax(0, 1fr); align-items: center; gap: 14px; padding: 12px 0; }
   .riga .didascalia__guarda { font-size: 0; gap: 0; } /* basta il play: il posto va al titolo */
@@ -320,35 +350,64 @@ html.sala-aperta { overflow: hidden; }
   .strumenti .scelta--icona { width: 38px; }
   .strumenti .scelta:not(.scelta--icona) { padding: 0 10px; }
 }
-@media (max-width: 767px) {
-  /* gli strumenti in due righe: ricerca, CDL e vista; ordine, streaming e azzera */
+/* Filtri a parole: il telefono, e i tablet, dove il nome dei tasti non
+   comparirebbe mai. Una riga sola, ricerca, Filtri e vista; gli altri tasti
+   stanno nel pannello, che si apre sopra i corti */
+@media (max-width: 767px), (hover: none) {
   .strumenti { gap: 8px; }
-  .campo { flex: 1 1 calc(100% - 187px); } /* il posto di CDL e della vista, e poi si va a capo */
-  .scelte--cdl .scelta { padding: 0 14px; }
-  .scelte--cdl, .scelte--vista { order: 1; }
-  .scelte--ordine { order: 2; flex: 1 1 auto; }
-  .scelte--ordine .scelta { flex: 1 1 auto; justify-content: center; }
-  .scelte--visione, .azzera { order: 3; }
+  .campo { flex: 1 1 0; }
+  .tasto-filtri {
+    display: inline-flex; align-items: center; gap: 8px; flex: 0 0 auto; height: 48px; padding: 0 16px;
+    border: 2px solid var(--inchiostro); border-radius: 999px; background: none;
+    font: inherit; font-size: 15px; font-weight: 700; color: inherit; cursor: pointer;
+  }
+  .tasto-filtri svg { width: 18px; height: 18px; }
+  .tasto-filtri.is-acceso { background: var(--inchiostro); color: var(--fondo); }
+  .tasto-filtri:focus-visible, .filtri :is(.scelta, .azzera, .filtri__vedi):focus-visible { outline: 3px solid var(--chiaro); outline-offset: 2px; }
+  .filtri { display: none; }
+  .filtri.is-aperto {
+    position: absolute; top: calc(100% - 2px); left: 0; right: 0; max-width: 460px; margin-left: auto;
+    max-height: calc(100dvh - var(--nav) - 88px); overflow-y: auto;
+    display: flex; flex-direction: column; gap: 10px; padding: 18px;
+    border: 2px solid var(--inchiostro); border-radius: 24px; background: var(--nero-sala);
+    animation: accendi 0.2s linear;
+  }
+  .filtri__titolo { display: block; font-size: 16px; font-weight: 700; line-height: 1.2; color: var(--chiaro); }
+  .filtri__titolo:not(:first-child) { margin-top: 12px; }
+  .filtri__riga { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .filtri__fondo { justify-content: space-between; margin-top: 12px; }
+  .filtri .scelte { flex-wrap: wrap; gap: 8px; padding: 0; border: 0; border-radius: 0; }
+  .filtri .scelte__pillola, .filtri .scelta > :not(.detto, .rovescia) { display: none; }
+  .filtri .scelta, .filtri .scelta:is(.scelta--icona, :not(.scelta--icona)) {
+    width: auto; min-height: 44px; padding: 0 15px; border: 2px solid color-mix(in srgb, var(--inchiostro) 55%, transparent); font-size: 15px;
+  }
+  .filtri .scelta::before { content: none; }
+  .filtri .scelte.con-pillola .scelta[aria-pressed='true'] { border-color: var(--inchiostro); background: var(--inchiostro); color: var(--fondo); }
+  .filtri .detto { display: inline; }
+  .filtri .scelta[aria-pressed='true'] .rovescia { display: block; width: 15px; height: 15px; margin-right: -4px; }
+  .filtri .azzera { display: inline-flex; width: auto; padding: 0; border: 0; border-radius: 0; font: inherit; font-size: 15px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+  .filtri .azzera svg, .filtri .azzera::before { display: none; }
+  .filtri__vedi { display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; border: 0; border-radius: 999px; background: var(--chiaro); color: var(--nero); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+  .esito { font-size: 15px; }
+  .esito .link { display: inline; flex: 0 0 auto; padding: 10px 0; margin: -10px 0; border: 0; background: none; font: inherit; font-weight: 700; color: var(--inchiostro); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 }
 @media (max-width: 639px) {
-  .strumenti { gap: 8px 6px; }
-  .campo { flex-basis: calc(100% - 172px); padding: 0 14px; gap: 8px; }
-  .strumenti .scelta { font-size: 13px; }
-  .strumenti .scelta--icona { width: 38px; }
-  .strumenti .scelta:not(.scelta--icona) { padding: 0 7px; }
-  .strumenti .scelte--cdl .scelta { padding: 0 12px; }
+  .strumenti { gap: 6px; }
+  .campo { padding: 0 14px; gap: 8px; }
+  .scelte--vista .scelta--icona { width: 38px; }
   /* la crocetta in alto coprirebbe il fotogramma: va in basso, sotto il pollice */
   .sala-corto__chiudi { top: auto; bottom: calc(16px + env(safe-area-inset-bottom)); right: 16px; box-shadow: 0 0 0 3px var(--nero-sala); }
   .galleria { grid-template-columns: minmax(0, 1fr); }
+  .posto--evidenza { grid-column: auto; }
+  .posto--evidenza .targa__grafica { width: 84%; }
 }
 
-/* i telefoni più stretti: azzera sale accanto alla ricerca */
+/* i telefoni più stretti */
 @media (max-width: 374px) {
-  .azzera { order: 1; }
-  .campo { flex-basis: calc(100% - 228px); padding: 0 10px; gap: 6px; }
-  .campo input { font-size: 14px; }
+  .campo { padding: 0 10px; gap: 6px; }
+  .tasto-filtri { padding: 0 12px; }
 }
 @media (max-width: 359px) {
-  .strumenti .scelta--icona { width: 34px; }
+  .scelte--vista .scelta--icona { width: 34px; }
   .campo input::placeholder { color: transparent; } /* resta la lente */
 }

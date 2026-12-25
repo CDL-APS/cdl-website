@@ -21,8 +21,8 @@
     <link rel="stylesheet" href="assets/css/caratteri.css?v=2026-12-21">
     <link rel="stylesheet" href="assets/css/base.css?v=2026-12-21">
     <link rel="stylesheet" href="assets/css/components.css?v=2026-12-24d">
-    <link rel="stylesheet" href="assets/css/pages/opera.css?v=2026-12-24e">
-    <link rel="stylesheet" href="assets/css/pages/cortoteca.css?v=2026-12-24g">
+    <link rel="stylesheet" href="assets/css/pages/opera.css?v=2026-12-25">
+    <link rel="stylesheet" href="assets/css/pages/cortoteca.css?v=2026-12-25b">
 </head>
 <body class="fondo-sala stanza barra-ridotta">
 
@@ -61,29 +61,40 @@
                     <p class="invito-soci"><a class="link" href="area-socio">Sei socio? Proponi il tuo corto <svg class="freccia" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15"/><path d="m13 6 6 6-6 6"/></svg></a></p>
                 </div>
                 <div class="banco">
-                    <!-- Gli strumenti: solo icone e due ordini scritti come si leggono; i nomi
-                         sono in data-nota (al passaggio) e in aria-label. Ordine e filtro sono
-                         tasti (cortoteca.js): quello acceso, premuto di nuovo, rovescia l'ordine
-                         o toglie il filtro. Scorrendo restano sotto la barra, come il testo -->
+                    <!-- Gli strumenti. Col puntatore: icone e due ordini scritti come si
+                         leggono; i nomi sono in data-nota (al passaggio) e in aria-label.
+                         Sul telefono, dove il passaggio non c'è, gli stessi tasti stanno
+                         nel pannello di "Filtri", scritti a parole (.detto). Ordine e filtri
+                         sono tasti (cortoteca.js): l'ordine acceso, premuto di nuovo, si
+                         rovescia; il filtro si toglie. Scorrendo restano sotto la barra -->
                     <div class="strumenti">
                         <label class="campo" for="db-search">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
                             <span class="sr-only">Cerca un titolo, un nome, un genere o un anno</span>
                             <input type="search" id="db-search" placeholder="Cerca" autocomplete="off">
                         </label>
-                        <div class="scelte scelte--ordine" role="group" aria-label="Ordine, si rovescia premendo di nuovo">
-                            <button type="button" class="scelta" data-ordine="anno" data-nota="Anno" aria-label="Dal pi&ugrave; recente" aria-pressed="true"><span class="da-a"><span><span class="secolo">20</span>26</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15"/><path d="m13 6 6 6-6 6"/></svg><span><span class="secolo">20</span>24</span></span></button>
-                            <button type="button" class="scelta" data-ordine="titolo" data-nota="Titolo" aria-label="Per titolo, dalla A alla Z" aria-pressed="false"><span class="da-a"><span>A</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15"/><path d="m13 6 6 6-6 6"/></svg><span>Z</span></span></button>
-                            <button type="button" class="scelta scelta--icona" data-ordine="autore" data-nota="Autore" aria-label="Per autore, dalla A alla Z" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7.6" r="4.4"/><path d="M3.8 21c.8-4.2 4-6.4 8.2-6.4s7.4 2.2 8.2 6.4"/></svg></button>
+                        <button type="button" class="tasto-filtri" aria-expanded="false" aria-controls="filtri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M3 8h9M18 8h3M3 16h3M12 16h9"/><circle cx="15" cy="8" r="2.8"/><circle cx="9" cy="16" r="2.8"/></svg>Filtri</button>
+                        <div class="filtri" id="filtri">
+                            <p class="filtri__titolo">Ordina</p>
+                            <div class="scelte scelte--ordine" role="group" aria-label="Ordine, si rovescia premendo di nuovo">
+                                <button type="button" class="scelta" data-ordine="anno" data-nota="Anno" aria-label="Dal pi&ugrave; recente" aria-pressed="true"><span class="da-a"><span><span class="secolo">20</span>26</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15"/><path d="m13 6 6 6-6 6"/></svg><span><span class="secolo">20</span>24</span></span></button>
+                                <button type="button" class="scelta" data-ordine="titolo" data-nota="Titolo" aria-label="Per titolo, dalla A alla Z" aria-pressed="false"><span class="da-a"><span>A</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15"/><path d="m13 6 6 6-6 6"/></svg><span>Z</span></span></button>
+                                <button type="button" class="scelta scelta--icona" data-ordine="autore" data-nota="Autore" aria-label="Per autore, dalla A alla Z" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7.6" r="4.4"/><path d="M3.8 21c.8-4.2 4-6.4 8.2-6.4s7.4 2.2 8.2 6.4"/></svg></button>
+                            </div>
+                            <p class="filtri__titolo">Mostra solo</p>
+                            <div class="filtri__riga">
+                                <div class="scelte scelte--cdl" role="group" aria-label="Partecipazione di CDL">
+                                    <button type="button" class="scelta" data-cdl data-nota="Con CDL" aria-label="Solo i corti con CDL, prodotti o in collaborazione" aria-pressed="false"><span class="logo"></span><span class="detto">Con CDL</span></button>
+                                </div>
+                                <div class="scelte scelte--visione" role="group" aria-label="Streaming">
+                                    <button type="button" class="scelta scelta--icona" data-streaming data-nota="In streaming" aria-label="Solo in streaming" aria-pressed="false"><svg viewBox="-75 -95 190 190" aria-hidden="true"><path d="M66 0-33 57.2V-57.2Z" fill="currentColor" stroke="currentColor" stroke-width="56" stroke-linejoin="round"/></svg><span class="detto">In streaming</span></button>
+                                </div>
+                            </div>
+                            <div class="filtri__riga filtri__fondo">
+                                <button type="button" class="azzera" data-nota="Azzera" aria-label="Azzera ricerca, filtri e ordine"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg><span class="detto">Azzera</span></button>
+                                <button type="button" class="filtri__vedi"></button>
+                            </div>
                         </div>
-                        <div class="scelte scelte--cdl" role="group" aria-label="Partecipazione di CDL">
-                            <button type="button" class="scelta" data-cdl data-nota="Con CDL" aria-label="Solo i corti con CDL, prodotti o in collaborazione" aria-pressed="false"><span class="logo"></span></button>
-                        </div>
-                        <div class="scelte scelte--visione" role="group" aria-label="Quali corti mostrare">
-                            <button type="button" class="scelta scelta--icona" data-visione="streaming" data-nota="In streaming" aria-label="Solo in streaming" aria-pressed="false"><svg viewBox="-75 -95 190 190" aria-hidden="true"><path d="M66 0-33 57.2V-57.2Z" fill="currentColor" stroke="currentColor" stroke-width="56" stroke-linejoin="round"/></svg></button>
-                            <button type="button" class="scelta scelta--icona" data-visione="anteprima" data-nota="Solo anteprima" aria-label="Solo anteprima, senza video" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.6" y="4.2" width="18.8" height="15.6" rx="3"/><circle cx="8.3" cy="9.6" r="1.5"/><path d="m21 15.4-4.4-4.2L7.6 19.6"/></svg></button>
-                        </div>
-                        <button type="button" class="azzera" data-nota="Azzera" aria-label="Azzera ricerca, filtri e ordine"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
                         <div class="scelte scelte--vista" role="group" aria-label="Vista">
                             <input type="radio" name="vista" id="vista-galleria" value="galleria" checked>
                             <label for="vista-galleria" class="scelta scelta--icona" data-nota="Galleria"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg><span class="sr-only">Galleria</span></label>
@@ -91,6 +102,8 @@
                             <label for="vista-lista" class="scelta scelta--icona" data-nota="Lista"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span class="sr-only">Lista</span></label>
                         </div>
                     </div>
+                    <!-- Che cosa si sta guardando, dopo aver toccato uno strumento -->
+                    <p class="esito" role="status"></p>
                     <div id="opere"></div>
                 </div>
             </div>
@@ -180,11 +193,12 @@
         </div>
     </footer>
 
-    <script src="assets/js/dati.js?v=2026-12-24d"></script>
+    <script src="assets/js/dati.js?v=2026-12-25"></script>
     <script src="assets/js/comune.js?v=2026-12-24g"></script>
     <script src="assets/js/occhietti.js?v=2026-12-24d"></script>
-    <script src="assets/js/corto.js?v=2026-12-24f"></script>
+    <script src="assets/js/corto.js?v=2026-12-25"></script>
+    <script src="assets/js/condividi.js?v=2026-12-25b"></script>
     <script src="assets/js/occhi.js?v=2026-12-23"></script>
-    <script src="assets/js/cortoteca.js?v=2026-12-24g"></script>
+    <script src="assets/js/cortoteca.js?v=2026-12-25b"></script>
 </body>
 </html>

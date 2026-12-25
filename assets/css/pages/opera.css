@@ -162,3 +162,34 @@ html:has(.pagina-corto) { background: var(--nero-sala); }
   .crediti dt:not(.sr-only) { padding-right: 58px; }
   .crediti .mestiere { position: absolute; right: -4px; top: 0; width: 66px; margin-top: -34px; }
 }
+
+/* --------------------------------------------------------------------------
+   Condividi (condividi.js): dove il pannello di condivisione non c'è, un
+   riquadro con la grafica da scaricare. Su schermi larghi l'immagine sta a
+   sinistra e il testo a destra.
+   -------------------------------------------------------------------------- */
+.btn--servizio[aria-busy='true'] { cursor: progress; }
+.condividi {
+  width: min(760px, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 32px);
+  padding: clamp(20px, 3vw, 32px); overflow: auto;
+  border: 2px solid var(--cortoteca); border-radius: var(--r);
+  background: var(--nero-sala); color: var(--chiaro);
+}
+.condividi[open] { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: clamp(20px, 3vw, 32px); align-items: end; }
+.condividi::backdrop { background: rgba(0, 0, 0, 0.8); }
+.condividi > img { width: auto; height: min(62dvh, 560px); border: 1px solid rgba(247, 247, 247, 0.22); border-radius: 14px; }
+.condividi__testo p { font-size: 17px; line-height: 1.5; }
+.condividi .btn-riga { margin-top: 24px; }
+.condividi .btn--pieno { border-color: var(--cortoteca); background: var(--cortoteca); color: var(--nero-sala); }
+.condividi .btn--pieno:hover { border-color: var(--chiaro); background: var(--chiaro); }
+.condividi__chiudi {
+  position: absolute; right: 12px; top: 12px; display: grid; place-items: center; width: 44px; height: 44px;
+  padding: 0; border: 0; border-radius: 50%; background: none; color: var(--chiaro); cursor: pointer;
+}
+.condividi__chiudi:hover { background: var(--chiaro); color: var(--nero-sala); }
+.condividi__chiudi svg { width: 22px; height: 22px; }
+@media (max-width: 639px) {
+  .condividi[open] { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+  .condividi > img { height: min(52dvh, 480px); }
+  .condividi .btn { width: 100%; }
+}

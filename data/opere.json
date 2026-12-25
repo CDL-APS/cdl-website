@@ -35,6 +35,7 @@
     "colore": "#a10000",
     "colora_titolo": true,
     "solo_scheda": false,
+    "in_evidenza": false,
     "pubblicata": true,
     "interpreti": [
       {
@@ -59,7 +60,7 @@
     "codice": "quartolivello",
     "titolo": "Quarto Livello",
     "anno": 2024,
-    "durata": 15,
+    "durata": 16,
     "regista": "Francesco Pasquinelli",
     "produzione": "CDL, Arkadia Studios",
     "produzione_cdl": true,
@@ -71,8 +72,8 @@
     "tagline": "Il cinema vero?",
     "sinossi": "Un regista insegue l'essenza del cinema, spingendosi oltre i limiti della creazione. Ma più si avvicina alla sua verità, più la realtà si confonde.",
     "note_regia": "Quarto Livello è il risultato di un 'incidente controllato' tra influenze completamente casuali. In primis, l’ennesima visione di Funny Games e di altri capolavori del maestro Haneke, perché un po’ di sadismo non guasta; poi la passione viscerale per la rottura della quarta parete, ma senza troppi intellettualismi; infine, una serata all’Esperanto passata a guardare due poliziotti che cercavano di placare un tizio convinto che fumare indoor fosse un diritto inalienabile. Qualche altra chicca, qualche altra minuzia, ed eccolo qui.",
-    "fotogramma": "opere/quartolivello-fotogramma-1796644327310.jpg",
-    "video_url": null,
+    "fotogramma": "opere/quartolivello-fotogramma-1798192909562.jpg",
+    "video_url": "https://youtu.be/K_9h1FAGEhM",
     "trailer_url": null,
     "letterboxd_url": "https://letterboxd.com/film/level-four/",
     "imdb_url": null,
@@ -88,9 +89,10 @@
     "altri_ruoli": [],
     "titolo_png": null,
     "titolo_font": null,
-    "colore": null,
-    "colora_titolo": true,
+    "colore": "#ff4200",
+    "colora_titolo": false,
     "solo_scheda": false,
+    "in_evidenza": true,
     "pubblicata": true,
     "interpreti": [
       {
@@ -171,6 +173,7 @@
     "colore": "#f6f5c4",
     "colora_titolo": true,
     "solo_scheda": false,
+    "in_evidenza": false,
     "pubblicata": true,
     "interpreti": [
       {
@@ -221,6 +224,7 @@
     "colore": "#ff0000",
     "colora_titolo": true,
     "solo_scheda": false,
+    "in_evidenza": false,
     "pubblicata": true,
     "interpreti": [
       {
@@ -271,6 +275,7 @@
     "colore": "#ffeed9",
     "colora_titolo": true,
     "solo_scheda": false,
+    "in_evidenza": false,
     "pubblicata": true,
     "interpreti": [
       {
@@ -331,6 +336,7 @@
     "colore": "#ffffff",
     "colora_titolo": true,
     "solo_scheda": false,
+    "in_evidenza": false,
     "pubblicata": true,
     "interpreti": [
       {
@@ -420,7 +426,8 @@
     "titolo_font": null,
     "colore": "#000000",
     "colora_titolo": true,
-    "solo_scheda": false,
+    "solo_scheda": true,
+    "in_evidenza": false,
     "pubblicata": true,
     "interpreti": [
       {
@@ -548,6 +555,7 @@
     "colore": "#a51414",
     "colora_titolo": false,
     "solo_scheda": false,
+    "in_evidenza": false,
     "pubblicata": true,
     "interpreti": [
       {
@@ -672,6 +680,7 @@
     "colore": "#d785a8",
     "colora_titolo": true,
     "solo_scheda": false,
+    "in_evidenza": false,
     "pubblicata": true,
     "interpreti": [
       {
@@ -732,6 +741,7 @@
     "colore": null,
     "colora_titolo": true,
     "solo_scheda": true,
+    "in_evidenza": false,
     "pubblicata": true,
     "interpreti": [
       {
@@ -785,6 +795,7 @@
     "colore": null,
     "colora_titolo": true,
     "solo_scheda": false,
+    "in_evidenza": false,
     "pubblicata": true,
     "interpreti": [
       {

@@ -125,7 +125,8 @@ Cortoteca. **Che cosa resta da fare:
   passaggi fra le pagine: su tutte le pagine pubbliche, dopo `dati.js` dove
   c'è), `occhietti.js` (i disegni animati di generi e mestieri, in
   `opera.html` e `cortoteca.html`, prima di `corto.js`), `corto.js` (la pagina del corto: `opera.html` e la sala di
-  `cortoteca.html`), `occhi.js` (gli occhi della Cortoteca, in
+  `cortoteca.html`), `condividi.js` (la storia per Instagram, nelle stesse due
+  pagine, subito dopo `corto.js`), `occhi.js` (gli occhi della Cortoteca, in
   `cortoteca.html` e `index.html`, prima di `cortoteca.js` e `home.js`), `modello-evento.js` (la pagina di un evento composta
   dal database: `evento.html` e la sala), `sala-evento.js` (la sala
   dell'evento e le schede degli eventi, per `eventi.html` e
@@ -363,8 +364,10 @@ Cortoteca. **Che cosa resta da fare:
     solo se il corto non è in streaming, e quando arriva il video se ne va. Nel
     modulo del socio il campo compare con la sola scheda, in gestione quando il
     video è vuoto (`aggiornaTrailer()`). Lo copre l'autorizzazione per la scheda
-    dalla versione `scheda-3` (in vigore dal 24 dicembre la `scheda-4` e la `3`,
-    con in più la correzione dei refusi, art. 5): aggiungerlo o cambiarlo su un corto pubblicato
+    dalla versione `scheda-3` (in vigore dal 25 dicembre la `scheda-5` e la `4`:
+    correzione dei refusi, art. 5, e immagine per le storie, art. 1, che chi
+    accetta non può escludere; l'uso promozionale di CDL, art. 3, resta una
+    casella facoltativa): aggiungerlo o cambiarlo su un corto pubblicato
     chiede la firma. Sul sito `trailerDisponibile()` (`dati.js`): stesso lettore,
     con la pillola "Trailer"; nei filtri della Cortoteca il corto resta fra
     quelli senza streaming;
@@ -501,6 +504,23 @@ Cortoteca. **Che cosa resta da fare:
     la regia apre i crediti. Da 1024 px i titoli Cast e Crediti stanno a
     sinistra (`.coda`), coi loro occhietti (vedi "Gli occhietti"). Un titolo
     grafico scuro diventa bianco, uno con `colore` prende `--titolo`.
+- **Condividi** (`condividi.js`, consegnato dall'utente il 25 dicembre 2026): il
+  tasto accanto a Letterboxd e IMDb, in ogni corto. Compone nel browser una
+  storia 1080 × 1920 dai dati del corto (fotogramma come schermo, titolo,
+  regia, generi, anno, durata, platea nel colore del corto con gli occhietti
+  dei generi) e non manda niente a nessuno. Dal telefono apre il pannello di
+  condivisione; dove non c'è (computer, browser dentro le app) un riquadro con
+  l'immagine da scaricare: un sito non può aprire da solo le storie. Sopra
+  l'indirizzo l'invito cambia (`invitoStoria()`): "Guardalo in streaming",
+  "Guarda il trailer", "Scopri il corto" (sola scheda) o "Streaming in arrivo".
+  Gli spazi li fa `disponiSala()`: il vuoto è uguale sopra e sotto titolo e
+  dati, e con un titolo basso (Lupara Verde) crescono le scritte e poi lo
+  schermo. Che cosa contiene l'immagine lo dicono le licenze (art. 1): se
+  cambia, cambia anche il testo. In cima ai
+  blocchi del file: l'indirizzo scritto, la luce dei sedili, la posa in cui
+  fermare ogni occhietto (`POSE`: un genere nuovo può averne bisogno). Una
+  modifica alla grafica va guardata anche nel motore di Safari, che nel
+  disegnare il testo si comporta diversamente (stringe gli spazi larghi).
 - **Gli occhi della Cortoteca** (`occhi.js`, classe `.occhio-vivo`, dal 22
   dicembre 2026; quelli della 404 restano `.occhio`, in `comune.js`):
   le due O del lettering, i due nel posto vuoto della galleria, i tre dietro
@@ -548,16 +568,22 @@ Cortoteca. **Che cosa resta da fare:
   colonna (7,25%) perché le righe cadano bene a ogni misura, con un solo
   `&shy;` (sco-prire); se il testo cambia il rapporto va cercato di nuovo.
 - **Gli strumenti della Cortoteca** (24 dicembre 2026; l'utente vuole meno
-  testo possibile): una riga, su telefono due. Ricerca; ordine "2026 → 2024",
+  testo possibile): una riga. Ricerca; ordine "2026 → 2024",
   "A → Z" e autore (l'omino); filtro CDL (il marchio: corti prodotti o in
-  collaborazione), che si somma a quello streaming o solo anteprima (senza
-  video, `streamingDisponibile()`); Azzera (il cerchio con la crocetta, che
+  collaborazione), che si somma a quello streaming
+  (`streamingDisponibile()`; "Solo anteprima" tolto il 25 dicembre, era il meno
+  chiaro); Azzera (il cerchio con la crocetta, che
   fa mezzo giro: ricerca, filtri e ordine come all'inizio); vista. Scorrendo, strumenti e testo
   restano sotto la barra (`position: sticky`; gli strumenti stanno con le
   opere in `.banco`); sotto i 1024 px solo gli strumenti. Usandoli da più in
   basso si torna al primo corto (`ridisegna()`). Il tasto dell'ordine acceso, premuto di
   nuovo, lo rovescia, e quello del filtro lo toglie. Il nome dei tasti compare
-  al passaggio (`data-nota`) e sta in `aria-label`. "Per autore" raggruppa i
+  al passaggio (`data-nota`) e sta in `aria-label`. **Dove il passaggio non c'è**
+  (sotto i 768 px e con `hover: none`, 25 dicembre 2026) resta una riga con
+  ricerca, "Filtri" e vista: gli stessi tasti stanno nel pannello `.filtri`,
+  scritti a parole (`.detto`), con Azzera e "Vedi 8 corti", che lo chiude.
+  Dappertutto, toccato uno strumento, una frase dice che cosa si guarda ("5
+  corti con CDL, dalla A alla Z", `scriviEsito()`); all'inizio non c'è. "Per autore" raggruppa i
   corti sotto il nome del regista. La ricerca guarda titolo, regia, generi,
   anno, produzione, troupe e cast (`vociDi()`); se il nome trovato non si
   vede già, prende il posto del regista nei dati ("Nome Cognome, montaggio").
@@ -580,6 +606,16 @@ Cortoteca. **Che cosa resta da fare:
   c'è lo streaming. Le file sotto scendono con un `transform` (`--giu`), non
   con l'altezza della griglia: non toccare, è ciò che tiene fluido il
   movimento. Col dito il primo tocco apre la didascalia, il secondo il corto.
+- **Il corto in evidenza** (25 dicembre 2026, `opere.in_evidenza`): apre la
+  galleria della Cortoteca al posto di quattro copertine (due per due; largo
+  tutto sotto i 1024 px; sul telefono è in 16:9 come gli altri, perché un
+  quadrato tagliava i volti ai lati), col titolo più grande, la tagline e l'alone del suo colore, senza
+  etichette (`.posto--evidenza`). Vale solo finché non si tocca uno strumento:
+  anche Azzera lo riporta alla sua misura e al suo posto, e i corti scivolano
+  (`rimetti()` in `cortoteca.js`); nella lista non c'è. Si sceglie con la
+  puntina in fondo alla riga, nell'elenco delle opere in gestione
+  (`cambiaEvidenza()`); uno solo, lo garantisce il database
+  (`20261225030000_storie_ed_evidenza.sql`). Non chiede l'ok del socio.
 - **Il play del sito** è uno solo (`PLAY` in `comune.js`, disegno
   dell'utente, 23 dicembre 2026), ricopiato in `index.html` nei tasti che
   fanno ripartire. Il bottone Cortoteca della barra, play e lettering, è

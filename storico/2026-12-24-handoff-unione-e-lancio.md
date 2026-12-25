@@ -12,7 +12,7 @@ commit dal `9dbd44a` in poi.
 - Deploy di prova `https://quota-2027--cdl-aps.netlify.app`, aggiornato
   all'ultimo commit. Usa **il database vero**.
 - Database: tutte le migrazioni in `supabase/migrations/` sono applicate,
-  tranne `20261225120000_ok_del_socio_blocco.sql`; testi `3` e `scheda-4` in
+  tranne `20261225120000_ok_del_socio_blocco.sql`; testi `4` e `scheda-5` in
   vigore.
 - Script di Google **incollati dall'utente**: foglio dei soci sincronizzato (63
   righe, nessuna scartata), web app `2026-12-24a` sul deployment del sito. Il
@@ -76,6 +76,36 @@ italiano per 120 mm e Migliori Amici, e una tagline vera per 120 mm.
 
 Il post Instagram di Short Talks #4 è salvato ma non si vede: compare solo
 accanto alle foto della serata, ancora da caricare.
+
+## Condividi: la storia per Instagram (25 dicembre, notte)
+
+Dal pacchetto dell'utente (`Cortoteca_tastoStoriaIG`): `assets/js/condividi.js`,
+il tasto in ogni corto. Rispetto al pacchetto: durata con l'apostrofo; spazi fra
+genere, anno e durata posati uno per uno (Safari li stringeva); il titolo con
+una sfumatura non è più tagliato ai lati; nel riquadro, da telefono, un testo
+diverso (di solito è il browser dentro Instagram). Provato con gli 11 corti, in
+Chrome e nel motore di Safari, nella pagina e nella sala. **Mai provato su un
+telefono vero**: Condividi → Instagram → Storia, da iPhone e da Android.
+
+Poi, la mattina del 25: invito diverso secondo lo streaming, spazi che si
+adattano al titolo, e **licenze nuove** (`4` e `scheda-5`, migrazione
+`20261225030000_storie_ed_evidenza.sql`, **già applicata**): l'immagine per le
+storie sta nell'articolo 1, quindi si accetta per forza. Aggiornati anche area
+socio, note legali e le due informative (PDF rifatti con lo stesso nome: non
+erano ancora online). I sei corti dei soci già pubblicati hanno firmato la
+versione 2 con l'uso promozionale autorizzato.
+
+## Un corto in evidenza in Cortoteca (25 dicembre)
+
+La puntina nell'elenco delle opere in gestione; regole in `CLAUDE.md`. Adesso è
+Quarto Livello, ora in streaming (16', aggiornato anche nel programma di Short
+Talks #2). Sul telefono è in 16:9, distinto da alone e tagline.
+
+## Filtri a parole (25 dicembre)
+
+Sul telefono e sui tablet le icone non si capivano (niente passaggio del
+puntatore): una riga con "Filtri", che apre un pannello scritto a parole, e
+dappertutto una frase che dice che cosa si sta guardando. Tolto "Solo anteprima".
 
 ## Domani, in quest'ordine
 
