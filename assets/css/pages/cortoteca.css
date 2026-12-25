@@ -235,14 +235,14 @@ html:has(.fondo-sala) { background: var(--nero-sala); }
 .galleria .targa__titolo { font-size: clamp(22px, 2.4vw, 34px); line-height: 0.95; }
 
 /* Il corto in evidenza: il posto di quattro, col titolo più grande e la
-   tagline. Nessuna scritta lo annuncia: lo dicono la misura e il filo con
-   l'alone nel suo colore, come lo schermo della lista. Su una colonna sola
-   (telefono) è in 16:9 come gli altri: un quadrato taglierebbe i volti ai
-   lati. */
+   tagline. Nessuna scritta lo annuncia: lo dicono la misura e il filo nel suo
+   colore. Niente alone attorno: scorrendo, la fascia degli strumenti lo
+   tagliava. Su una colonna sola (telefono) è in 16:9 come gli altri: un
+   quadrato taglierebbe i volti ai lati. */
 /* alto quanto due file, anche quando accanto non c'è niente che le tenga aperte */
 .posto--evidenza { grid-column: span 2; grid-row: span 2; padding-bottom: calc((100% - 20px) * 0.5625 + 20px); }
 .posto--evidenza .scheda-corto { position: absolute; inset: 0; }
-.posto--evidenza .still { height: 100%; box-shadow: 0 0 0 1px color-mix(in srgb, var(--titolo) 45%, transparent), 0 0 70px -6px color-mix(in srgb, var(--titolo) 50%, transparent); }
+.posto--evidenza .still { height: 100%; box-shadow: 0 0 0 1px color-mix(in srgb, var(--titolo) 45%, transparent); }
 .posto--evidenza .cornice { height: 100%; aspect-ratio: auto; }
 .posto--evidenza .targa { gap: clamp(14px, 1.7vw, 26px); padding: 0 9%; }
 .posto--evidenza .targa__grafica { width: 78%; max-height: 40%; }
@@ -268,6 +268,21 @@ html:has(.fondo-sala) { background: var(--nero-sala); }
 .didascalia__guarda svg { width: 12px; height: 13px; }
 .didascalia__dati { grid-column: 1 / -1; font-size: 14px; font-weight: 500; line-height: 1.4; color: var(--chiaro); }
 
+/* Accanto al corto in evidenza, nella prima fila, non c'è un corto ma un posto
+   libero: lì esce la sua didascalia, di lato invece che sotto. (Un corto lì,
+   aprendosi, farebbe scendere tutto tranne lui, che occupa due file, e a
+   fianco si aprirebbe un buco.) Due occhi spuntano da dietro il corto di
+   sotto, e quando escono i dati si abbassano per fare posto */
+.galleria__accanto { display: none; }
+@media (min-width: 1024px) {
+  .galleria__accanto { display: block; position: relative; grid-area: 1 / 3; aspect-ratio: 16 / 9; pointer-events: none; }
+  .galleria__accanto .occhio-vivo { position: absolute; left: var(--x); top: calc(100% + 20px); width: var(--d); translate: -50% -84%; transition: translate var(--apre); pointer-events: auto; }
+  .is-aperto + .galleria__accanto .occhio-vivo { translate: -50% -64%; }
+  .posto--evidenza .didascalia { left: calc(100% + 20px); right: auto; top: 0; width: calc((100% - 20px) / 2); padding-top: 2px; translate: -10px 0; }
+  .posto--evidenza.is-aperto .didascalia { translate: none; }
+  .posto--evidenza .didascalia::after { inset: 0 0 0 -20px; }
+}
+
 /* La platea: gli occhi del genere del corto aperto, nella colonna di sinistra
    sotto il testo (occhietti.js). Le misure partono dal fondo del testo. Il
    disegno è un po' più largo del disco (660 × 700 contro 563, col centro a
@@ -277,11 +292,9 @@ html:has(.fondo-sala) { background: var(--nero-sala); }
 .platea .occhietto svg { position: absolute; width: calc(100% * 660 / 563); left: calc(-100% * 48.5 / 563); top: calc(-100% * 58.5 / 563); }
 
 /* Occhi della Cortoteca: pochi, piccoli, solo dove non c'è contenuto. In
-   galleria occupano l'ultimo posto della griglia, se l'ultima fila ha
-   davvero un vuoto (cortoteca.js); in chiusura spuntano da dietro il piede. */
-.galleria__vuoto { position: relative; grid-column-end: -1; aspect-ratio: 16 / 9; }
+   chiusura spuntano da dietro il piede (quelli in galleria: .galleria__accanto) */
 .occhi-chiusura { position: relative; align-self: stretch; min-height: 150px; }
-.occhi-chiusura .occhio-vivo, .galleria__vuoto .occhio-vivo { position: absolute; left: var(--x); top: var(--y); width: var(--d); translate: -50% -50%; }
+.occhi-chiusura .occhio-vivo { position: absolute; left: var(--x); top: var(--y); width: var(--d); translate: -50% -50%; }
 @media (max-width: 1023px) {
   .occhi-chiusura { min-height: 96px; max-width: 260px; }
 }

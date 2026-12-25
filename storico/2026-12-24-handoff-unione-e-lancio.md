@@ -1,5 +1,10 @@
 # 24 dicembre 2026, sera – Handoff: tutto pronto, domani l'unione
 
+> **Fatto.** Unione il 25 dicembre 2026 (PR #23, `ae5769b`): Cortoteca, rinnovo e
+> campagna 2027 sono online, il blocco `20261225120000_ok_del_socio_blocco.sql`
+> è applicato. Resta come storia; che cosa manca sta nel "Da fare" di
+> `CLAUDE.md`.
+
 **Si riparte da qui.** Sostituisce, per i passi del lancio, i documenti del 22 e
 del 23 dicembre, che restano come storia e per i dettagli. Convenzioni,
 funzionamento e decisioni: `CLAUDE.md`. Che cosa è cambiato: i messaggi dei

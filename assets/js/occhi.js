@@ -1,6 +1,6 @@
 /* ==========================================================================
    OCCHI DELLA CORTOTECA. In cortoteca.html: gli occhi del lettering, quelli
-   nel posto vuoto della galleria e quelli dietro il piede. In home: gli occhi
+   accanto al corto in evidenza e quelli dietro il piede. In home: gli occhi
    del lettering nell'indice e quelli ai bordi, chiusi finché non si passa
    sulla Cortoteca. Hanno umori che dipendono dall'ora e dai gesti di chi
    guarda. Va caricato dopo comune.js (FERMO, PUNTATORE) e prima di

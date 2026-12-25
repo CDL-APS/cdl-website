@@ -96,11 +96,11 @@ async function avviaCortoteca() {
   const scriviEsito = (n) => {
     vedi.textContent = n ? `Vedi ${quanti(n)}` : 'Nessun corto';
     const cercato = cerca.value.trim();
-    const ordinati = ordine !== 'anno' || versi.anno < 0 ? DETTO_ORDINE[ordine][versi[ordine] > 0 ? 0 : 1] : '';
-    if (!n || !(streaming || cdl || cercato || ordinati)) { esito.replaceChildren(); return; }
+    // l'ordine da solo non si scrive (mai "15 corti, per autore"): lo dice già il tasto acceso
+    if (!n || !(streaming || cdl || cercato)) { esito.replaceChildren(); return; }
     const frase = document.createElement('span');
     frase.textContent = quanti(n) + (streaming ? ' in streaming' : '') + (cdl ? ' con CDL' : '')
-      + (cercato ? ` per «${cercato}»` : '') + (ordinati ? ', ' + ordinati.charAt(0).toLowerCase() + ordinati.slice(1) : '');
+      + (cercato ? ` per «${cercato}»` : '');
     const togli = document.createElement('button');
     togli.type = 'button';
     togli.className = 'link';
@@ -407,9 +407,10 @@ function allargaTitolo(titolo) {
    Lo spazio non sposta davvero la pagina: le file sotto scendono con un
    transform (--giu), e il posto per l'ultima fila c'è già (--didascalia).
    Così il movimento resta fluido, anche cambiando corto a metà.
+   Da 1024 px la didascalia del corto in evidenza esce invece di lato, nel posto
+   libero accanto a lui (.galleria__accanto): le file restano ferme.
    Intanto, nella colonna di sinistra, spuntano gli occhi del suo genere
-   (platea, in occhietti.js).
-   Nell'ultimo posto della griglia, se è senza corto, due occhi guardano. */
+   (platea, in occhietti.js). */
 const ATTESA_CHIUSURA = 140; // passando fra due corti non si chiude e riapre
 let chiudiDidascalia = () => {};
 
@@ -438,16 +439,17 @@ function galleriaAFuoco(gruppi, contenitore, parole, evidenza = null) {
       griglia.append(li);
     });
   });
-  const vuoto = document.createElement('li');
-  vuoto.className = 'galleria__vuoto';
-  vuoto.setAttribute('aria-hidden', 'true');
-  vuoto.innerHTML = '<span class="occhio-vivo" style="--x:38%;--y:46%;--d:19%"></span>'
-    + '<span class="occhio-vivo" style="--x:63%;--y:60%;--d:12%"></span>';
-  griglia.append(vuoto);
+  const primo = griglia.querySelector('.posto--evidenza');
+  const accanto = document.createElement('li');
+  accanto.className = 'galleria__accanto';
+  accanto.setAttribute('aria-hidden', 'true');
+  accanto.innerHTML = '<span class="occhio-vivo" style="--x:36%;--d:23%"></span>'
+    + '<span class="occhio-vivo" style="--x:63%;--d:16%"></span>';
+  primo?.after(accanto);
   contenitore.append(griglia);
 
   const posti = [...griglia.querySelectorAll('.posto')];
-  const alta = (li) => li.querySelector('.didascalia').offsetHeight;
+  const alta = (li) => (li === primo && accanto.offsetWidth ? 0 : li.querySelector('.didascalia').offsetHeight);
   let aperto = null;
   let attesa = 0;
 
@@ -458,15 +460,12 @@ function galleriaAFuoco(gruppi, contenitore, parole, evidenza = null) {
     const fondo = (li) => li.offsetTop + li.offsetHeight;
     const fine = aperto ? fondo(aperto) - 2 : Infinity;
     const vicini = posti.filter((li) => aperto && Math.abs(fondo(li) - fondo(aperto)) < 2);
-    const giu = Math.max(0, ...vicini.map(alta));
+    const giu = aperto && !alta(aperto) ? 0 : Math.max(0, ...vicini.map(alta));
     [...griglia.children].forEach((li) => li.style.setProperty('--giu', (li.offsetTop > fine ? giu : 0) + 'px'));
   };
   const misura = () => {
     if (!griglia.isConnected) return;
     const spazio = parseFloat(getComputedStyle(griglia).rowGap) || 0;
-    // il posto vuoto c'è solo se l'ultima fila ne ha uno
-    const ultimo = posti[posti.length - 1];
-    vuoto.hidden = ultimo.offsetLeft + ultimo.offsetWidth > griglia.clientWidth - 4;
     // il fotogramma cresce, per lato, di due quinti dello spazio fra un corto e l'altro
     // (quello in evidenza degli stessi pixel, non della stessa proporzione)
     posti.forEach((li) => li.style.setProperty('--ingrandito', 1 + (spazio * 0.8) / (li.offsetWidth || 1)));
@@ -513,7 +512,7 @@ function galleriaAFuoco(gruppi, contenitore, parole, evidenza = null) {
     if (e.target.matches(':focus-visible') && !griglia.contains(e.relatedTarget)) chiudiDidascalia();
   });
   misura();
-  accendiOcchiVivi(vuoto);
+  if (primo) accendiOcchiVivi(accanto);
   new ResizeObserver(misura).observe(griglia);
   document.fonts?.ready.then(misura);
   // i disegni dei generi che ci sono, pronti al primo passaggio (col dito non escono)

@@ -11,23 +11,20 @@ per fermarlo). Dentro Claude Code: `! python3 storico/strumenti/server.py`.
 nelle prove: `/eventi/<codice>` risponde con `evento.html` e le pagine
 rispondono anche senza `.html` (`python3 -m http.server` non le conosce).
 
-## Cortoteca accesa sul branch `quota-2027` (21 dicembre 2026)
+## Cortoteca online dal 25 dicembre 2026
 
-In pausa dal 17 novembre 2026, riaccesa per intero sul branch `quota-2027`:
-galleria, area socio, proposte con la firma, schede Proposte e Soci in
-gestione. **Su `main`, e quindi su cdlaps.com, è ancora spenta** fino
-all'unione, prevista il 25 dicembre 2026. L'utente ha scelto di aprire anche
-l'invio delle proposte, senza un interruttore a parte: lo provano prima
-alcuni soci fidati sul deploy di prova, che usa **il database vero**
-(password, proposte e licenze restano).
+In pausa dal 17 novembre 2026, riaccesa per intero con la PR #23 (branch
+`quota-2027`): galleria, area socio, proposte con la firma, schede Proposte e
+Soci in gestione. I deploy di prova usano **il database vero** (password,
+proposte e licenze restano).
 
 L'interruttore è `CORTOTECA_ATTIVA` in `dati.js`; per rispegnerla vanno
 anche tolte le voci dall'HTML e rimessi i rimandi in `netlify.toml`
 (`storico/2026-11-17-cortoteca-in-pausa.md`, dove sta anche il da fare
 congelato: ordinamenti e ricerca globale, titoli grafici da ricaricare).
 All'area socio si arriva da "Sei socio? Proponi il tuo corto" nella
-Cortoteca. **Che cosa resta da fare:
-`storico/2026-12-24-handoff-unione-e-lancio.md`** (si riparte da lì).
+Cortoteca. Com'è andato il lancio e che cosa resta:
+`storico/2026-12-24-handoff-unione-e-lancio.md`.
 
 ## Da fare più avanti (non prioritario)
 
@@ -72,6 +69,14 @@ Cortoteca. **Che cosa resta da fare:
   l'utente li ha approvati così per ora): informativa soci v2, informativa del
   sito, note legali, licenze della Cortoteca. Una modifica dopo la
   pubblicazione vuole una versione nuova, col nome nuovo.
+- [ ] **Regolamento pubblico della Cortoteca** (idea dell'utente, 25 dicembre
+  2026, prossimamente): chi può proporre un corto, come si sceglie e in quanto
+  tempo, modifiche, quando un corto si nasconde o si toglie, segnalazioni. Si
+  parte dalla bozza "Cortoteca — regolamento, licenza e delibera (bozze)" su
+  claude.ai, da riallineare a licenze `4` e `scheda-5` e alle note legali (punto
+  4). Per statuto (artt. 7 e 8) lo prepara il direttivo e lo approva
+  l'assemblea, convocata almeno 10 giorni prima. Poi: PDF in `assets/doc/`, col
+  sorgente in `documenti/`, e collegamento dalla Cortoteca e dall'area socio.
 - [ ] **Filtro per genere con gli occhi** (proposta mia, 24 dicembre 2026, da
   confermare): un occhietto per ogni genere che c'è in Cortoteca al posto
   delle parole.
@@ -89,7 +94,7 @@ Cortoteca. **Che cosa resta da fare:
   data va scritta in due posti, uguale: `data-campagna-dal` del modulo in
   `vantaggi-tesseramento.html` (il testo della quota) e proprietà
   `CAMPAGNA_DAL` della web app (la quota vera). Vuota, vale dal 1° gennaio.
-  Rinnovo online e Cortoteca sono pronti sul branch, non ancora online.
+  Rinnovo online e Cortoteca sono online dal 25 dicembre 2026.
   Informativa soci v2 pronta e script di Google incollati (`VERSIONE`
   `2026-12-24a`; prova senza toccare niente di vero:
   `node storico/strumenti/iscrizioni-finte.js`); all'unione restano due proprietà
@@ -392,7 +397,7 @@ Cortoteca. **Che cosa resta da fare:
     refusi ed errori evidenti si possono correggere: i testi per i soci restino
     coerenti con questo. La tabella è `privato.modifiche_direttivo`, si scrive
     solo dalle funzioni; il blocco che ferma le scritture dirette
-    (`20261225120000_ok_del_socio_blocco.sql`) si applica dopo l'unione;
+    (`20261225120000_ok_del_socio_blocco.sql`) è attivo dal 25 dicembre 2026;
   - le bozze sono del socio finché non le invia: i redattori leggono solo
     le proposte inviate e i loro file; in Proposte vedono solo chi ha una
     bozza aperta (`soci_con_bozze()`, il nome e basta);
@@ -523,7 +528,7 @@ Cortoteca. **Che cosa resta da fare:
   disegnare il testo si comporta diversamente (stringe gli spazi larghi).
 - **Gli occhi della Cortoteca** (`occhi.js`, classe `.occhio-vivo`, dal 22
   dicembre 2026; quelli della 404 restano `.occhio`, in `comune.js`):
-  le due O del lettering, i due nel posto vuoto della galleria, i tre dietro
+  le due O del lettering, i due accanto al corto in evidenza, i tre dietro
   il piede. **Dal 23 dicembre 2026 anche in home**, nell'indice: le O del
   lettering e i quattro ai bordi (`occhiCortoteca()` in `home.js`), chiusi
   finché puntatore o fuoco non sono sulla Cortoteca (`interruttore`), e
@@ -584,8 +589,9 @@ Cortoteca. **Che cosa resta da fare:
   (sotto i 768 px e con `hover: none`, 25 dicembre 2026) resta una riga con
   ricerca, "Filtri" e vista: gli stessi tasti stanno nel pannello `.filtri`,
   scritti a parole (`.detto`), con Azzera e "Vedi 8 corti", che lo chiude.
-  Dappertutto, toccato uno strumento, una frase dice che cosa si guarda ("5
-  corti con CDL, dalla A alla Z", `scriviEsito()`); all'inizio non c'è. "Per autore" raggruppa i
+  Con una ricerca o un filtro acceso una frase dice che cosa si guarda ("5
+  corti con CDL", `scriviEsito()`); **l'ordine non si scrive mai** ("15 corti,
+  per autore": tolto dall'utente il 25 dicembre 2026). "Per autore" raggruppa i
   corti sotto il nome del regista. La ricerca guarda titolo, regia, generi,
   anno, produzione, troupe e cast (`vociDi()`); se il nome trovato non si
   vede già, prende il posto del regista nei dati ("Nome Cognome, montaggio").
@@ -611,8 +617,15 @@ Cortoteca. **Che cosa resta da fare:
 - **Il corto in evidenza** (25 dicembre 2026, `opere.in_evidenza`): apre la
   galleria della Cortoteca al posto di quattro copertine (due per due; largo
   tutto sotto i 1024 px; sul telefono è in 16:9 come gli altri, perché un
-  quadrato tagliava i volti ai lati), col titolo più grande, la tagline e l'alone del suo colore, senza
-  etichette (`.posto--evidenza`). Vale solo finché non si tocca uno strumento:
+  quadrato tagliava i volti ai lati), col titolo più grande, la tagline e un filo del suo colore, senza
+  etichette (`.posto--evidenza`). Niente alone attorno: scorrendo, la fascia
+  degli strumenti lo tagliava. Si apre come gli altri, ma da
+  1024 px la didascalia esce di lato, nel posto libero in alto a destra
+  (`.galleria__accanto`), e il corto dopo sta nella fila di sotto: un corto in
+  quel posto, aprendosi, farebbe scendere tutto tranne lui, che occupa due file.
+  Lì due occhi spuntano da dietro il corto di sotto e si abbassano quando escono
+  i dati. Provati e scartati dall'utente: titolo e dati dentro il fotogramma,
+  accorciare il corto di sotto. Vale solo finché non si tocca uno strumento:
   anche Azzera lo riporta alla sua misura e al suo posto, e i corti scivolano
   (`rimetti()` in `cortoteca.js`); nella lista non c'è. Si sceglie con la
   puntina in fondo alla riga, nell'elenco delle opere in gestione
