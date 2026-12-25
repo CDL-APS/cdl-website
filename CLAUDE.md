@@ -561,7 +561,9 @@ Cortoteca. **Che cosa resta da fare:
     resta quello vivo di `occhi.js`.
 - **Impianto della Cortoteca** (23 dicembre 2026, da un riferimento
   dell'utente; `.impianto` in `cortoteca.css`): il nome; sotto, la frase e
-  "Sei socio?" nelle prime tre colonne, da subito sotto il nome, e nelle
+  "Sei socio?" nelle prime tre colonne, con sotto "Un errore o un'idea?
+  Scrivici" (porta a `contatti?motivo=cortoteca`, dove il motivo si chiama
+  "Cortoteca": vale per errori, idee e proposte), da subito sotto il nome, e nelle
   altre nove gli strumenti e i corti, allineati a sinistra fra loro. Sotto i
   1024 px una colonna sola, con la frase prima degli strumenti. La frase è
   giustificata, in prova dal 24 dicembre 2026: il corpo è in proporzione alla

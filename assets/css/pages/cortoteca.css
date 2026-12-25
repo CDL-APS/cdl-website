@@ -41,6 +41,7 @@ html:has(.fondo-sala) { background: var(--nero-sala); }
   text-align: justify; -webkit-hyphens: auto; hyphens: auto; hyphenate-limit-chars: 6 3 3;
 }
 .invito-soci { margin-top: 20px; font-size: 15px; }
+.invito-soci + .invito-soci { margin-top: 4px; }
 /* Scorrendo, gli strumenti si fermano sotto la barra (su tutti gli schermi) e
    così il testo nella colonna di sinistra. Il fondo nero, un po' più largo
    dei fotogrammi ingranditi, li fa sparire dietro; il bordo è sfumato. */
