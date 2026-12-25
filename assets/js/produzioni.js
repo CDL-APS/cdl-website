@@ -37,10 +37,9 @@ async function paginaProduzioni() {
   const grafica = titoloGrafico(primo, { colora: false });
   if (grafica) titolo.replaceChildren(grafica);
   else titolo.textContent = primo.titolo;
-  // un lettering a colori (COLORI_LETTERING) non diventa nero
-  titolo.classList.toggle('primo-piano__titolo--colori', Boolean(grafica && COLORI_LETTERING[primo.codice]));
-  // La frase va a capo dopo la prima virgola: "Non c'eri per l'inizio, / non ci sarai per la fine"
-  box.querySelector('.primo-piano__frase').innerHTML = esc(primo.tagline || '').replace(/,\s*/, ',<br>');
+  // un titolo grafico che resta nei suoi colori non diventa nero
+  titolo.classList.toggle('primo-piano__titolo--colori', Boolean(grafica && primo.colora_titolo === false));
+  box.querySelector('.primo-piano__frase').innerHTML = taglineInRighe(primo.tagline);
   // I dati su righe distinte: regista / genere / anno, durata
   box.querySelector('.primo-piano__dati').innerHTML = [
     primo.regista,
@@ -49,7 +48,9 @@ async function paginaProduzioni() {
   ].filter(Boolean).map((r) => `<span>${esc(r)}</span>`).join('');
   const azione = box.querySelector('.primo-piano__azione');
   azione.href = href;
-  azione.innerHTML = streamingDisponibile(primo) ? PLAY + 'Guarda' : 'Scheda' + FRECCIA_SU;
+  // la pagina scritta a mano (PAGINE_OPERE) presenta il lavoro, senza lettore
+  if (Object.hasOwn(PAGINE_OPERE, primo.codice)) azione.innerHTML = 'Scopri di più' + FRECCIA_SU;
+  else azione.innerHTML = streamingDisponibile(primo) ? PLAY + 'Guarda' : trailerDisponibile(primo) ? PLAY + 'Trailer' : 'Scheda' + FRECCIA_SU;
   box.hidden = false;
 
   const scheda = (o) => ({

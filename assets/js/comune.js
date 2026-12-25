@@ -1,14 +1,16 @@
 /* ==========================================================================
    COMUNE — funzioni che servono a tutte le pagine pubbliche: scritte
-   adattate alla larghezza, occhi che seguono il puntatore, disco del
-   puntatore, strisce che scorrono, schede, titolo grafico delle opere,
+   adattate alla larghezza, occhi che seguono il puntatore,
+   strisce che scorrono, schede, titolo grafico delle opere,
    passaggi animati fra una pagina e l'altra, strisce di foto delle serate.
 
    Va caricato dopo dati.js e prima dello script della pagina, che ne usa
    le funzioni. Le funzioni sono globali: niente moduli.
    ========================================================================== */
 
-const PLAY = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72L19 12 8 5.14Z"/></svg>';
+// Il play del sito (dicembre 2026), dal disegno del lettering della Cortoteca.
+// Dove serve nell'HTML è ricopiato (home: i tasti che fanno ripartire)
+const PLAY = '<svg viewBox="-61 -85.2 155 170.3" aria-hidden="true"><path d="M66 0-33 57.2V-57.2Z" fill="currentColor" stroke="currentColor" stroke-width="56" stroke-linejoin="round"/></svg>';
 // → verso un elenco o un'altra pagina, ↗ per aprire un contenuto
 const FRECCIA = '<svg class="freccia" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15"/><path d="m13 6 6 6-6 6"/></svg>';
 const FRECCIA_SU = '<svg class="freccia" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>';
@@ -18,7 +20,7 @@ const CHIUDI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
 
 // Movimento ridotto: niente passaggi animati, rullini fermi
 const FERMO = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-// Un puntatore vero (mouse o trackpad): solo lì il disco che lo accompagna
+// Un puntatore vero (mouse o trackpad): senza, gli occhi seguono lo scorrimento
 const PUNTATORE = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 // La curva e la durata di tutti i passaggi fra le pagine
 const CURVA_PASSAGGIO = 'cubic-bezier(0.65, 0, 0.25, 1)';
@@ -82,7 +84,9 @@ function adattaPreciso(riga, testo) {
 
 /* ---- Righe dello stesso corpo (data-uguali sul contenitore, i nomi
    dell'indice della home): tutte prendono il corpo della più lunga e il
-   disegno delle lettere si centra nella riga. ---- */
+   disegno delle lettere si centra nella riga. Un nome disegnato
+   (data-lettering, la Cortoteca) è un SVG misurato in em: prende lo stesso
+   corpo e si centra da solo. ---- */
 function uguaglia(gruppo) {
   const righe = [...gruppo.querySelectorAll('.fit[data-preciso]')].filter((r) => r.dataset.pieno && !r.dataset.fermo);
   if (righe.length < 2) return;
@@ -103,9 +107,16 @@ function uguaglia(gruppo) {
     const sinistra = riga.dataset.sinistra * corpo;
     riga.querySelector('.fit-testo').style.marginLeft = ((riga.clientWidth - inchiostro) / 2 - sinistra).toFixed(2) + 'px';
   });
+  gruppo.querySelectorAll('.fit[data-lettering]').forEach((riga) => {
+    riga.style.fontSize = corpo.toFixed(2) + 'px';
+    const largoSvg = riga.querySelector('svg').getBoundingClientRect().width;
+    // il corpo con cui il disegno riempie la riga, per il passaggio
+    if (largoSvg) riga.dataset.pieno = (corpo * riga.clientWidth / largoSvg).toFixed(2);
+  });
 }
 
-/* ---- Occhi: la pupilla va verso il punto guardato; ogni tanto un battito ---- */
+/* ---- Occhi della 404: la pupilla va verso il punto guardato; ogni tanto un
+   battito. Quelli di home e Cortoteca stanno in occhi.js. ---- */
 function guarda(x, y) {
   document.querySelectorAll('.occhio').forEach((occhio) => {
     const r = occhio.getBoundingClientRect();
@@ -157,30 +168,6 @@ function battito(occhio) {
   setTimeout(batti, 3000 + Math.random() * 7000);
 }
 
-// Gli occhi aggiunti dopo il caricamento (quelli della galleria) vanno accesi a parte
-function avviaOcchiNuovi(contenitore) {
-  guarda(window.innerWidth * 0.5, window.innerHeight * 0.5);
-  contenitore.querySelectorAll('.occhio').forEach(battito);
-}
-
-/* ---- Disco del puntatore: sulle immagini con data-cursore dice che cosa
-   succede al clic ("Guarda") ---- */
-function accendiCursore() {
-  if (!PUNTATORE || FERMO) return;
-  const disco = document.createElement('div');
-  disco.className = 'cursore';
-  disco.setAttribute('aria-hidden', 'true');
-  document.body.append(disco);
-  window.addEventListener('pointermove', (e) => {
-    const bersaglio = e.target.closest ? e.target.closest('[data-cursore]') : null;
-    disco.style.setProperty('--cx', e.clientX + 'px');
-    disco.style.setProperty('--cy', e.clientY + 'px');
-    if (bersaglio) disco.textContent = bersaglio.dataset.cursore;
-    disco.classList.toggle('is-visibile', Boolean(bersaglio));
-  });
-  document.addEventListener('pointerleave', () => disco.classList.remove('is-visibile'));
-}
-
 /* ---- Strisce che scorrono: il contenuto è raddoppiato perché il giro non
    abbia stacco (le copie sono nascoste ai lettori di schermo e fuori dal
    Tab); un pulsante le ferma ---- */
@@ -227,10 +214,22 @@ function dataBreve(giorno) {
   return new Date(giorno + 'T12:00:00').toLocaleDateString('it-IT', { day: 'numeric', month: 'short', year: 'numeric' }).replace('.', '');
 }
 
-// Durata in minuti, se l'opera ce l'ha
+// Un testo per i confronti: minuscolo e senza accenti ("Relatività" → "relativita")
+function semplice(testo) {
+  return String(testo ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+}
+
+// Durata in minuti, se l'opera ce l'ha: 10' (mai "min", scelta dell'utente)
 function durata(opera) {
   const minuti = Number(opera.durata);
-  return minuti > 0 ? `${minuti} min` : '';
+  return minuti > 0 ? `${minuti}'` : '';
+}
+
+/* ---- La tagline in righe: gli a capo sono solo quelli scritti nel campo
+   con Invio, in gestione o nella proposta (la divisione automatica alla prima
+   virgola l'utente l'ha tolta il 24 dicembre 2026). HTML già sicuro. ---- */
+function taglineInRighe(tagline) {
+  return String(tagline || '').split(/\r?\n/).map((r) => r.trim()).filter(Boolean).map(esc).join('<br>');
 }
 
 /* ---- Il titolo grafico di un'opera, nell'ordine:
@@ -243,7 +242,8 @@ function durata(opera) {
    Se l'immagine non arriva, al suo posto compare il titolo scritto.
    Se l'opera ha un colore (colonna colore, da gestione) il titolo grafico
    prende quel colore: l'immagine fa da maschera a un fondo pieno, così la
-   forma resta quella del file. Con colora: false (Produzioni, che lo vuole
+   forma resta quella del file (coloreTitoloGrafico in dati.js: in gestione si
+   può scegliere di lasciarlo nei suoi colori). Con colora: false (Produzioni, che lo vuole
    nero) resta com'è. ---- */
 // TITOLI_GRAFICI sta in dati.js: lo usa anche la vetrina della home (e la gestione)
 const caratteriTitolo = new Map();
@@ -257,7 +257,7 @@ function titoloScritto(opera, classe = '') {
 }
 
 function titoloGrafico(opera, { classe = '', alt = opera.titolo, colora = true } = {}) {
-  const colore = colora && /^#[0-9a-f]{6}$/i.test(opera.colore || '') ? opera.colore : null;
+  const colore = colora ? coloreTitoloGrafico(opera) : null;
   const testo = () => {
     const span = titoloScritto(opera, classe);
     if (colore) span.style.color = colore;
@@ -497,8 +497,14 @@ function passaggio(indice, link, [fondo, scritta]) {
   const pieno = Number(riga.dataset.pieno);
   const corpo = pieno ? pieno.toFixed(2) + 'px' : riga.style.fontSize;
   const volo = { duration: DURATA_PASSAGGIO, easing: CURVA_PASSAGGIO, fill: 'forwards' };
-  if (pieno) {
-    copia.querySelector('.fit').animate([{ fontSize: riga.style.fontSize }, { fontSize: corpo }], volo);
+  const lettering = titolo.querySelector('.lettering');
+  if (pieno) copia.querySelector('.fit').animate([{ fontSize: riga.style.fontSize }, { fontSize: corpo }], volo);
+  if (pieno && lettering) {
+    // arriva identico al lettering della Cortoteca: in cima alla riga, a occhi
+    // aperti e con lo sguardo di lì (occhi.js)
+    copia.querySelector('.lettering').animate([{ top: getComputedStyle(lettering).top }, { top: '0px' }], volo);
+    accendiOcchiVivi(copia.querySelector('.lettering'), { volo: lettering });
+  } else if (pieno) {
     copia.querySelector('.fit-testo').animate(
       [{ marginLeft: riga.querySelector('.fit-testo').style.marginLeft }, { marginLeft: (-riga.dataset.sinistra * pieno).toFixed(2) + 'px' }], volo);
   }
@@ -506,7 +512,7 @@ function passaggio(indice, link, [fondo, scritta]) {
   try {
     sessionStorage.setItem('cdl-passaggio', JSON.stringify({
       pagina: percorsoPagina(new URL(link.href).pathname),
-      corpo,
+      corpo: lettering ? null : corpo, // il lettering si misura da solo
       larghezza: innerWidth,
     }));
   } catch (errore) { /* senza memoria di sessione si arriva lo stesso */ }
@@ -540,13 +546,11 @@ function passaggio(indice, link, [fondo, scritta]) {
 }());
 
 /* Tornando indietro il browser può riaprire la pagina com'era al momento
-   del clic: col velo del passaggio, l'immagine ingrandita e la galleria in
-   ombra. Il velo si dissolve, il resto torna com'era. */
+   del clic: col velo del passaggio e l'immagine ingrandita. Il velo si
+   dissolve, il resto torna com'era. */
 window.addEventListener('pageshow', (e) => {
   if (!e.persisted) return;
   document.querySelectorAll('.passaggio-corto, .passaggio__parola').forEach((el) => el.remove());
-  document.querySelectorAll('.galleria.ha-fuoco').forEach((g) => g.classList.remove('ha-fuoco'));
-  document.querySelectorAll('.still.is-fuoco').forEach((s) => s.classList.remove('is-fuoco'));
   document.querySelectorAll('.passaggio').forEach((velo) => {
     velo.getAnimations().forEach((a) => a.cancel());
     velo.animate([{ opacity: 1 }, { opacity: 0 }], { duration: FERMO ? 1 : 420, easing: 'ease-out', fill: 'forwards' })
@@ -651,13 +655,111 @@ function preparaVideo(radice) {
   });
 }
 
+/* ---- Scelte a pillole (.scelte: gli strumenti della Cortoteca): la
+   pillola scivola dalla scelta di prima a quella nuova. Sopra le scelte va
+   una loro copia a colori invertiti (aria-hidden, senza clic), ritagliata
+   con clip-path sulla scelta accesa; le regole in components.css. Una scelta
+   è l'etichetta di un radio o un tasto con aria-pressed: coi tasti può non
+   essercene nessuna accesa, e chi li cambia (anche solo la scritta) manda un
+   evento change al gruppo. ---- */
+function preparaScelte(radice = document) {
+  radice.querySelectorAll('.scelte').forEach((gruppo) => {
+    if (gruppo.classList.contains('con-pillola')) return;
+    const etichette = [...gruppo.querySelectorAll(':scope > .scelta')];
+    const accesa = (e) => (e.htmlFor ? document.getElementById(e.htmlFor)?.checked : e.getAttribute('aria-pressed') === 'true');
+    if (!etichette.length || etichette.some((e) => e.htmlFor && !document.getElementById(e.htmlFor))) return;
+    const pillola = document.createElement('div');
+    pillola.className = 'scelte__pillola';
+    pillola.setAttribute('aria-hidden', 'true');
+    const copie = etichette.map((e) => {
+      const copia = document.createElement('span');
+      copia.className = e.className;
+      pillola.append(copia);
+      return copia;
+    });
+    gruppo.append(pillola);
+    gruppo.classList.add('con-pillola');
+
+    let attuale = -1;
+    const posa = (anima) => {
+      copie.forEach((copia, n) => { if (copia.innerHTML !== etichette[n].innerHTML) copia.innerHTML = etichette[n].innerHTML; });
+      const i = etichette.findIndex(accesa);
+      pillola.classList.toggle('is-spenta', i < 0);
+      if (i < 0) { attuale = -1; return; }
+      // la prima che si accende compare al suo posto, senza scivolare
+      if (!anima || attuale < 0) pillola.classList.remove('verso-destra', 'verso-sinistra');
+      else if (i !== attuale) {
+        pillola.classList.toggle('verso-destra', i > attuale);
+        pillola.classList.toggle('verso-sinistra', i < attuale);
+      }
+      attuale = i;
+      const box = pillola.getBoundingClientRect();
+      const r = etichette[i].getBoundingClientRect();
+      if (!box.width) return; // gruppo nascosto: ci pensa l'osservatore quando ricompare
+      pillola.style.setProperty('--pillola-sx', r.left - box.left + 'px');
+      pillola.style.setProperty('--pillola-dx', box.right - r.right + 'px');
+    };
+    gruppo.addEventListener('change', () => posa(true));
+    // carattere arrivato, finestra cambiata, scelta rimessa dal browser
+    // (indietro, ?vista= nell'indirizzo): la pillola si posa senza scivolare
+    new ResizeObserver(() => posa(false)).observe(gruppo);
+    window.addEventListener('pageshow', () => posa(false));
+    posa(false);
+  });
+}
+
+/* ---- Il consenso ai video di YouTube e Vimeo, chiesto al primo play
+   (chiediConsenso in corto.js): vale per tutti i corti di quel servizio, per
+   sei mesi, su questo browser. Chi l'ha dato trova nel piede, accanto a
+   Privacy, la voce per toglierlo (informativa del sito, punto 4). ---- */
+const CONSENSO_VIDEO = 'cdl-consenso-video';
+const DURATA_CONSENSO = 183 * 864e5;
+let consensiVideo = null; // solo se il browser non fa salvare: vale finché la pagina è aperta
+
+// Si rilegge ogni volta: il consenso può essere stato tolto in un'altra scheda
+function leggiConsensiVideo() {
+  if (consensiVideo) return consensiVideo;
+  try { return JSON.parse(localStorage.getItem(CONSENSO_VIDEO)) || {}; } catch { return {}; }
+}
+
+function consensoVideo(servizio) {
+  const quando = Number(leggiConsensiVideo()[servizio]);
+  return quando > 0 && Date.now() - quando < DURATA_CONSENSO;
+}
+
+function daiConsensoVideo(servizio) {
+  const scelte = { ...leggiConsensiVideo(), [servizio]: Date.now() };
+  try { localStorage.setItem(CONSENSO_VIDEO, JSON.stringify(scelte)); } catch { consensiVideo = scelte; }
+  voceConsensoVideo();
+}
+
+function togliConsensoVideo() {
+  consensiVideo = null;
+  try { localStorage.removeItem(CONSENSO_VIDEO); } catch { /* non c'era niente di salvato */ }
+}
+
+function voceConsensoVideo() {
+  document.getElementById('togli-consenso')?.remove();
+  const privacy = document.querySelector('.piede__collegamenti a[href*="informativa-sito"]');
+  if (!privacy || !['YouTube', 'Vimeo'].some(consensoVideo)) return;
+  const voce = document.createElement('li');
+  voce.id = 'togli-consenso';
+  voce.innerHTML = '<button type="button">Togli il consenso ai video</button>';
+  voce.firstElementChild.addEventListener('click', () => {
+    togliConsensoVideo();
+    voce.innerHTML = '<span role="status">Consenso tolto: te lo richiediamo al prossimo play</span>';
+  });
+  privacy.closest('li').after(voce);
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   adatta();
+  voceConsensoVideo();
+  preparaScelte();
   window.addEventListener('resize', adatta);
   window.addEventListener('load', adatta);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(adatta);
   accendiOcchi();
-  accendiCursore();
   // Pagina di un evento aperta da sola: la galleria scorre di continuo,
   // come quando si apre dentro Eventi
   if (document.body.classList.contains('pagina-evento')) {

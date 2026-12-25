@@ -21,12 +21,11 @@
     <link rel="icon" type="image/x-icon" href="favicon.ico">
     <link rel="icon" type="image/png" href="assets/img/brand/favicon.png">
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700&family=VT323&display=swap">
-    <link rel="stylesheet" href="assets/css/base.css?v=2026-12-10i">
-    <link rel="stylesheet" href="assets/css/components.css?v=2026-12-10i">
-    <link rel="stylesheet" href="assets/css/pages/vantaggi.css?v=2026-12-10i">
+    <link rel="preload" href="assets/fonts/montserrat/montserrat-500-900-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="assets/css/caratteri.css?v=2026-12-21">
+    <link rel="stylesheet" href="assets/css/base.css?v=2026-12-21">
+    <link rel="stylesheet" href="assets/css/components.css?v=2026-12-24d">
+    <link rel="stylesheet" href="assets/css/pages/vantaggi.css?v=2026-12-24b">
 </head>
 <body class="pagina-vantaggi">
 
@@ -37,15 +36,17 @@
             <a class="nav__voce nav__voce--eventi" href="eventi">Eventi</a>
             <a class="nav__voce nav__voce--produzioni" href="produzioni">Produzioni</a>
             <a class="nav__voce nav__voce--contatti" href="contatti#contatti">Contatti</a>
+            <a class="nav__cortoteca" href="cortoteca"><svg viewBox="0 0 5389 563" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><use href="/assets/img/brand/bottone-cortoteca.svg#bottone"/></svg><span class="sr-only">Cortoteca</span></a>
             <a class="btn btn--pieno nav__socio" href="vantaggi-tesseramento" aria-current="page">Diventa socio</a>
         </div>
     </header>
 
     <main id="top">
         <!-- In cima l'invito di Sostieni, lo stesso che chiude home e Contatti
-             (components.css), con una frase in più sui vantaggi. Sotto, due
-             sezioni a comparsa equivalenti: i vantaggi (#vantaggi) e la domanda
-             di ammissione (#associati), che si aprono da sole su quegli indirizzi -->
+             (components.css), con una frase in più sui vantaggi e i due tasti
+             per associarsi e per donare (PayPal, senza importo). Sotto, tre
+             sezioni a comparsa equivalenti: i vantaggi (#vantaggi), la domanda
+             di ammissione (#associati) e il rinnovo (#rinnovo), che si aprono da sole su quegli indirizzi -->
         <section class="hero hero--sostieni fondo-arancio">
             <div class="wrap sostieni">
                 <h1>
@@ -54,9 +55,13 @@
                 </h1>
                 <div class="grid sostieni__corpo">
                     <div class="span-8">
-                        <p class="sostieni__stato"><span class="rec"></span>La quota associativa &egrave; stata ridotta per gli ultimi mesi del 2026.</p>
+                        <p class="sostieni__stato"><span class="rec"></span>Campagna associativa 2027: la quota annuale &egrave; di 10 &euro;.</p>
                         <p class="sostieni__frase">Associarti a CDL significa contribuire attivamente al nostro progetto di diffusione della cultura cinematografica indipendente.</p>
                         <p class="sostieni__frase">Riserviamo ai nostri soci alcuni servizi e vantaggi in continuo aggiornamento.</p>
+                        <div class="btn-riga">
+                            <a class="btn btn--socio" href="#associati">Diventa socio</a>
+                            <a class="btn" href="https://paypal.me/cdlaps" target="_blank" rel="noopener">Dona con PayPal <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h6"/></svg></a>
+                        </div>
                     </div>
                     <div class="span-4 start-9 sostieni__tessera">
                         <img src="assets/img/partner/tessera-cdl-720.webp" alt="" width="720" height="720">
@@ -80,12 +85,10 @@
                                 <span class="vantaggio-g__titolo">Sviluppo di nuovi progetti</span>
                                 <span class="vantaggio-g__testo">Collabora alle produzioni originali, o ricevi supporto logistico e creativo per la tua prossima idea. La prima consulenza di produzione &egrave; gratuita.</span>
                             </div></li>
-                            <!-- La Cortoteca è in pausa (storico/2026-11-17-cortoteca-in-pausa.md):
-                                 alla ripresa la voce torna un link a cortoteca.html -->
-                            <li><div class="vantaggio-g">
-                                <span class="vantaggio-g__titolo">Cortoteca</span>
-                                <span class="vantaggio-g__testo">L&rsquo;archivio delle opere realizzate dai soci, da guardare in streaming sul sito (coming soon&hellip;).</span>
-                            </div></li>
+                            <li><a class="vantaggio-g" href="cortoteca">
+                                <span class="vantaggio-g__titolo">Cortoteca<span class="vantaggio-g__freccia"><svg class="freccia" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15"/><path d="m13 6 6 6-6 6"/></svg></span></span>
+                                <span class="vantaggio-g__testo">L&rsquo;archivio delle opere realizzate dai soci, da guardare in streaming sul sito.</span>
+                            </a></li>
                         </ul>
                     </div>
 
@@ -129,7 +132,10 @@
              (google/iscrizioni/), che scrive nel libro soci e manda le mail.
              data-indirizzo: l'indirizzo della web app (vuoto: modulo non ancora
              attivo). data-quote: le quote per anno, solo per il testo in cima; quelle
-             che contano sono nelle impostazioni dello script. IBAN e PayPal arrivano
+             che contano sono nelle impostazioni dello script. data-campagna-dal:
+             il giorno di dicembre (AAAA-MM-GG, deciso dal direttivo) da cui le
+             domande valgono per l'anno dopo, uguale a CAMPAGNA_DAL dello script;
+             vuoto, dal 1° gennaio. IBAN e PayPal arrivano
              solo con la risposta, mai nella pagina: nessuno paga senza domanda. -->
         <section class="blocco-pagina comparsa-blocco domanda" id="associati" aria-labelledby="titolo-domanda">
             <div class="wrap">
@@ -144,13 +150,14 @@
                     <div class="domanda__intro">
                         <!-- data-quota-testo: l'anno del testo scritto qui; in un altro
                              anno vantaggi-tesseramento.js lo riscrive da data-quote -->
-                        <p>Compila la domanda di ammissione: ci vogliono due minuti. La quota associativa <span data-quota-testo="2026">per gli ultimi mesi del 2026 &egrave; di 5 &euro;</span>, e la puoi pagare con PayPal, con un bonifico istantaneo o in contanti.</p>
-                        <p class="domanda__nota">Se qualcosa va storto o la domanda dovesse essere respinta, la quota ti sar&agrave; rimborsata.<br>Sei minorenne? Usa il <a href="/assets/doc/domanda-ammissione-socio-2026.pdf" target="_blank" rel="noopener">modulo cartaceo</a>, da firmare insieme a un genitore.</p>
+                        <p>Compila la domanda di ammissione: ci vogliono due minuti. La quota associativa <span data-quota-testo="2027">per il 2027 &egrave; di 10 &euro;</span>, e la puoi pagare con un bonifico istantaneo, in contanti o con PayPal.</p>
+                        <p data-rinnovo>Sei gi&agrave; socio? Non serve una nuova domanda: <a href="#rinnovo">rinnova qui</a>.</p>
+                        <p class="domanda__nota">Se qualcosa va storto o la domanda dovesse essere respinta, la quota ti sar&agrave; rimborsata.<br>Sei minorenne? Usa il <a href="/assets/doc/domanda-ammissione-socio-2027.pdf" target="_blank" rel="noopener">modulo cartaceo</a>, da firmare insieme a un genitore.</p>
                     </div>
 
-                    <noscript><p class="domanda__avviso">Per inviare la domanda dal sito serve JavaScript. Puoi usare il <a href="/assets/doc/domanda-ammissione-socio-2026.pdf">modulo cartaceo</a> o scriverci a <a href="mailto:ciao@cdlaps.com">ciao@cdlaps.com</a>.</p></noscript>
+                    <noscript><p class="domanda__avviso">Per inviare la domanda dal sito serve JavaScript. Puoi usare il <a href="/assets/doc/domanda-ammissione-socio-2027.pdf">modulo cartaceo</a> o scriverci a <a href="mailto:ciao@cdlaps.com">ciao@cdlaps.com</a>.</p></noscript>
 
-                    <form class="modulo domanda__modulo" id="domanda" novalidate data-indirizzo="https://script.google.com/macros/s/AKfycbzJ9KBC4Y5vPm8e-D8utk15CfMAP99YGKdzRRDV4N1dOTW04qyC5g4Ee0a3YjSPazziAg/exec" data-quote='{"2026":5,"2027":10}'>
+                    <form class="modulo domanda__modulo" id="domanda" novalidate data-indirizzo="https://script.google.com/macros/s/AKfycbzJ9KBC4Y5vPm8e-D8utk15CfMAP99YGKdzRRDV4N1dOTW04qyC5g4Ee0a3YjSPazziAg/exec" data-quote='{"2026":5,"2027":10}' data-campagna-dal="2026-12-25">
                         <p class="sr-only"><label>Non compilare questo campo: <input name="trappola" tabindex="-1" autocomplete="off"></label></p>
 
                         <fieldset class="modulo__gruppo">
@@ -207,13 +214,20 @@
 
                         <fieldset class="modulo__gruppo">
                             <legend>Metodo di pagamento</legend>
-                            <div class="modulo__motivi">
-                                <input type="radio" name="pagamento" id="pagamento-paypal" value="paypal" required>
-                                <label for="pagamento-paypal" class="scelta">PayPal</label>
-                                <input type="radio" name="pagamento" id="pagamento-bonifico" value="bonifico">
-                                <label for="pagamento-bonifico" class="scelta">Bonifico istantaneo</label>
-                                <input type="radio" name="pagamento" id="pagamento-contanti" value="contanti">
-                                <label for="pagamento-contanti" class="scelta">Contanti</label>
+                            <!-- Se ne sceglie uno solo: sono pulsanti di opzione disegnati come caselle -->
+                            <div class="domanda__metodi">
+                                <label class="modulo__consenso" for="pagamento-bonifico">
+                                    <input type="radio" name="pagamento" id="pagamento-bonifico" value="bonifico" required>
+                                    <span>Bonifico istantaneo<small>Zero commissioni per noi 👍🏼</small></span>
+                                </label>
+                                <label class="modulo__consenso" for="pagamento-contanti">
+                                    <input type="radio" name="pagamento" id="pagamento-contanti" value="contanti">
+                                    <span>Contanti</span>
+                                </label>
+                                <label class="modulo__consenso" for="pagamento-paypal">
+                                    <input type="radio" name="pagamento" id="pagamento-paypal" value="paypal">
+                                    <span>PayPal</span>
+                                </label>
                             </div>
                             <label class="modulo__campo domanda__chi-paga">
                                 <span>Paga un&rsquo;altra persona? Scrivi il suo nome (facoltativo)</span>
@@ -240,8 +254,8 @@
                                     <span>Ho letto e accetto lo <a id="link-statuto" href="/assets/doc/statuto-cdl-aps-v1.pdf" target="_blank" rel="noopener">statuto di CDL APS</a>.</span>
                                 </label>
                                 <label class="modulo__consenso">
-                                    <input type="checkbox" name="informativa" required data-versione="informativa-soci-v1" data-dopo-lettura="link-informativa-soci" data-nota-lettura="Apri l'informativa per poter spuntare la casella.">
-                                    <span>Ho letto l&rsquo;<a id="link-informativa-soci" href="/assets/doc/informativa-soci-v1.pdf" target="_blank" rel="noopener">informativa sulla privacy</a>.</span>
+                                    <input type="checkbox" name="informativa" required data-versione="informativa-soci-v2" data-dopo-lettura="link-informativa-soci" data-nota-lettura="Apri l'informativa per poter spuntare la casella.">
+                                    <span>Ho letto l&rsquo;<a id="link-informativa-soci" href="/assets/doc/informativa-soci-v2.pdf" target="_blank" rel="noopener">informativa sulla privacy</a>.</span>
                                 </label>
                             </div>
                         </fieldset>
@@ -258,6 +272,81 @@
                 </details>
             </div>
         </section>
+        <!-- IL RINNOVO di chi è già socio: stessa web app della domanda
+             (data-indirizzo del modulo #domanda), con tipo "rinnovo". Le
+             istruzioni per pagare arrivano solo per mail, così la pagina non
+             dice a nessuno chi è socio. Prima di data-campagna-dal tutto ciò
+             che ha data-rinnovo è nascosto (vantaggi-tesseramento.js). -->
+        <section class="blocco-pagina comparsa-blocco domanda" id="rinnovo" data-rinnovo aria-labelledby="titolo-rinnovo">
+            <div class="wrap">
+                <details class="comparsa" id="rinnovo-apri">
+                    <summary class="comparsa__testa">
+                        <h2 class="blocco-pagina__testa" id="titolo-rinnovo">Sei gi&agrave; socio? Rinnova</h2>
+                        <span class="comparsa__segno" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg></span>
+                    </summary>
+
+                    <div class="domanda__intro">
+                        <p>Bastano il tuo nome e l&rsquo;email con cui hai fatto la tessera. La quota associativa <span data-quota-testo="2027">per il 2027 &egrave; di 10 &euro;</span>, e il tuo numero di tessera resta lo stesso.</p>
+                        <p class="domanda__nota">Ti mandiamo per mail le istruzioni per pagare con un bonifico istantaneo, in contanti o con PayPal.</p>
+                    </div>
+
+                    <noscript><p class="domanda__avviso">Per rinnovare dal sito serve JavaScript. Puoi scriverci a <a href="mailto:ciao@cdlaps.com">ciao@cdlaps.com</a>.</p></noscript>
+
+                    <form class="modulo domanda__modulo" id="modulo-rinnovo" novalidate>
+                        <p class="sr-only"><label>Non compilare questo campo: <input name="trappola" tabindex="-1" autocomplete="off"></label></p>
+
+                        <fieldset class="modulo__gruppo">
+                            <legend class="sr-only">Chi sei</legend>
+                            <div class="modulo__griglia">
+                                <label class="modulo__campo">
+                                    <span>Nome</span>
+                                    <input type="text" name="nome" autocomplete="given-name" maxlength="60" required>
+                                </label>
+                                <label class="modulo__campo">
+                                    <span>Cognome</span>
+                                    <input type="text" name="cognome" autocomplete="family-name" maxlength="60" required>
+                                </label>
+                                <label class="modulo__campo modulo__campo--largo">
+                                    <span>Email della tessera</span>
+                                    <input type="email" name="email" autocomplete="email" maxlength="120" required>
+                                </label>
+                            </div>
+                        </fieldset>
+
+                        <fieldset class="modulo__gruppo">
+                            <legend>Metodo di pagamento</legend>
+                            <!-- Se ne sceglie uno solo: sono pulsanti di opzione disegnati come caselle -->
+                            <div class="domanda__metodi">
+                                <label class="modulo__consenso" for="rinnovo-bonifico">
+                                    <input type="radio" name="pagamento" id="rinnovo-bonifico" value="bonifico" required>
+                                    <span>Bonifico istantaneo<small>Zero commissioni per noi 👍🏼</small></span>
+                                </label>
+                                <label class="modulo__consenso" for="rinnovo-contanti">
+                                    <input type="radio" name="pagamento" id="rinnovo-contanti" value="contanti">
+                                    <span>Contanti</span>
+                                </label>
+                                <label class="modulo__consenso" for="rinnovo-paypal">
+                                    <input type="radio" name="pagamento" id="rinnovo-paypal" value="paypal">
+                                    <span>PayPal</span>
+                                </label>
+                            </div>
+                            <label class="modulo__campo domanda__chi-paga">
+                                <span>Paga un&rsquo;altra persona? Scrivi il suo nome (facoltativo)</span>
+                                <input type="text" name="chi_paga" maxlength="80">
+                            </label>
+                        </fieldset>
+
+                        <p class="domanda__nota">Usiamo questi dati solo per il rinnovo, come spiega l&rsquo;<a href="/assets/doc/informativa-soci-v2.pdf" target="_blank" rel="noopener">informativa per i soci</a>.</p>
+                        <p class="domanda__errore" role="alert" hidden></p>
+                        <div class="modulo__piede">
+                            <button class="btn btn--pieno" type="submit">Rinnova <svg class="freccia" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15"/><path d="m13 6 6 6-6 6"/></svg></button>
+                        </div>
+                    </form>
+
+                    <div class="domanda__conferma" id="rinnovo-conferma" tabindex="-1" hidden></div>
+                </details>
+            </div>
+        </section>
     </main>
 
     <footer>
@@ -268,16 +357,19 @@
                     <li><a href="contatti#contatti">Contatti</a></li>
                     <li><a href="https://instagram.com/cdl_aps" target="_blank" rel="noopener">Instagram <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h6"/></svg></a></li>
                     <li><a href="https://www.youtube.com/@cdl_aps" target="_blank" rel="noopener">YouTube <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h6"/></svg></a></li>
+                    <li><a href="/assets/doc/informativa-sito-v1.pdf" target="_blank" rel="noopener">Privacy</a></li>
+                    <li><a href="/assets/doc/note-legali-v1.pdf" target="_blank" rel="noopener">Note legali</a></li>
                 </ul>
                 <p class="piede__dati">CDL APS, 2026<br>
                 Associazione di promozione sociale<br>
                 Sede legale: Viale Laurana 13, 47921 Rimini<br>
-                CF 91200080405</p>
+                CF 91200080405<br>
+                <a href="mailto:ciao@cdlaps.com">ciao@cdlaps.com</a> &middot; PEC cdl.aps@pec.poste.it</p>
             </div>
         </div>
     </footer>
 
-    <script src="assets/js/comune.js?v=2026-12-10i"></script>
-    <script src="assets/js/vantaggi-tesseramento.js?v=2026-12-10i"></script>
+    <script src="assets/js/comune.js?v=2026-12-24g"></script>
+    <script src="assets/js/vantaggi-tesseramento.js?v=2026-12-24b"></script>
 </body>
 </html>

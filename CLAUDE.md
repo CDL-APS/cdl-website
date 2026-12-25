@@ -11,24 +11,23 @@ per fermarlo). Dentro Claude Code: `! python3 storico/strumenti/server.py`.
 nelle prove: `/eventi/<codice>` risponde con `evento.html` e le pagine
 rispondono anche senza `.html` (`python3 -m http.server` non le conosce).
 
-## Cortoteca in pausa (dal 17 novembre 2026)
+## Cortoteca accesa sul branch `quota-2027` (21 dicembre 2026)
 
-Galleria pubblica, area socio, proposte, licenze e le schede Proposte e
-Soci della gestione sono spente (la Dashboard dal 21 novembre 2026 è
-l'indice del sito; il suo cruscotto della Cortoteca torna con
-l'interruttore); database, Edge Function e
-sincronizzazione del foglio restano accesi. `opera.html` (la pagina del
-corto) resta pubblica: la usano Produzioni, il rullino e le pagine evento.
-Interruttori: `CORTOTECA_ATTIVA` in `dati.js` (lo leggono anche
-`gestione.js` e `gestione-rullino.js`), `SCHEDE_IN_SVILUPPO` in
-`gestione.js`, i redirect 302 in `netlify.toml`, le voci tolte dall'HTML
-(barra, indice della home, Contatti; in Sostieni la voce è senza link). Tutto, compreso come
-riprendere e il da fare congelato (ordinamenti e ricerca globale della
-Cortoteca, titoli grafici da ricaricare, collegamenti dei soci da
-rigenerare, prove di area socio e proposte), è in
-`storico/2026-11-17-cortoteca-in-pausa.md`: è il punto di partenza del
-branch della ripresa. Le sezioni sulla Cortoteca più sotto descrivono il
-sistema com'è, spento.
+In pausa dal 17 novembre 2026, riaccesa per intero sul branch `quota-2027`:
+galleria, area socio, proposte con la firma, schede Proposte e Soci in
+gestione. **Su `main`, e quindi su cdlaps.com, è ancora spenta** fino
+all'unione, prevista il 25 dicembre 2026. L'utente ha scelto di aprire anche
+l'invio delle proposte, senza un interruttore a parte: lo provano prima
+alcuni soci fidati sul deploy di prova, che usa **il database vero**
+(password, proposte e licenze restano).
+
+L'interruttore è `CORTOTECA_ATTIVA` in `dati.js`; per rispegnerla vanno
+anche tolte le voci dall'HTML e rimessi i rimandi in `netlify.toml`
+(`storico/2026-11-17-cortoteca-in-pausa.md`, dove sta anche il da fare
+congelato: ordinamenti e ricerca globale, titoli grafici da ricaricare).
+All'area socio si arriva da "Sei socio? Proponi il tuo corto" nella
+Cortoteca. **Che cosa resta da fare:
+`storico/2026-12-24-handoff-unione-e-lancio.md`** (si riparte da lì).
 
 ## Da fare più avanti (non prioritario)
 
@@ -60,31 +59,45 @@ sistema com'è, spento.
   web app delle iscrizioni (`google/iscrizioni/`), che funzionano comunque
   grazie ai 301 (indirizzi senza estensione online dal 10 dicembre 2026,
   PR #22).
-- [ ] Riprendere la Cortoteca: `storico/2026-11-17-cortoteca-in-pausa.md`.
+- [ ] Cortoteca, il da fare rimasto: `storico/2026-11-17-cortoteca-in-pausa.md`.
+- [ ] **Occhietti nel Cast e nei Crediti: prima versione** (24 dicembre 2026,
+  sul deploy di prova). L'utente la fa vedere ai soci e poi la corregge: è la
+  parte che teme di più, soprattutto sul telefono. Criterio suo: non
+  appesantire, movimenti lenti e solo al passaggio o al clic.
+- [ ] **Chiedere a PayPal la tariffa per enti benefici** (la chiede l'utente):
+  1,80% + 0,35 € invece di 3,40% + 0,35 €, "soggetta a richiesta e previa
+  approvazione". Prima controllare che il conto sia Business e intestato a
+  CDL APS.
+- [ ] **Far revisionare i testi legali** (priorità bassa, 24 dicembre 2026:
+  l'utente li ha approvati così per ora): informativa soci v2, informativa del
+  sito, note legali, licenze della Cortoteca. Una modifica dopo la
+  pubblicazione vuole una versione nuova, col nome nuovo.
+- [ ] **Filtro per genere con gli occhi** (proposta mia, 24 dicembre 2026, da
+  confermare): un occhietto per ogni genere che c'è in Cortoteca al posto
+  delle parole.
 - [ ] Short Talks: scegliere dalla gestione le foto del carosello della
   pagina `short-talks.html` (e del blocco in Eventi), oggi scritte
   nell'HTML: serve una tabella (con migrazione e permessi), una sezione in
   gestione e la lettura nelle due pagine. Finché è a mano: almeno una foto
   per edizione già avvenuta (niente locandine, scelta dell'utente); dopo il
   13 dicembre 2026 aggiungere una foto della serata di #4 x LAIFF.
-- [ ] Sostieni: aggiungere la possibilità di fare una donazione, oltre a
-  diventare socio (blocco arancio in home, Contatti e Vantaggi). Può usare
-  lo stesso conto PayPal della domanda di ammissione (paypal.me senza
-  importo).
-- [ ] **Dal 1° gennaio 2027** (quota a 10 €): modulo cartaceo nuovo
-  (`documenti/domanda-ammissione-socio-2027.html`, da quello del 2026, e
-  link in `vantaggi-tesseramento.html`); togliere la quota ridotta dal
-  nastro della home (`data-quota` in `index.html`) e da Sostieni ("La
-  quota associativa è stata ridotta…" in home, Contatti e Vantaggi). Il
-  testo in cima alla domanda si aggiorna da solo (`data-quote`), la web app
-  pure (proprietà `QUOTE`). Chi rinnova tiene il suo numero di tessera: lo
+- [ ] **Campagna associativa 2027** (branch `quota-2027`, 21 dicembre
+  2026): quota a 10 € in home (nastro, `data-quota`), Contatti e Sostieni
+  ("Campagna associativa 2027: la quota annuale è di 10 €"), modulo
+  cartaceo 2027, "Dona con PayPal" (paypal.me/cdlaps, senza importo) nei
+  tre blocchi Sostieni. **La campagna apre il 25 dicembre 2026**: da lì domande e rinnovi valgono per il 2027 a 10 €. La
+  data va scritta in due posti, uguale: `data-campagna-dal` del modulo in
+  `vantaggi-tesseramento.html` (il testo della quota) e proprietà
+  `CAMPAGNA_DAL` della web app (la quota vera). Vuota, vale dal 1° gennaio.
+  Rinnovo online e Cortoteca sono pronti sul branch, non ancora online.
+  Informativa soci v2 pronta e script di Google incollati (`VERSIONE`
+  `2026-12-24a`; prova senza toccare niente di vero:
+  `node storico/strumenti/iscrizioni-finte.js`); all'unione restano due proprietà
+  da cambiare, la mail ai soci parte nell'anno nuovo
+  (`storico/2026-12-24-handoff-unione-e-lancio.md`). Chi rinnova tiene il suo numero di tessera: lo
   riprende lo script dalla scheda dell'anno prima (stessa email), i nuovi
-  soci continuano la numerazione (`google/iscrizioni/README.md`).
-- [ ] Rinnovo online per chi è già socio: per l'art. 3 dello statuto lo
-  status di socio è permanente, quindi non serve una nuova domanda, basta
-  pagare la quota dell'anno. La domanda di ammissione online è solo per i
-  nuovi soci; il rinnovo potrebbe usare la stessa web app con un modulo
-  ridotto (nome, email, modalità di pagamento).
+  soci continuano la numerazione (`google/iscrizioni/README.md`). Nel piede
+  c'è ancora "CDL APS, 2026": da portare a 2027 a gennaio.
 
 ## Convenzioni
 
@@ -110,15 +123,18 @@ sistema com'è, spento.
   File comuni: `dati.js` (lettura di opere ed eventi, per primo), `comune.js`
   (scritte a tutta larghezza, occhi, rullini, schede, titolo grafico,
   passaggi fra le pagine: su tutte le pagine pubbliche, dopo `dati.js` dove
-  c'è), `corto.js` (la pagina del corto: `opera.html` e la sala di
-  `cortoteca.html`), `modello-evento.js` (la pagina di un evento composta
+  c'è), `occhietti.js` (i disegni animati di generi e mestieri, in
+  `opera.html` e `cortoteca.html`, prima di `corto.js`), `corto.js` (la pagina del corto: `opera.html` e la sala di
+  `cortoteca.html`), `condividi.js` (la storia per Instagram, nelle stesse due
+  pagine, subito dopo `corto.js`), `occhi.js` (gli occhi della Cortoteca, in
+  `cortoteca.html` e `index.html`, prima di `cortoteca.js` e `home.js`), `modello-evento.js` (la pagina di un evento composta
   dal database: `evento.html` e la sala), `sala-evento.js` (la sala
   dell'evento e le schede degli eventi, per `eventi.html` e
   `short-talks.html`, dopo `modello-evento.js`) e `riservato.js` (parti condivise da `gestione.html` e
-  `area-socio.html`, dopo `dati.js`). La scheda Rullino di gestione sta in
+  `area-socio.html`, dopo `dati.js`). Il rullino della Dashboard sta in
   `gestione-rullino.js`, la pagina dell'evento (logo, colore, blocchi,
-  anteprima) in `gestione-eventi.js` e la Dashboard (indice del sito e
-  vetrina della home) in `gestione-indice.js`, caricati dopo `gestione.js`
+  anteprima) in `gestione-eventi.js` e il resto della Dashboard (sezioni,
+  vetrina della home, pagine del sito) in `gestione-indice.js`, caricati dopo `gestione.js`
   (ne usano client e stato; `gestione-indice.js` anche `caricaFonti` del
   rullino). Non ci sono moduli ES né bundler: le
   funzioni sono globali. Le librerie di terzi stanno copiate in
@@ -132,11 +148,18 @@ sistema com'è, spento.
   `<main>` della sua pagina (la sala di Eventi la riprende), sulla sua slide
   della vetrina (`home.js`, dalla colonna `carattere`), sul suo blocco in
   Eventi. Negli elenchi parla il sito, in Montserrat; barra e piede restano
-  Montserrat. Tutte le pagine hanno lo stesso `<link>` a Google Fonts con
-  Montserrat, Inter e VT323 (il browser scarica un carattere solo se una
-  scritta lo usa). Un carattere nuovo: la classe, il nome in `CARATTERI`
-  (`dati.js`, che dà il menu della Dashboard), la famiglia nel `<link>` di
-  tutte le pagine, il vincolo della colonna. Allo stesso modo i crediti della pagina
+  Montserrat. **I caratteri li serve il sito** (dal 21 dicembre 2026, mai
+  più Google Fonts: vedi "Privacy, cookie e servizi esterni"): file in
+  `assets/fonts/<famiglia>/` con la loro licenza (`OFL.txt`), dichiarati in
+  `assets/css/caratteri.css`, che tutte le pagine caricano per primo (il
+  browser scarica un carattere solo se una scritta lo usa). Un carattere
+  nuovo: solo con una licenza che permetta di ridistribuirlo (SIL OFL,
+  Apache, MIT; attenzione al "Reserved Font Name" dell'OFL, che vieta di
+  pubblicare col suo nome una versione ridotta: in quel caso i file
+  interi, come Libre Baskerville), i file (`woff2`, alfabeti latin e
+  latin-ext) con la licenza accanto, il blocco in `caratteri.css`; per un
+  evento anche la classe, il nome in `CARATTERI` (`dati.js`, che dà il
+  menu della Dashboard) e il vincolo della colonna. Allo stesso modo i crediti della pagina
   della Grande Buca sono in Baskerville (Libre Baskerville), come i titoli
   di coda del corto; titoli 900
   maiuscoli e stretti, spesso a tutta larghezza (`.fit`); carta `#f7f7f7`.
@@ -148,16 +171,17 @@ sistema com'è, spento.
   chiuse da un filo. **Mai eyebrow**: nessuna etichetta piccola in maiuscolo
   sopra un titolo. Etichette mai sotto gli 11 px, aree toccabili di almeno
   44 px. Tailwind e Lucide restano solo su `cornicenarrativa.html`, perché
-  `cornice.js` costruisce i blocchi con quelle classi; altrove le icone sono
-  SVG scritte nell'HTML.
+  `cornice.js` costruisce i blocchi con quelle classi, copiati in
+  `assets/js/vendor/` (non più dalle CDN); altrove le icone sono SVG
+  scritte nell'HTML.
 - **Barra e piede** sono ripetuti in ogni pagina: una modifica va portata su
   tutti i file HTML. La voce della pagina corrente ha `aria-current="page"`
   (le pagine evento e la cornice narrativa accendono Eventi); il pallino
   colorato di una voce è una classe (`nav__voce--eventi`, `--produzioni`,
-  `--contatti`). Con la Cortoteca in pausa la barra non ha la pillola
-  Cortoteca e le pagine dei corti non accendono nessuna voce; alla ripresa,
-  le pagine dei corti accendono Cortoteca, che ha la barra ridotta (solo
-  Diventa socio) e il piede arancio.
+  `--contatti`). A destra la pillola nera Cortoteca e Diventa socio. Le
+  pagine dei corti (`opera.html`) accendono Cortoteca, la presentazione
+  della Grande Buca accende Produzioni; la
+  galleria ha la barra ridotta (solo Diventa socio) e il piede arancio.
 - **Frecce**: ↗ per aprire un contenuto, → per andare a un elenco o a
   un'altra pagina del sito, l'icona del link esterno solo per ciò che porta
   fuori (Instagram e YouTube nel piede, i tag Instagram nelle pagine evento).
@@ -193,7 +217,7 @@ sistema com'è, spento.
 - **`sitemap.xml`** (indicata da `robots.txt`, che non blocca nulla) elenca
   a mano le pagine pubbliche, senza estensione: una pagina evento o una
   produzione CDL nuova (`opera?film=<codice>`, o la sua pagina) va aggiunta
-  lì. I corti della Cortoteca restano fuori finché è in pausa.
+  lì, e così un corto della Cortoteca quando si pubblica.
 - **Immagini**: sempre sotto `assets/img/<categoria>/`, mai nella radice;
   i video (brevi, in loop, senza audio) sotto `assets/video/<categoria>/`.
   Nomi in minuscolo con trattini.
@@ -263,9 +287,7 @@ sistema com'è, spento.
   (`20261113170000_inviti_non_per_redattori.sql`), perché da quella sessione
   si potrebbe impostare una password e arrivare alla gestione. Un redattore
   che vuole proporre corti come socio usa un altro indirizzo nel libro soci.
-- **Cortoteca, proposte dei soci** (in pausa dal 17 novembre 2026, vedi
-  "Cortoteca in pausa" in cima: tutto quanto segue è spento, non
-  cancellato). Progetto e motivazioni in
+- **Cortoteca, proposte dei soci.** Progetto e motivazioni in
   `storico/2026-11-11-cortoteca-infrastruttura.md`; regolamento, licenza e
   delibera sono bozze per il Consiglio direttivo. In breve:
   - il socio entra nell'**area socio** (`area-socio.html`, fino al 13
@@ -293,9 +315,33 @@ sistema com'è, spento.
     Durata, anno, regia, sinossi e fotogramma sono obbligatori. Lo stato
     della proposta cambia solo tramite funzioni (`invia_proposta`,
     `approva_proposta`, `chiedi_modifiche`, `rifiuta_proposta`,
-    `ritira_proposta`), mai scrivendo la colonna;
+    `ritira_proposta`, `riprendi_proposta`), mai scrivendo la colonna. Una
+    proposta inviata il socio la riprende con "Modifica": torna in bozza, la
+    licenza si chiude (`ripresa`) e per rinviarla firma di nuovo;
+  - **modifiche ai corti già in Cortoteca** (22 dicembre 2026,
+    `20261222190000_modifiche_ai_corti.sql`): dall'area socio "Proponi una
+    modifica" (`proponi_modifica`) apre lo stesso modulo compilato con la
+    scheda online; online non cambia nulla finché un redattore non approva
+    (`approva_modifica`). È una riga di `proposte` con `tipo` `modifica`,
+    `opera_id` già scritto e in `base` la scheda di partenza; una sola aperta
+    per corto. Serve prima la licenza del corto. La firma si chiede solo se
+    cambia il video o si passa dalla scheda allo streaming
+    (`privato.serve_firma`, uguale a `serveFirma()` in `riservato.js`);
+    altrimenti basta la conferma dei diritti (`conferma_diritti_il`). Il
+    confronto fra `base` e `dati` è `differenze()` in `riservato.js`: dà al
+    socio i segni "Modificato", "Prima: …" e "Ripristina", e in Proposte
+    l'etichetta "Modifica a un corto in Cortoteca". Aprendola, la revisione
+    mostra solo i campi cambiati, ognuno con "Prima: …" (`soloVociCambiate()`
+    in `gestione.js`; gli altri restano nel modulo, nascosti con `is-fuori`,
+    e si salvano coi valori di adesso). Anche una
+    proposta nuova ripresa o rimandata indietro tiene in `base` la versione
+    di prima ("Rinviata con correzioni");
   - `public.licenze` è un registro: nessuno lo modifica dalla Data API, si
-    revoca e basta. Ogni riga ha un `tipo`: `streaming` (la licenza
+    revoca e basta. **Ogni invio di una proposta chiede l'accettazione**,
+    anche dopo "Chiedi modifiche": la licenza di prima si chiude e una
+    proposta ne ha al massimo una attiva (indice unico). `motivo_chiusura`
+    dice perché una riga non è più attiva (revocata, ritirata, rifiutata,
+    sostituita). Ogni riga ha un `tipo`: `streaming` (la licenza
     completa) o `scheda` (l'autorizzazione breve). Un'opera con il video ha
     bisogno di una licenza `streaming`; senza video ne basta una qualsiasi
     (`privato.licenza_valida()`), e `approva_proposta` rifiuta il video se il
@@ -304,6 +350,49 @@ sistema com'è, spento.
     `supabase/licenze/` (`cortoteca-v<n>.txt`, `cortoteca-scheda-v<n>.txt`):
     file e database devono coincidere (colonna `sha256`). Un testo in vigore
     non si corregge: si aggiunge una versione con una migrazione;
+  - **una richiesta di modifiche non blocca** (24 dicembre 2026,
+    `20261224220000_richieste_e_trailer.sql`): il socio che non ha quello che
+    gli è stato chiesto preme "Rinvia senza modifiche" (`rinvia_senza_modifiche`,
+    nell'elenco e in cima al modulo), il redattore "Ritira la richiesta" in
+    Proposte (`ritira_richiesta`), che riapre subito la revisione. Torna la
+    versione inviata, tenuta in `proposte.dati_inviati`: è quella firmata, quindi
+    la licenza resta valida. Una proposta `inviata` con `nota_revisione` è una
+    proposta rinviata com'era. La conferma si chiede solo se il socio aveva
+    iniziato a correggere, perché quelle correzioni si perdono;
+  - **o il corto o il trailer** (`opere.trailer_url`, vincolo
+    `opere_video_o_trailer`; solo YouTube o Vimeo): il trailer si può mettere
+    solo se il corto non è in streaming, e quando arriva il video se ne va. Nel
+    modulo del socio il campo compare con la sola scheda, in gestione quando il
+    video è vuoto (`aggiornaTrailer()`). Lo copre l'autorizzazione per la scheda
+    dalla versione `scheda-3` (in vigore dal 25 dicembre la `scheda-5` e la `4`:
+    correzione dei refusi, art. 5, e immagine per le storie, art. 1, che chi
+    accetta non può escludere; l'uso promozionale di CDL, art. 3, resta una
+    casella facoltativa): aggiungerlo o cambiarlo su un corto pubblicato
+    chiede la firma. Sul sito `trailerDisponibile()` (`dati.js`): stesso lettore,
+    con la pillola "Trailer"; nei filtri della Cortoteca il corto resta fra
+    quelli senza streaming;
+  - **le modifiche del direttivo al corto di un socio** (regole dell'utente, 24
+    dicembre 2026, `20261224234000_ok_del_socio.sql`). I contenuti (`CONTENUTI`
+    in `gestione.js`, `privato.campi_col_socio()`) si propongono al socio:
+    online non cambia nulla finché non accetta da "Da confermare" nell'area
+    socio, con prima e dopo; una risposta sola per tutta la proposta, nessuna
+    scadenza, una proposta aperta per corto (proponendo altro si aggiorna, e
+    `versione` obbliga chi aveva la vecchia a rileggere). "Applica senza
+    chiedere" le mette online subito, sotto la responsabilità del redattore, e il
+    socio non lo vede: resta in "Storia delle modifiche" e nelle ultime attività
+    (stato `diretta`). **Video e trailer mai senza la firma**, che registra quale
+    trailer copre (`licenze.trailer_url`); fa eccezione il primo collegamento del
+    video di chi aveva mandato il file con lo streaming già firmato. Subito, e
+    senza chiedere a nessuno: colore, colore sul titolo, marchio CDL, "solo la
+    scheda", spazi e a capo, e **"Pubblicata", che nessuna risposta del socio
+    tocca**. I ritocchi fatti approvando una proposta seguono le stesse regole: va
+    online la versione del socio. Fuori dalle regole le produzioni CDL e i corti
+    senza socio. Proposte ha tre gruppi sempre visibili: "Tocca a te",
+    "Aspettano il socio", "Concluse". La licenza (art. 5) e l'informativa dicono che
+    refusi ed errori evidenti si possono correggere: i testi per i soci restino
+    coerenti con questo. La tabella è `privato.modifiche_direttivo`, si scrive
+    solo dalle funzioni; il blocco che ferma le scritture dirette
+    (`20261225120000_ok_del_socio_blocco.sql`) si applica dopo l'unione;
   - le bozze sono del socio finché non le invia: i redattori leggono solo
     le proposte inviate e i loro file; in Proposte vedono solo chi ha una
     bozza aperta (`soci_con_bozze()`, il nome e basta);
@@ -320,11 +409,31 @@ sistema com'è, spento.
     `TESSERATI <anno>`. Lo script `supabase/foglio/sincronizza-soci.gs`,
     incollato nel foglio, manda sei colonne a `public.sincronizza_soci()`
     con una chiave che sta solo nelle proprietà dello script (nel database
-    c'è l'impronta). "In regola" = quota dell'anno pagata, o di quello
-    prima fino al sessantesimo giorno (`privato.giorni_tolleranza()`);
+    c'è l'impronta). "In regola" = quota dell'anno pagata, o del
+    prossimo (chi paga a dicembre nella campagna nuova è socio da subito), o
+    di quello prima fino al sessantesimo giorno
+    (`privato.giorni_tolleranza()`). Lo script parte a ogni modifica a mano,
+    ogni dieci minuti se qualcosa è cambiato (le righe scritte dalla web app
+    non fanno partire `onEdit`) e di notte; un errore in una scheda ferma
+    solo quella e compare in Dashboard (`segnala_errore_sync`) e per mail;
+  - un socio che **cambia email** nel foglio: le sue opere seguono da sole il
+    nuovo indirizzo, l'account quando apre un collegamento nuovo. In Soci la
+    riga dice "prima …" e "Copia link" chiede se è la stessa
+    persona (`crea_invito` con `p_sposta`; lo spostamento lo fa la Edge
+    Function). Il suggerimento si basa sul nome: decide il redattore;
   - le opere di un socio che non rinnova non spariscono da sole: compaiono
     in "Da sistemare" in gestione e un redattore le nasconde
     (`nascondi_per_quota`), poi le ripubblica al rinnovo;
+  - dopo una decisione (approva, chiedi modifiche, rifiuta) l'esito resta in
+    cima all'elenco col tasto "Scrivi al socio", una mail già scritta
+    (`avvisoConPosta()` in `gestione.js`); niente finestre di conferma, che
+    con "Annulla" sembravano annullare la decisione;
+  - **peso dei file** (23 dicembre 2026, `riservato.js`): titoli grafici,
+    caratteri, loghi e lettering, che si caricano come sono, al massimo
+    1,5 MB (`PESO_MASSIMO_TITOLO`); le foto, che si ridimensionano da sole,
+    25 MB (`PESO_MASSIMO_FOTO`). Un titolo più pesante arrivato prima del
+    limite è segnalato nella revisione. Il controllo è nella pagina: gli
+    spazi di Supabase rifiutano solo oltre i 5 MB;
   - i fotogrammi e i titoli grafici delle proposte stanno nel bucket privato
     `proposte` (cartella per utente); all'approvazione la pagina di gestione
     li copia in `immagini`;
@@ -349,6 +458,11 @@ sistema com'è, spento.
     titoli definitivi: ricaricarli dalla gestione come PNG è solo una
     questione di ordine, perché stiano nel database come quelli degli altri
     corti (voce nel da fare della Cortoteca);
+  - **il colore e il titolo grafico** (24 dicembre 2026,
+    `20261224180000_colora_titolo.sql`): in gestione la casella "Colora anche
+    il titolo grafico" (`opere.colora_titolo`, accesa di norma) decide se il
+    colore del corto va anche sul lettering; spenta, il lettering resta coi
+    colori del file (`coloreTitoloGrafico()` in `dati.js`);
   - il **colore della pagina del corto** (`--titolo`): `opere.colore`
     (`#rrggbb`, campo in gestione), poi il colore dell'SVG provvisorio, poi
     l'arancio della Cortoteca. In gestione il campo propone i colori che
@@ -369,34 +483,207 @@ sistema com'è, spento.
   - la **pagina del corto**: copertina pulita (il fotogramma, senza
     scritte), sotto titolo, tagline e logline (la colonna `sinossi`), a
     destra i dati; dove la produzione è CDL c'è il marchio, alto quanto le
-    maiuscole. La tagline va a capo dopo la prima virgola, se prima non
-    finisce già una frase. Note di regia su tutta la larghezza; poi il Cast
-    (attore e personaggio, da `interpreti`) e i Crediti della troupe, un nome
-    per riga (i valori separati da virgole diventano un elenco). Un titolo
+    maiuscole. La tagline va a capo solo dove si è premuto Invio
+    (`taglineInRighe()` in `comune.js`, anche in Produzioni).
+    Il video parte da un solo tasto play al centro, nel colore del corto
+    (niente disco al posto del puntatore, niente pillola "Guarda": scelta
+    dell'utente, 22 dicembre 2026), e mai da solo, nemmeno aperto dalla
+    Cortoteca. **Al primo play la domanda sul consenso** (24 dicembre 2026,
+    `chiediConsenso()` in `corto.js`): compare sul nostro fotogramma, "Guarda" o
+    "Non ora"; accettata, vale sei mesi per tutti i corti di quel servizio
+    (`cdl-consenso-video` in `localStorage`, `comune.js`) e nel piede compare
+    "Togli il consenso ai video". Niente scritte sotto lo schermo. Il
+    fotogramma resta sempre il nostro, perché il passaggio dalla galleria lo
+    ingrandisce: per questo su Safari serve un secondo clic, sul play di
+    YouTube (Safari ignora il nostro, provato nel suo motore), e l'utente lo
+    accetta. Note di regia su tutta la larghezza; poi il Cast
+    (personaggio sopra e attore sotto, da `interpreti`, con le stesse regole
+    dei crediti, `.crediti`) e i Crediti della troupe, con un filo
+    sopra ogni voce ma non fra una sezione e l'altra (scelta dell'utente, 23
+    dicembre 2026), un nome per riga (i valori separati da virgole diventano un elenco);
+    la regia apre i crediti. Da 1024 px i titoli Cast e Crediti stanno a
+    sinistra (`.coda`), coi loro occhietti (vedi "Gli occhietti"). Un titolo
     grafico scuro diventa bianco, uno con `colore` prende `--titolo`.
-- **Dashboard di gestione**: la prima scheda di `gestione.html`, dove la
-  gestione si apre. Dal 21 novembre 2026 è l'indice del sito
-  (`gestione-indice.js`): in cima la **vetrina della home** (le slide, il
+- **Condividi** (`condividi.js`, consegnato dall'utente il 25 dicembre 2026): il
+  tasto accanto a Letterboxd e IMDb, in ogni corto. Compone nel browser una
+  storia 1080 × 1920 dai dati del corto (fotogramma come schermo, titolo,
+  regia, generi, anno, durata, platea nel colore del corto con gli occhietti
+  dei generi) e non manda niente a nessuno. Dal telefono apre il pannello di
+  condivisione; dove non c'è (computer, browser dentro le app) un riquadro con
+  l'immagine da scaricare: un sito non può aprire da solo le storie. Sopra
+  l'indirizzo l'invito cambia (`invitoStoria()`): "Guardalo in streaming",
+  "Guarda il trailer", "Scopri il corto" (sola scheda) o "Streaming in arrivo".
+  Gli spazi li fa `disponiSala()`: il vuoto è uguale sopra e sotto titolo e
+  dati, e con un titolo basso (Lupara Verde) crescono le scritte e poi lo
+  schermo. Che cosa contiene l'immagine lo dicono le licenze (art. 1): se
+  cambia, cambia anche il testo. In cima ai
+  blocchi del file: l'indirizzo scritto, la luce dei sedili, la posa in cui
+  fermare ogni occhietto (`POSE`: un genere nuovo può averne bisogno). Una
+  modifica alla grafica va guardata anche nel motore di Safari, che nel
+  disegnare il testo si comporta diversamente (stringe gli spazi larghi).
+- **Gli occhi della Cortoteca** (`occhi.js`, classe `.occhio-vivo`, dal 22
+  dicembre 2026; quelli della 404 restano `.occhio`, in `comune.js`):
+  le due O del lettering, i due nel posto vuoto della galleria, i tre dietro
+  il piede. **Dal 23 dicembre 2026 anche in home**, nell'indice: le O del
+  lettering e i quattro ai bordi (`occhiCortoteca()` in `home.js`), chiusi
+  finché puntatore o fuoco non sono sulla Cortoteca (`interruttore`), e
+  senza reazioni al clic, che porta alla pagina; nel volo la copia del
+  lettering prende la posa dell'arrivo (`volo`). Il disegno sta in
+  `components.css`. Orari di chi guarda (`FASCE`): infastiditi 7-9 e 23-2 (le 23
+  sono una scelta dell'utente), curiosi 9-23, dormono 2-7; reagiscono a
+  puntatore, tocchi, clic su un punto vuoto e 90 secondi di inattività.
+  `?ora=23` nell'indirizzo finge un'ora, per le prove. Disegni e tempi
+  vengono dal pacchetto "Cortoteca_per_il_sito", di cui l'utente ha voluto
+  solo gli occhi e il lettering (niente player, avatar, idee).
+- **Gli occhietti** (`occhietti.js`, disegni dell'utente del 24 dicembre 2026
+  in `assets/img/occhietti/`: 24 generi e 16 mestieri, SVG col movimento
+  dentro). Si inseriscono nella pagina, non in un `<img>`, per poterli fermare
+  e rallentare (`PASSO_OCCHIETTI`): regole e id del file vengono resi unici da
+  `leggiDisegno()`. Genere e ruolo sono testo libero: il disegno si trova
+  dalle parole (`DISEGNI_GENERI`, `DISEGNI_MESTIERI`; videoclip usa Musical);
+  senza corrispondenza, gli occhi curiosi (`standard`).
+  - **In galleria** (`platea`): aperto un corto, due o tre occhi del suo
+    genere spuntano uno alla volta nella colonna di sinistra, sotto il testo,
+    in posti e misure sempre diversi. Attorno ai fotogrammi l'utente li ha
+    provati e scartati (24 dicembre 2026). Sotto i 1024 px, dove la colonna
+    non c'è, non escono. Escono anche di notte (2-7), quando gli altri
+    dormono.
+  - La commedia (`commedia-3.svg`) è ridisegnata qui su richiesta
+    dell'utente: dall'arco del suo disegno, con una risatina, la palpebra sale
+    e la guancia scende fino a un occhio tondo, poi si richiude. Solo parti
+    che si muovono, niente dissolvenze, come negli altri disegni. Se non
+    piace si torna all'originale del pacchetto.
+  - **In Cast e Crediti** (`accendiMestieri`): un occhio solo per sezione,
+    fermo; col puntatore su una voce prende il suo mestiere e fa il gesto,
+    piano, finendolo sempre. Sotto i 1024 px è piccolo, seduto sul filo della
+    prima voce, e salta su quella che si tocca.
+  - Il lettering della testata non cambia col genere (scelta dell'utente):
+    resta quello vivo di `occhi.js`.
+- **Impianto della Cortoteca** (23 dicembre 2026, da un riferimento
+  dell'utente; `.impianto` in `cortoteca.css`): il nome; sotto, la frase e
+  "Sei socio?" nelle prime tre colonne, con sotto "Un errore o un'idea?
+  Scrivici" (porta a `contatti?motivo=cortoteca`, dove il motivo si chiama
+  "Cortoteca": vale per errori, idee e proposte), da subito sotto il nome, e nelle
+  altre nove gli strumenti e i corti, allineati a sinistra fra loro. Sotto i
+  1024 px una colonna sola, con la frase prima degli strumenti. La frase è
+  giustificata, in prova dal 24 dicembre 2026: il corpo è in proporzione alla
+  colonna (7,25%) perché le righe cadano bene a ogni misura, con un solo
+  `&shy;` (sco-prire); se il testo cambia il rapporto va cercato di nuovo.
+- **Gli strumenti della Cortoteca** (24 dicembre 2026; l'utente vuole meno
+  testo possibile): una riga. Ricerca; ordine "2026 → 2024",
+  "A → Z" e autore (l'omino); filtro CDL (il marchio: corti prodotti o in
+  collaborazione), che si somma a quello streaming
+  (`streamingDisponibile()`; "Solo anteprima" tolto il 25 dicembre, era il meno
+  chiaro); Azzera (il cerchio con la crocetta, che
+  fa mezzo giro: ricerca, filtri e ordine come all'inizio); vista. Scorrendo, strumenti e testo
+  restano sotto la barra (`position: sticky`; gli strumenti stanno con le
+  opere in `.banco`); sotto i 1024 px solo gli strumenti. Usandoli da più in
+  basso si torna al primo corto (`ridisegna()`). Il tasto dell'ordine acceso, premuto di
+  nuovo, lo rovescia, e quello del filtro lo toglie. Il nome dei tasti compare
+  al passaggio (`data-nota`) e sta in `aria-label`. **Dove il passaggio non c'è**
+  (sotto i 768 px e con `hover: none`, 25 dicembre 2026) resta una riga con
+  ricerca, "Filtri" e vista: gli stessi tasti stanno nel pannello `.filtri`,
+  scritti a parole (`.detto`), con Azzera e "Vedi 8 corti", che lo chiude.
+  Dappertutto, toccato uno strumento, una frase dice che cosa si guarda ("5
+  corti con CDL, dalla A alla Z", `scriviEsito()`); all'inizio non c'è. "Per autore" raggruppa i
+  corti sotto il nome del regista. La ricerca guarda titolo, regia, generi,
+  anno, produzione, troupe e cast (`vociDi()`); se il nome trovato non si
+  vede già, prende il posto del regista nei dati ("Nome Cognome, montaggio").
+- **La vista a lista** (24 dicembre 2026, scelte dell'utente): ogni corto è
+  presentato come sotto il fotogramma in galleria (`presenta()`: titolo in
+  minuscolo, "Guarda" e sotto i dati), in arancio; prende il suo colore solo
+  la riga su cui ci si trova (i colori di tutti insieme erano troppo simili). A destra il fotogramma,
+  con alone e tasto del colore del corto; sotto, il lettering centrato, sempre
+  largo il 60% del fotogramma (cambia l'altezza: i disegni vanno da 1,4:1 a
+  27:1), e la tagline.
+- **La durata** si scrive con l'apostrofo, 10', mai "min" (`durata()`), ed è
+  sempre per eccesso, anche per pochi secondi (9:07 è 10'): nelle schede e nei
+  programmi degli eventi, che devono coincidere (regola dell'utente, 24 dicembre
+  2026).
+- **La galleria della Cortoteca** (23 dicembre 2026, `galleriaAFuoco`): il
+  corto sotto il puntatore cresce di poco (`--ingrandito`, mai fino ai
+  vicini, che non si scuriscono più), perde il titolo sopra e apre sotto la
+  didascalia: titolo nel colore del corto (schiarito se sul nero non si
+  legge, `coloraDidascalia()`), regista, durata, anno e "Guarda" col play se
+  c'è lo streaming. Le file sotto scendono con un `transform` (`--giu`), non
+  con l'altezza della griglia: non toccare, è ciò che tiene fluido il
+  movimento. Col dito il primo tocco apre la didascalia, il secondo il corto.
+- **Il corto in evidenza** (25 dicembre 2026, `opere.in_evidenza`): apre la
+  galleria della Cortoteca al posto di quattro copertine (due per due; largo
+  tutto sotto i 1024 px; sul telefono è in 16:9 come gli altri, perché un
+  quadrato tagliava i volti ai lati), col titolo più grande, la tagline e l'alone del suo colore, senza
+  etichette (`.posto--evidenza`). Vale solo finché non si tocca uno strumento:
+  anche Azzera lo riporta alla sua misura e al suo posto, e i corti scivolano
+  (`rimetti()` in `cortoteca.js`); nella lista non c'è. Si sceglie con la
+  puntina in fondo alla riga, nell'elenco delle opere in gestione
+  (`cambiaEvidenza()`); uno solo, lo garantisce il database
+  (`20261225030000_storie_ed_evidenza.sql`). Non chiede l'ok del socio.
+- **Il play del sito** è uno solo (`PLAY` in `comune.js`, disegno
+  dell'utente, 23 dicembre 2026), ricopiato in `index.html` nei tasti che
+  fanno ripartire. Il bottone Cortoteca della barra, play e lettering, è
+  `assets/img/brand/bottone-cortoteca.svg`, richiamato con `<use>`: prende il
+  colore del testo, gli occhi no; sotto i 400 px perde il play.
+- **Lettering della Cortoteca, in prova** (22 dicembre 2026): in
+  `cortoteca.html` l'`h1` contiene il lettering su una riga (SVG) e il nome
+  in Montserrat, e si vede il primo per la classe `parola--lettering`:
+  tolta quella torna il Montserrat. Finché l'utente non decide, tenerli
+  tutti e due. Il lettering è un disegno: non si deforma e gli spazi fra le
+  lettere non si toccano.
+  Dal 23 dicembre 2026 è anche nell'indice della home (`data-lettering`
+  in `index.html`, stesso disegno), alto quanto gli altri nomi: le O chiuse
+  a riposo, con la feritoia del logo, si aprono al passaggio; al clic vola
+  fino a combaciare con la testata della Cortoteca. Un cambio al disegno va
+  fatto in tutti e due i file. La scritta di prima in home, in Montserrat,
+  sta nel commit `c7778f7`.
+- **Le schede di gestione** (23 dicembre 2026, riordino chiesto
+  dall'utente): Dashboard, Cortoteca, Short Talks, Soci. **Niente
+  descrizioni sotto i titoli**: una frase solo se senza non si capisce che
+  cosa fare. Cortoteca ha due sottoschede, Opere e Proposte (`stato.scheda`
+  vale `opere` o `proposte`, come gli indirizzi `#opere` e `#proposte`; la
+  barra ricorda l'ultima aperta). Short Talks (`eventi`) elenca solo gli
+  Short Talks (`eShortTalks()` in `gestione.js`: la serie, o una pagina
+  composta, come OFF #1): gli altri eventi si mettono in evidenza dalla
+  Dashboard, e i loro dati si aprono col tasto "Modifica" in Pagine del
+  sito.
+- **La scheda Soci** (23 dicembre 2026, anteprima approvata dall'utente): una
+  tabella, una riga per socio (`rigaSocio()` in `gestione.js`): numero, nome,
+  email, quota ("2026 pagata il 12 gen", "Non in regola"), area socio
+  (entrato, link valido o scaduto), "Copia link". Ricerca, ordine per
+  colonna e filtri coi conteggi: uno per ogni anno di quota pagata che c'è
+  (durante la campagna "Quota 2027" dice chi ha già rinnovato, "Quota 2026"
+  chi manca), Non in regola, Senza email. Il database dà "non in regola" a chi
+  non ha email: per loro decide `inRegola()` nella pagina, con la stessa regola
+  sulla riga. Sotto i 1240 px il tasto è solo l'icona, sotto i 1100 px la
+  tabella diventa un elenco.
+- **Dashboard di gestione**: dove la gestione si apre. In cima l'indice
+  delle sezioni (`#indice-dashboard`, sul computer resta sotto la barra),
+  poi le sezioni, che si aprono e si chiudono (`.g-sezione`, `<details>`; il
+  browser ricorda quali, `cdl-gestione-sezioni`): Da sistemare, Vetrina
+  della home, Rullino della home, Pagine del sito, Numeri, Ultime attività.
+  Una sezione nuova va aggiunta anche all'indice (`data-salto`). La
+  **vetrina** (`gestione-indice.js`): le slide, il
   loro ordine, titolo, riga di testo, invito, colore e immagine di
-  ciascuna, lettering compreso, accese o spente), sotto tutte le pagine del
-  sito ad albero, con "Apri" e "Metti in vetrina": le sezioni (le pagine
+  ciascuna, lettering compreso, accese o spente. Le **pagine del sito** ad
+  albero, con "Apri" e "Metti in vetrina": le sezioni (le pagine
   fisse di `PAGINE_SITO` in `dati.js`, dove `dentro` dice in che pagina sta
   una pagina: la domanda di ammissione in Sostieni, la cornice narrativa
   nella pagina di LSS, la pagina Short Talks in Eventi), dentro Eventi ogni
   evento (le edizioni di una serie con una pagina sua, `PAGINE_SERIE`,
   dentro quella pagina), dentro Produzioni i corti
-  di CDL, poi la Cortoteca (in pausa) con gli altri corti. Si appoggia a `caricaFonti()` di `gestione-rullino.js`
-  (eventi e opere, anche non pubblicati). Con la Cortoteca accesa sotto
-  torna il cruscotto: "Da
-  sistemare" compare solo lì e contiene solo ciò che chiede un'azione: le
+  di CDL, poi la Cortoteca con gli altri corti. Si appoggia a `caricaFonti()` di `gestione-rullino.js`
+  (eventi e opere, anche non pubblicati, letti una volta e riletti dopo un
+  salvataggio: `dimenticaFonti()`). Le foto fra cui scegliere il rullino si
+  caricano solo a sezione aperta. Da sistemare, Numeri e Ultime attività ci
+  sono solo con la Cortoteca accesa (`data-cortoteca`): "Da
+  sistemare" contiene solo ciò che chiede un'azione: le
   informazioni vanno altrove (ritiri e revoche fra le ultime attività, i
-  soci senza email come nota nella scheda Soci); i numeri e le ultime attività arrivano da
+  soci senza email fra i filtri della scheda Soci); i numeri e le ultime attività arrivano da
   `public.cruscotto()`. Chi ha fatto l'ultima modifica a un'opera o a un
   evento lo scrive un trigger in `modificato_da`.
 - **Header di sicurezza.** `netlify.toml` dà a `gestione.html` e
   `area-socio.html` (e agli stessi indirizzi senza `.html`) una
   Content-Security-Policy: solo script del sito, solo connessioni verso il
-  progetto Supabase, stili dal sito e da Google Fonts. Uno script, un font o
+  progetto Supabase, stili e caratteri dal sito. Uno script, un font o
   un'immagine da un altro indirizzo in quelle pagine va aggiunto anche lì.
 - `supabase/config.toml` tiene `verify_jwt = false` per `accesso-socio`:
   una pubblicazione dalla CLI non deve riattivare la verifica.
@@ -464,7 +751,7 @@ sistema com'è, spento.
   testo sono descritti in cima a `modello-evento.js`. Un evento usa il
   modello se ha una presentazione o un blocco (`conModello()` in `dati.js`):
   allora `paginaEvento()` dà l'indirizzo del modello, la sala di Eventi lo
-  compone invece di scaricare un file e la scheda Rullino prende le foto dai
+  compone invece di scaricare un file e il rullino della Dashboard prende le foto dai
   blocchi. **Il modulo degli Short Talks è minimo** (7 dicembre 2026,
   dall'uso dei sei Short Talks): evento (titolo, luogo, date, In arrivo),
   pagina (logo, colore, presentazione, post Instagram), serate (titolo e
@@ -483,7 +770,7 @@ sistema com'è, spento.
   ricavare i colori della pagina,
   poi all'anteprima dei link e al fondo della slide della vetrina; la miniatura
   il sito non la mostra più (sulle schede c'è il logo). In gestione (scheda
-  Eventi, "Nuovo Short Talks", che parte con una serata pronta) la serie non si
+  Short Talks, "Nuovo Short Talks", che parte con una serata pronta) la serie non si
   sceglie: un evento nuovo è uno Short Talks, gli altri tengono la loro. Il
   modulo mostra i campi del tipo di pagina dell'evento (`tipoDiPagina()` in
   `gestione.js`): composta (nuovi, o con presentazione o blocchi, o senza
@@ -572,39 +859,39 @@ sistema com'è, spento.
   video in loop fermi con "riduci movimento" (`preparaVideo`) partono
   nella pagina, nella sala e nel blocco in evidenza. Regole in
   `evento.css` sotto `.evento--evento-riservato-1`.
-- **Corti con una pagina loro.** Di solito un corto si apre in
-  `opera?film=<codice>` (il file è `opera.html`); un corto in `PAGINE_OPERE` (`dati.js`, codice
-  → file) ha invece una pagina scritta a mano, e `indirizzoOpera()` (in
-  `dati.js`, lo usa anche la gestione) porta lì da Produzioni, home,
-  vetrina, rullino e Dashboard; `opera.html?film=<codice>` rimanda alla
-  pagina e Produzioni non fa il volo del fotogramma verso di lei. Finora
-  uno: **La Grande Buca** (`la-grande-buca.html`, codice `lagrandebuca`,
+- **Corti con una pagina di presentazione.** Ogni corto ha la sua scheda
+  in Cortoteca, `opera?film=<codice>` (il file è `opera.html`), col lettore:
+  ci portano la Cortoteca e i programmi degli eventi (`schedaCortoteca()` in
+  `dati.js`). Un corto in `PAGINE_OPERE` (`dati.js`, codice → file) ha in
+  più una pagina scritta a mano che presenta il lavoro, **senza streaming**
+  (scelta dell'utente, 22 dicembre 2026: il video sta solo in Cortoteca), e
+  `indirizzoOpera()` (lo usa anche la gestione) porta lì da Produzioni,
+  home, vetrina, rullino e Dashboard; in Produzioni il tasto dice "Scopri di
+  più" e il fotogramma non fa il volo. Finora uno: **La Grande Buca** (`la-grande-buca.html`, codice `lagrandebuca`,
   produzione CDL con I Le Lucertole, 2026). Disegno chiesto dall'utente il
   4 dicembre 2026: il lettering (`assets/img/film/titoli/lagrandebuca-crema.png`,
   nei suoi colori, con "La Rabbia" in crema come nella miniatura di
   YouTube, perché in rosso sulle foto non si leggeva) resta fermo al centro
   (sticky) mentre sotto scorrono quattro still a schermo pieno, attaccate,
   senza spazi; all'apertura si scrive da sinistra a destra. Poi, sulla
-  carta (tutto chiaro sotto le still, scelta dell'utente), il corto (YouTube, uscito il 4 dicembre 2026 alle 14: copertina con la
-  torre e tasto tondo, il video da `youtube-nocookie.com` si carica solo al
-  clic, `la-grande-buca.js`; disco chiaro col triangolo rosso; schermo
-  nelle proporzioni del video, 988×720)
-  e in fondo i crediti come titoli di coda, nel rosso del lettering
+  carta (tutto chiaro sotto le still, scelta dell'utente), i crediti come
+  titoli di coda, nel rosso del lettering
   (`--lgb-rosso`; sul nero non si leggerebbe), scritti nell'HTML dai titoli
   del corto sul Drive (gli stessi sono nel database, `opere` e
   `interpreti`), in Baskerville: ruoli in corsivo, nomi in grassetto, come
-  nei titoli. Il titolo grafico ha due file: `lagrandebuca-crema.png`, con
+  nei titoli; in fondo la torre e "Guardalo in streaming", verso la
+  scheda in Cortoteca. Il titolo grafico ha due file: `lagrandebuca-crema.png`, con
   "La Rabbia", nella pagina; `lagrandebuca-titolo.png`, senza, per la slide
-  della home e Produzioni (`TITOLI_GRAFICI`). `COLORI_LETTERING` (`dati.js`)
-  tiene il suo lettering nei suoi colori anche in Produzioni (gli altri
-  titoli lì diventano neri) e dà il rosso del corto al tasto della slide al
-  passaggio. Foto in `assets/img/film/la-grande-buca/`, ognuna anche
-  a 1200 px. L'indirizzo del video sta nell'HTML (`data-youtube`) e in
-  `video_url`, che dà a Produzioni il tasto Guarda: se cambia, va cambiato
-  in tutti e due. YouTube rifiuta gli embed senza Referer (errore 153): il
+  della home e Produzioni (`TITOLI_GRAFICI`). Il corto ha
+  `colora_titolo` spenta: il lettering resta nei suoi colori dappertutto,
+  anche se il corto ha un colore, che va solo alla pagina, al titolo scritto e
+  al tasto della slide al passaggio. Foto in `assets/img/film/la-grande-buca/`, ognuna anche
+  a 1200 px. L'indirizzo del video sta solo in `video_url`. YouTube rifiuta gli embed senza Referer (errore 153): il
   sito manda `strict-origin-when-cross-origin` (`netlify.toml`), non va
   stretto. Il fotogramma `opere/lagrandebuca.jpg` non è nello spazio
   immagini: lo serve la copia locale (`IMMAGINI_LOCALI`).
+- In Produzioni mancano apposta alcune produzioni CDL vecchie (Estate '05, La
+  Partenza, Il Martello), citate solo nei programmi degli eventi.
 - La pagina Produzioni mette in "Prossimamente" (o "Fuori ora", se ha già il
   video: `produzioni.js`) il lavoro più recente, poi il
   blocco delle produzioni originali (`produzione_cdl`) e quello delle
@@ -614,25 +901,28 @@ sistema com'è, spento.
 - **Sostieni** (`vantaggi-tesseramento.html`, il nome del file è rimasto
   quello di prima; dal 19 novembre 2026 al posto di "Vantaggi per i soci"):
   in cima l'invito arancio di Sostieni, lo stesso che chiude home e
-  Contatti, con la frase sui vantaggi riservati ai soci; sotto, due sezioni
-  a comparsa uguali, "Tutti i vantaggi per i soci" (`#vantaggi`) e la
-  domanda di ammissione (`#associati`), che si aprono da sole su quegli
+  Contatti, con la frase sui vantaggi riservati ai soci; sotto, tre sezioni
+  a comparsa uguali, "Tutti i vantaggi per i soci" (`#vantaggi`), la
+  domanda di ammissione (`#associati`) e il rinnovo (`#rinnovo`), che si aprono da sole su quegli
   indirizzi. Fra i vantaggi c'è la Cortoteca, con "coming soon" finché è
-  in pausa. Il piede è quello semplice.
+  in pausa. Il piede è quello semplice. Dal 21 dicembre 2026 l'invito ha
+  due tasti, Diventa socio e Dona con PayPal (in home e Contatti c'è anche
+  Contattaci): la donazione è un link a paypal.me/cdlaps senza importo,
+  niente pagamenti sul sito.
 - Eventi, Produzioni, Cortoteca e 404 aprono con il nome della
   pagina a tutta larghezza (`.parola` con `.fit`, misurato da `adatta()`) e
   una presentazione (`.presentazione`) chiusa da un filo.
 - La home ha quattro parti: la **vetrina** (sotto), con al piede il nastro
   delle ultime notizie ("Prossimo evento" se la data è futura, "Ultimo
   evento" altrimenti);
-  l'indice (Eventi e Produzioni, più la Cortoteca quando non è in pausa, tutti dello stesso corpo, centrati
+  l'indice (Eventi e Produzioni, la Cortoteca, tutti dello stesso corpo, centrati
   e misurati sul disegno delle lettere con `data-preciso` e `data-uguali`:
   il nome più lungo tocca i margini; nel cambio di pagina il nome
   si allarga alla misura della testata; al passaggio prendono il colore della sezione e, tranne la
   Cortoteca, mostrano i tre più recenti e "Vedi tutti…");
   il rullino di fotografie, senza titolo; Sostieni in arancio. Nastro,
-  elenchi e rullino li riempie `home.js`; il testo della quota ridotta del
-  nastro sta in `data-quota`, nell'HTML.
+  elenchi e rullino li riempie `home.js`; il testo della campagna
+  associativa del nastro sta in `data-quota`, nell'HTML.
 - **La vetrina della home**: il primo blocco scorre in orizzontale, una
   slide per schermo (`scroll-snap`): col dito, coi segmenti in basso (uno
   per slide, solo la linea, senza scritte), con le frecce della tastiera e
@@ -688,7 +978,7 @@ sistema com'è, spento.
 - **Il rullino della home**: fermandosi sopra una foto per 1,5 secondi
   (`ATTESA_LENTE` in `home.js`, solo con un puntatore vero) la foto si
   ingrandisce di una volta e mezza e mostra la didascalia (evento e data,
-  corto e produzione, o la descrizione). Si sceglie in gestione, scheda Rullino (tabella
+  corto e produzione, o la descrizione). Si sceglie in gestione, nella Dashboard (tabella
   `public.rullino`, `20261112200000_rullino_home.sql`; copia di riserva
   `data/rullino.json`, da aggiornare a mano come le altre). Tre
   provenienze: le gallerie delle pagine evento (lette dall'HTML della
@@ -745,7 +1035,21 @@ sistema com'è, spento.
   pagina la domanda è una sezione a comparsa (`<details>`), aperta da sola
   su `#associati`; il modulo cartaceo è
   `assets/doc/domanda-ammissione-socio-<anno>.pdf`.
-  IBAN e PayPal ("amici e familiari") compaiono solo dopo la risposta della
+  **Rinnovo** (`#rinnovo`, `riceviRinnovo` in `Codice.gs`): per l'art. 3 dello
+  statuto lo status di socio è permanente, quindi bastano nome, email e modo di
+  pagamento, niente statuto né ratifica. Va alla stessa web app con
+  `tipo: 'rinnovo'`; il socio si riconosce dall'email e tiene il suo numero.
+  La pagina risponde uguale a tutti e le istruzioni per pagare vanno solo per
+  mail, perché nessuno scopra dalla pagina chi è socio. Prima di
+  `data-campagna-dal` ciò che ha `data-rinnovo` è nascosto, e la web app
+  rifiuta.
+  **PayPal** (24 dicembre 2026, condizioni d'uso PayPal, p. 3, 24 e 34): mai
+  chiedere di pagare come "Amici e familiari"; il tipo di pagamento non si
+  indica (scelta dell'utente). La commissione resta a CDL: farla pagare al
+  socio è vietato anche dall'art. 3 D.lgs. 11/2010. I metodi sono caselle
+  senza spiegazioni, una sola scelta; sotto il bonifico "Zero commissioni per
+  noi 👍🏼" (testo dell'utente).
+  IBAN e PayPal compaiono solo dopo la risposta della
   web app. Quote (`QUOTE`) e versioni dei documenti stanno nelle proprietà
   dello script; `data-versione` delle caselle deve coincidere. Progetto,
   decisioni e casi limite: `storico/2026-11-17-piano-iscrizione-online.md`;
@@ -778,8 +1082,8 @@ sistema com'è, spento.
   interni vanno aggiunti lì.
 - `storico/` raccoglie i passaggi di consegne fra una sessione di lavoro e
   l'altra (handoff e specifiche di design), con la data nel nome. L'ultimo:
-  `storico/2026-12-10-piano-senza-html.md` (prima:
-  `storico/2026-12-10-pagina-short-talks.md`).
+  `storico/2026-12-24-handoff-unione-e-lancio.md` (prima:
+  `storico/2026-12-23-handoff-cortoteca-e-lancio.md`).
 - `netlify.toml` mantiene in vita gli indirizzi precedenti alla
   riorganizzazione (in particolare `/cortoteca/info_film2?film=...`, oggi
   `/opera.html?film=...`). Vanno conservati, e con loro i file a cui puntano
@@ -799,6 +1103,56 @@ sistema com'è, spento.
   attributi `onclick` nell'HTML — vanno mantenute globali. La pagina ha barra
   e piede del sito; il suo `<body>` ha la classe `pagina-cornice` (non
   `cornice`, che nel sito è la cornice delle immagini).
+
+## Privacy, cookie e servizi esterni
+
+Controllo del 21 dicembre 2026 (`storico/2026-12-21-privacy-e-quota-2027.md`).
+Stato: il sito non ha statistiche, pixel, pulsanti social caricati né
+cookie di profilazione; nel browser salva solo dati tecnici
+(`sessionStorage` per il passaggio fra le pagine, la scelta sui video, la sessione di Supabase
+nelle pagine riservate, un segno in `localStorage` nell'area socio). Per
+questi strumenti tecnici non serve il consenso (art. 122 Codice privacy,
+Linee guida del Garante sui cookie del 10 giugno 2021): **niente banner**.
+L'informativa generale è `assets/doc/informativa-sito-v1.pdf` (sorgente in
+`documenti/`), collegata da "Privacy" nel piede di ogni pagina e dalla domanda
+sul consenso ai video; "Note legali" (`note-legali-v1.pdf`) dice chi pubblica, di chi
+sono i contenuti e come segnalarne uno; accanto ai moduli restano le informative dedicate (Contatti,
+soci). **Prima di aggiungere qualcosa, controllare:**
+
+- **Niente risorse da altri server al caricamento della pagina**: caratteri,
+  script, fogli di stile, icone, immagini stanno nel sito (`assets/`,
+  librerie in `assets/js/vendor/`). Un `<link>` o uno `<script>` verso Google
+  Fonts, unpkg, jsDelivr, cdnjs e simili manda l'IP del visitatore a terzi
+  senza consenso (LG München I, 20 gennaio 2022, per Google Fonts). Le
+  eccezioni ammesse sono i servizi che fanno funzionare il sito per nostro
+  conto (Supabase, in Irlanda; Netlify; la web app di Google della domanda,
+  solo all'invio), elencati nell'informativa.
+- **Contenuti incorporati di altri servizi** (video, mappe, post social,
+  moduli esterni): si caricano solo dopo un consenso dato lì, prima
+  del caricamento, con una domanda che dice chi riceve che cosa, i collegamenti a
+  termini e privacy del servizio e due scelte di pari peso (`chiediConsenso()` in
+  `corto.js`); si può ricordare la scelta, ma allora si deve poter togliere dal
+  piede. Niente pop-up all'ingresso: chi arriva dritto su un corto non lo
+  vedrebbe. **Niente davanti al
+  lettore**, nemmeno trasparente, e mai più basso di 200 px (regole di YouTube,
+  "Required Minimum Functionality"): al clic copertina e tasto si tolgono
+  dalla pagina (`lettore()` in `corto.js`). YouTube da `youtube-nocookie.com`, Vimeo con `dnt=1`
+  (`getEmbedUrl()` in `dati.js`). Mai un `<iframe>` che parte da solo.
+- **Statistiche, pixel, cookie non tecnici**: non si aggiungono senza un
+  banner di consenso vero (rifiuto facile quanto l'accettazione, nessun
+  caricamento prima della scelta). Uno strumento di statistica senza cookie
+  e senza dati personali (aggregato, IP non salvato) può farne a meno, ma
+  va descritto nell'informativa.
+- **Moduli nuovi o dati nuovi** (anche una casella in più, un servizio di
+  pagamento, una newsletter): informativa aggiornata o dedicata, collegata
+  accanto al modulo.
+- **L'informativa si aggiorna prima di pubblicare** una di queste novità:
+  versione nuova col nome nuovo (`informativa-sito-v2`, vedi
+  `documenti/README.md`) e link aggiornato nel piede di tutte le pagine,
+  e in `corto.js`.
+- **Licenze**: caratteri, librerie e immagini di altri si copiano nel sito
+  solo con una licenza che lo permette, con il testo della licenza accanto
+  ai file quando la licenza lo chiede (OFL, MIT).
 
 ## Verifica prima di pubblicare
 

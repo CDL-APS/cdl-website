@@ -1,6 +1,6 @@
 /* ==========================================================================
-   GESTIONE — scheda Rullino: le foto che scorrono in home (tabella rullino,
-   vedi supabase/migrations/20261112200000_rullino_home.sql).
+   GESTIONE — il rullino della home, una sezione della Dashboard (tabella
+   rullino, vedi supabase/migrations/20261112200000_rullino_home.sql).
 
    In alto le foto scelte, nell'ordine del rullino, con i tasti per spostarle
    e toglierle, "Mescola" per un ordine a caso e il conto per provenienza
@@ -21,11 +21,11 @@
    ========================================================================== */
 
 const PROVENIENZE = {
-  eventi: ['Eventi', 'Le foto delle gallerie delle pagine evento, più copertina e miniatura di ogni evento. Al clic portano all\'evento. Una galleria nuova compare da sola appena la pagina dell\'evento è nel sito.'],
+  eventi: 'Eventi',
   // la chiave resta "cortoteca", ma sono i fotogrammi di tutte le opere,
-  // produzioni comprese (e la Cortoteca è in pausa dal 17 novembre 2026)
-  cortoteca: ['Fotogrammi delle opere', 'Il fotogramma di ogni corto. Al clic porta alla pagina del corto.'],
-  altre: ['Altre foto', 'Foto caricate apposta per il rullino: backstage, associazione, serate senza pagina. Per ognuna scegli dove porta. Un clic su una foto già caricata la rimette nel rullino.']
+  // produzioni comprese
+  cortoteca: 'Fotogrammi delle opere',
+  altre: 'Altre foto'
 };
 
 // Le pagine del sito a cui può portare un'altra foto: quelle di PAGINE_SITO
@@ -92,11 +92,17 @@ async function caricaFonti() {
   }
   if (!rullino.opere) {
     const { data, error } = await client.from('opere')
-      .select('id, codice, titolo, anno, regista, fotogramma, titolo_png, colore, produzione_cdl, collaborazione_cdl, pubblicata')
+      .select('id, codice, titolo, anno, regista, fotogramma, titolo_png, colore, colora_titolo, produzione_cdl, collaborazione_cdl, pubblicata')
       .order('anno', { ascending: false }).order('id', { ascending: false });
     if (error) throw error;
     rullino.opere = data;
   }
+}
+
+// Dopo un salvataggio: la prossima volta eventi e opere si rileggono
+function dimenticaFonti() {
+  rullino.eventi = null;
+  rullino.opere = null;
 }
 
 /* Le foto della galleria di una pagina evento, lette dal suo HTML: le
@@ -253,8 +259,9 @@ function disegnaScelte() {
   const righe = rullino.righe;
   const conta = { eventi: 0, cortoteca: 0, altre: 0 };
   righe.forEach((r) => { conta[provenienzaDi(r.immagine)] += 1; });
+  $('conta-rullino').textContent = righe.length ? `${righe.length} foto` : '';
   $('rullino-equilibrio').textContent = righe.length
-    ? `${righe.length} foto: ${conta.eventi} dagli eventi, ${conta.cortoteca} dalle opere, ${conta.altre} ${conta.altre === 1 ? 'altra' : 'altre'}.`
+    ? `${conta.eventi} dagli eventi, ${conta.cortoteca} dalle opere, ${conta.altre} ${conta.altre === 1 ? 'altra' : 'altre'}.`
     : '';
   $('mescola-rullino').disabled = righe.length < 2;
   if (!righe.length) {
@@ -272,7 +279,7 @@ function disegnaScelte() {
 
     const dati = document.createElement('p');
     dati.className = 'g-scelta__dati';
-    dati.innerHTML = `<strong>${i + 1}</strong> ${esc(PROVENIENZE[provenienzaDi(riga.immagine)][0])} · ${esc(collegamentoInParole(riga))}`;
+    dati.innerHTML = `<strong>${i + 1}</strong> ${esc(PROVENIENZE[provenienzaDi(riga.immagine)])} · ${esc(collegamentoInParole(riga))}`;
 
     const comandi = document.createElement('div');
     comandi.className = 'g-scelta__comandi';
@@ -411,7 +418,6 @@ async function gruppiAltre() {
 async function mostraProvenienza(nome) {
   rullino.provenienza = nome;
   document.querySelectorAll('.g-provenienza').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.provenienza === nome)));
-  $('rullino-nota').textContent = PROVENIENZE[nome][1];
   $('modulo-altra-foto').hidden = nome !== 'altre';
   const fonte = $('rullino-fonte');
   fonte.innerHTML = '<p class="g-vuoto">Caricamento…</p>';
@@ -434,7 +440,8 @@ async function mostraProvenienza(nome) {
 }
 
 /* --------------------------------------------------------------------------
-   La scheda
+   La sezione. Le foto fra cui scegliere si leggono solo a sezione aperta:
+   per gli eventi vuol dire scaricare le loro pagine.
    -------------------------------------------------------------------------- */
 async function mostraRullino() {
   $('rullino-scelte').innerHTML = '<li class="g-vuoto">Caricamento…</li>';
@@ -444,11 +451,17 @@ async function mostraRullino() {
     $('rullino-scelte').innerHTML = `<li class="g-vuoto">${esc(messaggioErrore(errore))}</li>`;
     return;
   }
-  if (stato.scheda !== 'rullino') return;
+  if (stato.scheda !== 'dashboard') return;
   riempiCollegamenti($('modulo-altra-foto').collegamento, '', true);
   disegnaScelte();
-  mostraProvenienza(rullino.provenienza);
+  $('rullino-fonte').innerHTML = '';
+  scegliDaAperto();
 }
+
+function scegliDaAperto() {
+  if ($('sez-rullino').open && rullino.eventi && rullino.opere && !$('rullino-fonte').childElementCount) mostraProvenienza(rullino.provenienza);
+}
+$('sez-rullino').addEventListener('toggle', scegliDaAperto);
 
 $('mescola-rullino').addEventListener('click', mescola);
 

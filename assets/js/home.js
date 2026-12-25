@@ -2,7 +2,7 @@
    HOME (index.html) — la vetrina in cima (le slide in evidenza e la sala
    con la torcia), il nastro delle ultime notizie, gli elenchi brevi
    dell'indice, il rullino che scorre e i passaggi verso le sezioni. Si
-   appoggia a dati.js e comune.js.
+   appoggia a dati.js, comune.js e occhi.js.
    ========================================================================== */
 
 /* La vetrina aspetta i dati, nascosta, al più ATTESA_VETRINA ms (vedi
@@ -85,11 +85,12 @@ function ricavaSlide(riga, eventi, opere) {
       titolo: opera.titolo,
       testo: [opera.regista && 'Regia di ' + opera.regista, opera.anno].filter(Boolean).join(', '),
       immagine: opera.fotogramma,
-      colore: opera.colore,
+      // il titolo grafico può restare nei suoi colori (colora_titolo)
+      colore: coloreTitoloGrafico(opera),
       lettering: letteringOpera(opera),
-      accento: COLORI_LETTERING[opera.codice] || null,
+      accento: opera.colora_titolo === false ? opera.colore : null,
       href: indirizzoOpera(opera),
-      invito: 'Apri la scheda del corto',
+      invito: Object.hasOwn(PAGINE_OPERE, opera.codice) ? 'Scopri di più' : 'Apri la scheda del corto',
     };
   }
   if (!PAGINA_SICURA.test(riga.pagina || '')) return null;
@@ -139,7 +140,7 @@ function slideContenuto(riga, eventi, opere, prima) {
   slide.nome = d.titolo;
   if (d.fondo) slide.style.setProperty('--fondo-slide', d.fondo);
   if (d.colore) slide.style.setProperty('--colore-slide', d.colore);
-  // il colore del corto sul tasto al passaggio (COLORI_LETTERING)
+  // il colore del corto sul tasto al passaggio, se il lettering resta nei suoi
   if (d.accento) { slide.style.setProperty('--accento-slide', d.accento); slide.classList.add('vetrina__slide--accento'); }
   const coloreTesto = d.coloreTesto || (d.testoColore && !d.immagine ? d.testoColore : null);
   if (coloreTesto) {
@@ -504,8 +505,16 @@ function preparaTutti() {
   });
 }
 
+/* Gli occhi della Cortoteca (occhi.js), nelle O del lettering e ai bordi
+   della sezione: si aprono quando si passa sul suo nome */
+function occhiCortoteca() {
+  const interruttore = document.querySelector('.sezione--cortoteca');
+  document.querySelectorAll('.sezione--cortoteca .lettering, .occhi-bordo').forEach((el) => accendiOcchiVivi(el, { interruttore }));
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   home().catch(console.error);
+  occhiCortoteca();
   preparaTutti();
   torcia();
   preparaPassaggi();

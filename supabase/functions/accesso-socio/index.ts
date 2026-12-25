@@ -11,6 +11,11 @@
 // per 7 giorni (20261113210000_collegamento_monouso.sql); uno nuovo,
 // creato da un redattore, annulla il precedente.
 //
+// Se il socio ha cambiato email nel libro soci e il redattore ha confermato
+// che è la stessa persona, verifica_invito risponde anche con "sposta":
+// l'account di prima prende il nuovo indirizzo, e con lui restano proposte e
+// licenze (20261221120000_cortoteca_prima_della_ripresa.sql).
+//
 // Pubblicata senza verifica del JWT: chi chiama non ha ancora una sessione.
 // La chiave segreta la fornisce Supabase alla funzione; non sta nel codice.
 // ==========================================================================
@@ -64,6 +69,20 @@ Deno.serve(async (req: Request) => {
     return rispondi(req, 500, { errore: "Verifica non riuscita" });
   }
   if (!socio?.email) return rispondi(req, 401, { errore: "Collegamento non valido" });
+
+  // Email cambiata: l'account di prima prende il nuovo indirizzo. Se non si
+  // riesce ci si ferma: creare un secondo account staccherebbe il socio dalle
+  // sue licenze
+  if (socio.sposta) {
+    const spostato = await admin.auth.admin.updateUserById(socio.sposta, {
+      email: socio.email,
+      email_confirm: true,
+    });
+    if (spostato.error) {
+      console.error("updateUserById", spostato.error.message);
+      return rispondi(req, 500, { errore: "Accesso non riuscito" });
+    }
+  }
 
   // Prima volta: l'utente non esiste ancora. Se esiste, l'errore si ignora.
   const creato = await admin.auth.admin.createUser({

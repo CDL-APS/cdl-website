@@ -42,10 +42,34 @@ main > section,
 }
 
 /* --------------------------------------------------------------------------
-   Occhi: i bulbi dell'icona CDL, segno della Cortoteca. La pupilla si sposta
-   con --px e --py, che comune.js aggiorna seguendo il puntatore; ogni tanto
-   un occhio sbatte la palpebra.
+   Occhi. Nella Cortoteca e nell'indice della home quelli di occhi.js
+   (.occhio-vivo). Nella 404 i bulbi dell'icona CDL (.occhio): la pupilla si
+   sposta con --px e --py, che comune.js aggiorna seguendo il puntatore; ogni
+   tanto un occhio sbatte la palpebra.
    -------------------------------------------------------------------------- */
+/* Il disegno degli occhi (occhi.js): bulbo bianco, palpebra nel colore della
+   Cortoteca, feritoia del logo CDL quando sono chiusi. Rosso solo per cuori
+   e vena; vena e Z escono dall'occhio. */
+span.occhio-vivo { display: block; aspect-ratio: 1; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+span.occhio-vivo::before { content: ''; position: absolute; inset: min(0px, (100% - 44px) / 2); border-radius: 50%; }
+span.occhio-vivo > svg { display: block; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.occhio-vivo { --rosso-occhi: #e8112d; }
+.ov-disco { fill: var(--cortoteca); }
+.ov-feritoia { fill: var(--nero-sala); visibility: hidden; }
+.ov-pupilla circle { fill: #000; }
+.ov-cuore path:first-child { fill: var(--rosso-occhi); stroke: var(--rosso-occhi); stroke-width: 10; stroke-linejoin: round; }
+.ov-vena { fill: none; stroke-linecap: round; pointer-events: none; }
+.ov-vena__rosso { stroke: var(--rosso-occhi); }
+.ov-zeta { fill: var(--chiaro); opacity: 0; transition: opacity 0.5s; pointer-events: none; }
+.ov-zeta.is-visibile { opacity: 1; }
+.ov-zeta path { animation: ov-zeta 2.7s ease-in-out infinite both; }
+.ov-tocco { cursor: pointer; }
+@keyframes ov-zeta {
+  0%, 100% { opacity: 0; translate: -14px 26px; }
+  35%, 70% { opacity: 1; translate: 0 0; }
+}
+@media (prefers-reduced-motion: reduce) { .ov-zeta path { animation: none; } }
+
 .occhio {
   display: grid; place-items: center;
   aspect-ratio: 1;
@@ -65,7 +89,7 @@ main > section,
 }
 .occhio.is-chiuso { scale: 1 0.08; transition: scale 0.09s ease-in; }
 
-/* Gli occhi dentro le O di una scritta a tutta larghezza (home, 404): il
+/* Gli occhi dentro le O di una scritta a tutta larghezza (404): il
    centro è a 0,62 della riga, dove sta il centro delle maiuscole */
 .o { position: relative; }
 .o .occhio {
@@ -77,11 +101,9 @@ main > section,
 
 /* --------------------------------------------------------------------------
    Barra: chiara, il marchio a sinistra con Eventi, Produzioni e Contatti
-   (ognuna col pallino del colore della sua sezione); a destra l'invito ai
-   soci, pillola arancio. La voce della pagina corrente ha aria-current.
-   Con la Cortoteca in pausa (dal 17 novembre 2026) la sua pillola, nera
-   con la scritta arancio, non c'è nelle pagine: le regole .nav__cortoteca
-   restano per la ripresa.
+   (ognuna col pallino del colore della sua sezione); a destra Cortoteca,
+   pillola nera con la scritta nel colore della Cortoteca, e l'invito ai soci,
+   pillola arancio. La voce della pagina corrente ha aria-current.
    -------------------------------------------------------------------------- */
 .nav { position: fixed; inset: 0 0 auto 0; z-index: 10; height: var(--nav); background: var(--barra); color: var(--nero); }
 .nav__riga { height: 100%; display: flex; align-items: center; gap: clamp(4px, 1.4vw, 20px); }
@@ -110,12 +132,13 @@ main > section,
 .nav__voce--contatti { --punto: var(--arancio); }
 
 .nav__cortoteca {
-  position: relative; display: inline-flex; align-items: center; gap: 7px; min-height: 44px; margin-left: auto; padding: 0 17px 0 14px;
+  position: relative; display: inline-flex; align-items: center; min-height: 44px; margin-left: auto; padding: 0 18px;
   border: 2px solid var(--nero); border-radius: 999px; background: var(--nero); color: var(--cortoteca);
-  font-size: 15px; font-weight: 700; white-space: nowrap;
   transition: background-color 0.15s var(--ease), color 0.15s var(--ease), transform 0.15s var(--ease);
 }
-.nav__cortoteca svg { width: 11px; height: 11px; }
+/* Play e lettering (assets/img/brand/bottone-cortoteca.svg): prendono il
+   colore del testo, gli occhi no */
+.nav__cortoteca svg { width: auto; height: 14px; aspect-ratio: 5389 / 563; }
 .nav__cortoteca:hover { transform: translateY(-1px); }
 .nav__cortoteca:hover { background: var(--cortoteca); color: var(--nero); }
 /* Accesa (pagina di un corto): bordo arancio sul nero, per non confondersi
@@ -123,10 +146,21 @@ main > section,
 .nav__cortoteca[aria-current] { border-color: var(--cortoteca); }
 .nav__cortoteca:active { transform: translateY(1px) scale(0.985); }
 
-/* Diventa socio: arancio col bordino nero, in fondo a destra (dopo la
-   pillola della Cortoteca, quando c'è, il margine non conta) */
+/* Diventa socio: arancio col bordino nero, in fondo a destra, accanto alla
+   pillola della Cortoteca dove c'è */
 .nav .nav__socio { position: relative; min-height: 44px; margin-left: auto; padding: 0 20px; font-size: 15px; border-color: var(--nero); background: var(--arancio); color: var(--nero); }
+.nav .nav__cortoteca + .nav__socio { margin-left: 0; }
 .nav .nav__socio:hover { border-color: var(--nero); background: var(--giallo); color: var(--nero); }
+
+/* Sui tablet le tre voci e le due pillole stanno strette: meno aria dentro */
+@media (max-width: 859px) {
+  .nav__riga { gap: 4px; }
+  .nav__voce { padding: 0 6px; gap: 6px; }
+  .nav__voce::after { left: 22px; right: 6px; }
+  .nav__cortoteca { padding: 0 14px; }
+  .nav__cortoteca svg { height: 12px; }
+  .nav .nav__socio { padding: 0 14px; }
+}
 
 @media (max-width: 759px) {
   .nav .nav__socio { display: none; } /* più forte di .btn, che viene dopo */
@@ -139,24 +173,29 @@ main > section,
   .nav__voce { padding: 0 5px; font-size: 14px; }
   .nav__voce::before { display: none; }
   .nav__voce::after { left: 5px; right: 5px; }
-  .nav__cortoteca { min-height: 40px; margin-left: auto; padding: 0 12px 0 10px; font-size: 14px; }
+  .nav__cortoteca { min-height: 40px; margin-left: auto; padding: 0 12px; }
   .nav .nav__socio { min-height: 40px; padding: 0 16px; font-size: 14px; }
   /* Le pillole restano alte 40 px, ma si toccano su 44 */
   .nav__cortoteca::after, .nav .nav__socio::after { content: ''; position: absolute; inset: -4px -2px; }
 }
 
-/* Sotto i 360 px restano Eventi e Produzioni; Contatti è nel piede.
-   (Con la Cortoteca la soglia era 520 px: alla ripresa va rimessa.) */
-@media (max-width: 359px) {
+/* Sotto i 520 px restano Eventi, Produzioni e Cortoteca; Contatti è nel piede */
+@media (max-width: 519px) {
   .nav__voce--contatti { display: none; }
+}
+
+/* Sui telefoni il bottone Cortoteca perde il play (l'SVG si taglia a
+   sinistra) e il lettering prende tutto il posto che resta */
+@media (max-width: 399px) {
+  .nav__cortoteca svg { aspect-ratio: 4652 / 563; height: min(12px, (100vw - 280px) / 8.263); }
 }
 
 /* Schermi molto stretti (320 px): la barra stringe ancora */
 @media (max-width: 359px) {
   .nav__logo .logo { width: 44px; }
   .nav__voce { padding: 0 3px; font-size: 13px; }
-  .nav__cortoteca { padding: 0 10px; font-size: 13px; }
-  .nav__cortoteca svg { display: none; }
+  .nav__cortoteca { padding: 0 9px; }
+  .nav__cortoteca svg { height: min(12px, (100vw - 247px) / 8.263); }
 }
 
 /* --------------------------------------------------------------------------
@@ -227,9 +266,10 @@ a:hover > .cornice img, a.cornice:hover img { transform: scale(1.03); }
 /* --------------------------------------------------------------------------
    Sostieni: l'invito ad associarsi, in arancio. In home e Contatti chiude
    la pagina e contiene il piede; nella pagina Sostieni
-   (vantaggi-tesseramento.html) apre la pagina, senza tasti, con una frase
-   in più (pages/vantaggi.css). Il nome; sotto, a sinistra, la quota
-   ridotta, la frase larga, i tasti e il rimando ai vantaggi; a destra la
+   (vantaggi-tesseramento.html) apre la pagina, con una frase in più e
+   senza il rimando ai vantaggi (pages/vantaggi.css). Il nome; sotto, a
+   sinistra, la campagna associativa, la frase larga, i tasti (Diventa
+   socio, Dona con PayPal) e il rimando ai vantaggi; a destra la
    tessera, centrata sulla colonna di sinistra.
    -------------------------------------------------------------------------- */
 .closing { display: flex; flex-direction: column; padding-bottom: 0; scroll-margin-top: 0; }
@@ -245,6 +285,11 @@ a:hover > .cornice img, a.cornice:hover img { transform: scale(1.03); }
 .rec { width: 10px; height: 10px; flex: 0 0 auto; border-radius: 50%; background: var(--rec, var(--rosso)); animation: pulsa 1.5s infinite; }
 @keyframes pulsa { 50% { opacity: 0.35; transform: scale(1.25); } }
 .sostieni .btn-riga { margin-top: clamp(22px, 2.4vw, 32px); }
+/* Sul telefono i tre tasti (Diventa socio, Dona, Contattaci) vanno uno per
+   riga: tutti larghi uguale, come quelli in cima alle pagine */
+@media (max-width: 639px) {
+  .sostieni .btn-riga .btn { flex: 1 1 100%; }
+}
 .sostieni .link { margin-top: 12px; }
 /* La fotografia mostra già le due tessere inclinate: il riquadro resta dritto, nella sua colonna */
 .sostieni__tessera { display: block; width: 100%; max-width: 360px; margin-left: auto; transition: transform 0.18s var(--ease); }
@@ -271,27 +316,18 @@ a:hover > .cornice img, a.cornice:hover img { transform: scale(1.03); }
 .piede__collegamenti { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 28px; }
 .piede__collegamenti a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: 15px; font-weight: 700; text-decoration: underline; text-decoration-color: transparent; text-decoration-thickness: 2px; text-underline-offset: 4px; transition: text-decoration-color 0.15s var(--ease); }
 .piede__collegamenti a:hover, .piede__collegamenti a:focus-visible { text-decoration-color: currentColor; }
+.piede__collegamenti button { min-height: 44px; padding: 0; border: 0; background: none; font: inherit; font-size: 15px; font-weight: 700; color: inherit; cursor: pointer; text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 4px; }
+.piede__collegamenti button:hover, .piede__collegamenti button:focus-visible { text-decoration-color: currentColor; }
+.piede__collegamenti [role="status"] { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; font-weight: 700; }
 .piede__collegamenti svg { width: 13px; height: 13px; flex: none; }
 .piede__dati { font-size: 13px; line-height: 1.7; color: rgba(247, 247, 247, 0.78); }
+.piede__dati a { display: inline-block; padding: 6px 0; margin: -6px 0; text-decoration: underline; text-underline-offset: 3px; }
 
 
 /* --------------------------------------------------------------------------
-   Il disco che accompagna il puntatore sulle immagini che fanno qualcosa al
-   clic (data-cursore): dice che cosa. Solo con un puntatore vero.
-   -------------------------------------------------------------------------- */
-.cursore {
-  position: fixed; left: 0; top: 0; z-index: 30; pointer-events: none;
-  display: grid; place-items: center; width: 88px; height: 88px; margin: -44px 0 0 -44px;
-  border: 2px solid var(--cortoteca); border-radius: 50%; background: var(--nero); color: var(--cortoteca);
-  font-size: 14px; font-weight: 700;
-  translate: var(--cx, -200px) var(--cy, -200px); scale: 0;
-  transition: scale 0.2s var(--ease);
-}
-.cursore.is-visibile { scale: 1; }
-
-/* --------------------------------------------------------------------------
-   Scelte a pillole (vista e ordine della Cortoteca, motivo del modulo di
-   Contatti): radio veri, nascosti, con l'etichetta come pillola
+   Scelte a pillole (gli strumenti della Cortoteca, il motivo del modulo di
+   Contatti): radio veri, nascosti, con l'etichetta come pillola, o tasti con
+   aria-pressed (ordine e filtro della Cortoteca)
    -------------------------------------------------------------------------- */
 .scelte { display: flex; padding: 3px; gap: 3px; border: 2px solid var(--inchiostro); border-radius: 999px; }
 .scelte input { position: absolute; opacity: 0; pointer-events: none; }
@@ -300,11 +336,41 @@ a:hover > .cornice img, a.cornice:hover img { transform: scale(1.03); }
   font-size: 15px; font-weight: 700; cursor: pointer;
   transition: background-color 0.15s var(--ease), color 0.15s var(--ease);
 }
-/* La pillola è alta 38 px, ma si tocca su 44: l'area sconfina nel bordo del gruppo */
-.scelte .scelta::after { content: ''; position: absolute; inset: -3px 0; }
+/* La pillola è alta 38 px, ma si tocca su 44: l'area sconfina nel bordo del
+   gruppo e, di lato, fino a metà dello spazio con la vicina */
+.scelte .scelta::after { content: ''; position: absolute; inset: -3px -1.5px; }
+button.scelta { border: 0; background: none; font-family: inherit; line-height: inherit; color: inherit; }
 .scelta svg { width: 15px; height: 15px; }
-.scelte input:checked + .scelta { background: var(--inchiostro); color: var(--fondo); }
-.scelte input:focus-visible + .scelta { outline: 3px solid var(--inchiostro); outline-offset: 3px; }
+.scelte :is(input:checked + .scelta, .scelta[aria-pressed='true']) { background: var(--inchiostro); color: var(--fondo); }
+.scelte :is(input:focus-visible + .scelta, .scelta:focus-visible) { outline: 3px solid var(--inchiostro); outline-offset: 3px; }
+
+/* La pillola che scivola (preparaScelte in comune.js): sopra le scelte c'è
+   una loro copia a colori invertiti, e la pillola è il ritaglio che la
+   scopre. Il bordo davanti parte subito, quello dietro lo raggiunge, così
+   la pillola si allunga e si ritira; la scritta cambia colore lungo il
+   bordo. Senza JavaScript resta la pillola ferma qui sopra. */
+@property --pillola-sx { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --pillola-dx { syntax: "<length>"; inherits: false; initial-value: 0px; }
+.scelte.con-pillola { position: relative; }
+.scelte.con-pillola :is(input:checked + .scelta, .scelta[aria-pressed='true']) { background: none; color: inherit; }
+.scelte__pillola {
+  position: absolute; inset: 3px; display: flex; gap: 3px;
+  background: var(--inchiostro); color: var(--fondo); pointer-events: none;
+  clip-path: inset(0 var(--pillola-dx) 0 var(--pillola-sx) round 999px);
+  transition: opacity 0.2s linear;
+}
+/* con i tasti può non essere accesa nessuna scelta */
+.scelte__pillola.is-spenta { opacity: 0; }
+.scelte__pillola .scelta { transition: none; }
+.scelte__pillola.verso-destra {
+  transition: --pillola-dx 480ms cubic-bezier(.22, .8, .2, 1), --pillola-sx 620ms cubic-bezier(.5, 0, .1, 1), opacity 0.2s linear;
+}
+.scelte__pillola.verso-sinistra {
+  transition: --pillola-sx 480ms cubic-bezier(.22, .8, .2, 1), --pillola-dx 620ms cubic-bezier(.5, 0, .1, 1), opacity 0.2s linear;
+}
+@media (prefers-reduced-motion: reduce) {
+  .scelte__pillola { transition: none !important; }
+}
 
 /* --------------------------------------------------------------------------
    I moduli delle pagine pubbliche (Contatti, domanda di ammissione in
@@ -505,7 +571,6 @@ a.scheda-g:hover .cornice--logo .logo-evento { transform: scale(1.025); }
    -------------------------------------------------------------------------- */
 .passaggio { position: fixed; inset: 0; z-index: 50; pointer-events: none; }
 .passaggio__parola { position: fixed; z-index: 51; margin: 0; pointer-events: none; }
-.passaggio__parola .o .occhio { display: none; }
 .passaggio-corto { position: fixed; z-index: 51; margin: 0; pointer-events: none; transform-origin: 0 0; }
 /* Il logo di una scheda in volo: l'immagine coi suoi colori e, sopra, la
    sagoma nel colore dell'evento che compare piano */

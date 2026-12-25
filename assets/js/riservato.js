@@ -3,11 +3,36 @@
    (redattori) e area-socio.html (soci). Va caricato dopo dati.js e prima dello
    script della pagina.
 
-   Usa da dati.js: SUPABASE_URL, SUPABASE_CHIAVE.
+   Usa da dati.js: SUPABASE_URL, SUPABASE_CHIAVE, esc.
    ========================================================================== */
 
 const LATO_MASSIMO_IMMAGINE = 2000; // px, lato lungo
 const QUALITA_JPEG = 0.85;
+
+/* Quanto può pesare un file scelto. Le foto si alleggeriscono da sole
+   (ridimensiona), quindi il limite è largo: serve a non bloccare il browser.
+   I PNG senza fondo (titoli, loghi, lettering) e i caratteri si caricano
+   come sono, e chi apre il sito li scarica interi. */
+const PESO_MASSIMO_FOTO = 25e6;
+const PESO_MASSIMO_TITOLO = 1.5e6;
+
+function pesoLeggibile(byte) {
+  return (byte / 1e6).toLocaleString('it-IT', { maximumFractionDigits: 1 }) + ' MB';
+}
+
+function controllaFoto(file) {
+  if (file.size > PESO_MASSIMO_FOTO) {
+    throw new Error(`L'immagine pesa ${pesoLeggibile(file.size)}: il massimo è ${pesoLeggibile(PESO_MASSIMO_FOTO)}.`);
+  }
+}
+
+function controllaTitolo(file) {
+  if (file.size <= PESO_MASSIMO_TITOLO) return;
+  const rimedio = /png/i.test(file.type || file.name || '')
+    ? 'Esporta il PNG più piccolo: basta una larghezza di 2000 px.'
+    : 'Se è un carattere, prova con il formato WOFF2, che pesa meno.';
+  throw new Error(`Il file pesa ${pesoLeggibile(file.size)}: il massimo è ${pesoLeggibile(PESO_MASSIMO_TITOLO)}. ${rimedio}`);
+}
 
 const $ = (id) => document.getElementById(id);
 
@@ -29,14 +54,24 @@ function mostraVista(nome) {
   window.scrollTo(0, 0);
 }
 
+/* Il messaggio in cima alla pagina. Con un collegamento ({ testo, indirizzo })
+   mostra anche il suo tasto e resta finché non si passa ad altro. */
 let timerAvviso;
-function avviso(testo, errore = false) {
+function avviso(testo, errore = false, collegamento = null) {
   const el = $('avviso');
   el.textContent = testo;
+  if (collegamento) {
+    const tasto = document.createElement('a');
+    tasto.className = 'btn';
+    tasto.href = collegamento.indirizzo;
+    tasto.textContent = collegamento.testo;
+    el.append(tasto);
+  }
+  el.classList.toggle('g-avviso--tasto', Boolean(collegamento));
   el.classList.toggle('g-avviso--errore', errore);
   el.hidden = false;
   clearTimeout(timerAvviso);
-  if (!errore) timerAvviso = setTimeout(() => { el.hidden = true; }, 5000);
+  if (!errore && !collegamento) timerAvviso = setTimeout(() => { el.hidden = true; }, 5000);
 }
 
 function nascondiAvviso() {
@@ -91,6 +126,7 @@ function codiceDaTitolo(titolo) {
 /* Ridimensiona a LATO_MASSIMO_IMMAGINE e converte in JPEG: le foto da
    telefono superano facilmente il limite di 5 MB degli spazi di Supabase */
 async function ridimensiona(file) {
+  controllaFoto(file);
   let bitmap;
   try {
     bitmap = await createImageBitmap(file);
@@ -135,7 +171,8 @@ const PERSONE_FOTOGRAMMA = {
 };
 
 /* I due tipi di autorizzazione: la licenza completa per lo streaming, o
-   quella breve per la sola scheda (titolo, testi, crediti, fotogramma) */
+   quella breve per la sola scheda (titolo, testi, crediti, fotogramma e, se
+   c'è, il trailer) */
 const TIPI_LICENZA = {
   streaming: { nome: 'la licenza', titolo: 'Licenza', breve: 'licenza per lo streaming' },
   scheda: { nome: "l'autorizzazione", titolo: 'Autorizzazione per la scheda', breve: 'autorizzazione per la sola scheda' }
@@ -154,7 +191,7 @@ function descriviRisposte(r) {
     righe.push(['Interpreti e persone riprese', r.interpreti_consenso ? 'Hanno acconsentito per iscritto alla diffusione online' : 'Consenso non dichiarato']);
   }
   if (r.minori) righe.push(['Minori', r.minori === 'si_con_consenso' ? 'Sì, con il consenso scritto dei genitori' : 'No']);
-  if (r.persone_fotogramma) righe.push(['Persone nel fotogramma', PERSONE_FOTOGRAMMA[r.persone_fotogramma] || r.persone_fotogramma]);
+  if (r.persone_fotogramma) righe.push(['Persone riconoscibili', PERSONE_FOTOGRAMMA[r.persone_fotogramma] || r.persone_fotogramma]);
   if (r.derivata) righe.push(['Tratta o ispirata da un\'opera altrui', r.derivata.si ? `Sì — ${r.derivata.dettagli || 'senza dettagli'}` : 'No']);
   if (r.vincoli) righe.push(['Accordi in corso', r.vincoli.si ? `Sì — ${r.vincoli.dettagli || 'senza dettagli'}` : 'No']);
   if ('font_web' in r) righe.push(['Carattere del titolo', r.font_web ? 'La sua licenza consente l\'uso sul web' : 'Non dichiarato']);
@@ -177,6 +214,141 @@ function attenzioniRisposte(r) {
   return punti;
 }
 
+/* --------------------------------------------------------------------------
+   Che cosa cambia in una scheda corretta: lo stesso confronto serve al
+   socio, mentre compila, e al redattore, quando la rilegge. "base" è la
+   scheda di partenza (proposte.base), "dati" quella corretta.
+   -------------------------------------------------------------------------- */
+const VOCI_SCHEDA = {
+  titolo: 'Titolo', anno: 'Anno', durata: 'Durata', regista: 'Regia', generi: 'Generi',
+  produzione: 'Casa di produzione', tagline: 'Tagline', sinossi: 'Sinossi', note_regia: 'Note di regia',
+  fotografia: 'Fotografia', sceneggiatura: 'Sceneggiatura', montaggio: 'Montaggio', produttore: 'Produttore',
+  colonna_sonora: 'Colonna sonora', scenografia: 'Scenografia', suono: 'Suono', costumi: 'Costumi',
+  altri_ruoli: 'Altri ruoli', interpreti: 'Cast',
+  modalita: 'Visione in Cortoteca', video_url: 'Collegamento al video', file_url: 'File del video', trailer_url: 'Trailer',
+  fotogramma: 'Fotogramma', titolo_grafico: 'Titolo grafico', letterboxd_url: 'Letterboxd', imdb_url: 'IMDb'
+};
+
+/* Una voce come testo, da confrontare e da mostrare. Per le immagini è il
+   percorso del file: si confronta, non si mostra. */
+function valoreScheda(campo, dati) {
+  if (campo === 'titolo_grafico') return dati.titolo_png || dati.titolo_font || '';
+  const valore = dati[campo];
+  if (campo === 'interpreti') return (valore || []).map((i) => i.nome + (i.ruolo ? ` (${i.ruolo})` : '')).join('\n');
+  if (campo === 'altri_ruoli') return (valore || []).map((r) => `${r.ruolo}: ${r.nome}`).join('\n');
+  if (campo === 'generi') return (valore || []).join(', ');
+  if (campo === 'modalita') return { streaming: 'In streaming', scheda: 'Solo la scheda' }[valore] || '';
+  return String(valore ?? '').replace(/\r\n?/g, '\n').trim();
+}
+
+/* [{ campo, nome, prima, dopo }] delle sole voci cambiate */
+function differenze(base, dati) {
+  if (!base) return [];
+  return Object.entries(VOCI_SCHEDA)
+    .map(([campo, nome]) => ({ campo, nome, prima: valoreScheda(campo, base), dopo: valoreScheda(campo, dati) }))
+    .filter((v) => v.prima !== v.dopo)
+    .map((v) => (['fotogramma', 'titolo_grafico'].includes(v.campo)
+      ? { ...v, prima: v.prima ? 'quello di prima' : '', dopo: v.dopo ? 'un file nuovo' : '' }
+      : v));
+}
+
+/* Prima e dopo, per gli elenchi delle modifiche */
+function primaEDopo(v) {
+  return `<span class="r-prima"><b>Prima</b> ${esc(v.prima || 'vuoto')}</span><span class="r-dopo"><b>Dopo</b> ${esc(v.dopo || 'vuoto')}</span>`;
+}
+
+/* --------------------------------------------------------------------------
+   Modifiche del direttivo al corto di un socio (tabella modifiche_direttivo,
+   20261224234000_ok_del_socio.sql): gli stessi nomi e lo stesso "prima e dopo"
+   per chi le propone, in gestione, e per chi risponde, nell'area socio. "dati" e
+   "prima" hanno le stesse voci, coi nomi delle colonne.
+   -------------------------------------------------------------------------- */
+const VOCI_MODIFICA = { ...VOCI_SCHEDA, video_url: 'Video', trucco: 'Trucco' };
+
+function vociModifica(dati) {
+  return Object.keys(VOCI_MODIFICA).filter((campo) => (campo === 'titolo_grafico'
+    ? 'titolo_png' in dati || 'titolo_font' in dati : campo in dati));
+}
+
+function nomiModifica(dati) {
+  return vociModifica(dati).map((campo) => VOCI_MODIFICA[campo]).join(', ');
+}
+
+/* Una voce com'è da una parte: testo, immagine (un percorso dello spazio
+   immagini, o un file appena scelto) o il collegamento a un video */
+function versioneVoce(etichetta, campo, scheda) {
+  const riga = document.createElement('span');
+  riga.className = etichetta === 'Prima' ? 'r-prima' : 'r-dopo';
+  const nome = document.createElement('b');
+  nome.textContent = etichetta;
+  riga.append(nome);
+  const immagine = campo === 'fotogramma' ? scheda.fotogramma : campo === 'titolo_grafico' ? scheda.titolo_png : null;
+  if (immagine) {
+    const img = document.createElement('img');
+    img.className = campo === 'fotogramma' ? 'r-foto' : 'r-titolo';
+    img.alt = `${VOCI_MODIFICA[campo]}, ${etichetta.toLowerCase()}`;
+    if (immagine instanceof Blob) img.src = URL.createObjectURL(immagine);
+    else {
+      const locale = urlImmagineLocale(immagine);
+      img.onerror = () => { img.onerror = null; if (locale) img.src = locale; };
+      img.src = urlImmagine(immagine);
+    }
+    riga.append(img);
+    return riga;
+  }
+  if (campo === 'titolo_grafico' && scheda.titolo_font) {
+    riga.append('un carattere tipografico');
+    return riga;
+  }
+  const testo = valoreScheda(campo, scheda);
+  const indirizzo = /_url$/.test(campo) && indirizzoSicuro(testo);
+  if (indirizzo) {
+    const a = document.createElement('a');
+    a.href = indirizzo;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    a.textContent = testo;
+    riga.append(a);
+  } else riga.append(testo || 'vuoto');
+  return riga;
+}
+
+/* Le righe di un <ul class="r-voci"> */
+function elencoVoci(prima, dati) {
+  return vociModifica(dati).map((campo) => {
+    const li = document.createElement('li');
+    const nome = document.createElement('b');
+    nome.textContent = VOCI_MODIFICA[campo];
+    li.append(nome, versioneVoce('Prima', campo, prima), versioneVoce('Dopo', campo, dati));
+    return li;
+  });
+}
+
+/* La modifica di un corto pubblicato chiede una firma solo se cambia il
+   video, se dalla sola scheda si passa allo streaming o se il trailer è
+   nuovo. La regola che conta è nel database (privato.serve_firma): qui la
+   stessa, per il modulo. */
+function serveFirma(base, dati) {
+  const video = (dati.video_url || '').trim();
+  const trailer = (dati.trailer_url || '').trim();
+  if (dati.modalita === 'scheda') return Boolean(trailer && trailer !== (base?.trailer_url || '').trim());
+  return dati.modalita === 'streaming' && (
+    base?.modalita !== 'streaming'
+    || Boolean((dati.file_url || '').trim())
+    || Boolean(video && video !== (base?.video_url || '').trim())
+  );
+}
+
+/* Perché una licenza non è più attiva (licenze.motivo_chiusura) */
+function chiusuraLicenza(licenza) {
+  return {
+    sostituita: 'Sostituita da una nuova accettazione',
+    rifiutata: 'Chiusa con la proposta non accolta',
+    ritirata: 'Chiusa col ritiro della proposta',
+    ripresa: 'Chiusa per modificare la proposta'
+  }[licenza.motivo_chiusura] || 'Revocata';
+}
+
 /* Testo della ricevuta che il socio scarica e il redattore può rileggere */
 function testoRicevuta(licenza, testoLicenza) {
   const tipo = TIPI_LICENZA[licenza.tipo] || TIPI_LICENZA.streaming;
@@ -192,8 +364,9 @@ function testoRicevuta(licenza, testoLicenza) {
     `Accettata il: ${formattaDataOra(licenza.accettata_il)}`,
     `Testo accettato: versione ${licenza.versione_testo}`,
     `Impronta SHA-256 del testo: ${licenza.sha256_testo}`,
+    licenza.trailer_url ? `Trailer: ${licenza.trailer_url}` : null,
     `Uso promozionale (art. 3): ${licenza.uso_promozionale ? 'autorizzato' : 'non autorizzato'}`,
-    licenza.revocata_il ? `REVOCATA il: ${formattaDataOra(licenza.revocata_il)}` : null,
+    licenza.revocata_il ? `${chiusuraLicenza(licenza).toUpperCase()} il: ${formattaDataOra(licenza.revocata_il)}` : null,
     '',
     'Risposte al questionario sui diritti:',
     risposte,
@@ -271,15 +444,16 @@ function leggiRuoli() {
    File del titolo: un PNG o un carattere tipografico, caricati come sono
    -------------------------------------------------------------------------- */
 const TIPI_FONT = { ttf: 'font/ttf', otf: 'font/otf', woff: 'font/woff', woff2: 'font/woff2' };
-const PESO_MASSIMO_FILE = 5 * 1024 * 1024;
 
 /* { tipo: 'png' | 'font', estensione, mime } oppure un errore leggibile */
 function riconosciFileTitolo(file) {
   const estensione = (file.name.split('.').pop() || '').toLowerCase();
-  if (file.size > PESO_MASSIMO_FILE) throw new Error('Il file supera i 5 MB.');
-  if (estensione === 'png' || file.type === 'image/png') return { tipo: 'png', estensione: 'png', mime: 'image/png' };
-  if (TIPI_FONT[estensione]) return { tipo: 'font', estensione, mime: TIPI_FONT[estensione] };
-  throw new Error('Serve un PNG oppure un carattere TTF, OTF, WOFF o WOFF2.');
+  const png = estensione === 'png' || file.type === 'image/png';
+  if (!png && !TIPI_FONT[estensione]) throw new Error('Serve un PNG oppure un carattere TTF, OTF, WOFF o WOFF2.');
+  controllaTitolo(file);
+  return png
+    ? { tipo: 'png', estensione: 'png', mime: 'image/png' }
+    : { tipo: 'font', estensione, mime: TIPI_FONT[estensione] };
 }
 
 /* Estensione di un percorso salvato, per ricaricare il file con il tipo giusto */

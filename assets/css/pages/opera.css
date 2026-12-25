@@ -26,19 +26,62 @@ html:has(.pagina-corto) { background: var(--nero-sala); }
 .schermo { --r-still: 14px; }
 .schermo iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 
-/* Lo schermo come lettore: la copertina (il fotogramma) sta sopra il
-   video e si dissolve quando parte. Al passaggio il puntatore lascia il
-   posto al disco "Guarda". */
+/* Lo schermo come lettore: la copertina (il fotogramma) lascia il posto al
+   video quando parte. Un solo invito: il tasto play al
+   centro, nel colore del corto. */
 .schermo--lettore { cursor: pointer; }
 .schermo--lettore:focus-visible { outline: 3px solid var(--titolo); outline-offset: 4px; }
-.schermo .cornice img, .schermo__play { transition: opacity 0.5s var(--ease); }
-.schermo.is-in-onda .cornice img, .schermo.is-in-onda .schermo__play { opacity: 0; pointer-events: none; }
-.schermo .cornice img { z-index: 1; }
-.schermo__play { z-index: 2; background: var(--titolo); color: var(--sul-titolo, var(--nero)); }
-@media (hover: hover) and (pointer: fine) {
-  .schermo--lettore[data-cursore]:hover { cursor: none; }
+.schermo.is-in-onda { cursor: auto; }
+/* YouTube vuole il lettore alto almeno 200 px: sui telefoni 16:9 sarebbe meno */
+.schermo.is-in-onda .cornice { width: 100%; min-height: 200px; }
+.schermo__play {
+  position: absolute; left: 50%; top: 50%; z-index: 2; translate: -50% -50%;
+  display: grid; place-items: center; width: clamp(64px, 7vw, 104px); aspect-ratio: 1; border-radius: 50%;
+  background: var(--titolo); color: var(--sul-titolo, var(--nero));
+  transition: scale 0.25s var(--ease), background-color 0.25s var(--ease), color 0.25s var(--ease);
 }
-/* Un corto che arriverà in streaming: lo dice una pillola ferma, non un tasto */
+/* un filo a destra: il peso del triangolo sta a sinistra */
+.schermo__play svg { width: 28%; translate: 8%; }
+@media (hover: hover) {
+  .schermo--lettore:hover .schermo__play { scale: 1.06; background: var(--chiaro); color: var(--nero); }
+}
+.schermo--lettore:active .schermo__play { scale: 0.96; }
+/* Il consenso al video, al primo play: sul fotogramma, prima che il lettore
+   esista (chiediConsenso in corto.js). I due tasti hanno lo stesso peso */
+.schermo.is-chiede { cursor: auto; }
+.schermo.is-chiede .schermo__play, .schermo.is-chiede .schermo__attesa { visibility: hidden; }
+.consenso {
+  position: absolute; inset: 0; z-index: 3;
+  display: grid; align-content: center; justify-items: center; gap: clamp(16px, 1.8vw, 24px); padding: 20px;
+  background: rgba(0, 0, 0, 0.84); color: var(--chiaro); text-align: center;
+  animation: consenso-entra 0.25s var(--ease);
+}
+@keyframes consenso-entra { from { opacity: 0; } }
+.consenso:focus { outline: none; }
+.consenso p { margin: 0; }
+.consenso__testo { max-width: 34ch; font-size: clamp(17px, 1.7vw, 23px); font-weight: 700; line-height: 1.4; text-wrap: balance; }
+.consenso__tasti { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.consenso__tasti button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-width: 128px; min-height: 48px; padding: 0 22px;
+  border: 2px solid var(--titolo); border-radius: 999px; background: transparent; color: var(--chiaro);
+  font: inherit; font-size: 16px; font-weight: 700; cursor: pointer;
+  transition: background-color 0.2s var(--ease), color 0.2s var(--ease), border-color 0.2s var(--ease);
+}
+.consenso__tasti svg { width: 12px; height: 12px; }
+@media (hover: hover) { .consenso__tasti button:hover { border-color: var(--chiaro); background: var(--chiaro); color: var(--nero); } }
+.consenso__tasti button:focus-visible { outline: 3px solid var(--chiaro); outline-offset: 3px; }
+.consenso__nota { font-size: 13px; font-weight: 500; line-height: 1.7; opacity: 0.8; text-wrap: balance; }
+.consenso__nota a { white-space: nowrap; text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 639px) {
+  /* il fotogramma è basso: si allunga quanto serve alla domanda */
+  .schermo.is-chiede .cornice { display: grid; aspect-ratio: auto; min-height: 340px; }
+  .consenso { position: relative; inset: auto; padding: 24px 16px; }
+  .consenso__tasti button { min-width: 116px; padding: 0 18px; }
+  .schermo.is-chiede .cornice img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .consenso__nota { line-height: 1.9; }
+}
+/* Un corto che arriverà in streaming, o il trailer al suo posto: lo dice una
+   pillola ferma, non un tasto */
 .schermo__attesa { z-index: 2; border: 2px solid var(--titolo); background: var(--nero-sala); color: var(--titolo); }
 
 /* --------------------------------------------------------------------------
@@ -68,8 +111,6 @@ html:has(.pagina-corto) { background: var(--nero-sala); }
 /* Letterboxd e IMDb: il marchio del servizio dentro il tasto */
 .btn--servizio .marchio-servizio { flex: 0 0 auto; width: auto; height: 16px; }
 .btn--servizio .marchio-servizio--imdb { height: 24px; margin: 0 -4px; }
-.corto .btn--pieno { border-color: var(--titolo); background: var(--titolo); color: var(--sul-titolo, var(--nero-sala)); }
-.corto .btn--pieno:hover { border-color: var(--chiaro); background: var(--chiaro); color: var(--nero-sala); }
 .corto__dati, .crediti { display: grid; gap: 14px; }
 .corto__dati { padding-top: 14px; border-top: 2px solid var(--titolo); }
 .corto__dati dt, .crediti dt { font-size: 14px; color: var(--titolo); }
@@ -77,15 +118,32 @@ html:has(.pagina-corto) { background: var(--nero-sala); }
    le maiuscole del testo (0,7 em in Montserrat) e posato sulla linea di base */
 .logo--testo { display: inline-block; vertical-align: baseline; height: 0.7em; width: auto; color: currentColor; }
 .corto__dati dd, .crediti dd { margin: 2px 0 0; font-size: 17px; font-weight: 600; }
-.crediti { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px var(--gap); }
-.crediti > div { padding-top: 12px; border-top: 1px solid var(--filo); }
+/* Crediti e cast, uguali: a sinistra il titolo con l'occhietto, a destra le
+   voci su due colonne, un filo sopra ognuna, il ruolo (o il personaggio) e
+   sotto i nomi */
+.coda { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); align-items: start; }
+.coda__lato { grid-column: 1 / span 4; position: sticky; top: calc(var(--nav) + 24px); }
+.crediti { grid-column: 5 / -1; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px var(--gap); }
+.crediti > div { position: relative; padding-top: 12px; border-top: 1px solid var(--filo); transition: border-color 0.25s linear; }
+.crediti > .is-qui { border-top-color: var(--titolo); }
 
-/* Il cast: quattro colonne, l'attore in grande e il personaggio sotto, nel
-   colore del corto; un filo sopra ogni nome come nei crediti */
-.cast { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px var(--gap); }
-.cast li { display: grid; gap: 4px; align-content: start; padding-top: 12px; border-top: 1px solid var(--filo); }
-.cast__nome { font-size: clamp(17px, 1.45vw, 21px); font-weight: 700; line-height: 1.2; }
-.cast__ruolo { font-size: 14px; line-height: 1.35; color: var(--titolo); }
+/* L'occhietto dei mestieri (accendiMestieri, in occhietti.js): uno per
+   sezione, fermo finché non ci si ferma su una voce. Il disco è due terzi
+   del disegno, il resto è l'arnese; il disegno di prima svanisce sopra il
+   nuovo. Nel cast, dove il mestiere è uno solo, sta accanto al titolo. */
+.mestiere { display: block; position: relative; aspect-ratio: 880 / 810; pointer-events: none; }
+.mestiere .occhietto { position: absolute; inset: 0; }
+.occhietto { display: block; }
+.occhietto svg { display: block; width: 100%; height: auto; overflow: visible; }
+/* il disco (all'11% del disegno) sotto l'inizio del titolo */
+.coda__lato .mestiere { --l: clamp(150px, 15vw, 210px); width: var(--l); margin: -10px 0 0 calc(var(--l) * -0.112); }
+#blocco-cast .coda__lato { display: flex; align-items: center; gap: 10px; }
+#blocco-cast .coda__lato .blocco-pagina__testa { margin-bottom: 0; }
+#blocco-cast .coda__lato .mestiere { --l: 104px; margin: -14px 0; }
+/* Niente fili fra le sezioni (scelta dell'utente): le separa lo spazio */
+.pagina-corto .blocco-pagina--diviso > .wrap { padding-top: 0; border-top: 0; }
+/* l'occhietto accanto al titolo è più alto della riga: non va tagliato */
+.pagina-corto .blocco-pagina--diviso { overflow: visible; }
 /* Le note di regia per esteso, su tutta la larghezza del contenuto */
 .note-regia { display: grid; gap: 1em; font-size: clamp(17px, 1.35vw, 19px); line-height: 1.6; color: var(--tenue); }
 
@@ -94,5 +152,44 @@ html:has(.pagina-corto) { background: var(--nero-sala); }
 
 @media (max-width: 1023px) {
   .corto__testo, .corto__dati { grid-column: 1 / -1; }
-  .crediti, .cast { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* Una colonna: il titolo sopra. L'occhietto è piccolo, seduto sul filo
+     della voce, a destra; l'angolo resta libero in tutte, così nessun ruolo
+     si sposta quando ci salta sopra */
+  .coda { display: block; }
+  .coda__lato { position: static; }
+  #blocco-cast .coda__lato .blocco-pagina__testa { margin-bottom: clamp(18px, 2vw, 28px); }
+  .crediti { row-gap: 26px; }
+  .crediti dt:not(.sr-only) { padding-right: 58px; }
+  .crediti .mestiere { position: absolute; right: -4px; top: 0; width: 66px; margin-top: -34px; }
+}
+
+/* --------------------------------------------------------------------------
+   Condividi (condividi.js): dove il pannello di condivisione non c'è, un
+   riquadro con la grafica da scaricare. Su schermi larghi l'immagine sta a
+   sinistra e il testo a destra.
+   -------------------------------------------------------------------------- */
+.btn--servizio[aria-busy='true'] { cursor: progress; }
+.condividi {
+  width: min(760px, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 32px);
+  padding: clamp(20px, 3vw, 32px); overflow: auto;
+  border: 2px solid var(--cortoteca); border-radius: var(--r);
+  background: var(--nero-sala); color: var(--chiaro);
+}
+.condividi[open] { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: clamp(20px, 3vw, 32px); align-items: end; }
+.condividi::backdrop { background: rgba(0, 0, 0, 0.8); }
+.condividi > img { width: auto; height: min(62dvh, 560px); border: 1px solid rgba(247, 247, 247, 0.22); border-radius: 14px; }
+.condividi__testo p { font-size: 17px; line-height: 1.5; }
+.condividi .btn-riga { margin-top: 24px; }
+.condividi .btn--pieno { border-color: var(--cortoteca); background: var(--cortoteca); color: var(--nero-sala); }
+.condividi .btn--pieno:hover { border-color: var(--chiaro); background: var(--chiaro); }
+.condividi__chiudi {
+  position: absolute; right: 12px; top: 12px; display: grid; place-items: center; width: 44px; height: 44px;
+  padding: 0; border: 0; border-radius: 50%; background: none; color: var(--chiaro); cursor: pointer;
+}
+.condividi__chiudi:hover { background: var(--chiaro); color: var(--nero-sala); }
+.condividi__chiudi svg { width: 22px; height: 22px; }
+@media (max-width: 639px) {
+  .condividi[open] { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+  .condividi > img { height: min(52dvh, 480px); }
+  .condividi .btn { width: 100%; }
 }

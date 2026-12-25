@@ -41,9 +41,10 @@ modificare il foglio e la cartella "Domande di ammissione"):
    | `PAYPAL_ME` | `https://paypal.me/cdlaps` (verificato il 18 novembre 2026) |
    | `IBAN` | l'IBAN di CDL APS (quello della domanda ufficiale) |
    | `BENEFICIARIO` | `CDL APS` (facoltativa) |
-   | `QUOTE` | `{"2026":5,"2027":10}`: l'anno è quello del giorno della domanda |
+   | `QUOTE` | `{"2026":5,"2027":10}`: l'anno è quello del giorno della domanda, o il successivo da `CAMPAGNA_DAL` in poi |
+   | `CAMPAGNA_DAL` | facoltativa, `AAAA-MM-GG` (per esempio `2026-12-27`): il giorno di dicembre, deciso dal direttivo, da cui domande e rinnovi valgono per l'anno dopo. Vuota: dal 1° gennaio |
    | `STATUTO` | `statuto-cdl-aps-v1`: uguale a `data-versione` della casella dello statuto in `vantaggi-tesseramento.html` |
-   | `INFORMATIVA` | `informativa-soci-v1`: uguale a `data-versione` della casella dell'informativa |
+   | `INFORMATIVA` | `informativa-soci-v2`: uguale a `data-versione` della casella dell'informativa |
    | `STATUTO_URL` | `https://cdlaps.com/assets/doc/statuto-cdl-aps-v1.pdf` (per le prove, l'indirizzo del deploy di prova) |
    | `URL_CONFERMA` | l'indirizzo `/exec` del secondo deployment (passo 7); senza, la mail a ciao@ non ha il tasto |
 
@@ -91,6 +92,16 @@ pagine le vede solo ciao@).
 - **Anno nuovo**: niente da fare. Alla prima domanda dell'anno lo script
   crea `TESSERATI <anno>` copiando intestazioni, formati e menu dell'anno
   prima, senza i dati.
+- **Campagna che apre a dicembre** (decisione del 21 dicembre 2026): si
+  scrive la data in `CAMPAGNA_DAL` e, uguale, in `data-campagna-dal` del
+  modulo in `vantaggi-tesseramento.html` (lì è solo per il testo della
+  quota). Da quel giorno, senza altro da fare: la scheda dell'anno nuovo
+  compare da sola in un minuto, le domande dal sito prendono la quota e il
+  codice dell'anno nuovo (`D27-001`), i rinnovi scritti a mano nella scheda
+  nuova ricevono il loro numero. `verifica` dice per che anno varrebbe una
+  domanda di oggi. Le domande arrivate prima restano dell'anno vecchio anche
+  se pagate dopo; a gennaio e febbraio lo script dà ancora il numero alle
+  righe della scheda dell'anno prima. Passato l'anno la data non conta più.
 
 ## Se le domande non arrivano
 
@@ -103,10 +114,22 @@ pagine le vede solo ciao@).
   (un elenco di nomi accettati, il primo è quello attuale) e si aggiornano
   i due deployment, poi si rinomina nel foglio. `verifica` dall'editor controlla
   tutte le colonne.
-- **Limite per email**: 3 domande registrate al giorno con la stessa email,
-  10 all'ora in tutto (`LIMITI`). Per sbloccare una persona oggi: scrivi la
-  sua email in `sbloccaEmail`, esegui dall'editor, poi rimetti le virgolette
-  vuote. Non serve aggiornare i deployment.
+- **Avviso a ciao@**: quando lo script respinge qualcuno (troppe richieste,
+  coda troppo lunga) o si rompe qualcosa, arriva una mail "[Sito CDL] Il
+  modulo del sito ha respinto una richiesta", al massimo una all'ora per
+  motivo, con che cosa fare.
+- **Limiti** (`LIMITI` in cima a `Codice.gs`, alzati il 23 dicembre 2026): 60
+  domande e 150 rinnovi all'ora in tutto, 3 richieste con la stessa email in
+  sei ore. Per sbloccare una persona: scrivi la sua email in `sbloccaEmail`,
+  esegui dall'editor, poi rimetti le virgolette vuote. Non serve aggiornare i
+  deployment (per cambiare `LIMITI` sì).
+- **Mail del giorno**: Google Workspace ne dà 1.500 al giorno
+  (https://developers.google.com/apps-script/guides/services/quotas; 100 per
+  un account in prova: `verifica` dice quante ne restano). Ogni
+  richiesta ne usa 2 subito e 2 alla conferma. Se finiscono, le richieste
+  si registrano lo stesso e le mail partono da sole quando Google ne ridà.
+- **Per provare molte richieste insieme** senza toccare niente di vero:
+  `node storico/strumenti/iscrizioni-finte.js`.
 
 ## Cosa fa il tesoriere
 
@@ -156,9 +179,23 @@ pagine le vede solo ciao@).
 - **Mittente**: tutte le mail partono a nome "CDL APS". Nella casella di
   ciao@ quelle mandate a ciao@ stesso compaiono comunque come "io": Gmail
   fa così con i messaggi che un account manda a se stesso.
-- **Chi rinnova tiene il suo numero** (decisione del 18 novembre 2026):
-  scrivi la riga nella scheda dell'anno nuovo senza `#`, con la stessa
+- **Rinnovi dal sito** (`vantaggi-tesseramento.html#rinnovo`, dal 25
+  dicembre 2026): arrivano a ciao@ come le domande, con un codice che comincia
+  con `R` (`R27-001`), e si confermano allo stesso modo, col tasto della mail
+  o con `Pagato? = Sì`. Lo script rimette il numero di prima e manda la mail
+  del rinnovo. Niente PDF né ratifica: `DD?` resta com'era l'anno prima. Le
+  istruzioni per pagare il socio le riceve solo per mail. Se l'email non è nel
+  libro soci lo script non scrive niente: avvisa la persona di non pagare e
+  manda a ciao@ "Rinnovo da controllare", col numero probabile se c'è un nome
+  uguale. Una domanda di ammissione mandata da chi è già socio (stessa email e
+  stesso nome) vale come rinnovo. Limiti: vedi "Se le domande
+  non arrivano".
+- **Chi rinnova tiene il suo numero** (decisione del 18 novembre 2026). Per un
+  rinnovo a mano: scrivi la riga nella scheda dell'anno nuovo senza `#`, con la stessa
   email dell'anno prima; al "Sì" lo script riprende il suo numero (senza
   email, cerca lo stesso nome e cognome). Un socio nuovo prende il numero
   dopo il più alto mai usato, in tutte le schede `TESSERATI`: i numeri non
   ripartono da 001 ogni anno.
+- **Chi rinnova con un'altra email**: lo script lo crederebbe un socio
+  nuovo. In quel caso scrivi tu nel `#` il numero dell'anno prima (un numero
+  scritto a mano lo script non lo cambia).

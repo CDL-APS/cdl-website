@@ -162,6 +162,7 @@ async function costruisciEvento(href) {
 
 // La sala si mostra: le entrate partono, la barra passa alla carta
 function mostraEvento(nuova, ritorno, scriviIndirizzo) {
+  eventoInArrivo = false;
   salaEvento = nuova;
   nuova.ritorno = ritorno;
   titoloSotto = document.title;
@@ -173,7 +174,7 @@ function mostraEvento(nuova, ritorno, scriviIndirizzo) {
   preparaGiostre(nuova);
   preparaConti(nuova);
   preparaVideo(nuova);
-  nuova.querySelector('.sala-evento__chiudi').addEventListener('click', () => history.back());
+  nuova.querySelector('.sala-evento__chiudi').addEventListener('click', chiudiConIndietro);
   // un collegamento alla pagina che sta sotto (da un'edizione di Short
   // Talks, "Tutte le edizioni") chiude la sala invece di ricaricarla
   nuova.querySelectorAll('a[href]').forEach((a) => {
@@ -182,20 +183,24 @@ function mostraEvento(nuova, ritorno, scriviIndirizzo) {
     a.addEventListener('click', (e) => {
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
       e.preventDefault();
-      history.back();
+      chiudiConIndietro();
     });
   });
   if (scriviIndirizzo) history.pushState({ evento: nuova.href }, '', nuova.href);
   nuova.querySelector('.sala-evento__chiudi').focus({ preventScroll: true });
 }
 
+// Uno alla volta: il secondo clic di un doppio clic aprirebbe un'altra sala sotto
+let eventoInArrivo = false;
 async function apriEvento(link, sorgente) {
-  if (salaEvento) return;
+  if (salaEvento || eventoInArrivo) return;
+  eventoInArrivo = true;
   const href = indirizzoSala(link.getAttribute('href'));
   let nuova;
   try {
     nuova = await costruisciEvento(href);
   } catch (errore) {
+    eventoInArrivo = false;
     location.href = href;
     return;
   }
@@ -255,6 +260,14 @@ async function apriEvento(link, sorgente) {
   if (tinta) tinta.animate([{ opacity: 0 }, { opacity: 0, offset: 0.25 }, { opacity: 1 }], { duration: DURATA_PASSAGGIO, easing: 'ease-in-out', fill: 'forwards' });
 }
 
+// Una volta sola: la sala che svanisce si può ancora premere, e un secondo
+// passo indietro uscirebbe dalla pagina
+function chiudiConIndietro() {
+  if (!salaEvento || salaEvento.inChiusura) return;
+  salaEvento.inChiusura = true;
+  history.back();
+}
+
 function chiudiEvento() {
   if (!salaEvento) return;
   const chiusa = salaEvento;
@@ -283,6 +296,7 @@ function preparaEvento(link, ...selettori) {
 
 window.addEventListener('popstate', (e) => {
   if (salaEvento && !(e.state && e.state.evento)) { chiudiEvento(); return; }
+  if (salaEvento) salaEvento.inChiusura = false;
   // Avanti dopo indietro: si riapre l'evento, senza passaggio
   if (!salaEvento && e.state && e.state.evento) {
     costruisciEvento(e.state.evento).then((nuova) => {
@@ -291,4 +305,4 @@ window.addEventListener('popstate', (e) => {
     }).catch(() => { location.href = e.state.evento; });
   }
 });
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && salaEvento) history.back(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') chiudiConIndietro(); });

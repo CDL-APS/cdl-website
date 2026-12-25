@@ -17,54 +17,20 @@
 # La query string (?film=quartolivello) viene mantenuta in automatico.
 # ---------------------------------------------------------------------------
 
-# CORTOTECA IN PAUSA (dal 17 novembre 2026, storico/2026-11-17-cortoteca-in-pausa.md).
-# La galleria rimanda a Produzioni, l'area socio (e il suo vecchio nome
-# proponi.html) alla home: 302, perché il rimando è temporaneo. Vanno prima
-# della regola /cortoteca/* delle immagini. /cortoteca/info_film2 (più sotto)
-# resta attivo: porta alla pagina del corto, che è ancora pubblica.
-# Alla ripresa: togliere questo blocco e rimettere i 301 da /proponi.html e
-# /proponi a /area-socio.html (i collegamenti mandati ai soci, il browser
-# conserva il #invito=… anche dopo il rimando).
-[[redirects]]
-  from = "/cortoteca.html"
-  to = "/produzioni"
-  status = 302
-  force = true
-
-[[redirects]]
-  from = "/cortoteca"
-  to = "/produzioni"
-  status = 302
-  force = true
-
-[[redirects]]
-  from = "/cortoteca/"
-  to = "/produzioni"
-  status = 302
-  force = true
-
-[[redirects]]
-  from = "/area-socio.html"
-  to = "/"
-  status = 302
-  force = true
-
-[[redirects]]
-  from = "/area-socio"
-  to = "/"
-  status = 302
-  force = true
-
+# L'area socio si chiamava proponi.html: i collegamenti già mandati ai soci
+# funzionano ancora (il browser conserva il #invito=… dopo il rimando).
+# Niente regola per "/cortoteca/": per Netlify è lo stesso indirizzo di
+# "/cortoteca" e il rimando girerebbe a vuoto.
 [[redirects]]
   from = "/proponi.html"
-  to = "/"
-  status = 302
+  to = "/area-socio"
+  status = 301
   force = true
 
 [[redirects]]
   from = "/proponi"
-  to = "/"
-  status = 302
+  to = "/area-socio"
+  status = 301
   force = true
 
 [[redirects]]
@@ -144,8 +110,7 @@
 # nuovi (301: i motori di ricerca spostano lì l'indicizzazione; la query
 # string passa da sola, /opera.html?film=x diventa /opera?film=x). force,
 # perché il file esiste. Non rimandano: evento.html (serve /eventi/<codice>
-# e l'anteprima della gestione), 404.html, cortoteca.html e area-socio.html
-# (in pausa, rimandi più sopra). Una pagina nuova va aggiunta qui.
+# e l'anteprima della gestione) e 404.html. Una pagina nuova va aggiunta qui.
 # ---------------------------------------------------------------------------
 [[redirects]]
   from = "/index.html"
@@ -216,6 +181,18 @@
 [[redirects]]
   from = "/opera.html"
   to = "/opera"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/cortoteca.html"
+  to = "/cortoteca"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/area-socio.html"
+  to = "/area-socio"
   status = 301
   force = true
 
@@ -435,25 +412,25 @@
 [[headers]]
   for = "/gestione.html"
   [headers.values]
-    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://rsspmqhhrykbmrkmwqcg.supabase.co; connect-src 'self' https://rsspmqhhrykbmrkmwqcg.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob: https://rsspmqhhrykbmrkmwqcg.supabase.co; connect-src 'self' https://rsspmqhhrykbmrkmwqcg.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
     Cache-Control = "no-store"
 
 [[headers]]
   for = "/gestione"
   [headers.values]
-    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://rsspmqhhrykbmrkmwqcg.supabase.co; connect-src 'self' https://rsspmqhhrykbmrkmwqcg.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob: https://rsspmqhhrykbmrkmwqcg.supabase.co; connect-src 'self' https://rsspmqhhrykbmrkmwqcg.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
     Cache-Control = "no-store"
 
 [[headers]]
   for = "/area-socio.html"
   [headers.values]
-    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://rsspmqhhrykbmrkmwqcg.supabase.co; connect-src 'self' https://rsspmqhhrykbmrkmwqcg.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob: https://rsspmqhhrykbmrkmwqcg.supabase.co; connect-src 'self' https://rsspmqhhrykbmrkmwqcg.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
     Cache-Control = "no-store"
     Referrer-Policy = "no-referrer"
 
 [[headers]]
   for = "/area-socio"
   [headers.values]
-    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://rsspmqhhrykbmrkmwqcg.supabase.co; connect-src 'self' https://rsspmqhhrykbmrkmwqcg.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob: https://rsspmqhhrykbmrkmwqcg.supabase.co; connect-src 'self' https://rsspmqhhrykbmrkmwqcg.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
     Cache-Control = "no-store"
     Referrer-Policy = "no-referrer"

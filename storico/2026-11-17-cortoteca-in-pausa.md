@@ -16,6 +16,12 @@ da "Come partire", qui sotto. Il progetto completo della Cortoteca resta in
 `storico/2026-11-11-cortoteca-infrastruttura.md`, e in `CLAUDE.md` alla
 voce "Cortoteca, proposte dei soci".
 
+> **Aggiornamento, 21 dicembre 2026**: la ripresa si prepara sul branch
+> `quota-2027`, per essere pronta il giorno in cui apre la campagna 2027.
+> Si apre il 25 dicembre 2026. **Dalla sera del 21 è accesa su quel branch**
+> (i punti 1-3 di "Da fare alla ripresa" sono fatti). Correzioni fatte, piano e decisioni:
+> `storico/2026-12-21-cortoteca-e-campagna.md`. Si legge quello, poi questo.
+
 ## Come partire
 
 Stato al 19 novembre 2026: il redesign è unito in `main` e online, il
@@ -134,8 +140,8 @@ dalla gestione, perché le usa anche `area-socio.js`.
   sincronizzazione salta le righe senza `#`, quindi in Supabase arrivano
   solo i soci che hanno pagato.
 - `email_in_regola` guarda l'anno della scheda e `pagato`, non la data di
-  pagamento: da ricontrollare alla ripresa insieme al cambio d'anno della
-  domanda online (dal 1° gennaio).
+  pagamento. Ricontrollato il 21 dicembre 2026: vale anche la quota
+  dell'anno prossimo (`20261221120000_cortoteca_prima_della_ripresa.sql`).
 - Le righe della domanda online hanno nelle Note `Sito D26-…`: la
   sincronizzazione non le legge, ma non vanno cambiate a mano (la web app
   ritrova la riga da lì). I numeri di tessera li assegna solo la web app,
@@ -143,11 +149,11 @@ dalla gestione, perché le usa anche `area-socio.js`.
 
 ## Da fare più avanti, congelato con la pausa
 
-- Ordinamenti della Cortoteca: "Per nome", "Per regista" e "A-Z" (oggi
-  "Per anno" e "Per nome"). "Per regista" raggruppa i corti sotto il nome di
-  ciascun regista; il nome apre un pop-up con alcune informazioni sul
-  regista, che ogni socio può modificare dall'area socio.
-- Ricerca globale: cerca un nome in tutte le informazioni di un corto, non
+- ~~Ordinamenti della Cortoteca~~: fatti il 24 dicembre 2026 (anno, titolo e
+  autore, nei due versi; per autore i corti stanno sotto il nome del
+  regista). Resta il pop-up: il nome apre alcune informazioni sul regista,
+  che ogni socio può modificare dall'area socio.
+- ~~Ricerca globale~~ (fatta il 24 dicembre 2026): cerca un nome in tutte le informazioni di un corto, non
   solo titolo e regista ("Andrea" trova il corto Andrea e tutti quelli con
   un attore o una maestranza che si chiama Andrea).
 - Regolamento, licenza e delibera della Cortoteca: sono ancora bozze per il

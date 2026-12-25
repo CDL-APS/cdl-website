@@ -52,6 +52,30 @@
   line-height: 1.5;
 }
 
+.p-richiamo a { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+/* "Autorizzazione" sul telefono è più larga dello schermo */
+#titolo-modulo { hyphens: auto; overflow-wrap: anywhere; }
+
+/* Una modifica proposta dal direttivo: prima e dopo, e la risposta sotto */
+.p-conferma { flex-direction: column; align-items: stretch; }
+.p-conferma .p-voce-testo { gap: 0.7rem; }
+.p-conferma .p-richiamo { white-space: pre-line; }
+.p-rifiuto { display: flex; flex-direction: column; gap: 0.9rem; max-width: 40rem; }
+.p-risposte { margin-top: clamp(28px, 3.4vw, 44px); }
+.p-risposte > summary { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; }
+
+/* La modifica aperta di un corto pubblicato, sotto la sua riga */
+.p-modifica {
+  display: flex;
+  flex: 1 0 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  padding: 0.75rem 0 0 1rem;
+  border-left: 3px solid var(--cdl-lavender);
+}
+
 /* Riga di spiegazione sotto un gruppo di campi */
 .p-sotto { margin: 0 0 1rem; font-size: 0.9rem; line-height: 1.5; color: var(--testo-tenue); }
 
@@ -113,6 +137,57 @@
 .p-passi button[aria-current='step'] { border-top-color: var(--cdl-dark); color: var(--cdl-dark); }
 
 .p-passi button:hover { color: var(--cdl-dark); }
+
+/* Quante voci sono cambiate in quel passo */
+.p-conta {
+  display: inline-block;
+  min-width: 1.7em;
+  padding: 0.15em 0.45em;
+  border-radius: 99px;
+  background: var(--cdl-lavender);
+  letter-spacing: 0;
+  text-align: center;
+  color: var(--cdl-dark);
+}
+
+/* --------------------------------------------------------------------------
+   Correzioni: che cosa è cambiato rispetto alla scheda di partenza
+   -------------------------------------------------------------------------- */
+.p-cambiato {
+  display: inline-block;
+  padding: 0.15em 0.6em;
+  border-radius: 99px;
+  background: var(--cdl-lavender);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+  vertical-align: middle;
+  color: var(--cdl-dark);
+}
+
+.p-prima { display: block; overflow-wrap: anywhere; font-size: 13px; line-height: 1.45; color: var(--testo-tenue); }
+
+/* sotto un elenco di righe, dopo il tasto per aggiungerne */
+fieldset > .p-prima { margin-top: 0.75rem; }
+
+#blocco-conferma .g-spunta small { display: block; margin-top: 0.3rem; }
+
+.p-modifiche { list-style: none; }
+
+.p-modifiche li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 1.5rem;
+  padding: 0.9rem 0;
+  border-bottom: 1px solid var(--riga);
+}
+
+.p-modifiche li > div { flex: 1; min-width: min(100%, 16rem); }
+
+.p-modifiche .btn { min-height: 44px; padding: 0.6rem 1rem; }
 
 /* I passi fatti di più gruppi li distanziano come fa il modulo */
 .area-socio div[data-pannello]:not([hidden]),

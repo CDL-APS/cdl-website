@@ -10,15 +10,14 @@
     <link rel="icon" type="image/x-icon" href="favicon.ico">
     <link rel="icon" type="image/png" href="assets/img/brand/favicon.png">
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700&family=VT323&display=swap">
+    <link rel="preload" href="assets/fonts/montserrat/montserrat-500-900-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="assets/css/caratteri.css?v=2026-12-21">
     <!-- Questa pagina e gestione.html condividono barra e moduli: stanno in
          riservato.css, caricato prima del foglio della pagina. -->
-    <link rel="stylesheet" href="assets/css/base.css?v=2026-12-10i">
-    <link rel="stylesheet" href="assets/css/components.css?v=2026-12-10i">
-    <link rel="stylesheet" href="assets/css/pages/riservato.css?v=2026-12-10i">
-    <link rel="stylesheet" href="assets/css/pages/area-socio.css?v=2026-12-10i">
+    <link rel="stylesheet" href="assets/css/base.css?v=2026-12-21">
+    <link rel="stylesheet" href="assets/css/components.css?v=2026-12-24d">
+    <link rel="stylesheet" href="assets/css/pages/riservato.css?v=2026-12-24">
+    <link rel="stylesheet" href="assets/css/pages/area-socio.css?v=2026-12-24">
 </head>
 <body class="gestione area-socio">
 
@@ -33,7 +32,7 @@
     <header class="nav g-barra">
         <div class="wrap nav__riga">
             <a class="nav__logo" href="/" aria-label="Torna al sito"><span class="logo"></span></a>
-            <a class="nav__cortoteca" href="cortoteca"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72L19 12 8 5.14Z"/></svg>Cortoteca</a>
+            <a class="nav__cortoteca" href="cortoteca"><svg viewBox="0 0 5389 563" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><use href="/assets/img/brand/bottone-cortoteca.svg#bottone"/></svg><span class="sr-only">Cortoteca</span></a>
             <div id="utente" class="g-utente" hidden>
                 <span id="utente-nome" class="g-utente-email"></span>
                 <button type="button" id="esci" class="btn btn--pieno g-esci">Esci</button>
@@ -65,6 +64,7 @@
                     <input type="password" name="password" required autocomplete="current-password">
                 </label>
                 <button type="submit" class="btn btn--pieno">Entra</button>
+                <p><a class="link" href="vantaggi-tesseramento#associati">Non sei ancora socio? Associati <svg class="freccia" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15"/><path d="m13 6 6 6-6 6"/></svg></a></p>
             </form>
             <div class="scheda g-accesso">
                 <h2 class="titoletto">Primo accesso o password dimenticata?</h2>
@@ -125,6 +125,13 @@
             </div>
             <p id="stato-quota" class="p-nota"></p>
 
+            <!-- Le modifiche proposte dal direttivo: online non cambia niente
+                 finché il socio non risponde -->
+            <div id="blocco-confermare" hidden>
+                <h2 class="titoletto">Da confermare</h2>
+                <ul id="da-confermare" class="g-elenco"></ul>
+            </div>
+
             <div id="blocco-opere" hidden>
                 <h2 class="titoletto">I tuoi corti in Cortoteca</h2>
                 <ul id="elenco-opere" class="g-elenco"></ul>
@@ -132,6 +139,11 @@
 
             <h2 class="titoletto">Le tue proposte</h2>
             <ul id="elenco-proposte" class="g-elenco"></ul>
+
+            <details id="blocco-risposte" class="p-risposte" hidden>
+                <summary>Le proposte del direttivo a cui hai risposto</summary>
+                <ul id="elenco-risposte" class="g-elenco"></ul>
+            </details>
         </section>
 
         <!-- ============================================================
@@ -151,7 +163,13 @@
                     <li><button type="button" data-passo="4">Diritti</button></li>
                 </ol>
 
-                <p id="nota-revisione" class="p-richiamo" hidden></p>
+                <!-- Che cosa chiede il direttivo. Se il socio non ce l'ha, rinvia la
+                     versione di prima: la sua firma resta valida -->
+                <div id="nota-revisione" class="p-richiamo" hidden>
+                    <p id="nota-revisione-testo"></p>
+                    <button type="button" class="btn" id="rinvia-cosi">Rinvia senza modifiche</button>
+                </div>
+                <p id="nota-modifica" class="p-richiamo p-richiamo--modifica" hidden></p>
 
                 <!-- Passo 1 -->
                 <fieldset class="g-gruppo" data-pannello="1">
@@ -168,7 +186,7 @@
                         <label class="g-campo">
                             <span>Durata *</span>
                             <input type="number" name="durata" required min="1" max="600" step="1" inputmode="numeric">
-                            <small>In minuti, titoli di coda compresi.</small>
+                            <small>In minuti, titoli di coda compresi, sempre per eccesso.</small>
                         </label>
                         <label class="g-campo">
                             <span>Regia *</span>
@@ -186,8 +204,8 @@
                         </label>
                         <label class="g-campo g-campo--largo">
                             <span>Tagline</span>
-                            <input type="text" name="tagline" maxlength="300">
-                            <small>Una frase sola, facoltativa.</small>
+                            <textarea name="tagline" rows="2" maxlength="300"></textarea>
+                            <small>Una frase sola, facoltativa. Premi Invio nel punto in cui vuoi andare a capo.</small>
                         </label>
                         <label class="g-campo g-campo--largo">
                             <span>Sinossi *</span>
@@ -239,19 +257,28 @@
                         <div class="p-domanda g-campo--largo" role="radiogroup" aria-labelledby="d-modalita">
                             <p id="d-modalita">Il corto si potrà guardare in Cortoteca? *</p>
                             <label class="g-spunta"><input type="radio" name="modalita" value="streaming"><span>Sì, in streaming <small>Il video si guarda direttamente nella sua scheda. Serve la licenza completa.</small></span></label>
-                            <label class="g-spunta"><input type="radio" name="modalita" value="scheda"><span>No, per ora solo la scheda <small>Titolo, fotogramma, testi e crediti, senza video. Basta un'autorizzazione breve; lo streaming si può aggiungere più avanti.</small></span></label>
+                            <label class="g-spunta"><input type="radio" name="modalita" value="scheda"><span>No, per ora solo la scheda <small>Titolo, fotogramma, testi e crediti e, se c'è, il trailer. Basta un'autorizzazione breve; lo streaming si può aggiungere più avanti.</small></span></label>
                         </div>
 
                         <div id="blocco-video" class="g-campo--largo p-blocco" hidden>
                             <label class="g-campo">
                                 <span>Collegamento al video</span>
                                 <input type="url" name="video_url" placeholder="https://youtu.be/…" maxlength="500">
-                                <small id="esito-video">Il corto resta sul tuo canale YouTube o Vimeo, anche come video non in elenco: qui incolli il collegamento.</small>
+                                <small id="esito-video">Il corto resta sul tuo canale YouTube o Vimeo: qui incolli il collegamento. Va bene anche un video non in elenco, ma dalla Cortoteca chiunque potr&agrave; vederlo e risalire al suo collegamento.</small>
                             </label>
                             <label class="g-campo">
                                 <span>Non l'hai online?</span>
                                 <input type="url" name="file_url" placeholder="https://drive.google.com/… oppure https://we.tl/…" maxlength="500">
                                 <small>Incolla un collegamento da cui scaricare il file: lo carichiamo noi sul canale di CDL, come video non in elenco. Serve uno dei due.</small>
+                            </label>
+                        </div>
+
+                        <!-- O il corto o il trailer: il campo compare solo con la sola scheda -->
+                        <div id="blocco-trailer" class="g-campo--largo p-blocco" hidden>
+                            <label class="g-campo">
+                                <span>Trailer</span>
+                                <input type="url" name="trailer_url" placeholder="https://youtu.be/…" maxlength="500">
+                                <small id="esito-trailer">Facoltativo. Il collegamento a YouTube o Vimeo: si guarda nella scheda, finché il corto non è in streaming.</small>
                             </label>
                         </div>
 
@@ -261,7 +288,7 @@
                             <div class="g-immagine-azioni">
                                 <label class="btn">Scegli immagine<input type="file" id="file-fotogramma" accept="image/*" hidden></label>
                             </div>
-                            <small>Un'immagine orizzontale tratta dal corto, la più grande che hai. È quella che compare in Cortoteca.</small>
+                            <small>Un'immagine orizzontale tratta dal corto, la più grande che hai (fino a 25 MB). È quella che compare in Cortoteca.</small>
                         </div>
 
                         <div class="g-campo g-campo--largo">
@@ -272,7 +299,7 @@
                                 <label class="btn">Scegli il file<input type="file" id="file-titolo" accept=".png,.ttf,.otf,.woff,.woff2,image/png" hidden></label>
                                 <button type="button" class="btn" id="togli-titolo" hidden>Togli</button>
                             </div>
-                            <small>Facoltativo. Serve a mostrare il titolo in Cortoteca con la grafica del corto, come nei titoli di testa. Va bene il titolo in PNG, meglio con fondo trasparente e largo almeno 1200 px, oppure il file del carattere tipografico (TTF, OTF, WOFF): in quel caso lo scriviamo noi con quel carattere. Senza, il titolo appare nel carattere standard del sito.</small>
+                            <small>Facoltativo. Serve a mostrare il titolo in Cortoteca con la grafica del corto, come nei titoli di testa. Va bene il titolo in PNG, meglio con fondo trasparente e largo fra 1200 e 2000 px, oppure il file del carattere tipografico (TTF, OTF, WOFF): in quel caso lo scriviamo noi con quel carattere. Al massimo 1,5 MB. Senza, il titolo appare nel carattere standard del sito.</small>
                         </div>
 
                         <label class="g-campo g-campo--largo">
@@ -290,12 +317,30 @@
                      Le domande con data-per="streaming" o data-per="scheda"
                      compaiono solo per quel tipo; le altre per entrambi. -->
                 <div data-pannello="4" hidden>
+                    <!-- Solo correggendo una scheda che c'è già: che cosa cambia -->
+                    <fieldset class="g-gruppo" id="riepilogo-modifiche" hidden>
+                        <legend class="titoletto">Che cosa stai cambiando</legend>
+                        <ul id="elenco-modifiche" class="p-modifiche"></ul>
+                        <p id="nessuna-modifica" class="p-sotto" hidden>Ancora nulla: torna ai passi precedenti e correggi quello che serve.</p>
+                    </fieldset>
+
+                    <!-- Modifica di un corto pubblicato che non tocca il video:
+                         vale la licenza già accettata, basta questa conferma -->
+                    <fieldset class="g-gruppo" id="blocco-conferma" hidden>
+                        <legend class="titoletto">Conferma</legend>
+                        <p class="p-intro">Non cambi il video, quindi vale la licenza che hai gi&agrave; accettato.</p>
+                        <label class="g-spunta"><input type="checkbox" name="a_conferma"><span>Confermo di avere i diritti su testi, crediti e immagini che aggiungo. *<small>Se cambi il fotogramma, le persone riconoscibili hanno acconsentito a comparirci. Se carichi un carattere tipografico, la sua licenza ne consente l'uso su un sito web.</small></span></label>
+                    </fieldset>
+
                     <div id="diritti-scegli" class="p-richiamo" hidden>
                         <p>Prima di firmare, scegli nel passo 3 se il corto si potrà guardare in Cortoteca o se proponi la sola scheda: le domande e il testo da accettare cambiano.</p>
                         <button type="button" class="btn" data-vai-passo="3">Vai ai materiali</button>
                     </div>
 
-                    <div id="licenza-gia-accettata" class="p-richiamo" hidden></div>
+                    <p id="licenza-da-rifare" class="p-richiamo" hidden>Hai corretto la proposta, quindi serve di nuovo la tua firma: ricontrolla le risposte, che trovi gi&agrave; compilate, controlla il tuo nome e accetta. L'accettazione di prima viene sostituita da questa.</p>
+
+                    <!-- Una modifica del direttivo che chiede la firma: che cosa si accetta -->
+                    <div id="da-firmare" class="p-richiamo" hidden></div>
 
                     <div id="blocco-diritti">
                         <p id="diritti-intro" class="p-intro"></p>
@@ -336,7 +381,7 @@
                                 </div>
 
                                 <div class="p-domanda" role="group" aria-labelledby="d-persone" data-per="scheda">
-                                    <p id="d-persone">Nel fotogramma compaiono persone riconoscibili? *</p>
+                                    <p id="d-persone">Nel fotogramma, o nel trailer, compaiono persone riconoscibili? *</p>
                                     <label class="g-spunta"><input type="radio" name="q_persone" value="nessuna"><span>No</span></label>
                                     <label class="g-spunta"><input type="radio" name="q_persone" value="consenso"><span>Sì, e hanno acconsentito alla pubblicazione</span></label>
                                     <label class="g-spunta"><input type="radio" name="q_persone" value="minori_consenso"><span>Sì, anche minori, con il consenso dei genitori</span></label>
@@ -382,11 +427,12 @@
                             <details class="p-informativa">
                                 <summary>Come trattiamo i tuoi dati</summary>
                                 <p><strong>Chi li tratta.</strong> CDL APS, Viale Laurana 13, 47921 Rimini, ciao@cdlaps.com.</p>
-                                <p><strong>Quali dati.</strong> Nome, email, numero di tessera e stato della quota, presi dal libro soci. La scheda del corto, con i nomi di troupe e cast che indichi. Le risposte al questionario. Data, ora, indirizzo IP e tipo di browser al momento dell'accettazione.</p>
-                                <p><strong>Perché.</strong> Per valutare la proposta, pubblicare il corto con i suoi crediti e conservare la prova della licenza. La base è il rapporto associativo e l'accordo di licenza; i crediti sono pubblicati anche per rispettare il diritto degli autori a essere nominati.</p>
-                                <p><strong>Per quanto.</strong> La scheda resta online finché il corto è in Cortoteca. La registrazione della licenza è conservata per dieci anni dalla revoca. I dati del libro soci copiati qui si aggiornano dal foglio dell'associazione e riguardano l'anno in corso e il precedente.</p>
-                                <p><strong>Chi altro li vede.</strong> Gli amministratori della Cortoteca nominati dal Consiglio direttivo. I fornitori tecnici: Supabase (banca dati, in Irlanda), Netlify (sito), Google (libro soci), YouTube o Vimeo (il video, che resta sul loro servizio).</p>
-                                <p><strong>I tuoi diritti.</strong> Puoi chiedere di vedere, correggere o cancellare i tuoi dati e opporti al trattamento scrivendo a ciao@cdlaps.com; puoi rivolgerti al Garante per la protezione dei dati personali. Chi è citato nei crediti può chiedere in ogni momento di essere tolto.</p>
+                                <p><strong>Quali dati.</strong> Nome, email, numero di tessera e stato della quota, presi dal libro soci. La scheda del corto, con i nomi di troupe e cast che indichi. Le risposte al questionario e alle modifiche che ti proponiamo. Data, ora, indirizzo IP e tipo di browser al momento dell'accettazione.</p>
+                                <p><strong>Perch&eacute;.</strong> Per valutare la proposta e pubblicare il corto con i suoi crediti: la base &egrave; il rapporto associativo e l'accordo di licenza. Per conservare la prova della licenza: la base &egrave; l'interesse legittimo di CDL a dimostrare di poter pubblicare il corto.</p>
+                                <p><strong>Per quanto.</strong> La scheda resta online finch&eacute; il corto &egrave; in Cortoteca. La registrazione della licenza &egrave; conservata per dieci anni dalla revoca. I dati del libro soci copiati qui riguardano l'anno in corso e il precedente.</p>
+                                <p><strong>Chi altro li vede.</strong> I redattori della Cortoteca nominati dal Consiglio direttivo. I fornitori tecnici: Supabase (banca dati, su server in Irlanda), Netlify (sito), Google (libro soci), YouTube o Vimeo (il video, che resta sul loro servizio).</p>
+                                <p><strong>Le persone nei crediti.</strong> Dei nomi di cast e troupe, e dei volti nel fotogramma, pubblichiamo solo ci&ograve; che ci dai o che accetti tu, salvo la correzione di refusi ed errori evidenti: prima di inviarli informa le persone, e per i volti chiedi il consenso, anche alla condivisione sui social (per un minore, a entrambi i genitori). La base &egrave; l'interesse legittimo a presentare l'opera e a riconoscere chi l'ha fatta. Chi &egrave; citato pu&ograve; chiedere in ogni momento di essere corretto o tolto.</p>
+                                <p><strong>I tuoi diritti.</strong> Puoi chiedere di vedere, correggere o cancellare i tuoi dati e opporti al trattamento scrivendo a ciao@cdlaps.com; puoi rivolgerti al Garante per la protezione dei dati personali. Il testo completo &egrave; nell'<a href="/assets/doc/informativa-soci-v2.pdf" target="_blank" rel="noopener">informativa per i soci</a>.</p>
                             </details>
                             <div class="g-griglia p-accettazione">
                                 <label class="g-campo g-campo--largo">
@@ -394,7 +440,7 @@
                                     <input type="text" name="a_nome" autocomplete="name" maxlength="200">
                                     <small>Scrivili per esteso: valgono come firma.</small>
                                 </label>
-                                <label class="g-spunta"><input type="checkbox" name="a_licenza"><span>Ho letto <span data-nome-testo>la licenza</span>, versione <span data-versione></span>, e la accetto. *</span></label>
+                                <label class="g-spunta"><input type="checkbox" name="a_licenza"><span>Ho letto <span data-nome-testo>la licenza</span>, versione <span data-versione></span>, e la accetto. * <small>Comprende l'immagine del corto per le storie, che chi visita il sito pu&ograve; condividere (articolo 1).</small></span></label>
                                 <label class="g-spunta"><input type="checkbox" name="a_dichiarazioni"><span>Confermo le dichiarazioni dell'articolo 8 e le risposte al questionario. *</span></label>
                                 <label class="g-spunta"><input type="checkbox" name="a_informativa"><span>Ho letto come vengono trattati i miei dati. *</span></label>
                                 <label class="g-spunta"><input type="checkbox" name="a_promozionale"><span>Autorizzo l'uso promozionale descritto all'articolo 3. <small>(facoltativo)</small></span></label>
@@ -452,8 +498,8 @@
     </template>
 
     <script src="assets/js/vendor/supabase-2.117.3.min.js"></script>
-    <script src="assets/js/dati.js?v=2026-12-10i"></script>
-    <script src="assets/js/riservato.js?v=2026-12-10i"></script>
-    <script src="assets/js/area-socio.js?v=2026-12-10i"></script>
+    <script src="assets/js/dati.js?v=2026-12-25"></script>
+    <script src="assets/js/riservato.js?v=2026-12-24c"></script>
+    <script src="assets/js/area-socio.js?v=2026-12-24c"></script>
 </body>
 </html>

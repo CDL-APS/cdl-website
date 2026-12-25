@@ -6,16 +6,23 @@
     <title>Cortoteca – CDL APS</title>
     <meta name="description" content="I cortometraggi dei soci di CDL APS, da guardare in streaming sul sito.">
 
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="CDL APS">
+    <meta property="og:title" content="Cortoteca">
+    <meta property="og:description" content="I cortometraggi dei soci di CDL APS, da guardare in streaming sul sito.">
+    <meta property="og:url" content="https://cdlaps.com/cortoteca">
+    <meta property="og:image" content="https://cdlaps.com/assets/img/condivisione/cdl.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+
     <link rel="icon" type="image/x-icon" href="favicon.ico">
     <link rel="icon" type="image/png" href="assets/img/brand/favicon.png">
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700&family=VT323&display=swap">
-    <link rel="stylesheet" href="assets/css/base.css?v=2026-12-10i">
-    <link rel="stylesheet" href="assets/css/components.css?v=2026-12-10i">
-    <link rel="stylesheet" href="assets/css/pages/opera.css?v=2026-12-10i">
-    <link rel="stylesheet" href="assets/css/pages/cortoteca.css?v=2026-12-10i">
+    <link rel="preload" href="assets/fonts/montserrat/montserrat-500-900-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="assets/css/caratteri.css?v=2026-12-21">
+    <link rel="stylesheet" href="assets/css/base.css?v=2026-12-21">
+    <link rel="stylesheet" href="assets/css/components.css?v=2026-12-24d">
+    <link rel="stylesheet" href="assets/css/pages/opera.css?v=2026-12-25">
+    <link rel="stylesheet" href="assets/css/pages/cortoteca.css?v=2026-12-25c">
 </head>
 <body class="fondo-sala stanza barra-ridotta">
 
@@ -30,29 +37,76 @@
 
     <main id="top">
         <section class="hero hero--cortoteca">
-            <div class="wrap">
-                <h1 class="parola"><span class="sr-only">Cortoteca</span><span class="fit" aria-hidden="true"><span class="fit-testo">Cortoteca</span></span></h1>
-                <p class="presentazione">La Cortoteca di CDL &egrave; lo spazio dedicato alle opere dei soci di CDL APS che ne fanno richiesta, ideata per scoprire progetti di cinema indipendente e conoscere realt&agrave; del territorio tramite lo streaming direttamente sul sito.</p>
-                <div class="strumenti">
-                    <label class="campo" for="db-search">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
-                        <span class="sr-only">Cerca un'opera</span>
-                        <input type="search" id="db-search" placeholder="Cerca per titolo o regista" autocomplete="off">
-                    </label>
-                    <div class="scelte scelte--vista" role="group" aria-label="Vista">
-                        <input type="radio" name="vista" id="vista-galleria" value="galleria" checked>
-                        <label for="vista-galleria" class="scelta"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg>Galleria</label>
-                        <input type="radio" name="vista" id="vista-lista" value="lista">
-                        <label for="vista-lista" class="scelta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Lista</label>
-                    </div>
-                    <div class="scelte" role="group" aria-label="Ordina le opere">
-                        <input type="radio" name="ordine" id="ordine-anno" value="anno" checked>
-                        <label for="ordine-anno" class="scelta">Per anno</label>
-                        <input type="radio" name="ordine" id="ordine-nome" value="nome">
-                        <label for="ordine-nome" class="scelta">Per nome</label>
-                    </div>
+            <div class="wrap impianto">
+                <!-- PROVA (22 dicembre 2026): il nome col lettering nuovo. Per tornare al
+                     titolo in Montserrat basta togliere la classe parola--lettering: ci
+                     sono tutti e due, e si vede uno solo -->
+                <h1 class="parola parola--lettering">
+                    <span class="sr-only">Cortoteca</span>
+                    <span class="fit" aria-hidden="true"><span class="fit-testo">Cortoteca</span></span>
+                    <svg class="lettering" viewBox="0 -3 4652 563" aria-hidden="true">
+                        <path fill-rule="evenodd" transform="translate(0 0)" d="M278.5 0H431A20 20 0 0 1 451 20V225A20 20 0 0 1 431 245H338.0A34.0 34.0 0 0 0 338.0 313H431A20 20 0 0 1 451 333V537A20 20 0 0 1 431 557H278.5A278.5 278.5 0 0 1 278.5 0Z"/>
+                        <path fill-rule="evenodd" transform="translate(1064 0)" d="M20 0H318A130 130 0 0 1 408 224A28 28 0 0 0 408 266A150 150 0 0 1 456 380V537A20 20 0 0 1 436 557H282.0A20 20 0 0 1 262.0 537V434A34 34 0 0 0 194.0 434V537A20 20 0 0 1 174.0 557H20A20 20 0 0 1 0 537V20A20 20 0 0 1 20 0ZM186.0 200A42 42 0 1 0 270.0 200A42 42 0 1 0 186.0 200Z"/>
+                        <path fill-rule="evenodd" transform="translate(1546 0)" d="M20 0H476A20 20 0 0 1 496 20V188A20 20 0 0 1 476 208H382.0A20 20 0 0 0 362.0 228V537A20 20 0 0 1 342.0 557H154.0A20 20 0 0 1 134.0 537V228A20 20 0 0 0 114.0 208H20A20 20 0 0 1 0 188V20A20 20 0 0 1 20 0Z"/>
+                        <path fill-rule="evenodd" transform="translate(2633 0)" d="M20 0H476A20 20 0 0 1 496 20V188A20 20 0 0 1 476 208H382.0A20 20 0 0 0 362.0 228V537A20 20 0 0 1 342.0 557H154.0A20 20 0 0 1 134.0 537V228A20 20 0 0 0 114.0 208H20A20 20 0 0 1 0 188V20A20 20 0 0 1 20 0Z"/>
+                        <path fill-rule="evenodd" transform="translate(3161 0)" d="M20 0H436A20 20 0 0 1 456 20V120A20 20 0 0 1 436 140H262.0A34.0 34.0 0 0 0 262.0 208H418A20 20 0 0 1 438 228V329A20 20 0 0 1 418 349H262.0A34.0 34.0 0 0 0 262.0 417H436A20 20 0 0 1 456 437V537A20 20 0 0 1 436 557H200A200 200 0 0 1 0 357V20A20 20 0 0 1 20 0Z"/>
+                        <path fill-rule="evenodd" transform="translate(3641 0)" d="M278.5 0H431A20 20 0 0 1 451 20V225A20 20 0 0 1 431 245H338.0A34.0 34.0 0 0 0 338.0 313H431A20 20 0 0 1 451 333V537A20 20 0 0 1 431 557H278.5A278.5 278.5 0 0 1 278.5 0Z"/>
+                        <path fill-rule="evenodd" transform="translate(4128 0)" d="M262.0 -3A262.0 262.0 0 0 1 524 259.0V537A20 20 0 0 1 504 557H316.0A20 20 0 0 1 296.0 537V434A34 34 0 0 0 228.0 434V537A20 20 0 0 1 208.0 557H20A20 20 0 0 1 0 537V259.0A262.0 262.0 0 0 1 262.0 -3ZM220.0 200A42 42 0 1 0 304.0 200A42 42 0 1 0 220.0 200Z"/>
+                        <g class="occhio-vivo" data-tipo="lettera" transform="translate(762.5 278.5)"><circle r="281.5"/><circle r="142" fill="#fff"/><circle cx="17" cy="-57" r="74" fill="#000"/><path fill="#fff" transform="translate(34.4 -97) scale(.0431)" d="M278.5 0H431A20 20 0 0 1 451 20V225A20 20 0 0 1 431 245H338A34 34 0 0 0 338 313H431A20 20 0 0 1 451 333V537A20 20 0 0 1 431 557H278.5A278.5 278.5 0 0 1 278.5 0Z"/></g>
+                        <g class="occhio-vivo" data-tipo="lettera" transform="translate(2337.5 278.5)"><circle r="281.5"/><circle r="142" fill="#fff"/><circle cx="17" cy="-57" r="74" fill="#000"/><path fill="#fff" transform="translate(34.4 -97) scale(.0431)" d="M278.5 0H431A20 20 0 0 1 451 20V225A20 20 0 0 1 431 245H338A34 34 0 0 0 338 313H431A20 20 0 0 1 451 333V537A20 20 0 0 1 431 557H278.5A278.5 278.5 0 0 1 278.5 0Z"/></g>
+                    </svg>
+                </h1>
+                <div class="intro-cortoteca">
+                    <p class="presentazione">La Cortoteca &egrave; lo spazio dedicato alle opere dei soci di CDL APS che ne fanno richiesta, ideata per sco&shy;prire progetti di cinema indipendente e conoscere realt&agrave; del territorio tramite lo streaming direttamente sul sito.</p>
+                    <p class="invito-soci"><a class="link" href="area-socio">Sei socio? Proponi il tuo corto <svg class="freccia" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15"/><path d="m13 6 6 6-6 6"/></svg></a></p>
+                    <p class="invito-soci"><a class="link" href="contatti?motivo=cortoteca#contatti">Un errore o un&rsquo;idea? Scrivici <svg class="freccia" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15"/><path d="m13 6 6 6-6 6"/></svg></a></p>
                 </div>
-                <div id="opere"></div>
+                <div class="banco">
+                    <!-- Gli strumenti. Col puntatore: icone e due ordini scritti come si
+                         leggono; i nomi sono in data-nota (al passaggio) e in aria-label.
+                         Sul telefono, dove il passaggio non c'è, gli stessi tasti stanno
+                         nel pannello di "Filtri", scritti a parole (.detto). Ordine e filtri
+                         sono tasti (cortoteca.js): l'ordine acceso, premuto di nuovo, si
+                         rovescia; il filtro si toglie. Scorrendo restano sotto la barra -->
+                    <div class="strumenti">
+                        <label class="campo" for="db-search">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+                            <span class="sr-only">Cerca un titolo, un nome, un genere o un anno</span>
+                            <input type="search" id="db-search" placeholder="Cerca" autocomplete="off">
+                        </label>
+                        <button type="button" class="tasto-filtri" aria-expanded="false" aria-controls="filtri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M3 8h9M18 8h3M3 16h3M12 16h9"/><circle cx="15" cy="8" r="2.8"/><circle cx="9" cy="16" r="2.8"/></svg>Filtri</button>
+                        <div class="filtri" id="filtri">
+                            <p class="filtri__titolo">Ordina</p>
+                            <div class="scelte scelte--ordine" role="group" aria-label="Ordine, si rovescia premendo di nuovo">
+                                <button type="button" class="scelta" data-ordine="anno" data-nota="Anno" aria-label="Dal pi&ugrave; recente" aria-pressed="true"><span class="da-a"><span><span class="secolo">20</span>26</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15"/><path d="m13 6 6 6-6 6"/></svg><span><span class="secolo">20</span>24</span></span></button>
+                                <button type="button" class="scelta" data-ordine="titolo" data-nota="Titolo" aria-label="Per titolo, dalla A alla Z" aria-pressed="false"><span class="da-a"><span>A</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15"/><path d="m13 6 6 6-6 6"/></svg><span>Z</span></span></button>
+                                <button type="button" class="scelta scelta--icona" data-ordine="autore" data-nota="Autore" aria-label="Per autore, dalla A alla Z" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7.6" r="4.4"/><path d="M3.8 21c.8-4.2 4-6.4 8.2-6.4s7.4 2.2 8.2 6.4"/></svg></button>
+                            </div>
+                            <p class="filtri__titolo">Mostra solo</p>
+                            <div class="filtri__riga">
+                                <div class="scelte scelte--cdl" role="group" aria-label="Partecipazione di CDL">
+                                    <button type="button" class="scelta" data-cdl data-nota="Con CDL" aria-label="Solo i corti con CDL, prodotti o in collaborazione" aria-pressed="false"><span class="logo"></span><span class="detto">Con CDL</span></button>
+                                </div>
+                                <div class="scelte scelte--visione" role="group" aria-label="Streaming">
+                                    <button type="button" class="scelta scelta--icona" data-streaming data-nota="In streaming" aria-label="Solo in streaming" aria-pressed="false"><svg viewBox="-75 -95 190 190" aria-hidden="true"><path d="M66 0-33 57.2V-57.2Z" fill="currentColor" stroke="currentColor" stroke-width="56" stroke-linejoin="round"/></svg><span class="detto">In streaming</span></button>
+                                </div>
+                            </div>
+                            <div class="filtri__riga filtri__fondo">
+                                <button type="button" class="azzera" data-nota="Azzera" aria-label="Azzera ricerca, filtri e ordine"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg><span class="detto">Azzera</span></button>
+                                <button type="button" class="filtri__vedi"></button>
+                            </div>
+                        </div>
+                        <div class="scelte scelte--vista" role="group" aria-label="Vista">
+                            <input type="radio" name="vista" id="vista-galleria" value="galleria" checked>
+                            <label for="vista-galleria" class="scelta scelta--icona" data-nota="Galleria"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg><span class="sr-only">Galleria</span></label>
+                            <input type="radio" name="vista" id="vista-lista" value="lista">
+                            <label for="vista-lista" class="scelta scelta--icona" data-nota="Lista"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span class="sr-only">Lista</span></label>
+                        </div>
+                    </div>
+                    <!-- Che cosa si sta guardando, dopo aver toccato uno strumento -->
+                    <p class="esito" role="status"></p>
+                    <div id="opere"></div>
+                </div>
             </div>
         </section>
         <!-- Modello della pagina del corto: la Cortoteca lo apre al suo interno -->
@@ -92,15 +146,19 @@
         </section>
 
         <section class="blocco-pagina blocco-pagina--diviso entra" aria-labelledby="titolo-cast" id="blocco-cast" hidden>
-            <div class="wrap">
-                <h2 class="blocco-pagina__testa" id="titolo-cast">Cast</h2>
-                <ul class="cast" id="cast"></ul>
+            <div class="wrap coda">
+                <div class="coda__lato">
+                    <h2 class="blocco-pagina__testa" id="titolo-cast">Cast</h2>
+                </div>
+                <dl class="crediti" id="cast"></dl>
             </div>
         </section>
 
         <section class="blocco-pagina blocco-pagina--diviso entra" aria-labelledby="titolo-crediti" id="blocco-crediti" hidden>
-            <div class="wrap">
-                <h2 class="blocco-pagina__testa" id="titolo-crediti">Crediti</h2>
+            <div class="wrap coda">
+                <div class="coda__lato">
+                    <h2 class="blocco-pagina__testa" id="titolo-crediti">Crediti</h2>
+                </div>
                 <dl class="crediti" id="crediti"></dl>
             </div>
         </section>
@@ -112,9 +170,9 @@
     <footer class="closing closing--breve closing--occhi">
         <div class="wrap grid">
             <div class="span-3 start-10 occhi-chiusura occhi-chiusura--piede" aria-hidden="true">
-                <span class="occhio" style="--x:22%;--y:-6px;--d:52px"><span class="pupilla"></span></span>
-                <span class="occhio" style="--x:52%;--y:2px;--d:34px"><span class="pupilla"></span></span>
-                <span class="occhio" style="--x:80%;--y:-10px;--d:44px"><span class="pupilla"></span></span>
+                <span class="occhio-vivo" style="--x:22%;--y:-14px;--d:52px"></span>
+                <span class="occhio-vivo" style="--x:52%;--y:-10px;--d:34px"></span>
+                <span class="occhio-vivo" style="--x:80%;--y:-13px;--d:44px"></span>
             </div>
         </div>
         <div class="piede piede--cortoteca">
@@ -124,18 +182,24 @@
                     <li><a href="contatti#contatti">Contatti</a></li>
                     <li><a href="https://instagram.com/cdl_aps" target="_blank" rel="noopener">Instagram <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h6"/></svg></a></li>
                     <li><a href="https://www.youtube.com/@cdl_aps" target="_blank" rel="noopener">YouTube <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h6"/></svg></a></li>
+                    <li><a href="/assets/doc/informativa-sito-v1.pdf" target="_blank" rel="noopener">Privacy</a></li>
+                    <li><a href="/assets/doc/note-legali-v1.pdf" target="_blank" rel="noopener">Note legali</a></li>
                 </ul>
                 <p class="piede__dati">CDL APS, 2026<br>
                 Associazione di promozione sociale<br>
                 Sede legale: Viale Laurana 13, 47921 Rimini<br>
-                CF 91200080405</p>
+                CF 91200080405<br>
+                <a href="mailto:ciao@cdlaps.com">ciao@cdlaps.com</a> &middot; PEC cdl.aps@pec.poste.it</p>
             </div>
         </div>
     </footer>
 
-    <script src="assets/js/dati.js?v=2026-12-10i"></script>
-    <script src="assets/js/comune.js?v=2026-12-10i"></script>
-    <script src="assets/js/corto.js?v=2026-12-10i"></script>
-    <script src="assets/js/cortoteca.js?v=2026-12-10i"></script>
+    <script src="assets/js/dati.js?v=2026-12-25"></script>
+    <script src="assets/js/comune.js?v=2026-12-24g"></script>
+    <script src="assets/js/occhietti.js?v=2026-12-24d"></script>
+    <script src="assets/js/corto.js?v=2026-12-25"></script>
+    <script src="assets/js/condividi.js?v=2026-12-25b"></script>
+    <script src="assets/js/occhi.js?v=2026-12-23"></script>
+    <script src="assets/js/cortoteca.js?v=2026-12-25b"></script>
 </body>
 </html>

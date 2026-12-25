@@ -9,13 +9,12 @@
     <link rel="icon" type="image/x-icon" href="favicon.ico">
     <link rel="icon" type="image/png" href="assets/img/brand/favicon.png">
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700&family=VT323&display=swap">
-    <link rel="stylesheet" href="assets/css/base.css?v=2026-12-10i">
-    <link rel="stylesheet" href="assets/css/components.css?v=2026-12-10i">
-    <link rel="stylesheet" href="assets/css/pages/riservato.css?v=2026-12-10i">
-    <link rel="stylesheet" href="assets/css/pages/gestione.css?v=2026-12-10i">
+    <link rel="preload" href="assets/fonts/montserrat/montserrat-500-900-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="assets/css/caratteri.css?v=2026-12-21">
+    <link rel="stylesheet" href="assets/css/base.css?v=2026-12-21">
+    <link rel="stylesheet" href="assets/css/components.css?v=2026-12-24d">
+    <link rel="stylesheet" href="assets/css/pages/riservato.css?v=2026-12-24">
+    <link rel="stylesheet" href="assets/css/pages/gestione.css?v=2026-12-25b">
 </head>
 <body class="gestione">
 
@@ -32,12 +31,10 @@
         <div class="wrap nav__riga">
             <a class="nav__logo" href="/" aria-label="Torna al sito"><span class="logo"></span></a>
             <nav id="schede" class="g-schede" aria-label="Contenuti da gestire" hidden>
-                <button type="button" class="g-scheda" data-scheda="dashboard">Dashboard<span id="conta-avvisi" class="g-conta" hidden></span></button>
-                <button type="button" class="g-scheda" data-scheda="proposte">Proposte<span id="conta-proposte" class="g-conta" hidden></span><span class="g-sviluppo">In sviluppo</span></button>
-                <button type="button" class="g-scheda" data-scheda="opere">Opere</button>
-                <button type="button" class="g-scheda" data-scheda="eventi">Eventi</button>
-                <button type="button" class="g-scheda" data-scheda="rullino">Rullino</button>
-                <button type="button" class="g-scheda" data-scheda="soci">Soci<span class="g-sviluppo">In sviluppo</span></button>
+                <button type="button" class="g-scheda" data-scheda="dashboard">Dashboard<span class="g-conta" data-conta-avvisi hidden></span></button>
+                <button type="button" class="g-scheda" data-scheda="cortoteca">Cortoteca<span class="g-conta" data-conta-proposte hidden></span></button>
+                <button type="button" class="g-scheda" data-scheda="eventi">Short Talks</button>
+                <button type="button" class="g-scheda" data-scheda="soci">Soci</button>
             </nav>
             <div id="utente" class="g-utente" hidden>
                 <span id="utente-email" class="g-utente-email"></span>
@@ -122,109 +119,152 @@
         </section>
 
         <!-- ============================================================
-             ELENCO DI OPERE O EVENTI
+             LE SCHEDE: Dashboard, Cortoteca (Opere e Proposte), Short Talks, Soci
              ============================================================ -->
         <section data-vista="elenco" hidden>
-            <!-- Testata come quella di Produzioni o Eventi: il nome della
-                 scheda, una riga che dice cosa contiene -->
             <header class="testa-pagina">
                 <h1 id="titolo-scheda">Gestione</h1>
-                <div class="g-testa-riga">
-                    <p id="nota-scheda" class="testa-pagina-nota"></p>
+                <div id="testa-riga" class="g-testa-riga">
+                    <nav id="sottoschede" class="g-sottoschede" aria-label="Sezioni della Cortoteca" hidden>
+                        <button type="button" class="g-sottoscheda" data-sottoscheda="opere">Opere</button>
+                        <button type="button" class="g-sottoscheda" data-sottoscheda="proposte">Proposte<span class="g-conta" data-conta-proposte hidden></span></button>
+                    </nav>
                     <button type="button" id="nuovo" class="btn btn--pieno">Nuova opera</button>
                 </div>
             </header>
 
-            <!-- Dashboard: l'indice del sito. In cima la vetrina della home,
-                 le slide nell'ordine in cui scorrono; sotto tutte le pagine
-                 del sito, ognuna da aprire o da mettere in vetrina
-                 (gestione-indice.js). Con la Cortoteca accesa sotto
-                 ricompare il cruscotto. -->
-            <div id="indice-sito" class="g-indice" hidden>
-                <h2 class="titoletto">Vetrina della home</h2>
-                <p class="g-nota-tenue g-indice__nota-vetrina">Le slide che scorrono in cima alla home, in quest&rsquo;ordine. I campi vuoti prendono il valore della pagina a cui la slide porta, scritto in grigio.</p>
-                <ol id="vetrina-slide" class="g-vetrina"></ol>
-                <h2 class="titoletto">Pagine del sito</h2>
-                <div id="indice-pagine" class="g-indice__pagine"></div>
-            </div>
+            <!-- Dashboard: sezioni che si aprono e si chiudono (il browser ricorda
+                 come le si è lasciate), con l'indice in cima. Da sistemare,
+                 Numeri e Ultime attività ci sono con la Cortoteca accesa. -->
+            <div id="dashboard" hidden>
+                <nav id="indice-dashboard" class="g-salti" aria-label="Sezioni della Dashboard">
+                    <button type="button" data-salto="sez-avvisi" data-cortoteca>Da sistemare<span class="g-conta" data-conta-avvisi hidden></span></button>
+                    <button type="button" data-salto="sez-vetrina">Vetrina della home</button>
+                    <button type="button" data-salto="sez-rullino">Rullino della home</button>
+                    <button type="button" data-salto="sez-pagine">Pagine del sito</button>
+                    <button type="button" data-salto="sez-numeri" data-cortoteca>Numeri</button>
+                    <button type="button" data-salto="sez-attivita" data-cortoteca>Ultime attività</button>
+                </nav>
 
-            <!-- Dashboard: ciò che richiede una decisione (quota non
-                 rinnovata, opere senza licenza, foglio dei soci non
-                 aggiornato), qualche numero e le ultime cose successe -->
-            <div id="cruscotto" hidden>
-                <div id="avvisi" class="g-avvisi">
-                    <h2 class="titoletto"><span class="rec-dot" aria-hidden="true" id="avvisi-segno"></span>Da sistemare</h2>
+                <!-- Ciò che richiede una decisione: quota non rinnovata, opere
+                     senza licenza, foglio dei soci non aggiornato -->
+                <details id="sez-avvisi" class="g-sezione g-avvisi" data-cortoteca open>
+                    <summary><h2 class="titoletto">Da sistemare</h2><span class="rec-dot" aria-hidden="true" id="avvisi-segno" hidden></span></summary>
                     <ul id="elenco-avvisi"></ul>
-                </div>
-                <div id="numeri" class="g-numeri"></div>
-                <h2 class="titoletto">Ultime attività</h2>
-                <ol id="attivita" class="g-attivita"></ol>
-                <div class="g-espandi-riga"><button type="button" id="espandi-attivita" class="btn g-espandi" aria-controls="attivita" aria-expanded="false" hidden>Espandi</button></div>
-            </div>
+                </details>
 
-            <!-- Scheda Soci: stato della sincronizzazione con il foglio -->
-            <div id="pannello-soci" class="g-pannello" hidden>
-                <p id="stato-sync"></p>
-                <p id="soci-senza-email" class="g-nota-tenue" hidden></p>
-                <details id="collega-foglio">
-                    <summary>Collega il foglio</summary>
-                    <p class="scheda-testo">Nel foglio dei soci scegli Cortoteca → Collega al sito, copia l'impronta che compare e incollala qui.</p>
-                    <form id="modulo-chiave" class="g-chiave">
-                        <label class="g-campo">
-                            <span>Impronta</span>
-                            <input type="text" name="impronta" required pattern="[0-9a-fA-F]{64}" maxlength="64" autocomplete="off" spellcheck="false">
-                        </label>
-                        <button type="submit" class="btn btn--pieno">Salva</button>
+                <!-- La vetrina: le slide nell'ordine in cui scorrono in home
+                     (gestione-indice.js) -->
+                <details id="sez-vetrina" class="g-sezione" open>
+                    <summary><h2 class="titoletto">Vetrina della home</h2><span id="conta-vetrina" class="g-sezione__conta"></span></summary>
+                    <ol id="vetrina-slide" class="g-vetrina"></ol>
+                </details>
+
+                <!-- Il rullino: le foto che scorrono in home (tabella rullino).
+                     Sopra quelle scelte, nell'ordine del rullino; sotto le foto
+                     disponibili, divise per provenienza (gestione-rullino.js) -->
+                <details id="sez-rullino" class="g-sezione">
+                    <summary><h2 class="titoletto">Rullino della home</h2><span id="conta-rullino" class="g-sezione__conta"></span></summary>
+                    <div class="g-rullino-barra">
+                        <p id="rullino-equilibrio" class="g-rullino-equilibrio"></p>
+                        <button type="button" id="mescola-rullino" class="btn g-mescola"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="m15 15 6 6"/><path d="M4 4l5 5"/></svg>Mescola</button>
+                    </div>
+                    <ol id="rullino-scelte" class="g-rullino"></ol>
+
+                    <h3 class="g-sotto-titolo">Scegli le foto</h3>
+                    <div class="g-provenienze" role="group" aria-label="Provenienza delle foto">
+                        <button type="button" class="btn g-provenienza" data-provenienza="eventi" aria-pressed="true">Eventi</button>
+                        <button type="button" class="btn g-provenienza" data-provenienza="cortoteca" aria-pressed="false">Fotogrammi delle opere</button>
+                        <button type="button" class="btn g-provenienza" data-provenienza="altre" aria-pressed="false">Altre foto</button>
+                    </div>
+
+                    <!-- Altre foto: si caricano qui, con il testo per chi non vede
+                         l'immagine e la pagina a cui portano -->
+                    <form id="modulo-altra-foto" class="g-altra-foto" hidden>
+                        <div class="g-griglia">
+                            <div class="g-campo g-campo--largo">
+                                <span>Foto</span>
+                                <div class="g-immagine-azioni">
+                                    <label class="btn">Scegli la foto<input type="file" name="file" accept="image/*" hidden></label>
+                                    <span id="altra-foto-nome" class="g-file-nome"></span>
+                                </div>
+                                <small>JPEG o PNG. Viene ridimensionata e convertita in automatico.</small>
+                            </div>
+                            <label class="g-campo">
+                                <span>Descrizione</span>
+                                <input type="text" name="descrizione" required placeholder="Il pubblico in sala prima della proiezione">
+                                <small>Per chi non vede l'immagine: cosa mostra.</small>
+                            </label>
+                            <label class="g-campo">
+                                <span>Porta a</span>
+                                <select name="collegamento" class="g-collegamento"></select>
+                                <small>La pagina che si apre al clic sulla foto.</small>
+                            </label>
+                        </div>
+                        <div class="azioni"><button type="submit" class="btn btn--pieno">Carica e aggiungi al rullino</button></div>
                     </form>
+
+                    <div id="rullino-fonte" class="g-fonte"></div>
+                </details>
+
+                <!-- Tutte le pagine del sito ad albero, ognuna da aprire o da
+                     mettere in vetrina (gestione-indice.js) -->
+                <details id="sez-pagine" class="g-sezione">
+                    <summary><h2 class="titoletto">Pagine del sito</h2></summary>
+                    <div id="indice-pagine" class="g-indice__pagine"></div>
+                </details>
+
+                <details id="sez-numeri" class="g-sezione" data-cortoteca>
+                    <summary><h2 class="titoletto">Numeri</h2></summary>
+                    <div id="numeri" class="g-numeri"></div>
+                </details>
+
+                <details id="sez-attivita" class="g-sezione" data-cortoteca>
+                    <summary><h2 class="titoletto">Ultime attività</h2></summary>
+                    <ol id="attivita" class="g-attivita"></ol>
+                    <div class="g-espandi-riga"><button type="button" id="espandi-attivita" class="btn g-espandi" aria-controls="attivita" aria-expanded="false" hidden>Espandi</button></div>
                 </details>
             </div>
 
-            <!-- Scheda Rullino: le foto che scorrono in home (tabella rullino).
-                 In alto quelle scelte, nell'ordine del rullino; sotto le foto
-                 disponibili, divise per provenienza (gestione-rullino.js) -->
-            <div id="rullino-gestione" class="g-rullino-gestione" hidden>
-                <div class="g-rullino-barra">
-                    <h2 class="titoletto g-rullino-testa">Nel rullino</h2>
-                    <button type="button" id="mescola-rullino" class="btn g-mescola"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="m15 15 6 6"/><path d="M4 4l5 5"/></svg>Mescola</button>
+            <!-- Scheda Soci: una tabella, una riga per socio, con ricerca, filtri per
+                 quota (li scrive gestione.js, coi conteggi) e ordine per colonna -->
+            <div id="pannello-soci" hidden>
+                <div class="g-soci-strumenti">
+                    <label class="g-soci-cerca">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+                        <span class="sr-only">Cerca un socio</span>
+                        <input type="search" id="cerca-soci" placeholder="Nome, email o numero" autocomplete="off" spellcheck="false">
+                    </label>
+                    <div id="filtri-soci" class="g-soci-filtri" role="group" aria-label="Quali soci mostrare"></div>
                 </div>
-                <p id="rullino-equilibrio" class="g-rullino-equilibrio"></p>
-                <ol id="rullino-scelte" class="g-rullino"></ol>
-
-                <h2 class="titoletto">Scegli le foto</h2>
-                <div class="g-provenienze" role="group" aria-label="Provenienza delle foto">
-                    <button type="button" class="btn g-provenienza" data-provenienza="eventi" aria-pressed="true">Eventi</button>
-                    <button type="button" class="btn g-provenienza" data-provenienza="cortoteca" aria-pressed="false">Fotogrammi delle opere</button>
-                    <button type="button" class="btn g-provenienza" data-provenienza="altre" aria-pressed="false">Altre foto</button>
+                <div class="g-soci-foglio">
+                    <p id="stato-sync"></p>
+                    <details id="collega-foglio">
+                        <summary>Collega il foglio</summary>
+                        <p class="scheda-testo">Nel foglio dei soci scegli Cortoteca → Collega al sito, copia l'impronta che compare e incollala qui.</p>
+                        <form id="modulo-chiave" class="g-chiave">
+                            <label class="g-campo">
+                                <span>Impronta</span>
+                                <input type="text" name="impronta" required pattern="[0-9a-fA-F]{64}" maxlength="64" autocomplete="off" spellcheck="false">
+                            </label>
+                            <button type="submit" class="btn btn--pieno">Salva</button>
+                        </form>
+                    </details>
                 </div>
-                <p id="rullino-nota" class="g-rullino-nota"></p>
-
-                <!-- Altre foto: si caricano qui, con il testo per chi non vede
-                     l'immagine e la pagina a cui portano -->
-                <form id="modulo-altra-foto" class="g-altra-foto" hidden>
-                    <div class="g-griglia">
-                        <div class="g-campo g-campo--largo">
-                            <span>Foto</span>
-                            <div class="g-immagine-azioni">
-                                <label class="btn">Scegli la foto<input type="file" name="file" accept="image/*" hidden></label>
-                                <span id="altra-foto-nome" class="g-file-nome"></span>
-                            </div>
-                            <small>JPEG o PNG. Viene ridimensionata e convertita in automatico.</small>
-                        </div>
-                        <label class="g-campo">
-                            <span>Descrizione</span>
-                            <input type="text" name="descrizione" required placeholder="Il pubblico in sala prima della proiezione">
-                            <small>Per chi non vede l'immagine: cosa mostra.</small>
-                        </label>
-                        <label class="g-campo">
-                            <span>Porta a</span>
-                            <select name="collegamento" class="g-collegamento"></select>
-                            <small>La pagina che si apre al clic sulla foto.</small>
-                        </label>
-                    </div>
-                    <div class="azioni"><button type="submit" class="btn btn--pieno">Carica e aggiungi al rullino</button></div>
-                </form>
-
-                <div id="rullino-fonte" class="g-fonte"></div>
+                <table id="tabella-soci" class="g-soci" hidden>
+                    <thead>
+                        <tr>
+                            <th scope="col" class="g-soci__n"><button type="button" data-ordina="numero">N.</button></th>
+                            <th scope="col"><button type="button" data-ordina="nome">Nome</button></th>
+                            <th scope="col">Email</th>
+                            <th scope="col"><button type="button" data-ordina="quota">Quota</button></th>
+                            <th scope="col"><button type="button" data-ordina="area">Area socio</button></th>
+                            <th scope="col"><span class="sr-only">Collegamento personale</span></th>
+                        </tr>
+                    </thead>
+                    <tbody id="righe-soci"></tbody>
+                </table>
+                <p id="soci-niente" class="g-vuoto" role="status" hidden></p>
             </div>
 
             <!-- Proposte: chi ha una bozza aperta, solo il nome (soci_con_bozze) -->
@@ -243,9 +283,18 @@
                     <a id="vedi-opera" class="rimando" target="_blank" rel="noopener" hidden>Vedi sul sito</a>
                 </div>
 
+                <!-- Il corto di un socio: la proposta che aspetta il suo ok -->
+                <div id="in-attesa" class="g-revisione" hidden></div>
+
                 <!-- Revisione di una proposta: chi la manda, quota, licenza,
                      risposte al questionario. Compare solo aprendo una proposta. -->
                 <div id="revisione" class="g-revisione" hidden>
+                    <!-- Solo per le correzioni: che cosa cambia, prima e dopo -->
+                    <div id="revisione-modifiche" class="g-revisione-modifiche" hidden>
+                        <h2 id="revisione-modifiche-titolo" class="titoletto"></h2>
+                        <p id="revisione-modifiche-nota"></p>
+                        <ul id="revisione-modifiche-elenco"></ul>
+                    </div>
                     <dl id="revisione-dati" class="g-revisione-dati"></dl>
                     <ul id="revisione-attenzioni" class="g-revisione-attenzioni"></ul>
                     <div class="g-immagine-azioni">
@@ -273,7 +322,7 @@
                         <label class="g-campo">
                             <span>Durata</span>
                             <input type="number" name="durata" min="1" max="600" step="1" inputmode="numeric">
-                            <small>In minuti. Compare nella pagina del corto, sotto il titolo.</small>
+                            <small>In minuti, sempre per eccesso. Compare nella pagina del corto, sotto il titolo.</small>
                         </label>
                         <label class="g-campo">
                             <span>Regia *</span>
@@ -298,7 +347,8 @@
                         </label>
                         <label class="g-campo g-campo--largo">
                             <span>Tagline</span>
-                            <input type="text" name="tagline">
+                            <small>Premi Invio nel punto in cui vuoi andare a capo.</small>
+                            <textarea name="tagline" rows="2"></textarea>
                         </label>
                     </div>
                 </fieldset>
@@ -343,7 +393,7 @@
                             </div>
                             <input type="hidden" name="titolo_png">
                             <input type="hidden" name="titolo_font">
-                            <small>Facoltativo: il titolo in PNG (meglio con fondo trasparente) oppure il carattere tipografico (TTF, OTF, WOFF). Senza, il sito usa il suo carattere.</small>
+                            <small>Facoltativo: il titolo in PNG (meglio con fondo trasparente) oppure il carattere tipografico (TTF, OTF, WOFF), al massimo 1,5 MB. Senza, il sito usa il suo carattere.</small>
                         </div>
                         <!-- Il colore della pagina del corto: scritte, fili e crocetta
                              della sala. Il campo di testo è quello che si salva; il
@@ -363,10 +413,19 @@
                             <p class="g-contagocce-aiuto" id="contagocce-aiuto" hidden>Tocca un punto del titolo grafico o del fotogramma qui sopra. Esc per annullare.</p>
                             <small>Facoltativo: di solito il colore del titolo grafico (un clic su uno dei colori proposti, o il contagocce). Vuoto, il sito usa il colore del titolo (se è uno dei titoli già nel sito) o l'arancio del sito. Un colore molto scuro diventa bianco, perché sul nero non si leggerebbe; su Guarda la scritta diventa bianca se il nero non si leggerebbe.</small>
                         </div>
+                        <label class="g-spunta">
+                            <input type="checkbox" name="colora_titolo">
+                            <span>Colora anche il titolo grafico <small>(spenta, il titolo resta nei suoi colori e il colore vale solo per la pagina)</small></span>
+                        </label>
                         <label class="g-campo">
                             <span>Video (YouTube o Vimeo)</span>
                             <input type="url" name="video_url" placeholder="https://">
-                            <small>Se vuoto, la pagina del corto dice "Streaming in arrivo", a meno che l'opera sia segnata come sola scheda.</small>
+                            <small>Se vuoto, la pagina del corto dice "Streaming in arrivo", a meno che ci sia il trailer o l'opera sia segnata come sola scheda.</small>
+                        </label>
+                        <!-- O il corto o il trailer: col video il campo sparisce (gestione.js) -->
+                        <label class="g-campo" id="campo-trailer">
+                            <span>Trailer (YouTube o Vimeo)</span>
+                            <input type="url" name="trailer_url" placeholder="https://" pattern="https?://([a-zA-Z0-9\-]+\.)*(youtube\.com|youtu\.be|vimeo\.com)/.+" title="Un indirizzo di YouTube o di Vimeo">
                         </label>
                         <label class="g-campo">
                             <span>Letterboxd</span>
@@ -422,6 +481,22 @@
                     </div>
                 </fieldset>
 
+                <!-- Il corto di un socio: che cosa si sta cambiando dei suoi
+                     contenuti, e la storia delle modifiche (gestione.js) -->
+                <section class="g-da-proporre" id="da-proporre" aria-labelledby="da-proporre-titolo" hidden>
+                    <h2 class="titoletto" id="da-proporre-titolo">Con l'ok del socio</h2>
+                    <ul id="da-proporre-voci" class="r-voci"></ul>
+                    <p id="da-proporre-firma" class="g-nota-tenue" hidden>Video e trailer vanno online solo con la firma del socio: gli altri cambi li puoi applicare senza chiedere salvandoli a parte.</p>
+                    <label class="g-campo">
+                        <span>Due righe per il socio (facoltativo)</span>
+                        <textarea id="nota-al-socio" rows="2" maxlength="1000"></textarea>
+                    </label>
+                </section>
+                <details id="storia-corto" class="g-storia" hidden>
+                    <summary>Storia delle modifiche</summary>
+                    <ul id="storia-voci" class="g-elenco"></ul>
+                </details>
+
                 <div class="g-piede-modulo">
                     <label class="g-spunta">
                         <input type="checkbox" name="pubblicata">
@@ -429,6 +504,7 @@
                     </label>
                     <div class="azioni">
                         <button type="submit" class="btn btn--pieno" id="salva-opera">Salva</button>
+                        <button type="button" class="btn" id="applica-diretto" hidden>Applica senza chiedere</button>
                         <button type="button" class="btn" id="chiedi-modifiche" hidden>Chiedi modifiche</button>
                         <button type="button" class="btn g-elimina" id="rifiuta-proposta" hidden>Rifiuta</button>
                         <button type="button" class="btn" data-annulla>Annulla</button>
@@ -611,11 +687,11 @@
     <!-- Copia locale di supabase-js 2.117.3: niente codice da server esterni
          in una pagina con accesso (vedi la CSP in netlify.toml) -->
     <script src="assets/js/vendor/supabase-2.117.3.min.js"></script>
-    <script src="assets/js/dati.js?v=2026-12-10i"></script>
-    <script src="assets/js/riservato.js?v=2026-12-10i"></script>
-    <script src="assets/js/gestione.js?v=2026-12-10i"></script>
-    <script src="assets/js/gestione-rullino.js?v=2026-12-10i"></script>
-    <script src="assets/js/gestione-eventi.js?v=2026-12-10i"></script>
-    <script src="assets/js/gestione-indice.js?v=2026-12-10i"></script>
+    <script src="assets/js/dati.js?v=2026-12-25"></script>
+    <script src="assets/js/riservato.js?v=2026-12-24c"></script>
+    <script src="assets/js/gestione.js?v=2026-12-25b"></script>
+    <script src="assets/js/gestione-rullino.js?v=2026-12-24"></script>
+    <script src="assets/js/gestione-eventi.js?v=2026-12-21"></script>
+    <script src="assets/js/gestione-indice.js?v=2026-12-24c"></script>
 </body>
 </html>

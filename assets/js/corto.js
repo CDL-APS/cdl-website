@@ -4,16 +4,19 @@
    In alto lo schermo, la copertina: il fotogramma pulito; se il corto è in
    streaming lo schermo è anche il lettore. Sotto, a sinistra, il titolo
    (grafico se c'è), la tagline e la logline (la sinossi); a destra i dati.
-   Poi le note di regia, per tutta la larghezza, il cast (attore e
-   personaggio) e i crediti della troupe, un nome per riga. Si appoggia a
-   dati.js e comune.js.
+   Poi le note di regia, per tutta la larghezza, il cast (personaggio e
+   attore) e i crediti della troupe, un nome per riga, ognuno con l'occhietto
+   dei mestieri (occhietti.js). Si appoggia a dati.js, comune.js e
+   occhietti.js.
    ========================================================================== */
 
-/* I crediti, nell'ordine in cui compaiono. Regia e produzione stanno già
-   nei dati accanto alla sinossi. La chiave è la colonna di opere; i ruoli
-   vuoti si saltano. Poi vengono i ruoli senza colonna (altri_ruoli), nel
-   loro ordine. Il cast ha una sezione sua. */
+/* I crediti, nell'ordine in cui compaiono. La regia li apre anche se sta già
+   nei dati accanto alla sinossi, dove resta la produzione. La chiave è la
+   colonna di opere; i ruoli vuoti si saltano. Poi vengono i ruoli senza
+   colonna (altri_ruoli), nel loro ordine. Il cast ha una sezione sua. La
+   ricerca della Cortoteca guarda gli stessi ruoli. */
 const CREDITI = [
+  ['Regia', 'regista'],
   ['Produttore', 'produttore'],
   ['Fotografia', 'fotografia'],
   ['Sceneggiatura', 'sceneggiatura'],
@@ -61,7 +64,7 @@ function contrastoColNero(hex) {
    della sala): la colonna colore scelta in gestione; se manca, il colore
    del titolo grafico locale; se manca anche quello, il colore della Cortoteca del foglio.
    Un colore troppo scuro sul nero non si leggerebbe: diventa il chiaro.
-   Sui pieni nel colore del corto (Guarda, il pulsante, la crocetta della
+   Sui pieni nel colore del corto (il tasto play, i pulsanti, la crocetta della
    sala) la scritta è nera, o chiara se col nero il contrasto è troppo
    basso (--sul-titolo). */
 function coloraCorto(o, radice) {
@@ -75,43 +78,113 @@ function coloraCorto(o, radice) {
   else if (!o.titolo_png && !o.titolo_font && /\.svg$/.test(TITOLI_GRAFICI.get(o.codice) || '')) coloreTitolo(o.codice).then(applica).catch(console.error);
 }
 
-/* Lo schermo del corto come lettore. Il fotogramma fa da copertina; toccando lo schermo (o con Invio) il video parte e la
-   copertina si dissolve. Arrivando dalla Cortoteca col passaggio parte da
-   solo, appena ricomparso il titolo: dove il browser non lascia partire un
-   video con l'audio senza un tocco su questa pagina, resta il lettore
-   pronto col suo tasto di avvio. */
-function lettore(schermo, embed, titolo, ritardo = null) {
-  schermo.classList.add('schermo--lettore');
-  schermo.setAttribute('role', 'button');
-  schermo.setAttribute('tabindex', '0');
-  schermo.setAttribute('aria-label', 'Guarda ' + titolo);
-  schermo.dataset.cursore = 'Guarda';
-  schermo.insertAdjacentHTML('beforeend', `<span class="disco schermo__play" aria-hidden="true">${PLAY}Guarda</span>`);
+/* Il video sta su un altro servizio, che al caricamento riceve l'indirizzo IP
+   e può salvare dati: prima serve il consenso di chi guarda. La domanda
+   compare al primo play, sul nostro fotogramma, quando il lettore del servizio
+   non c'è ancora; accettata, non torna per sei mesi (comune.js). "Non ora"
+   vale quanto "Guarda", e lascia la pagina com'era. */
+const SERVIZI_VIDEO = {
+  YouTube: { privacy: 'https://policies.google.com/privacy?hl=it', termini: 'https://www.youtube.com/t/terms', di: 'di Google' },
+  Vimeo: { privacy: 'https://vimeo.com/legal/privacy', termini: 'https://vimeo.com/legal/terms', di: 'di Vimeo' }
+};
 
+function chiediConsenso(schermo, servizio, accetta, rinuncia) {
+  const { privacy, termini, di } = SERVIZI_VIDEO[servizio];
+  const fuori = (href, testo) => `<a href="${href}" target="_blank" rel="noopener">${testo}</a>`;
+  const domanda = document.createElement('div');
+  domanda.className = 'consenso';
+  domanda.tabIndex = -1;
+  domanda.setAttribute('role', 'group');
+  domanda.setAttribute('aria-labelledby', 'consenso-testo');
+  domanda.innerHTML = `
+    <p class="consenso__testo" id="consenso-testo">Il video arriva da ${servizio}, che riceve il tuo indirizzo IP e può salvare dati nel browser.</p>
+    <div class="consenso__tasti">
+      <button type="button" class="consenso__si">${PLAY}Guarda</button>
+      <button type="button">Non ora</button>
+    </div>
+    <p class="consenso__nota">Vale per tutti i corti su ${servizio} per sei mesi. Puoi cambiare idea in fondo al sito.<br>${fuori(privacy, 'Privacy ' + di)} · ${fuori(termini, 'Termini')} · ${fuori('/assets/doc/informativa-sito-v1.pdf', 'La nostra informativa')}</p>`;
+  const [si, no] = domanda.querySelectorAll('button');
+  // I tasti compaiono sotto il puntatore di chi ha appena premuto play: il
+  // secondo clic di un doppio clic non è una scelta
+  const nata = performance.now();
+  const scelta = (fai) => (e) => { if (e.detail < 2 && performance.now() - nata > 500) fai(); };
+  si.addEventListener('click', scelta(accetta));
+  no.addEventListener('click', scelta(rinuncia));
+  // lo schermo sotto è un tasto, e nella sala Esc chiude il corto: qui dentro
+  // clic e tastiera riguardano solo la domanda
+  domanda.addEventListener('click', (e) => e.stopPropagation());
+  domanda.addEventListener('keydown', (e) => {
+    e.stopPropagation();
+    if (e.key === 'Escape') rinuncia();
+  });
+  schermo.querySelector('.cornice').append(domanda);
+  schermo.classList.add('is-chiede');
+  // il fuoco sulla domanda, non su una delle due risposte
+  domanda.focus({ preventScroll: true });
+  return domanda;
+}
+
+/* Lo schermo del corto come lettore. Il fotogramma fa da copertina, col tasto
+   play al centro; toccando lo schermo (o con Invio) copertina e tasto se ne
+   vanno e parte il video. YouTube vieta qualsiasi elemento davanti al suo
+   lettore, anche trasparente, e lo vuole di almeno 200 × 200 px (Required
+   Minimum Functionality). Non parte mai da solo, nemmeno aperto dalla
+   Cortoteca. Su Safari serve un secondo clic, sul play del servizio: ignora
+   il nostro, perché il lettore nasce dopo. L'unico rimedio sarebbe caricarlo
+   prima, al posto del nostro fotogramma, che invece deve restare (scelta
+   dell'utente, 24 dicembre 2026). */
+function lettore(schermo, embed, titolo, trailer = false) {
+  const servizio = embed.includes('vimeo') ? 'Vimeo' : 'YouTube';
+  const comeTasto = (si) => {
+    if (si) {
+      schermo.setAttribute('role', 'button');
+      schermo.setAttribute('tabindex', '0');
+      schermo.setAttribute('aria-label', (trailer ? 'Guarda il trailer di ' : 'Guarda ') + titolo);
+    } else ['role', 'tabindex', 'aria-label'].forEach((a) => schermo.removeAttribute(a));
+  };
+  schermo.classList.add('schermo--lettore');
+  comeTasto(true);
+  // Un solo invito, il tasto al centro
+  schermo.insertAdjacentHTML('beforeend', `<span class="schermo__play" aria-hidden="true">${PLAY}</span>`);
+  // Non è il corto: lo si dice prima del clic
+  if (trailer) schermo.insertAdjacentHTML('beforeend', '<span class="disco schermo__attesa">Trailer</span>');
+
+  let domanda = null;
   let partito = false;
-  const avvia = () => {
-    if (partito) return;
+  const parti = () => {
     partito = true;
     const indirizzo = embed.replace('autoplay=0', 'autoplay=1') + (embed.includes('youtube') ? '&playsinline=1' : '');
     const video = document.createElement('iframe');
-    video.title = titolo;
+    video.title = trailer ? 'Trailer di ' + titolo : titolo;
     video.allow = 'autoplay; fullscreen; picture-in-picture';
     video.allowFullscreen = true;
     video.src = indirizzo;
-    // il video entra sotto la copertina, che si dissolve quando è pronto
-    schermo.querySelector('.cornice').prepend(video);
-    video.addEventListener('load', () => schermo.classList.add('is-in-onda'), { once: true });
-    setTimeout(() => schermo.classList.add('is-in-onda'), 2500);
-    schermo.removeAttribute('role');
-    schermo.removeAttribute('tabindex');
-    schermo.removeAttribute('aria-label');
-    delete schermo.dataset.cursore;
+    schermo.querySelectorAll('.cornice img, .schermo__play, .schermo__attesa, .consenso').forEach((el) => el.remove());
+    schermo.classList.remove('is-chiede');
+    schermo.classList.add('is-in-onda');
+    schermo.querySelector('.cornice').append(video);
+    comeTasto(false);
+  };
+  const avvia = () => {
+    if (partito || domanda) return;
+    if (consensoVideo(servizio)) { parti(); return; }
+    comeTasto(false);
+    domanda = chiediConsenso(schermo, servizio, () => {
+      daiConsensoVideo(servizio);
+      parti();
+    }, () => {
+      domanda.remove();
+      domanda = null;
+      schermo.classList.remove('is-chiede');
+      comeTasto(true);
+      schermo.focus({ preventScroll: true });
+    });
   };
   schermo.addEventListener('click', avvia);
   schermo.addEventListener('keydown', (e) => {
+    if (domanda || partito) return;
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); avvia(); }
   });
-  if (ritardo !== null) setTimeout(avvia, FERMO ? 0 : ritardo);
 }
 
 /* La produzione nei dati del corto: dove c'è CDL (da sola, o fra più
@@ -129,44 +202,42 @@ function vocePresentata(nome, valore) {
 const MARCHIO_LETTERBOXD = '<svg class="marchio-servizio" viewBox="0 0 46 18" aria-hidden="true"><circle cx="9" cy="9" r="8" fill="#ff8000"/><circle cx="23" cy="9" r="8" fill="#00e054"/><circle cx="37" cy="9" r="8" fill="#40bcf4"/></svg>';
 const MARCHIO_IMDB = '<svg class="marchio-servizio marchio-servizio--imdb" viewBox="0 0 64 32" aria-hidden="true"><rect width="64" height="32" rx="5" fill="#f5c518"/><text x="32" y="23" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="900" letter-spacing="-0.5" fill="#000">IMDb</text></svg>';
 
+/* Il titolo sotto la copertina, e sotto il fotogramma della lista in
+   Cortoteca: grafico (l'immagine ha il titolo come alt, ritagliata sul
+   disegno), o scritto. Sul fondo nero il titolo grafico prende il colore del
+   corto (--titolo) se l'opera ne ha uno, o diventa chiaro se il disegno è
+   troppo scuro (vedi opera.css). */
+function scriviTitolo(o, dove) {
+  const grafica = titoloGrafico(o, { classe: 'corto__titolo-font', colora: false });
+  if (grafica && grafica.tagName === 'IMG') {
+    const riquadro = ritagliaTitolo(grafica);
+    riquadro.classList.toggle('is-tinto', Boolean(coloreTitoloGrafico(o)));
+    dove.replaceChildren(riquadro);
+  } else if (grafica) dove.replaceChildren(grafica);
+  else dove.textContent = o.titolo;
+  dove.classList.toggle('corto__titolo--grafico', Boolean(grafica));
+}
+
 /* Riempie la pagina del corto. radice è dove si posa il colore del corto
-   (il body della pagina, o la sala aperta dentro la Cortoteca); con
-   ritardoAvvio il video parte da solo dopo quel tempo. */
-function mostraCorto(o, radice, ritardoAvvio = null) {
+   (il body della pagina, o la sala aperta dentro la Cortoteca). */
+function mostraCorto(o, radice) {
   document.title = `${o.titolo} – CDL APS`;
   coloraCorto(o, radice);
 
   // Lo schermo: il fotogramma, senza scritte
   const schermo = document.getElementById('schermo');
   schermo.querySelector('.cornice').append(nuovaImmagine(o.fotogramma));
-  // Sotto, il titolo: grafico (l'immagine ha il titolo come alt), o scritto.
-  // Sul fondo nero il titolo grafico prende il colore della pagina (--titolo)
-  // se l'opera ne ha uno, o se il disegno è troppo scuro (vedi opera.css)
-  const grafica = titoloGrafico(o, { classe: 'corto__titolo-font', colora: false });
-  const titolo = document.getElementById('titolo-corto');
-  if (grafica && grafica.tagName === 'IMG') {
-    const riquadro = ritagliaTitolo(grafica);
-    riquadro.classList.toggle('is-tinto', /^#[0-9a-f]{6}$/i.test(o.colore || ''));
-    titolo.replaceChildren(riquadro);
-  } else if (grafica) titolo.replaceChildren(grafica);
-  else titolo.textContent = o.titolo;
-  titolo.classList.toggle('corto__titolo--grafico', Boolean(grafica));
+  scriviTitolo(o, document.getElementById('titolo-corto'));
 
-  // La tagline va a capo dopo la prima virgola quando la virgola divide la
-  // frase in due ("Non c'eri per l'inizio, / non ci sarai per la fine."):
-  // non se prima della virgola una frase è già finita ("Andiamo al mare. Sì, …")
-  const frase = document.getElementById('corto-frase');
-  const virgola = (o.tagline || '').search(/,\s/);
-  if (virgola > 0 && !/[.!?…]\s/.test(o.tagline.slice(0, virgola))) {
-    frase.replaceChildren(o.tagline.slice(0, virgola + 1), document.createElement('br'), o.tagline.slice(virgola + 1).trim());
-  } else frase.textContent = o.tagline || '';
+  document.getElementById('corto-frase').innerHTML = taglineInRighe(o.tagline);
   document.getElementById('corto-sinossi').textContent = o.sinossi || '';
 
-  // In streaming lo schermo è già il lettore; senza video lo schermo resta
-  // un'immagine, e dice "Streaming in arrivo" solo se il socio non ha
+  // In streaming lo schermo è già il lettore, del corto o, finché non c'è,
+  // del trailer; senza video lo schermo resta un'immagine, e dice "Streaming in arrivo" solo se il socio non ha
   // scelto la sola scheda (e mai con la Cortoteca in pausa)
   const embed = getEmbedUrl(o.video_url);
-  if (embed) lettore(schermo, embed, o.titolo, ritardoAvvio);
+  if (embed) lettore(schermo, embed, o.titolo);
+  else if (trailerDisponibile(o)) lettore(schermo, getEmbedUrl(o.trailer_url), o.titolo, true);
   else if (CORTOTECA_ATTIVA && !o.solo_scheda) schermo.insertAdjacentHTML('beforeend', '<span class="disco schermo__attesa">Streaming in arrivo</span>');
 
   // Letterboxd e IMDb, coi loro marchi: solo indirizzi web veri (IMDb solo
@@ -178,11 +249,11 @@ function mostraCorto(o, radice, ritardoAvvio = null) {
   if (pieno(o.imdb_url) && /^https:\/\/(www\.|m\.)?imdb\.com\//i.test(o.imdb_url)) {
     fuori.push(`<a class="btn btn--servizio" href="${esc(o.imdb_url)}" target="_blank" rel="noopener">${MARCHIO_IMDB}<span class="sr-only">IMDb</span>${ESTERNO}</a>`);
   }
-  if (fuori.length) {
-    const azioni = document.getElementById('corto-azioni');
-    azioni.innerHTML = fuori.join('');
-    azioni.hidden = false;
-  }
+  // Il tasto Condividi, che c'è anche senza Letterboxd e IMDb (condividi.js)
+  const azioni = document.getElementById('corto-azioni');
+  azioni.innerHTML = fuori.join('');
+  if (typeof tastoCondividi === 'function') azioni.append(tastoCondividi(o));
+  azioni.hidden = !azioni.children.length;
 
   const voce = (nome, valore, classe = '') => (pieno(valore) ? `<div${classe ? ` class="${classe}"` : ''}><dt>${esc(nome)}</dt><dd>${esc(valore)}</dd></div>` : '');
   document.getElementById('corto-dati').innerHTML = [
@@ -202,10 +273,11 @@ function mostraCorto(o, radice, ritardoAvvio = null) {
   }
 
   // Cast e troupe: un nome per riga, senza virgole. Un ruolo con più nomi
-  // (scritti nel modulo separati da virgole) diventa un elenco.
-  const elenco = (nome, nomi, classe = '') => {
+  // (scritti nel modulo separati da virgole) diventa un elenco. Ogni voce
+  // porta il disegno del suo mestiere (accendiMestieri, in occhietti.js)
+  const elenco = (nome, nomi) => {
     const righe = nomi.filter(pieno);
-    return righe.length ? `<div${classe ? ` class="${classe}"` : ''}><dt>${esc(nome)}</dt>${righe.map((n) => `<dd>${esc(n)}</dd>`).join('')}</div>` : '';
+    return righe.length ? `<div data-disegno="${disegnoMestiere(nome)}"><dt>${esc(nome)}</dt>${righe.map((n) => `<dd>${esc(n)}</dd>`).join('')}</div>` : '';
   };
   const nomi = (valore) => (pieno(valore) ? String(valore).split(/\s*[,;\n]\s*/) : []);
   const altri = (Array.isArray(o.altri_ruoli) ? o.altri_ruoli : [])
@@ -216,15 +288,19 @@ function mostraCorto(o, radice, ritardoAvvio = null) {
   ].join('');
   if (crediti) {
     document.getElementById('crediti').innerHTML = crediti;
-    document.getElementById('blocco-crediti').hidden = false;
+    const blocco = document.getElementById('blocco-crediti');
+    blocco.hidden = false;
+    accendiMestieri(blocco);
   }
 
-  // Il cast: l'attore in grande e, sotto, il personaggio, nell'ordine scelto
-  // in gestione (posizione)
+  // Il cast, come i crediti: sopra il personaggio, sotto l'attore, nell'ordine
+  // scelto in gestione (posizione)
   const interpreti = (o.interpreti || []).filter((i) => i && pieno(i.nome));
   if (interpreti.length) {
     document.getElementById('cast').innerHTML = interpreti.map((i) =>
-      `<li><span class="cast__nome">${esc(i.nome)}</span>${pieno(i.ruolo) ? `<span class="cast__ruolo">${esc(i.ruolo)}</span>` : ''}</li>`).join('');
-    document.getElementById('blocco-cast').hidden = false;
+      `<div data-disegno="mestieri/cast">${pieno(i.ruolo) ? `<dt>${esc(i.ruolo)}</dt>` : '<dt class="sr-only">Interprete</dt>'}<dd>${esc(i.nome)}</dd></div>`).join('');
+    const blocco = document.getElementById('blocco-cast');
+    blocco.hidden = false;
+    accendiMestieri(blocco);
   }
 }

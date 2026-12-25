@@ -21,12 +21,11 @@
     <link rel="icon" type="image/x-icon" href="favicon.ico">
     <link rel="icon" type="image/png" href="assets/img/brand/favicon.png">
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700&family=VT323&display=swap">
-    <link rel="stylesheet" href="assets/css/base.css?v=2026-12-10i">
-    <link rel="stylesheet" href="assets/css/components.css?v=2026-12-10i">
-    <link rel="stylesheet" href="assets/css/pages/home.css?v=2026-12-10i">
+    <link rel="preload" href="assets/fonts/montserrat/montserrat-500-900-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="assets/css/caratteri.css?v=2026-12-21">
+    <link rel="stylesheet" href="assets/css/base.css?v=2026-12-21">
+    <link rel="stylesheet" href="assets/css/components.css?v=2026-12-24d">
+    <link rel="stylesheet" href="assets/css/pages/home.css?v=2026-12-24">
 </head>
 <body>
 
@@ -37,6 +36,7 @@
             <a class="nav__voce nav__voce--eventi" href="eventi">Eventi</a>
             <a class="nav__voce nav__voce--produzioni" href="produzioni">Produzioni</a>
             <a class="nav__voce nav__voce--contatti" href="contatti#contatti">Contatti</a>
+            <a class="nav__cortoteca" href="cortoteca"><svg viewBox="0 0 5389 563" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><use href="/assets/img/brand/bottone-cortoteca.svg#bottone"/></svg><span class="sr-only">Cortoteca</span></a>
             <a class="btn btn--pieno nav__socio" href="vantaggi-tesseramento">Diventa socio</a>
         </div>
     </header>
@@ -74,13 +74,13 @@
                  slide resta in vista (home.js), e il tasto pausa -->
             <div class="vetrina__comandi" hidden>
                 <div class="vetrina__segni" role="group" aria-label="Scegli la slide"></div>
-                <button class="vetrina__pausa" type="button" aria-pressed="false" aria-label="Ferma lo scorrimento delle slide"><svg class="icona-ferma" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4.5" height="14" rx="1"/><rect x="13.5" y="5" width="4.5" height="14" rx="1"/></svg><svg class="icona-riprendi" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72L19 12 8 5.14Z"/></svg></button>
+                <button class="vetrina__pausa" type="button" aria-pressed="false" aria-label="Ferma lo scorrimento delle slide"><svg class="icona-ferma" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4.5" height="14" rx="1"/><rect x="13.5" y="5" width="4.5" height="14" rx="1"/></svg><svg class="icona-riprendi" viewBox="-119.5 -136 272 272" aria-hidden="true"><path d="M66 0-33 57.2V-57.2Z" fill="currentColor" stroke="currentColor" stroke-width="56" stroke-linejoin="round"/></svg></button>
             </div>
-            <!-- data-quota: la voce del nastro sulla quota ridotta (vuota, la voce non c'è) -->
-            <div class="nastro scorre" id="nastro" role="group" aria-label="Ultime notizie" data-quota="Quota associativa ridotta a 5 € fino al 31 dicembre">
+            <!-- data-quota: la voce del nastro sulla campagna associativa (vuota, la voce non c'è) -->
+            <div class="nastro scorre" id="nastro" role="group" aria-label="Ultime notizie" data-quota="Campagna associativa 2027: la quota annuale è di 10 €">
                 <div class="scorre__pista"></div>
                 <button class="scorre__pausa" type="button" aria-pressed="false">
-                    <span class="sr-only">Ferma lo scorrimento delle notizie</span><svg class="icona-ferma" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4.5" height="14" rx="1"/><rect x="13.5" y="5" width="4.5" height="14" rx="1"/></svg><svg class="icona-riprendi" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72L19 12 8 5.14Z"/></svg>
+                    <span class="sr-only">Ferma lo scorrimento delle notizie</span><svg class="icona-ferma" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4.5" height="14" rx="1"/><rect x="13.5" y="5" width="4.5" height="14" rx="1"/></svg><svg class="icona-riprendi" viewBox="-119.5 -136 272 272" aria-hidden="true"><path d="M66 0-33 57.2V-57.2Z" fill="currentColor" stroke="currentColor" stroke-width="56" stroke-linejoin="round"/></svg>
                 </button>
             </div>
         </section>
@@ -88,10 +88,15 @@
         <!-- L'INDICE: le sezioni del sito, solo i nomi a tutta larghezza.
              Al passaggio su un nome tutta la sezione prende il suo colore e
              sotto compare l'elenco breve dei più recenti (lo mette home.js).
-             La Cortoteca (terza voce, senza elenco, con gli occhi nelle O e
-             ai bordi della sezione) è in pausa dal 17 novembre 2026: per
-             rimetterla vedi storico/2026-11-17-cortoteca-in-pausa.md. -->
+             La Cortoteca non ha elenco: il suo nome è il lettering (lo stesso di
+             cortoteca.html), e si aprono gli occhi, nelle O e ai bordi. -->
         <section id="indice" aria-label="Le sezioni del sito">
+            <div class="occhi-bordo" aria-hidden="true">
+                <span class="occhio-vivo" style="--x:100%;--y:16%;--d:44px"></span>
+                <span class="occhio-vivo" style="--x:100%;--y:78%;--d:62px"></span>
+                <span class="occhio-vivo" style="--x:0%;--y:64%;--d:36px"></span>
+                <span class="occhio-vivo" style="--x:0%;--y:26%;--d:58px"></span>
+            </div>
             <div class="wrap">
                 <ul class="sezioni" data-uguali>
                     <li class="sezione sezione--eventi">
@@ -108,12 +113,26 @@
                             <a class="link sezione__tutti" href="produzioni">Vedi tutte le produzioni <svg class="freccia" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15"/><path d="m13 6 6 6-6 6"/></svg></a>
                         </div>
                     </li>
+                    <li class="sezione sezione--cortoteca">
+                        <h2 class="sezione__nome"><a href="cortoteca"><span class="sr-only">Cortoteca</span><span class="fit" data-lettering aria-hidden="true"><svg class="lettering" viewBox="0 -3 4652 563">
+                                <path fill-rule="evenodd" transform="translate(0 0)" d="M278.5 0H431A20 20 0 0 1 451 20V225A20 20 0 0 1 431 245H338.0A34.0 34.0 0 0 0 338.0 313H431A20 20 0 0 1 451 333V537A20 20 0 0 1 431 557H278.5A278.5 278.5 0 0 1 278.5 0Z"/>
+                                <path fill-rule="evenodd" transform="translate(1064 0)" d="M20 0H318A130 130 0 0 1 408 224A28 28 0 0 0 408 266A150 150 0 0 1 456 380V537A20 20 0 0 1 436 557H282.0A20 20 0 0 1 262.0 537V434A34 34 0 0 0 194.0 434V537A20 20 0 0 1 174.0 557H20A20 20 0 0 1 0 537V20A20 20 0 0 1 20 0ZM186.0 200A42 42 0 1 0 270.0 200A42 42 0 1 0 186.0 200Z"/>
+                                <path fill-rule="evenodd" transform="translate(1546 0)" d="M20 0H476A20 20 0 0 1 496 20V188A20 20 0 0 1 476 208H382.0A20 20 0 0 0 362.0 228V537A20 20 0 0 1 342.0 557H154.0A20 20 0 0 1 134.0 537V228A20 20 0 0 0 114.0 208H20A20 20 0 0 1 0 188V20A20 20 0 0 1 20 0Z"/>
+                                <path fill-rule="evenodd" transform="translate(2633 0)" d="M20 0H476A20 20 0 0 1 496 20V188A20 20 0 0 1 476 208H382.0A20 20 0 0 0 362.0 228V537A20 20 0 0 1 342.0 557H154.0A20 20 0 0 1 134.0 537V228A20 20 0 0 0 114.0 208H20A20 20 0 0 1 0 188V20A20 20 0 0 1 20 0Z"/>
+                                <path fill-rule="evenodd" transform="translate(3161 0)" d="M20 0H436A20 20 0 0 1 456 20V120A20 20 0 0 1 436 140H262.0A34.0 34.0 0 0 0 262.0 208H418A20 20 0 0 1 438 228V329A20 20 0 0 1 418 349H262.0A34.0 34.0 0 0 0 262.0 417H436A20 20 0 0 1 456 437V537A20 20 0 0 1 436 557H200A200 200 0 0 1 0 357V20A20 20 0 0 1 20 0Z"/>
+                                <path fill-rule="evenodd" transform="translate(3641 0)" d="M278.5 0H431A20 20 0 0 1 451 20V225A20 20 0 0 1 431 245H338.0A34.0 34.0 0 0 0 338.0 313H431A20 20 0 0 1 451 333V537A20 20 0 0 1 431 557H278.5A278.5 278.5 0 0 1 278.5 0Z"/>
+                                <path fill-rule="evenodd" transform="translate(4128 0)" d="M262.0 -3A262.0 262.0 0 0 1 524 259.0V537A20 20 0 0 1 504 557H316.0A20 20 0 0 1 296.0 537V434A34 34 0 0 0 228.0 434V537A20 20 0 0 1 208.0 557H20A20 20 0 0 1 0 537V259.0A262.0 262.0 0 0 1 262.0 -3ZM220.0 200A42 42 0 1 0 304.0 200A42 42 0 1 0 220.0 200Z"/>
+                                <g class="occhio-vivo" data-tipo="lettera" transform="translate(762.5 278.5)"><circle r="281.5"/><rect class="feritoia" x="-142" y="-34" width="284" height="68" rx="34"/></g>
+                                <g class="occhio-vivo" data-tipo="lettera" transform="translate(2337.5 278.5)"><circle r="281.5"/><rect class="feritoia" x="-142" y="-34" width="284" height="68" rx="34"/></g>
+                            </svg></span></a></h2>
+                        <div class="sezione__elenco" aria-hidden="true"></div>
+                    </li>
                 </ul>
             </div>
         </section>
 
         <!-- IL RULLINO: solo le foto, senza titolo, scelte in gestione
-             (scheda Rullino). Scorre piano e si ferma al passaggio o col
+             (Dashboard). Scorre piano e si ferma al passaggio o col
              fuoco; ogni foto porta al suo evento, corto o pagina -->
         <section id="sale" class="scorre" aria-label="Foto dalle sale e dai set">
             <div class="scorre__finestra">
@@ -132,10 +151,11 @@
             </h2>
             <div class="grid sostieni__corpo">
                 <div class="span-8">
-                    <p class="sostieni__stato"><span class="rec"></span>La quota associativa &egrave; stata ridotta per gli ultimi mesi del 2026.</p>
+                    <p class="sostieni__stato"><span class="rec"></span>Campagna associativa 2027: la quota annuale &egrave; di 10 &euro;.</p>
                     <p class="sostieni__frase">Associarti a CDL significa contribuire attivamente al nostro progetto di diffusione della cultura cinematografica indipendente.</p>
                     <div class="btn-riga">
                         <a class="btn btn--socio" href="vantaggi-tesseramento#associati">Diventa socio</a>
+                        <a class="btn" href="https://paypal.me/cdlaps" target="_blank" rel="noopener">Dona con PayPal <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h6"/></svg></a>
                         <a class="btn btn--scuro" href="contatti#contatti">Contattaci</a>
                     </div>
                     <a class="link" href="vantaggi-tesseramento#vantaggi">Tutti i vantaggi per i soci <svg class="freccia" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15"/><path d="m13 6 6 6-6 6"/></svg></a>
@@ -152,17 +172,21 @@
                     <li><a href="contatti#contatti">Contatti</a></li>
                     <li><a href="https://instagram.com/cdl_aps" target="_blank" rel="noopener">Instagram <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h6"/></svg></a></li>
                     <li><a href="https://www.youtube.com/@cdl_aps" target="_blank" rel="noopener">YouTube <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h6"/></svg></a></li>
+                    <li><a href="/assets/doc/informativa-sito-v1.pdf" target="_blank" rel="noopener">Privacy</a></li>
+                    <li><a href="/assets/doc/note-legali-v1.pdf" target="_blank" rel="noopener">Note legali</a></li>
                 </ul>
                 <p class="piede__dati">CDL APS, 2026<br>
                 Associazione di promozione sociale<br>
                 Sede legale: Viale Laurana 13, 47921 Rimini<br>
-                CF 91200080405</p>
+                CF 91200080405<br>
+                <a href="mailto:ciao@cdlaps.com">ciao@cdlaps.com</a> &middot; PEC cdl.aps@pec.poste.it</p>
             </div>
         </div>
     </footer>
 
-    <script src="assets/js/dati.js?v=2026-12-10i"></script>
-    <script src="assets/js/comune.js?v=2026-12-10i"></script>
-    <script src="assets/js/home.js?v=2026-12-10i"></script>
+    <script src="assets/js/dati.js?v=2026-12-25"></script>
+    <script src="assets/js/comune.js?v=2026-12-24g"></script>
+    <script src="assets/js/occhi.js?v=2026-12-23"></script>
+    <script src="assets/js/home.js?v=2026-12-24d"></script>
 </body>
 </html>

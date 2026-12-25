@@ -85,6 +85,9 @@ dl, dd { margin: 0; }
   font-weight: 600; line-height: 1.45;
 }
 .g-avviso--errore { background: var(--rosso); color: #fff; }
+.g-avviso--tasto:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; }
+.g-avviso .btn { border-color: var(--chiaro); background: var(--chiaro); color: var(--nero); }
+.g-avviso .btn:hover { background: transparent; color: var(--chiaro); }
 
 .g-vuoto { padding: 32px 0; font-size: 15px; font-weight: 700; color: var(--tenue); }
 
@@ -211,3 +214,22 @@ dl, dd { margin: 0; }
   .g-piede-modulo .azioni { gap: 8px; }
   .g-piede-modulo .btn { min-height: 44px; padding: 0 14px; font-size: 14px; }
 }
+
+/* --------------------------------------------------------------------------
+   Correzioni: com'era e com'è una voce (primaEDopo in riservato.js), nel
+   riepilogo del socio e nella revisione in gestione
+   -------------------------------------------------------------------------- */
+.r-prima,
+.r-dopo { display: grid; grid-template-columns: 3.6em minmax(0, 1fr); align-items: baseline; overflow-wrap: anywhere; white-space: pre-line; font-size: 15px; line-height: 1.5; }
+.r-prima { color: var(--tenue); }
+.r-prima b,
+.r-dopo b { font-size: 13px; font-weight: 700; }
+.r-prima a, .r-dopo a { text-decoration: underline; text-underline-offset: 3px; }
+/* Le voci di una modifica del direttivo (elencoVoci) */
+.r-voci { width: 100%; list-style: none; }
+.r-voci li { display: grid; gap: 2px; padding: 11px 0; border-top: 1px solid var(--filo); }
+.r-voci li > b { font-size: 14px; font-weight: 800; }
+/* il nome accanto alla cima dell'immagine */
+.r-voci span:has(> img) { align-items: start; }
+.r-voci img { max-width: min(100%, 260px); border-radius: 10px; }
+.r-voci .r-titolo { max-height: 90px; padding: 10px; background: var(--nero-sala); object-fit: contain; }

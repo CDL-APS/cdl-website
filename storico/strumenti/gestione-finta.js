@@ -37,16 +37,20 @@ const sessione = { access_token: jwt, refresh_token: 'r', token_type: 'bearer', 
 
 const iso = (giorni) => new Date(Date.now() - giorni * 864e5).toISOString();
 const soci = [
-  { numero: 1, anno: 2026, nome: 'Francesco Pasquinelli', email: 'francesco@example.org', pagato: true, data_pagamento: '2026-01-12', in_regola: true, ultimo_accesso: iso(3), invito_creato_il: iso(20) },
-  { numero: 2, anno: 2026, nome: 'Gabriele Rattini', email: 'gabriele@example.org', pagato: false, in_regola: false, invito_creato_il: iso(40) },
-  { numero: 3, anno: 2026, nome: 'Alessandra Maria Giovanna Bartolomei-Castiglioni', email: 'alessandra.bartolomei.castiglioni@example.org', pagato: true, data_pagamento: '2026-02-01', in_regola: true },
-  { numero: 4, anno: 2026, nome: 'Socio senza email', email: null, pagato: true, in_regola: true },
+  { numero: '001', anno: 2026, nome: 'Francesco Pasquinelli', email: 'francesco@example.org', pagato: true, data_pagamento: '2026-01-12', in_regola: true, ultimo_accesso: iso(3), invito_creato_il: iso(20) },
+  { numero: '002', anno: 2026, nome: 'Gabriele Rattini', email: 'gabriele@example.org', pagato: false, in_regola: false, invito_creato_il: iso(40) },
+  { numero: '003', anno: 2026, nome: 'Alessandra Maria Giovanna Bartolomei-Castiglioni', email: 'alessandra.bartolomei.castiglioni@example.org', pagato: true, data_pagamento: '2026-02-01', in_regola: true, email_precedente: 'alessandra.vecchia@example.org' },
+  // senza email il database risponde sempre "non in regola"
+  { numero: '004', anno: 2026, nome: 'Socio senza email', email: null, pagato: true, data_pagamento: '2026-03-08', in_regola: false },
+  { numero: '005', anno: 2027, nome: 'Niccolò Già Rinnovato', email: 'niccolo@example.org', pagato: true, data_pagamento: iso(0).slice(0, 10), in_regola: true, invito_creato_il: iso(2) },
+  // due soci con la stessa email, uno solo ha pagato
+  { numero: '012', anno: 2026, nome: 'Ada Stessa Email', email: 'niccolo@example.org', pagato: false, in_regola: true, invito_creato_il: iso(2) },
 ];
 const RPC = {
   sono_redattore: true,
   avvisi: {
     proposte_in_attesa: [{ id: 1 }],
-    sincronizzazione: { quando: iso(9), vecchia: true, righe: 42, anno: 2026, senza_email: ['Socio senza email'] },
+    sincronizzazione: { quando: iso(9), vecchia: true, righe: 42, anno: 2026, senza_email: ['Socio senza email'], errori: [{ anno: 2026, messaggio: 'Nella scheda "TESSERATI 2026" il numero 012 compare due volte.', quando: iso(1) }], anni: { 2026: { anno: 2026, righe: 42, senza_email: ['Socio senza email'] }, 2027: { anno: 2027, righe: 3, senza_email: [] } } },
     non_in_regola: [{ titolo: 'Andrea', socio: 'Gabriele Rattini', opera_id: opere[2].id }],
     da_ripubblicare: [{ titolo: 'Lupara verde', socio: 'Francesco Pasquinelli', opera_id: opere[3].id }],
     senza_licenza: [{ titolo: 'Verso mare', socio: 'Francesco Pasquinelli', opera_id: opere[4].id, serve: 'streaming' }],
@@ -62,6 +66,7 @@ const RPC = {
     { id: 3, stato: 'approvata', socio_nome: 'Francesco Pasquinelli', inviata_il: iso(30), opera_id: opere[0].id, dati: { titolo: 'Interzona' } },
   ],
   elenco_soci: soci,
+  crea_invito: 'a'.repeat(64),
   soci_con_bozze: [{ nome: 'Gabriele Rattini' }, { nome: 'Alessandra Maria Giovanna Bartolomei-Castiglioni' }],
   opere_titolari: [{ opera_id: opere[0].id, email: 'francesco@example.org', nome: 'Francesco Pasquinelli', licenza_attiva: true }],
 };
@@ -148,6 +153,7 @@ function tabella(nome, url) {
   };
   const clic = (sel) => p.evaluate((s) => { const el = document.querySelector(s); if (!el) throw new Error('manca ' + s); el.click(); }, sel);
   const scheda = (nome) => clic(`[data-scheda="${nome}"]`);
+  const sottoscheda = (nome) => clic(`[data-sottoscheda="${nome}"]`);
 
   await p.goto('http://localhost:5500/gestione.html', { waitUntil: 'networkidle0' });
   await passo('01-dashboard');
@@ -157,14 +163,23 @@ function tabella(nome, url) {
   await passo('01c-vetrina-spostata', () => p.evaluate(() => [...document.querySelectorAll('#vetrina-slide > li')].at(-1).querySelector('[aria-label="Sposta prima"]').click()));
   await passo('01d-vetrina-titolo', () => p.evaluate(() => { const c = document.querySelector('#vetrina-slide .g-slide__campi input[type=text]'); c.value = 'Le nostre produzioni'; c.dispatchEvent(new Event('change')); }));
   await passo('01e-vetrina-tolta', () => p.evaluate(() => [...document.querySelectorAll('.g-indice__vetrina')].find((b) => /Togli dalla vetrina: Produzioni/.test(b.getAttribute('aria-label'))).click()));
-  await passo('02-proposte', () => scheda('proposte'));
+  // l'indice apre una sezione chiusa e ci porta
+  for (const [n, sezione] of [['01f-rullino', 'sez-rullino'], ['01g-pagine', 'sez-pagine'], ['01h-numeri', 'sez-numeri'], ['01i-attivita', 'sez-attivita']]) {
+    await passo(n, () => clic(`[data-salto="${sezione}"]`));
+  }
+  await passo('02-proposte', async () => { await scheda('cortoteca'); await attendi(300); await sottoscheda('proposte'); });
   await passo('03-revisione', () => clic('#elenco button.g-riga'));
-  await passo('04-opere', async () => { await p.evaluate(() => document.querySelector('[data-annulla]')?.click()); await attendi(300); await scheda('opere'); });
+  await passo('04-opere', async () => { await p.evaluate(() => document.querySelector('[data-annulla]')?.click()); await attendi(300); await sottoscheda('opere'); });
   await passo('05-modulo-opera', () => clic('#elenco button.g-riga, #elenco .g-riga'));
-  await passo('06-eventi', async () => { await p.evaluate(() => [...document.querySelectorAll('[data-annulla]')].find((x) => x.offsetParent)?.click()); await attendi(300); await scheda('eventi'); });
+  await passo('06-short-talks', async () => { await p.evaluate(() => [...document.querySelectorAll('[data-annulla]')].find((x) => x.offsetParent)?.click()); await attendi(300); await scheda('eventi'); });
   await passo('07-modulo-evento', () => p.evaluate(() => document.querySelector('#elenco button.g-riga')?.click()));
-  await passo('08-rullino', async () => { await p.evaluate(() => [...document.querySelectorAll('[data-annulla]')].find((x) => x.offsetParent)?.click()); await attendi(300); await scheda('rullino'); });
-  await passo('09-soci', () => scheda('soci'));
+  await passo('09-soci', async () => { await p.evaluate(() => [...document.querySelectorAll('[data-annulla]')].find((x) => x.offsetParent)?.click()); await attendi(300); await scheda('soci'); });
+  const nomiSoci = () => p.evaluate(() => [...document.querySelectorAll('.g-soci__nome')].map((x) => x.textContent).join(', '));
+  console.log('  per nome:', await nomiSoci());
+  await passo('09b-soci-filtro', () => clic('[data-filtro="fuori"]'));
+  console.log('  non in regola:', await nomiSoci());
+  await passo('09c-soci-ricerca', () => p.evaluate(() => { document.querySelector('[data-filtro="tutti"]').click(); const c = document.querySelector('#cerca-soci'); c.value = 'niccolo'; c.dispatchEvent(new Event('input')); }));
+  console.log('  cercando "niccolo":', await nomiSoci());
   const nuovo = await p.$('#nuovo, [data-nuovo], .g-nuovo');
   console.log('tasto nuovo:', !!nuovo);
   await passo('10-sicurezza', () => p.evaluate(() => [...document.querySelectorAll('button')].find((x) => /Sicurezza/.test(x.textContent))?.click()));

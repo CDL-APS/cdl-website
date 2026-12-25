@@ -108,9 +108,9 @@ async function leggi(tabella, query) {
    pubbliche"). */
 const COLONNE_OPERE = [
   'id', 'codice', 'titolo', 'anno', 'durata', 'regista', 'produzione', 'produzione_cdl', 'collaborazione_cdl',
-  'generi', 'tagline', 'sinossi', 'note_regia', 'fotogramma', 'video_url', 'letterboxd_url', 'imdb_url',
+  'generi', 'tagline', 'sinossi', 'note_regia', 'fotogramma', 'video_url', 'trailer_url', 'letterboxd_url', 'imdb_url',
   'sceneggiatura', 'produttore', 'fotografia', 'montaggio', 'colonna_sonora', 'scenografia', 'trucco', 'costumi',
-  'suono', 'altri_ruoli', 'titolo_png', 'titolo_font', 'colore', 'solo_scheda', 'pubblicata'
+  'suono', 'altri_ruoli', 'titolo_png', 'titolo_font', 'colore', 'colora_titolo', 'solo_scheda', 'in_evidenza', 'pubblicata'
 ].join(',');
 
 const COLONNE_EVENTI = [
@@ -202,13 +202,14 @@ function titoloLocale(codice) {
   return file ? `assets/img/film/titoli/${file}` : null;
 }
 
-/* I corti il cui titolo grafico resta nei suoi colori anche dove gli altri
-   diventano neri (Produzioni), col colore del corto: codice → #rrggbb. Il
-   colore non sta in opere.colore, che ricolorerebbe il lettering tutto in
-   quel colore; serve al passaggio sul tasto della slide in home. */
-const COLORI_LETTERING = {
-  lagrandebuca: '#a51414',
-};
+/* Il colore del titolo grafico: quello del corto, o null se il titolo resta
+   coi colori del suo file, perché il corto non ha un colore o perché in
+   gestione è spenta "Colora anche il titolo grafico" (colora_titolo: un
+   lettering a più colori, come quello della Grande Buca). */
+function coloreTitoloGrafico(opera) {
+  if (opera.colora_titolo === false) return null;
+  return /^#[0-9a-f]{6}$/i.test(opera.colore || '') ? opera.colore : null;
+}
 
 /* Gli indirizzi delle pagine sono senza ".html" (dal 10 dicembre 2026,
    storico/2026-12-10-piano-senza-html.md): cdlaps.com/eventi, non
@@ -223,16 +224,22 @@ function indirizzoPagina(pagina) {
   return String(pagina).replace(/^index\.html(?=$|[?#])/, '/').replace(/\.html(?=$|[?#])/, '');
 }
 
-/* I corti con una pagina scritta a mano al posto di opera.html: codice →
-   file. opera?film=<codice> rimanda lì (opera.js). */
+/* I corti presentati da una pagina scritta a mano (in Produzioni, home,
+   vetrina, rullino): codice → file. La presentazione non ha lo streaming:
+   quello sta nella scheda in Cortoteca (schedaCortoteca). */
 const PAGINE_OPERE = {
   lagrandebuca: 'la-grande-buca.html',
 };
 
-/* La pagina di un'opera: la sua, se ne ha una (PAGINE_OPERE), altrimenti
-   opera?film=codice */
+/* La pagina che presenta un'opera: la sua, se ne ha una (PAGINE_OPERE),
+   altrimenti la scheda in Cortoteca */
 function indirizzoOpera(opera) {
-  return indirizzoPagina(PAGINE_OPERE[opera.codice]) || 'opera?film=' + encodeURIComponent(opera.codice);
+  return indirizzoPagina(PAGINE_OPERE[opera.codice]) || schedaCortoteca(opera);
+}
+
+/* La scheda di un corto in Cortoteca, col lettore: per tutti opera?film=codice */
+function schedaCortoteca(opera) {
+  return 'opera?film=' + encodeURIComponent(opera.codice);
 }
 
 /* Il lettering di un evento o di un corto, se il sito ne ha uno: la
@@ -289,11 +296,16 @@ function getEmbedUrl(url) {
 
   const ytRegex = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|shorts\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/i;
   const ytMatch = url.match(ytRegex);
-  if (ytMatch) return `https://www.youtube.com/embed/${ytMatch[1]}?autoplay=0&rel=0&modestbranding=1`;
+  // youtube-nocookie e dnt=1: i due servizi nella modalità che salva meno
+  // dati nel browser (informativa del sito)
+  if (ytMatch) return `https://www.youtube-nocookie.com/embed/${ytMatch[1]}?autoplay=0&rel=0`;
 
   const vimeoRegex = /(?:vimeo\.com\/|player\.vimeo\.com\/video\/)([0-9]+)/i;
   const vimeoMatch = url.match(vimeoRegex);
-  if (vimeoMatch) return `https://player.vimeo.com/video/${vimeoMatch[1]}?badge=0&autopause=0&player_id=0&app_id=58479`;
+  // Un video Vimeo non in elenco ha un codice in più (vimeo.com/<id>/<codice>
+  // oppure ?h=<codice>): senza, il lettore lo rifiuta
+  const codice = url.match(/vimeo\.com\/(?:video\/)?[0-9]+(?:\/|\?(?:.*&)?h=)([0-9a-f]{6,})/i);
+  if (vimeoMatch) return `https://player.vimeo.com/video/${vimeoMatch[1]}?${codice ? 'h=' + codice[1] + '&' : ''}badge=0&autopause=0&player_id=0&app_id=58479&dnt=1`;
 
   return null;
 }
@@ -301,6 +313,12 @@ function getEmbedUrl(url) {
 /* Vero se l'opera si può vedere in streaming sul sito */
 function streamingDisponibile(opera) {
   return getEmbedUrl(opera.video_url) !== null;
+}
+
+/* Vero se al posto del corto si può vedere il trailer: solo finché il corto
+   non è in streaming */
+function trailerDisponibile(opera) {
+  return !streamingDisponibile(opera) && getEmbedUrl(opera.trailer_url) !== null;
 }
 
 /* Primo genere della lista, con l'iniziale maiuscola: ["thriller",
@@ -358,13 +376,13 @@ function indirizzoSicuro(indirizzo) {
    pagina, che per gli Short Talks non c'è più. */
 const MODELLO_EVENTI = true;
 
-/* La Cortoteca è in pausa (17 novembre 2026). Spento: la voce del nastro
-   della home, "Streaming in arrivo" sulle pagine dei corti, ogni rimando a
-   cortoteca.html; in gestione le schede Dashboard, Proposte e Soci e il
-   titolare delle opere. Le voci di barra e indice sono tolte dall'HTML e
-   netlify.toml rimanda galleria e area socio. Come riprendere:
-   storico/2026-11-17-cortoteca-in-pausa.md. */
-const CORTOTECA_ATTIVA = false;
+/* L'interruttore della Cortoteca: in pausa dal 17 novembre 2026, riaccesa
+   il 21 dicembre 2026. Spento (false) toglie la voce del nastro della home,
+   "Streaming in arrivo" sulle pagine dei corti, i rimandi alla galleria; in
+   gestione le schede Proposte e Soci, il cruscotto e il titolare delle
+   opere. Per spegnerla davvero vanno tolte anche le voci nell'HTML e messi
+   i rimandi in netlify.toml: storico/2026-11-17-cortoteca-in-pausa.md. */
+const CORTOTECA_ATTIVA = true;
 
 /* Le pagine fisse del sito, con il nome e i colori della loro sezione
    (fondo e scritte): le usano la vetrina della home (una slide che porta a
@@ -434,8 +452,8 @@ function urlImmagineEvento(percorso) {
   return i ? (i.locale || urlImmagine(i.percorso)) : null;
 }
 
-/* Le foto delle pagine composte dal modello, blocco per blocco (le usa la
-   scheda Rullino della gestione) */
+/* Le foto delle pagine composte dal modello, blocco per blocco (le usa il
+   rullino della gestione) */
 function fotoEvento(evento) {
   const viste = new Set();
   return (Array.isArray(evento && evento.blocchi) ? evento.blocchi : [])
