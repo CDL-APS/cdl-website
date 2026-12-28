@@ -117,6 +117,9 @@ function coloreChiaro(colore) {
 }
 
 function slideContenuto(riga, eventi, opere, prima) {
+  // la Cortoteca ha una slide disegnata apposta (vetrina-cortoteca.js)
+  const cortoteca = slideCortoteca(riga);
+  if (cortoteca) return cortoteca;
   const base = ricavaSlide(riga, eventi, opere);
   if (!base) return null;
   const d = {

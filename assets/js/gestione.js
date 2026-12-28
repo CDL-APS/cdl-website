@@ -387,7 +387,7 @@ document.querySelectorAll('.g-scheda, .g-sottoscheda').forEach((b) => {
    ferma dal 13 novembre al 7 dicembre 2026 (ora ci si creano gli Short
    Talks: storico/2026-12-07-piano-short-talks.md). Proposte e Soci seguono la
    Cortoteca (CORTOTECA_ATTIVA in dati.js): accese dal 21 dicembre 2026. Con
-   lei compaiono in Dashboard Da sistemare, Numeri e Ultime attività. */
+   lei compaiono in Dashboard Da sistemare e Ultime attività. */
 const SCHEDE_CORTOTECA = ['proposte', 'soci'];
 const SCHEDE_IN_SVILUPPO = new Set(CORTOTECA_ATTIVA ? [] : SCHEDE_CORTOTECA);
 // La scheda di partenza
@@ -589,7 +589,8 @@ async function elencoOpereEventi() {
 }
 
 /* --------------------------------------------------------------------------
-   Dashboard: Numeri e Ultime attività (funzione cruscotto() del database)
+   Dashboard: Ultime attività (funzione cruscotto() del database, che dà anche
+   dei numeri: la Dashboard non li mostra più dal 28 dicembre 2026)
    -------------------------------------------------------------------------- */
 const NOMI_ATTIVITA = {
   proposta: 'Proposta',
@@ -616,7 +617,6 @@ function quandoBreve(iso) {
 }
 
 async function mostraCruscotto() {
-  $('numeri').innerHTML = '';
   $('attivita').innerHTML = '<li class="g-vuoto">Caricamento…</li>';
   $('espandi-attivita').hidden = true;
   const { data, error } = await client.rpc('cruscotto', { p_quante: 40 });
@@ -625,21 +625,6 @@ async function mostraCruscotto() {
     $('attivita').innerHTML = `<li class="g-vuoto">${esc(messaggioErrore(error))}</li>`;
     return;
   }
-
-  const n = data.numeri;
-  const numeri = [
-    [n.proposte_in_attesa, 'proposte da rivedere', n.bozze_soci ? `${n.bozze_soci} in preparazione dai soci` : 'nessuna in preparazione', 'proposte'],
-    [n.opere_online, 'opere online', `${n.con_video} in streaming · ${n.corti_soci} dei soci`, 'opere'],
-    [n.soci_in_regola, `soci in regola su ${n.soci}`, `quota ${new Date().getFullYear()}`, 'soci'],
-    [n.collegamenti, 'collegamenti consegnati', `${n.collegamenti_usati} già usati`, 'soci'],
-    [n.eventi_online, 'eventi online', '', 'sez-pagine']
-  ];
-  $('numeri').innerHTML = numeri.map(([valore, cosa, dettaglio, scheda]) => `
-    <button type="button" class="g-numero" data-vai="${scheda}">
-      <span class="g-numero-valore">${esc(valore)}</span>
-      <span class="g-numero-cosa">${esc(cosa)}</span>
-      ${dettaglio ? `<span class="g-numero-dettaglio">${esc(dettaglio)}</span>` : ''}
-    </button>`).join('');
 
   $('attivita').innerHTML = data.attivita.length
     ? data.attivita.map((a) => `
@@ -666,13 +651,6 @@ function troncaAttivita(aperte) {
 
 $('espandi-attivita').addEventListener('click', (e) => {
   troncaAttivita(e.currentTarget.getAttribute('aria-expanded') !== 'true');
-});
-
-$('numeri').addEventListener('click', (e) => {
-  const b = e.target.closest('[data-vai]');
-  if (!b) return;
-  if (b.dataset.vai.startsWith('sez-')) apriSezione(b.dataset.vai); // gestione-indice.js
-  else vaiAScheda(b.dataset.vai);
 });
 
 /* --------------------------------------------------------------------------

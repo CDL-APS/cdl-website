@@ -14,7 +14,7 @@
     <link rel="stylesheet" href="assets/css/base.css?v=2026-12-21">
     <link rel="stylesheet" href="assets/css/components.css?v=2026-12-24d">
     <link rel="stylesheet" href="assets/css/pages/riservato.css?v=2026-12-24">
-    <link rel="stylesheet" href="assets/css/pages/gestione.css?v=2026-12-25b">
+    <link rel="stylesheet" href="assets/css/pages/gestione.css?v=2026-12-28">
 </head>
 <body class="gestione">
 
@@ -134,15 +134,14 @@
             </header>
 
             <!-- Dashboard: sezioni che si aprono e si chiudono (il browser ricorda
-                 come le si è lasciate), con l'indice in cima. Da sistemare,
-                 Numeri e Ultime attività ci sono con la Cortoteca accesa. -->
+                 come le si è lasciate), con l'indice in cima. Da sistemare
+                 e Ultime attività ci sono con la Cortoteca accesa. -->
             <div id="dashboard" hidden>
                 <nav id="indice-dashboard" class="g-salti" aria-label="Sezioni della Dashboard">
                     <button type="button" data-salto="sez-avvisi" data-cortoteca>Da sistemare<span class="g-conta" data-conta-avvisi hidden></span></button>
                     <button type="button" data-salto="sez-vetrina">Vetrina della home</button>
                     <button type="button" data-salto="sez-rullino">Rullino della home</button>
                     <button type="button" data-salto="sez-pagine">Pagine del sito</button>
-                    <button type="button" data-salto="sez-numeri" data-cortoteca>Numeri</button>
                     <button type="button" data-salto="sez-attivita" data-cortoteca>Ultime attività</button>
                 </nav>
 
@@ -212,11 +211,6 @@
                 <details id="sez-pagine" class="g-sezione">
                     <summary><h2 class="titoletto">Pagine del sito</h2></summary>
                     <div id="indice-pagine" class="g-indice__pagine"></div>
-                </details>
-
-                <details id="sez-numeri" class="g-sezione" data-cortoteca>
-                    <summary><h2 class="titoletto">Numeri</h2></summary>
-                    <div id="numeri" class="g-numeri"></div>
                 </details>
 
                 <details id="sez-attivita" class="g-sezione" data-cortoteca>
@@ -689,7 +683,7 @@
     <script src="assets/js/vendor/supabase-2.117.3.min.js"></script>
     <script src="assets/js/dati.js?v=2026-12-25"></script>
     <script src="assets/js/riservato.js?v=2026-12-24c"></script>
-    <script src="assets/js/gestione.js?v=2026-12-25b"></script>
+    <script src="assets/js/gestione.js?v=2026-12-28"></script>
     <script src="assets/js/gestione-rullino.js?v=2026-12-24"></script>
     <script src="assets/js/gestione-eventi.js?v=2026-12-21"></script>
     <script src="assets/js/gestione-indice.js?v=2026-12-24c"></script>

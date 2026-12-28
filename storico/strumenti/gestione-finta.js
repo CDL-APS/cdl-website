@@ -164,7 +164,7 @@ function tabella(nome, url) {
   await passo('01d-vetrina-titolo', () => p.evaluate(() => { const c = document.querySelector('#vetrina-slide .g-slide__campi input[type=text]'); c.value = 'Le nostre produzioni'; c.dispatchEvent(new Event('change')); }));
   await passo('01e-vetrina-tolta', () => p.evaluate(() => [...document.querySelectorAll('.g-indice__vetrina')].find((b) => /Togli dalla vetrina: Produzioni/.test(b.getAttribute('aria-label'))).click()));
   // l'indice apre una sezione chiusa e ci porta
-  for (const [n, sezione] of [['01f-rullino', 'sez-rullino'], ['01g-pagine', 'sez-pagine'], ['01h-numeri', 'sez-numeri'], ['01i-attivita', 'sez-attivita']]) {
+  for (const [n, sezione] of [['01f-rullino', 'sez-rullino'], ['01g-pagine', 'sez-pagine'], ['01i-attivita', 'sez-attivita']]) {
     await passo(n, () => clic(`[data-salto="${sezione}"]`));
   }
   await passo('02-proposte', async () => { await scheda('cortoteca'); await attendi(300); await sottoscheda('proposte'); });

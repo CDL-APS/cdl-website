@@ -356,3 +356,86 @@
 /* Con i comandi sopra il nastro le slide lasciano loro il posto in fondo */
 .vetrina.ha-comandi :is(.hero--sala, .vetrina__slide--contenuto) { padding-bottom: calc(46px + 14px + 44px + clamp(24px, 4svh, 48px)); }
 
+/* --------------------------------------------------------------------------
+   La slide della Cortoteca (vetrina-cortoteca.js): nera, col lettering dagli
+   occhi vivi, l'occhio che proietta il motto e, al piede, una fila di sedili
+   larga quanto la slide, su cui stanno i comandi. --passo è la distanza fra
+   due sedili: le misure di schienali, teste e occhietto (160, 124 e 156 su
+   180) sono del post.
+   A sinistra l'occhio (--d il diametro), a destra lettering, frase e motto,
+   larghi uguali (--w): i corpi delle due righe sono la larghezza divisa per
+   quanto sono lunghe in em. Il fascio esce dal bulbo (a 406,5 su 563
+   dell'occhio, alto 134) e tocca il bordo della slide; il motto è nero su
+   nero finché la luce non ci arriva.
+   -------------------------------------------------------------------------- */
+.slide-ct {
+  --fondo: var(--nero-sala); --inchiostro: var(--chiaro);
+  --passo: clamp(72px, 8.4vw, 132px);
+  --orlo: calc(46px + 14px + 44px + clamp(16px, 3svh, 30px)); /* dal fondo allo schienale */
+  --largo: min(100vw - 2 * var(--gut), 1280px);
+  --d: min(var(--largo) * 0.31, 40svh);
+  --rientro: calc(var(--d) * 1.1);                    /* da dove cominciano le scritte */
+  --w: min(var(--largo) - var(--rientro), 88svh);
+  --apre: calc(var(--d) * 0.3);                       /* mezza altezza del fascio al bordo */
+  display: flex; padding-top: calc(var(--nav) + clamp(20px, 4svh, 48px)); padding-bottom: calc(var(--orlo) + var(--passo) * 0.72);
+  background: var(--fondo); color: var(--inchiostro); isolation: isolate;
+}
+.slide-ct__corpo { position: relative; z-index: 1; flex: 0 0 auto; align-self: center; padding-left: var(--rientro); }
+.slide-ct__nome { width: var(--w); line-height: 0; }
+.slide-ct .lettering { display: block; width: 100%; height: auto; overflow: visible; fill: var(--cortoteca); }
+.slide-ct .lettering .ov-disco { fill: var(--cortoteca); }
+.slide-ct .lettering .ov-tocco { display: inline; }
+.slide-ct__motto { width: var(--w); margin-top: calc(var(--w) * 0.05); font-weight: 900; letter-spacing: -0.045em; line-height: 0.72; white-space: nowrap; }
+.slide-ct__sopra { display: block; font-size: calc(var(--w) / 10.35); color: var(--chiaro); }
+.slide-ct__luce { position: relative; display: block; margin-top: calc(var(--apre) - var(--w) * 0.035); font-size: calc(var(--w) / 6.35); color: #000; }
+.slide-ct__visti { position: relative; }
+.slide-ct__occhio { position: absolute; left: calc(var(--rientro) * -1); top: calc(50% + 0.03em - var(--d) / 2); width: var(--d); height: var(--d); }
+.slide-ct__fascio {
+  position: absolute; top: calc(50% + 0.03em - var(--apre)); height: calc(var(--apre) * 2); background: #fff;
+  left: calc(var(--d) * 0.722 - var(--rientro)); right: calc(var(--w) + var(--rientro) - 50vw - var(--largo) / 2);
+  clip-path: polygon(0 calc(50% - var(--d) * 0.119), 100% 0, 100% 100%, 0 calc(50% + var(--d) * 0.119));
+}
+.slide-ct__piede { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; margin-top: calc(var(--apre) - var(--w) * 0.02); }
+.slide-ct__palpebra { animation: slide-ct-palpebra 6.5s ease-in-out infinite; }
+@keyframes slide-ct-palpebra { 0%, 62%, 82%, 100% { transform: none; } 66%, 78% { transform: translateY(58px); } }
+.slide-ct.in-scena .slide-ct__fascio { animation: slide-ct-fascio 0.9s 0.25s cubic-bezier(0.65, 0, 0.25, 1) backwards; }
+@keyframes slide-ct-fascio {
+  from { clip-path: polygon(0 calc(50% - var(--d) * 0.119), 0 calc(50% - var(--d) * 0.119), 0 calc(50% + var(--d) * 0.119), 0 calc(50% + var(--d) * 0.119)); }
+}
+.slide-ct__riga { font-size: clamp(18px, 1.75vw, 25px); font-weight: 500; line-height: 1.35; }
+.slide-ct__invito, .slide-ct__invito:hover { border-color: var(--cortoteca); background: var(--cortoteca); color: var(--nero-sala); }
+.slide-ct__invito .freccia { width: 15px; height: 15px; }
+.slide-ct__invito:hover .freccia { transform: translateX(4px); }
+
+.slide-ct__platea { position: absolute; inset: auto 0 0; height: var(--orlo); pointer-events: none; }
+/* l'orlo prende la luce, il corpo resta in ombra */
+.slide-ct__sedili::before, .slide-ct__sedili::after {
+  content: ''; position: absolute; inset: 0;
+  -webkit-mask: var(--sedile) 50% 0 / var(--passo) auto repeat-x; mask: var(--sedile) 50% 0 / var(--passo) auto repeat-x;
+}
+.slide-ct__sedili::before { background: #8386dd; --sedile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 400' width='180' height='400'%3E%3Cpath d='M10 34A34 34 0 0 1 44 0H136A34 34 0 0 1 170 34V48H10Z'/%3E%3C/svg%3E"); }
+.slide-ct__sedili::after { background: #1b1b33; --sedile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 400' width='180' height='400'%3E%3Cpath d='M10 41A32 32 0 0 1 42 9H138A32 32 0 0 1 170 41V400H10Z'/%3E%3C/svg%3E"); }
+.slide-ct__teste { position: absolute; inset: auto 0 100%; height: calc(var(--passo) * 1.2); margin-bottom: calc(var(--passo) * -0.26); overflow: clip; }
+.slide-ct__testa, .slide-ct__spettatore { position: absolute; left: calc(50% + var(--k) * var(--passo)); bottom: 0; translate: -50% 0; aspect-ratio: 1; }
+.slide-ct__testa { width: calc(var(--passo) * 0.69); }
+.slide-ct__testa svg { display: block; width: 100%; border-radius: 50%; }
+.slide-ct__spettatore { width: calc(var(--passo) * 0.867); bottom: calc(var(--passo) * 0.02); animation: slide-ct-siede 0.6s cubic-bezier(0.3, 1.3, 0.5, 1) backwards; }
+@keyframes slide-ct-siede { from { transform: translateY(110%); } }
+/* il disco dell'occhietto è la larghezza del posto (come in cortoteca.css) */
+.slide-ct__spettatore .occhietto { position: absolute; inset: 0; }
+.slide-ct__spettatore .occhietto svg { position: absolute; width: calc(100% * 660 / 563); left: calc(-100% * 48.5 / 563); top: calc(-100% * 58.5 / 563); height: auto; overflow: visible; }
+
+@media (max-width: 639px) {
+  .slide-ct__invito { width: 100%; }
+  /* l'occhio esce per metà dal margine; il motto è su tre righe dello stesso
+     corpo, e il lettering prende tutta la larghezza */
+  .slide-ct { --d: 46vw; --rientro: calc(var(--d) * 0.58); --w: calc(var(--largo) - var(--rientro)); --apre: 15vw; padding-top: calc(var(--nav) + 22px); padding-bottom: calc(var(--orlo) + var(--passo) * 0.86); }
+  .slide-ct__nome { width: var(--largo); margin-left: calc(var(--rientro) * -1); }
+  .slide-ct__motto { margin-top: 36px; }
+  .slide-ct__sopra { width: min-content; white-space: normal; font-size: calc(var(--w) / 7.1); line-height: 0.94; }
+  .slide-ct__luce { margin-top: 10vw; font-size: calc(var(--w) / 6.5); }
+  .slide-ct__occhio { left: calc(var(--d) * -0.5 - var(--rientro)); }
+  .slide-ct__fascio { left: calc(var(--d) * 0.222 - var(--rientro)); right: calc(var(--gut) * -1); }
+  .slide-ct__piede { margin: 25vw 0 0 calc(var(--rientro) * -1); }
+}
+

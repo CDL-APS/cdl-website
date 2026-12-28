@@ -110,13 +110,6 @@ html:has(.fondo-sala) { background: var(--nero-sala); }
 .filtri, .filtri__riga { display: contents; }
 .detto, .rovescia, .tasto-filtri, .filtri__titolo, .filtri__vedi { display: none; }
 
-/* Che cosa si sta guardando, dopo aver toccato uno strumento */
-.esito { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin: 10px 2px 0; font-size: 17px; font-weight: 600; line-height: 1.35; color: var(--chiaro); }
-.esito:empty { display: none; }
-.esito > span { min-width: 0; overflow-wrap: anywhere; }
-.esito .link { display: none; } /* c'è il tasto Azzera */
-.esito:not(:empty) + #opere { margin-top: 18px; }
-
 .intro-cortoteca { margin-top: 24px; }
 #opere { margin-top: 12px; }
 @media (min-width: 1110px) {
@@ -395,8 +388,6 @@ html.sala-aperta { overflow: hidden; }
   .filtri .azzera { display: inline-flex; width: auto; padding: 0; border: 0; border-radius: 0; font: inherit; font-size: 15px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
   .filtri .azzera svg, .filtri .azzera::before { display: none; }
   .filtri__vedi { display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; border: 0; border-radius: 999px; background: var(--chiaro); color: var(--nero); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
-  .esito { font-size: 15px; }
-  .esito .link { display: inline; flex: 0 0 auto; padding: 10px 0; margin: -10px 0; border: 0; background: none; font: inherit; font-weight: 700; color: var(--inchiostro); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 }
 @media (max-width: 639px) {
   .strumenti { gap: 6px; }

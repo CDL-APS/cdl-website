@@ -91,22 +91,15 @@ async function avviaCortoteca() {
     });
   };
 
-  // "5 corti con CDL, dalla A alla Z": quanti sono e che cosa è acceso. Niente,
-  // finché tutto è come all'inizio
+  // Quanti corti restano dopo una ricerca o un filtro: solo per i lettori di
+  // schermo, perché a vista non si scrive niente (frasi tolte dall'utente, il 25
+  // dicembre 2026 quella dell'ordine e il 28 le altre)
   const scriviEsito = (n) => {
     vedi.textContent = n ? `Vedi ${quanti(n)}` : 'Nessun corto';
     const cercato = cerca.value.trim();
-    // l'ordine da solo non si scrive (mai "15 corti, per autore"): lo dice già il tasto acceso
-    if (!n || !(streaming || cdl || cercato)) { esito.replaceChildren(); return; }
-    const frase = document.createElement('span');
-    frase.textContent = quanti(n) + (streaming ? ' in streaming' : '') + (cdl ? ' con CDL' : '')
-      + (cercato ? ` per «${cercato}»` : '');
-    const togli = document.createElement('button');
-    togli.type = 'button';
-    togli.className = 'link';
-    togli.textContent = 'Azzera';
-    togli.addEventListener('click', () => azzera.click());
-    esito.replaceChildren(frase, togli);
+    esito.textContent = n && (streaming || cdl || cercato)
+      ? quanti(n) + (streaming ? ' in streaming' : '') + (cdl ? ' con CDL' : '') + (cercato ? ` per «${cercato}»` : '')
+      : '';
   };
 
   const disegna = () => {

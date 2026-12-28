@@ -589,9 +589,10 @@ Cortoteca. Com'è andato il lancio e che cosa resta:
   (sotto i 768 px e con `hover: none`, 25 dicembre 2026) resta una riga con
   ricerca, "Filtri" e vista: gli stessi tasti stanno nel pannello `.filtri`,
   scritti a parole (`.detto`), con Azzera e "Vedi 8 corti", che lo chiude.
-  Con una ricerca o un filtro acceso una frase dice che cosa si guarda ("5
-  corti con CDL", `scriviEsito()`); **l'ordine non si scrive mai** ("15 corti,
-  per autore": tolto dall'utente il 25 dicembre 2026). "Per autore" raggruppa i
+  **Che cosa si sta guardando non si scrive mai** ("5 corti con CDL", "7 corti
+  per «rattini»", "15 corti, per autore": frasi tolte dall'utente il 25 e il 28
+  dicembre 2026): quanti corti restano lo sanno solo i lettori di schermo
+  (`scriviEsito()`). "Per autore" raggruppa i
   corti sotto il nome del regista. La ricerca guarda titolo, regia, generi,
   anno, produzione, troupe e cast (`vociDi()`); se il nome trovato non si
   vede già, prende il posto del regista nei dati ("Nome Cognome, montaggio").
@@ -672,7 +673,8 @@ Cortoteca. Com'è andato il lancio e che cosa resta:
   delle sezioni (`#indice-dashboard`, sul computer resta sotto la barra),
   poi le sezioni, che si aprono e si chiudono (`.g-sezione`, `<details>`; il
   browser ricorda quali, `cdl-gestione-sezioni`): Da sistemare, Vetrina
-  della home, Rullino della home, Pagine del sito, Numeri, Ultime attività.
+  della home, Rullino della home, Pagine del sito, Ultime attività
+  ("Numeri" tolta dall'utente il 28 dicembre 2026).
   Una sezione nuova va aggiunta anche all'indice (`data-salto`). La
   **vetrina** (`gestione-indice.js`): le slide, il
   loro ordine, titolo, riga di testo, invito, colore e immagine di
@@ -686,11 +688,11 @@ Cortoteca. Com'è andato il lancio e che cosa resta:
   di CDL, poi la Cortoteca con gli altri corti. Si appoggia a `caricaFonti()` di `gestione-rullino.js`
   (eventi e opere, anche non pubblicati, letti una volta e riletti dopo un
   salvataggio: `dimenticaFonti()`). Le foto fra cui scegliere il rullino si
-  caricano solo a sezione aperta. Da sistemare, Numeri e Ultime attività ci
+  caricano solo a sezione aperta. Da sistemare e Ultime attività ci
   sono solo con la Cortoteca accesa (`data-cortoteca`): "Da
   sistemare" contiene solo ciò che chiede un'azione: le
   informazioni vanno altrove (ritiri e revoche fra le ultime attività, i
-  soci senza email fra i filtri della scheda Soci); i numeri e le ultime attività arrivano da
+  soci senza email fra i filtri della scheda Soci); le ultime attività arrivano da
   `public.cruscotto()`. Chi ha fatto l'ultima modifica a un'opera o a un
   evento lo scrive un trigger in `modificato_da`.
 - **Header di sicurezza.** `netlify.toml` dà a `gestione.html` e
@@ -988,6 +990,14 @@ Cortoteca. Com'è andato il lancio e che cosa resta:
   vede. Finché i dati non arrivano (al massimo 1,2 secondi) la vetrina
   resta nascosta, così parte già dalla slide giusta; senza contenuti resta
   la sola sala, senza comandi. L'unico `h1` è in sola lettura ("CDL APS").
+- **La slide della Cortoteca** (28 dicembre 2026, `vetrina-cortoteca.js`, stile
+  in `home.css`, `.slide-ct`): una slide verso `cortoteca.html` senza immagine
+  né lettering suoi non è quella comune, è disegnata col materiale del post di
+  lancio (Drive condiviso Amministrazione, cartella Cortoteca): lettering vivo,
+  l'occhio il cui fascio scopre "vanno visti.", platea lilla. Dalla Dashboard
+  si accende, si sposta e se ne cambiano riga e invito; titolo e colori no.
+  Provate e scartate dall'utente: la sala coi fotogrammi, l'occhio più grande
+  tagliato dal bordo, il tasto in basso a sinistra come nelle altre slide.
 - **Il rullino della home**: fermandosi sopra una foto per 1,5 secondi
   (`ATTESA_LENTE` in `home.js`, solo con un puntatore vero) la foto si
   ingrandisce di una volta e mezza e mostra la didascalia (evento e data,
