@@ -505,7 +505,7 @@
   {
     "id": 13,
     "codice": "lagrandebuca",
-    "titolo": "La Grande Buca",
+    "titolo": "La Grande Buca - La Rabbia",
     "anno": 2026,
     "durata": 13,
     "regista": "Francesco Pasquinelli",
@@ -513,7 +513,9 @@
     "produzione_cdl": true,
     "collaborazione_cdl": false,
     "generi": [
-      "videoclip"
+      "videoclip",
+      "commedia",
+      "drammatico"
     ],
     "tagline": "Quando smettono di giocare i bambini?",
     "sinossi": null,
@@ -718,12 +720,12 @@
     "generi": [
       "drammatico"
     ],
-    "tagline": "Due amici, \nd'estate, sul tetto.",
-    "sinossi": "In una torrida, interminabile giornata d'agosto, sul tetto di un condominio immerso nel costante rumore di fondo della città, Lucio e Giulio passano il tempo come hanno sempre fatto. Tra birre calde, anguria e giochi improvvisati, il loro rapporto sembra sospeso, quasi immutabile. Ma sotto quella leggerezza c'è qualcosa che non va. Lucio sente di essere rimasto indietro, intrappolato in una versione di sé che non riconosce più, mentre Giulio si aggrappa a un'idea di amicizia che si rifiuta di mettere in discussione, entrambi terrorizzati di perdersi e di ritrovarsi soli al mondo. Quando Lucio prova a rompere questa superficie, comincia a emergere una verità mai affrontata: non si sono mai feriti davvero, non si sono mai detti davvero tutto. Quello che inizia come un gioco si trasforma lentamente in un confronto inevitabile: le parole diventano accuse, poi rabbia fisica, e i due si spingono a vicenda al limite, come se solo distruggendo ciò che credevano di sapere l'uno dell'altro potessero finalmente capirsi. Dopo la tempesta, resta il silenzio. Sdraiati fianco a fianco, si rendono conto che quel momento (violento, onesto, necessario) è stato forse l'unico in cui sono stati davvero migliori amici e che, proprio per questo, è anche il momento che segna la loro fine.",
-    "note_regia": "Migliori Amici è il risultato di una fusione di punti di vista contrastanti. Da un lato, un approccio documentaristico e osservativo si limita a registrare gli eventi così come si svolgono all'interno dell'inquadratura, quasi indiscriminatamente, senza enfasi fuorvianti. Dall'altro, gli elementi di realismo magico presenti in sceneggiatura sbocciano in momenti di vera e propria finzione narrativa, trasportandoci in un mondo parallelo al nostro, un mondo che esiste solo nell'istante esatto in cui incrociamo lo sguardo dei protagonisti. L'ambiente soffocante, sterile e pieno di crepe del tetto del condominio diventa come un terzo personaggio, che inghiotte i due amici e crea il palcoscenico perfetto su cui mettere a nudo le loro falsità e le loro verità non dette. Il prezzo della paura di restare soli è alto, tanto quanto quello di tenere in vita un'amicizia la cui data di scadenza è passata da tempo.",
+    "tagline": "Fino a farsi male.",
+    "sinossi": "Due amici, un’estate, un terrazzo. \nTra giochi e silenzi emerge ciò che non si sono mai detti, e per\ncapirsi davvero devono prima distruggersi.",
+    "note_regia": "Migliori Amici fonde due punti di vista opposti: un approccio documentaristico, che osserva senza enfasi, e il realismo magico, che apre un mondo parallelo nello sguardo dei protagonisti. Il tetto crepato del condominio diventa un terzo personaggio, mettendo a nudo falsità e non detti. Temere la solitudine costa quanto trascinare un'amicizia ormai scaduta.",
     "fotogramma": "opere/migliori-amici-fotogramma-1798131245745.jpg",
     "video_url": null,
-    "trailer_url": null,
+    "trailer_url": "https://vimeo.com/1186967716?fl=tl&fe=ec&share=copy",
     "letterboxd_url": null,
     "imdb_url": null,
     "sceneggiatura": "Lorenzo Dellapasqua",
@@ -738,7 +740,7 @@
     "altri_ruoli": [],
     "titolo_png": "titoli/migliori-amici-png-1798193724371.png",
     "titolo_font": null,
-    "colore": "#7dd4fe",
+    "colore": "#ffffff",
     "colora_titolo": true,
     "solo_scheda": true,
     "in_evidenza": false,
@@ -768,15 +770,13 @@
     "collaborazione_cdl": false,
     "generi": [
       "thriller",
-      "psychological",
-      "drama",
       "coming of age"
     ],
-    "tagline": "Andrea, uno studente annoiato e indietro con gli studi, decide di sviluppare un rullino che gli dà un professore.",
-    "sinossi": "Andrea è uno studente universitario rimasto indietro con gli studi, che attraversa la vita quotidiana con un distacco quasi meccanico. Quando il suo professore gli consegna per scherzo un rullino da 120mm già esposto, trovato dentro una vecchia macchina fotografica, Andrea decide di svilupparlo. Tra gli acidi della camera oscura, l'immagine che affiora incrina la comoda distanza tra osservatore e realtà: la curiosità scivola nella paranoia, mentre il rapporto con la sua ragazza si chiude dietro porte lasciate socchiuse e parole non dette.",
-    "note_regia": "120mm segue il tracciato di una frattura interiore alimentata dal senso di colpa, al di là dei meccanismi del thriller e dei cliché del racconto di formazione, servendosi di un misterioso rullino per incrinare lo sguardo voyeuristico di Andrea, finché la realtà si confonde con la paranoia e il suo io represso affiora. Le apparizioni della sua ragazza attingono anche alla psicosi post partum, richiamando la figura di una madre che crede ancora vivo il proprio figlio morto. Il ripetersi delle inquadrature trasforma casa, camera oscura ed esterni in una mappa mentale che si fa sempre più stretta, mentre la recitazione trattenuta, le ombre sempre più profonde e i suoni tattili persistono oltre il brusco stacco a nero.",
+    "tagline": "Ciò che rifiuti di vedere resta comunque impresso.",
+    "sinossi": "Andrea, uno studente annoiato e indietro con gli studi, decide di sviluppare un rullino che gli dà un professore per scherzo.",
+    "note_regia": "Oltre thriller e racconto di formazione, 120mm incrina lo sguardo voyeuristico di Andrea finché osservazione e paranoia si confondono. Inquadrature ripetute, recitazione trattenuta, ombre fugaci e suoni impercettibili stringono gli spazi quotidiani in una mappa mentale sempre più oppressiva, lasciando allo spettatore il peso di ciò che resta fuori campo.",
     "fotogramma": "opere/120-mm-fotogramma-1798193668499.jpg",
-    "video_url": "https://vimeo.com/1067083713?share=copy&fl=sv&fe=ci#t=0",
+    "video_url": "https://vimeo.com/1074762576?share=copy&fl=sv&fe=ci#t=0",
     "trailer_url": null,
     "letterboxd_url": null,
     "imdb_url": null,
@@ -788,9 +788,9 @@
     "scenografia": "Giorgia Orlandi",
     "trucco": null,
     "costumi": "Camilla Di Santo",
-    "suono": "Matteo Bernardi",
+    "suono": "Matteo G. Bernardi",
     "altri_ruoli": [],
-    "titolo_png": "titoli/120-mm-png-1798193463272.png",
+    "titolo_png": "titoli/120-mm-png-1798282427979.png",
     "titolo_font": null,
     "colore": "#c4bf5b",
     "colora_titolo": true,
@@ -946,7 +946,7 @@
     ],
     "titolo_png": "titoli/youll-be-fine-png-1798198169266.png",
     "titolo_font": null,
-    "colore": "#efc6cf",
+    "colore": "#f5cdd7",
     "colora_titolo": true,
     "solo_scheda": false,
     "in_evidenza": false,
@@ -1169,6 +1169,153 @@
         "nome": "Marta Puliti",
         "ruolo": "Agata nel passato",
         "posizione": 8
+      }
+    ]
+  },
+  {
+    "id": 25,
+    "codice": "il-crepuscolo-della-serratura",
+    "titolo": "Il Crepuscolo Della Serratura",
+    "anno": 2025,
+    "durata": 10,
+    "regista": "Lorenzo Muccioli",
+    "produzione": null,
+    "produzione_cdl": false,
+    "collaborazione_cdl": false,
+    "generi": [
+      "realismo magico",
+      "surreale",
+      "sperimentale"
+    ],
+    "tagline": "L’ignoto comincia dove finisce il controllo e anche l’esattezza ha il suo abisso.",
+    "sinossi": "In un luogo indefinito, di una dimensione senza tempo, Pì durante le sue manutenzioni e lavori di routine, accende il mondo esterno, ma, mentre controlla che tutto sia al posto giusto, si\nimbatte in una porta che non si apre e che sarà in grado di degenerare se stesso e il suo piccolo microcosmo.\nGli strumenti che possiede non bastano più e il protagonista dovrà mettere in discussione se stesso e il senso delle sue azioni.\nUn cortometraggio che sfida l’esattezza ed il controllo, in una riflessione sull’identità e sull’immersione interiore, capace di toccare angoli oscuri della nostra umanità fino ad arrivare ai vertici del tutto, in un contesto filosofico surreale, implicito e misterioso, ma affrontato da una prospettiva estremamente intima e sensoriale.",
+    "note_regia": "Il mio primo cortometraggio: un’opera personale, realizzata artigianalmente, che prende forma attraverso limiti, necessità, istinto e il desiderio di immergersi in echi interiori, muovendosi tra un mondo concreto e uno metaforico.\n\nInteramente autoprodotto con un budget di 50 euro.\n\nÈ stato girato nella mia mansarda, utilizzando oggetti d'epoca e una scenografia essenziale; vede la partecipazione di due non professionisti.\n\nAvendo una formazione in ambito teatrale, fotografico e di produzione video, ho deciso di cimentarmi anche nei ruoli di direttore della fotografia e montatore, oltre che nella scrittura del soggetto e la regia.",
+    "fotogramma": "opere/il-crepuscolo-della-serratura-fotogramma-1798212844632.jpg",
+    "video_url": "https://youtu.be/yslyB1fdaxY",
+    "trailer_url": null,
+    "letterboxd_url": null,
+    "imdb_url": null,
+    "sceneggiatura": "Lorenzo Muccioli",
+    "produttore": "Lorenzo Muccioli",
+    "fotografia": "Lorenzo Muccioli",
+    "montaggio": "Lorenzo Muccioli",
+    "colonna_sonora": "Lorenzo Muccioli",
+    "scenografia": "Lorenzo Muccioli",
+    "trucco": null,
+    "costumi": "Lorenzo Muccioli",
+    "suono": "Lorenzo Muccioli",
+    "altri_ruoli": [
+      {
+        "nome": "Matilde Paci",
+        "ruolo": "Assistente Produzione"
+      }
+    ],
+    "titolo_png": "titoli/il-crepuscolo-della-serratura-png-1798212846181.png",
+    "titolo_font": null,
+    "colore": "#fdfdfd",
+    "colora_titolo": true,
+    "solo_scheda": false,
+    "in_evidenza": false,
+    "pubblicata": true,
+    "interpreti": [
+      {
+        "nome": "Paolo Muccioli",
+        "ruolo": "Pì",
+        "posizione": 1
+      },
+      {
+        "nome": "Cristian Bollini",
+        "ruolo": "ìP",
+        "posizione": 2
+      }
+    ]
+  },
+  {
+    "id": 26,
+    "codice": "path",
+    "titolo": "Path",
+    "anno": 2026,
+    "durata": 10,
+    "regista": "Lorenzo Muccioli",
+    "produzione": null,
+    "produzione_cdl": false,
+    "collaborazione_cdl": false,
+    "generi": [
+      "realismo magico"
+    ],
+    "tagline": "Non tutto ciò che si perde ha smesso di avere valore",
+    "sinossi": "Nel suo ultimo giorno di lavoro, Path attraversa una città sospesa tra abitudini e crepe invisibili.\nAlcune cose non vengono abbandonate perché hanno esaurito il loro scopo, ma perché nessuno\nriesce più a vedere cosa potrebbero diventare. Attraverso gli oggetti, Path accompagna le\npersone in un percorso di consapevolezza, dove ciò che sembra inutile e privo di valore si rivela\ncapace di trasformare il loro sguardo sul mondo...ma anche chi indica la strada deve, prima o poi,\nseguire la propria.",
+    "note_regia": "PATH è il mio terzo cortometraggio, nato nell’ambito della prima edizione di Long Story Short, un format del CDL che prevede la realizzazione di un’opera cinematografica in sole 96 ore, attraverso il lavoro condiviso di un team.\nLa sfida è stata quella di trasformare il limite temporale in uno stimolo creativo, dando vita a un racconto capace di interrogarsi sul valore delle cose, sulla percezione della realtà e sulla possibilità di riscoprire ciò che siamo attraverso ciò che ci circonda.\nCon PATH ho voluto raccontare come un cambiamento di prospettiva possa restituire significato a ciò che apparentemente lo ha perduto. Un viaggio attraverso gli altri che diventa, inevitabilmente, un viaggio dentro se stessi.\nIl cortometraggio è stato premiato nell’ambito di Long Story Short con il riconoscimento di Miglior Film e una Menzione Speciale alla Miglior Interpretazione conferita a Enrico Battarra, a coronamento di un’esperienza artistica e umana fondata sulla condivisione, sulla sperimentazione e sulla forza del lavoro collettivo.",
+    "fotogramma": "opere/path-fotogramma-1798214617976.jpg",
+    "video_url": "https://youtu.be/2fm-x8HN8zg",
+    "trailer_url": null,
+    "letterboxd_url": null,
+    "imdb_url": null,
+    "sceneggiatura": "Lorenzo Muccioli, Sara D'Orazio",
+    "produttore": "Lorenzo Muccioli",
+    "fotografia": "Lorenzo Muccioli",
+    "montaggio": "Lorenzo Muccioli, Laura Ballotti",
+    "colonna_sonora": "Lembrete",
+    "scenografia": "Lorenzo Muccioli",
+    "trucco": null,
+    "costumi": "Sofia Bombaci, Lazzaro Vintage",
+    "suono": "Tommaso Marinelli",
+    "altri_ruoli": [
+      {
+        "nome": "Lorenzo Muccioli, Laura Ballotti",
+        "ruolo": "Autori"
+      },
+      {
+        "nome": "Davide Giorgini",
+        "ruolo": "Aiuto Regia"
+      },
+      {
+        "nome": "Francesca Cardini",
+        "ruolo": "Assistente alla Regia"
+      }
+    ],
+    "titolo_png": "titoli/path-png-1798214618378.png",
+    "titolo_font": null,
+    "colore": "#fefefe",
+    "colora_titolo": true,
+    "solo_scheda": false,
+    "in_evidenza": false,
+    "pubblicata": true,
+    "interpreti": [
+      {
+        "nome": "Enrico Battarra",
+        "ruolo": "Path",
+        "posizione": 1
+      },
+      {
+        "nome": "Sara D'Orazio",
+        "ruolo": "Fidanzata",
+        "posizione": 2
+      },
+      {
+        "nome": "Lorenzo Agostinelli",
+        "ruolo": "Fidanzato",
+        "posizione": 3
+      },
+      {
+        "nome": "Francesca Cardini",
+        "ruolo": "Ragazza con le cuffie",
+        "posizione": 4
+      },
+      {
+        "nome": "Caterina Gobbi",
+        "ruolo": "Ragazza fermata del bus",
+        "posizione": 5
+      },
+      {
+        "nome": "Diego Magnani",
+        "ruolo": "Ragazzo fermata del bus",
+        "posizione": 6
+      },
+      {
+        "nome": "Giada Borgagni",
+        "ruolo": "Ragazza Aeroporto",
+        "posizione": 7
       }
     ]
   }

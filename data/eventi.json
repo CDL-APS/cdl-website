@@ -15,7 +15,7 @@
     "pubblicato": true,
     "logo": "eventi/short-talks-4-x-laiff/logo-1796653047698.png",
     "colore": "#a73629",
-    "instagram": null,
+    "instagram": "https://www.instagram.com/p/DhQxDbOiFbx/",
     "sfondo": null,
     "presentazione": "Short Talks torna a **Luoghi dell'Anima – Italian Film Festival** per la sua settima edizione. L'evento si tiene il 13 dicembre 2026 presso la sala Antonioni del **C'entro Supercinema** di Santarcangelo. I tre cortometraggi in rassegna propongono riflessioni sul tema del territorio e dell'introspezione.",
     "blocchi": [
@@ -43,7 +43,68 @@
           }
         ],
         "titolo": "I corti",
-        "instagram": "https://www.instagram.com/p/DgptImkiCim/?utm_source=ig_web_copy_link&knvt=MzRlODBiNWFlZA==&avpt=MzRlODBiNWFlZA=="
+        "foto": [
+          {
+            "altezza": 1350,
+            "immagine": "assets/img/eventi/short-talks-4-x-laiff/serate/serata-13-12-01.jpg",
+            "larghezza": 1080
+          },
+          {
+            "altezza": 1350,
+            "immagine": "assets/img/eventi/short-talks-4-x-laiff/serate/serata-13-12-02.jpg",
+            "larghezza": 1080
+          },
+          {
+            "altezza": 1350,
+            "immagine": "assets/img/eventi/short-talks-4-x-laiff/serate/serata-13-12-03.jpg",
+            "larghezza": 1080
+          },
+          {
+            "altezza": 1350,
+            "immagine": "assets/img/eventi/short-talks-4-x-laiff/serate/serata-13-12-04.jpg",
+            "larghezza": 1080
+          },
+          {
+            "altezza": 1350,
+            "immagine": "assets/img/eventi/short-talks-4-x-laiff/serate/serata-13-12-05.jpg",
+            "larghezza": 1080
+          },
+          {
+            "altezza": 1350,
+            "immagine": "assets/img/eventi/short-talks-4-x-laiff/serate/serata-13-12-06.jpg",
+            "larghezza": 1080
+          },
+          {
+            "altezza": 1350,
+            "immagine": "assets/img/eventi/short-talks-4-x-laiff/serate/serata-13-12-07.jpg",
+            "larghezza": 1080
+          },
+          {
+            "altezza": 1350,
+            "immagine": "assets/img/eventi/short-talks-4-x-laiff/serate/serata-13-12-08.jpg",
+            "larghezza": 1080
+          },
+          {
+            "altezza": 1350,
+            "immagine": "assets/img/eventi/short-talks-4-x-laiff/serate/serata-13-12-09.jpg",
+            "larghezza": 1080
+          },
+          {
+            "altezza": 1350,
+            "immagine": "assets/img/eventi/short-talks-4-x-laiff/serate/serata-13-12-10.jpg",
+            "larghezza": 1080
+          },
+          {
+            "altezza": 1350,
+            "immagine": "assets/img/eventi/short-talks-4-x-laiff/serate/serata-13-12-11.jpg",
+            "larghezza": 1080
+          },
+          {
+            "altezza": 1350,
+            "immagine": "assets/img/eventi/short-talks-4-x-laiff/serate/serata-13-12-12.jpg",
+            "larghezza": 1080
+          }
+        ]
       }
     ],
     "carattere": null,
@@ -80,7 +141,7 @@
     "data_fine": null,
     "luogo": "C'entro Supercinema, Santarcangelo di Romagna",
     "riassunto": "29 agosto 2026 • Nòt Film Fest, C'entro Supercinema, Santarcangelo",
-    "descrizione": "Per il secondo anno Short Talks porta al Nòt Film Fest la sezione Emilia-Romagna Filmmakers: nove cortometraggi di autori della regione, alternati al dialogo con chi li ha realizzati. In programma Cose Particolari Durante Le Messe di Emma Gasparini Papotti, La Mancanza del Sedano di Tomas Leardini, Saluti da Rimini di Lorenzo Ferrero, Lighèia di Nicolò Ferrara, Songs of Salt di Isabella Bazoni, The Boy's Gaze di Niccolò Salvato, Destiny di Luca Canarecci, Migliori Amici di Lorenzo Dellapasqua e Agata's Pact di Alessio Petrillo.",
+    "descrizione": "Per il secondo anno Short Talks porta al Nòt Film Fest la sezione Emilia-Romagna Filmmakers: nove cortometraggi di autori della regione, alternati al dialogo con chi li ha realizzati. In programma Cose Particolari Durante Le Messe di Emma Gasparini Papotti, La Mancanza del Sedano di Tomas Leardini, Saluti da Rimini di Lorenzo Ferrero, Lighèia di Nicolò Ferrara, Songs of Salt di Isabella Bazoni, The Boy's Gaze di Niccolò Salvato, Destiny di Luca Canarecci, Migliori Amici di Lorenzo Dellapasqua e Il patto di Agata di Alessio Petrillo.",
     "copertina": "eventi/short-talks-al-not-2026-copertina-1791651896765.jpg",
     "miniatura": "eventi/short-talks-al-not-2026-miniatura-1791651896478.jpg",
     "pagina": null,
@@ -188,7 +249,8 @@
               },
               {
                 "riga": "Alessio Petrillo · 15'",
-                "titolo": "Agata's Pact"
+                "titolo": "Il patto di Agata",
+                "opera_id": 24
               }
             ],
             "titolo": "Secondo blocco",

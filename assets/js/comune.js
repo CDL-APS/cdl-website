@@ -176,6 +176,11 @@ function preparaScorre(blocco) {
   if (!pista || pista.dataset.pronta) return;
   Array.from(pista.children).forEach((figlio) => {
     const copia = figlio.cloneNode(true);
+    // una copia non eredita il ripiego sull'originale: l'immagine si richiede
+    const foto = figlio.querySelectorAll('img');
+    copia.querySelectorAll('img').forEach((img, i) => {
+      if (foto[i].richiesta) mostraImmagine(img, ...foto[i].richiesta);
+    });
     copia.setAttribute('aria-hidden', 'true');
     copia.querySelectorAll('a').forEach((a) => a.setAttribute('tabindex', '-1'));
     if (copia.matches('a')) copia.setAttribute('tabindex', '-1');
@@ -192,12 +197,13 @@ function preparaScorre(blocco) {
 }
 
 /* ---- Dati: piccole formule usate da più pagine ---- */
-function nuovaImmagine(percorso, alt) {
+// misura: 'piccola' o 'grande', la versione leggera (LEGGERE in dati.js); senza, l'originale
+function nuovaImmagine(percorso, alt, misura = null) {
   const img = document.createElement('img');
   img.alt = alt || '';
   // le foto degli eventi di prima stanno nel sito (assets/…), le altre nello spazio immagini
   if (immagineEvento(percorso)?.locale) img.src = percorso;
-  else mostraImmagine(img, percorso);
+  else mostraImmagine(img, percorso, misura);
   return img;
 }
 
@@ -263,24 +269,33 @@ function titoloGrafico(opera, { classe = '', alt = opera.titolo, colora = true }
     if (colore) span.style.color = colore;
     return span;
   };
-  const immagine = (src) => {
+  // ripieghi: i file da provare, in ordine, se il primo non arriva
+  const immagine = (src, ...ripieghi) => {
     const img = document.createElement('img');
     img.className = 'targa__grafica';
     img.alt = alt;
-    img.addEventListener('error', () => img.replaceWith(testo()), { once: true });
-    img.src = src;
-    if (colore) {
+    const usa = (indirizzo) => {
+      img.src = indirizzo;
+      if (!colore) return;
       // il disegno esce dal riquadro, che resta della sua misura; resta il
       // fondo colorato, ritagliato dalla stessa immagine (come object-fit: contain)
-      const maschera = `url(${JSON.stringify(src)}) center / contain no-repeat`;
+      const maschera = `url(${JSON.stringify(indirizzo)}) center / contain no-repeat`;
       img.style.backgroundColor = colore;
       img.style.objectPosition = '-99999px 0';
       img.style.webkitMask = maschera;
       img.style.mask = maschera;
-    }
+    };
+    img.ripieghi = [...ripieghi]; // per la sonda di ritagliaTitolo
+    img.addEventListener('error', () => {
+      if (!ripieghi.length) { img.replaceWith(testo()); return; }
+      usa(ripieghi.shift());
+    });
+    usa(src);
     return img;
   };
-  if (opera.titolo_png) return immagine(urlImmagine(opera.titolo_png));
+  if (opera.titolo_png) {
+    return immagine(...[urlLeggera(opera.titolo_png, 'titolo'), urlImmagine(opera.titolo_png), urlRiserva(opera.titolo_png)].filter(Boolean));
+  }
   if (opera.titolo_font) {
     const span = testo();
     span.classList.add('targa__font');
@@ -308,7 +323,8 @@ function titoloGrafico(opera, { classe = '', alt = opera.titolo, colora = true }
 function ritagliaTitolo(img) {
   const riquadro = document.createElement('span');
   riquadro.className = 'titolo-ritagliato';
-  riquadro.style.setProperty('--disegno', `url(${JSON.stringify(img.src)})`);
+  const disegno = (src) => riquadro.style.setProperty('--disegno', `url(${JSON.stringify(src)})`);
+  disegno(img.src);
   riquadro.append(img);
   const sonda = new Image();
   sonda.crossOrigin = 'anonymous';
@@ -350,6 +366,14 @@ function ritagliaTitolo(img) {
       riquadro.style.setProperty('--rapporto', ((bw * w) / (bh * h)).toFixed(4));
       riquadro.classList.add('is-ritagliato');
     } catch (errore) { /* immagine non leggibile: resta com'è */ }
+  };
+  // se il file non arriva si provano gli stessi ripieghi dell'immagine
+  const ripieghi = [...(img.ripieghi || [])];
+  sonda.onerror = () => {
+    if (!ripieghi.length) return;
+    const ripiego = ripieghi.shift();
+    disegno(new URL(ripiego, document.baseURI).href);
+    sonda.src = ripiego;
   };
   sonda.src = img.src;
   return riquadro;
@@ -404,11 +428,11 @@ function schedaG({ titolo, dati, immagine, logo, tinta = null, href, arrivo = fa
     };
     img.onerror = () => {
       cornice.classList.remove('cornice--logo');
-      cornice.append(nuovaImmagine(immagine));
+      cornice.append(nuovaImmagine(immagine, '', 'grande'));
     };
     img.src = logo;
   } else {
-    cornice.append(nuovaImmagine(immagine));
+    cornice.append(nuovaImmagine(immagine, '', 'grande'));
   }
   return li;
 }
@@ -655,6 +679,40 @@ function preparaVideo(radice) {
   });
 }
 
+/* ---- I video della serata del 27.11.2026 (.iz-video): si scaricano e
+   partono quando si vedono, si fermano quando escono dallo schermo. Il tasto
+   li ferma e li fa ripartire, e chi li ha fermati li ritrova fermi; con il
+   movimento ridotto partono solo dal tasto ---- */
+function preparaNastri(radice) {
+  const nastri = [...radice.querySelectorAll('.iz-video')].filter((n) => !n.dataset.pronto);
+  if (!nastri.length) return;
+  const voluto = new Map(nastri.map((n) => [n, !FERMO]));
+  const inVista = new Set();
+  const aggiorna = (nastro) => {
+    const video = nastro.querySelector('video');
+    video.muted = true;
+    if (voluto.get(nastro) && inVista.has(nastro)) video.play().catch(() => {}); // il browser può rifiutare
+    else video.pause();
+  };
+  const occhio = new IntersectionObserver((voci) => voci.forEach((v) => {
+    if (v.isIntersecting) inVista.add(v.target); else inVista.delete(v.target);
+    aggiorna(v.target);
+  }), { rootMargin: '15% 0px' });
+  nastri.forEach((nastro) => {
+    nastro.dataset.pronto = 'si';
+    const video = nastro.querySelector('video');
+    const tasto = nastro.querySelector('.iz-video__tasto');
+    const scrivi = () => {
+      nastro.classList.toggle('is-attivo', !video.paused);
+      tasto.setAttribute('aria-label', `${video.paused ? 'Fai partire' : 'Ferma'} il video: ${video.getAttribute('aria-label')}`);
+    };
+    video.addEventListener('play', scrivi);
+    video.addEventListener('pause', scrivi);
+    tasto.addEventListener('click', () => { voluto.set(nastro, video.paused); inVista.add(nastro); aggiorna(nastro); });
+    occhio.observe(nastro);
+  });
+}
+
 /* ---- Scelte a pillole (.scelte: gli strumenti della Cortoteca): la
    pillola scivola dalla scelta di prima a quella nuova. Sopra le scelte va
    una loro copia a colori invertiti (aria-hidden, senza clic), ritagliata
@@ -767,6 +825,7 @@ document.addEventListener('DOMContentLoaded', () => {
     preparaGiostre(document);
     preparaConti(document);
     preparaVideo(document);
+    preparaNastri(document);
   }
 });
 

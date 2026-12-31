@@ -456,10 +456,20 @@ html:has(> body.evento--evento-riservato-1) { background: var(--iz-nero); }
 .iz-invito { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; margin-bottom: auto; }
 .iz-cosa { font-size: clamp(26px, 2.6vw, 38px); line-height: 1; text-transform: uppercase; color: var(--evento); text-shadow: 0 0 12px rgba(232, 222, 44, 0.3); }
 .iz-cosa span { color: var(--chiaro); text-shadow: none; }
-/* A serata finita, al posto del tasto Associati: una scritta del menu della
-   videocassetta, col cursore che lampeggia (fermo con "riduci movimento") */
-.iz-arrivo { display: inline-flex; align-items: center; gap: 0.12em; min-height: 56px; font-size: clamp(26px, 2.6vw, 38px); line-height: 1; text-transform: uppercase; color: var(--evento); text-shadow: 0 0 12px rgba(232, 222, 44, 0.3); }
-.iz-arrivo__cursore { width: 0.5em; height: 0.82em; background: currentColor; box-shadow: 0 0 10px rgba(232, 222, 44, 0.4); animation: iz-rec 1.1s steps(1, end) infinite; }
+/* La freccia gialla dei cartelli appesi quella sera, girata in giù, a
+   sinistra dell'indirizzo, a 12 px dal testo su ogni schermo: dice che sotto c'è altro, e porta alle foto. Sul
+   telefono il margine non basta: sta in basso a destra, dove è libero */
+.iz-giu {
+  position: absolute; z-index: 1; left: calc(max(var(--gut), (100% - 1280px) / 2) - 56px); bottom: clamp(24px, 3.4vw, 44px);
+  --largo: 44px; display: grid; place-items: end; width: 44px; min-height: 57px; color: var(--evento);
+  animation: iz-giu 2.6s ease-in-out infinite;
+}
+.iz-giu::before {
+  content: ''; width: var(--largo); aspect-ratio: 160 / 207; background: currentColor;
+  -webkit-mask: url('/assets/img/eventi/evento-interzona/freccia-giu.png') center / contain no-repeat; mask: url('/assets/img/eventi/evento-interzona/freccia-giu.png') center / contain no-repeat;
+}
+.iz-giu:hover, .iz-giu:focus-visible { color: var(--chiaro); }
+@keyframes iz-giu { 50% { translate: 0 10px; } }
 
 .iz-testata__piede {
   display: flex; justify-content: space-between; align-items: flex-end; gap: 16px 32px; flex-wrap: wrap;
@@ -496,6 +506,7 @@ html:has(> body.evento--evento-riservato-1) { background: var(--iz-nero); }
     mask-composite: intersect;
   }
   .iz-invito { margin-bottom: 0; }
+  .iz-giu { --largo: 28px; }
   .iz-testata__piede { margin-top: auto; mix-blend-mode: normal; }
 }
 @media (max-width: 639px) {
@@ -503,4 +514,56 @@ html:has(> body.evento--evento-riservato-1) { background: var(--iz-nero); }
   .evento--evento-riservato-1 .iz-testata .evento-g__marchio .marchio-serie--evento { width: 100%; }
   .iz-testata__figura { width: 58%; margin-top: -40px; }
   .iz-quando { text-align: left; }
+  .iz-giu { --largo: 44px; left: auto; right: var(--gut); }
+}
+
+/* La serata, sotto la schermata: la proiezione a tutta larghezza, che
+   affiora dal nero come la figura, poi righe di foto e video. In una riga
+   ogni immagine cresce in proporzione a --rapporto: vengono tutte alte
+   uguali, intere, da un margine all'altro. */
+.iz-serata { display: grid; gap: var(--iz-spazio); --iz-spazio: 12px; padding-bottom: clamp(48px, 7vw, 96px); scroll-margin-top: var(--nav); background: var(--iz-nero); }
+.iz-schermo {
+  height: min(100svh - var(--nav), 75vw); margin-bottom: clamp(36px, 6vw, 84px);
+  -webkit-mask: linear-gradient(to bottom, transparent, #000 14%, #000 82%, transparent); mask: linear-gradient(to bottom, transparent, #000 14%, #000 82%, transparent);
+}
+.iz-schermo img { display: block; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 38%; }
+.iz-riga { display: flex; gap: var(--iz-spazio); }
+.iz-foto { flex: calc(var(--rapporto)) 1 0; min-width: 0; aspect-ratio: var(--rapporto); border-radius: 0; background: #0b0b0b; }
+.iz-video video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+/* Il tasto di un video è tutta la sua superficie; in alto dice come sta il
+   nastro (PLAY, PAUSA), con le scritte della telecamera */
+.iz-video__tasto { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; background: none; color: var(--evento); font: inherit; cursor: pointer; }
+.iz-video__tasto:focus-visible { outline: 3px solid var(--evento); outline-offset: -3px; }
+.iz-video__stato {
+  position: absolute; top: 12px; left: 16px; display: flex; align-items: center; gap: 0.35em;
+  font-size: clamp(22px, 2vw, 28px); line-height: 1; text-transform: uppercase; text-shadow: 0 0 6px #000, 0 0 10px rgba(232, 222, 44, 0.4);
+}
+.iz-video__stato::before { content: 'Pausa'; }
+.iz-video__stato::after { content: ''; width: 0.5em; height: 0.6em; background: linear-gradient(to right, currentColor 36%, transparent 36% 64%, currentColor 64%); }
+.iz-video.is-attivo .iz-video__stato::before { content: 'Play'; }
+.iz-video.is-attivo .iz-video__stato::after { background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+
+/* La chiusura: la luce dietro i teli, che sale dal nero e ci torna, e i
+   loghi di chi ha fatto la serata con noi */
+.iz-chiusura { position: relative; display: grid; align-items: end; min-height: min(86svh, 62vw); padding-bottom: clamp(56px, 7vw, 104px); isolation: isolate; background: var(--iz-nero); }
+.iz-chiusura__fondo {
+  position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 0;
+  -webkit-mask: linear-gradient(to bottom, transparent, #000 26%, #000 58%, transparent); mask: linear-gradient(to bottom, transparent, #000 26%, #000 58%, transparent);
+}
+.iz-partner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 36px 48px; padding: 0; list-style: none; }
+.iz-partner img { display: block; width: var(--w); max-width: 100%; height: auto; }
+
+@media (max-width: 639px) {
+  .iz-serata { --iz-spazio: 8px; }
+  .iz-schermo { height: 92vw; }
+  .iz-schermo img { object-position: 56% 38%; }
+  .iz-riga { flex-wrap: wrap; }
+  .iz-foto--larga { flex: 0 0 100%; }
+  .iz-chiusura { min-height: 128vw; }
+  .iz-partner { display: grid; grid-template-columns: 1fr 1fr; justify-items: center; gap: 44px 28px; }
+  .iz-partner img { width: calc(var(--w) * 0.8); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:has(> body.evento--evento-riservato-1) { scroll-behavior: smooth; }
 }

@@ -28,12 +28,10 @@ Cortoteca. Com'è andato il lancio e che cosa resta:
 
 ## Da fare più avanti (non prioritario)
 
-- [ ] **La serata del 27 novembre 2026** (`evento-riservato-1.html`) è
-  conclusa: dal 4 dicembre 2026 la pagina ha "Contenuti in arrivo" al
-  posto del tasto Associati, e resta la seconda slide della vetrina (scelta
-  dell'utente). Quando arrivano i contenuti: aggiornare la pagina (foto
-  della serata, eventuale nome) e decidere cosa mettere in "In evidenza" in
-  Eventi (si riscrive il blocco in `eventi.html`).
+- [ ] **La serata del 27 novembre 2026** (`evento-riservato-1.html`): dal 30
+  dicembre 2026 ha le foto e i video. Restano da decidere l'eventuale nome
+  e che cosa mettere in "In evidenza" in Eventi (si
+  riscrive il blocco in `eventi.html`).
 
 - [ ] Forse: impaginazione più curata della mail che arriva dal modulo di
   Contatti (la notifica di Netlify Forms). Funziona, l'utente l'ha provata
@@ -57,10 +55,14 @@ Cortoteca. Com'è andato il lancio e che cosa resta:
   grazie ai 301 (indirizzi senza estensione online dal 10 dicembre 2026,
   PR #22).
 - [ ] Cortoteca, il da fare rimasto: `storico/2026-11-17-cortoteca-in-pausa.md`.
-- [ ] **Occhietti nel Cast e nei Crediti: prima versione** (24 dicembre 2026,
-  sul deploy di prova). L'utente la fa vedere ai soci e poi la corregge: è la
-  parte che teme di più, soprattutto sul telefono. Criterio suo: non
-  appesantire, movimenti lenti e solo al passaggio o al clic.
+- [ ] **Versione internazionale** (chiesta dall'utente il 30 dicembre 2026):
+  un interruttore della lingua, italiano e inglese. Da progettare insieme
+  prima di scrivere codice: quali pagine, chi traduce i testi del database
+  (corti ed eventi), indirizzi e anteprime dei link in inglese.
+- [ ] **Feedback e proposte sulla Cortoteca**: si raccolgono nel foglio
+  "Tracker Produzione&Cortoteca" (Drive condiviso Produzione), seconda scheda.
+  Si guarda lì prima di mettere mano alla Cortoteca; si lavora solo su ciò che
+  è "Approvata".
 - [ ] **Chiedere a PayPal la tariffa per enti benefici** (la chiede l'utente):
   1,80% + 0,35 € invece di 3,40% + 0,35 €, "soggetta a richiesta e previa
   approvazione". Prima controllare che il conto sia Business e intestato a
@@ -77,15 +79,11 @@ Cortoteca. Com'è andato il lancio e che cosa resta:
   4). Per statuto (artt. 7 e 8) lo prepara il direttivo e lo approva
   l'assemblea, convocata almeno 10 giorni prima. Poi: PDF in `assets/doc/`, col
   sorgente in `documenti/`, e collegamento dalla Cortoteca e dall'area socio.
-- [ ] **Filtro per genere con gli occhi** (proposta mia, 24 dicembre 2026, da
-  confermare): un occhietto per ogni genere che c'è in Cortoteca al posto
-  delle parole.
 - [ ] Short Talks: scegliere dalla gestione le foto del carosello della
   pagina `short-talks.html` (e del blocco in Eventi), oggi scritte
   nell'HTML: serve una tabella (con migrazione e permessi), una sezione in
   gestione e la lettura nelle due pagine. Finché è a mano: almeno una foto
-  per edizione già avvenuta (niente locandine, scelta dell'utente); dopo il
-  13 dicembre 2026 aggiungere una foto della serata di #4 x LAIFF.
+  per edizione già avvenuta (niente locandine, scelta dell'utente).
 - [ ] **Campagna associativa 2027** (branch `quota-2027`, 21 dicembre
   2026): quota a 10 € in home (nastro, `data-quota`), Contatti e Sostieni
   ("Campagna associativa 2027: la quota annuale è di 10 €"), modulo
@@ -97,12 +95,10 @@ Cortoteca. Com'è andato il lancio e che cosa resta:
   Rinnovo online e Cortoteca sono online dal 25 dicembre 2026.
   Informativa soci v2 pronta e script di Google incollati (`VERSIONE`
   `2026-12-24a`; prova senza toccare niente di vero:
-  `node storico/strumenti/iscrizioni-finte.js`); all'unione restano due proprietà
-  da cambiare, la mail ai soci parte nell'anno nuovo
-  (`storico/2026-12-24-handoff-unione-e-lancio.md`). Chi rinnova tiene il suo numero di tessera: lo
+  `node storico/strumenti/iscrizioni-finte.js`); la mail ai soci è partita e i
+  rinnovi arrivano (30 dicembre 2026; `storico/2026-12-24-handoff-unione-e-lancio.md`). Chi rinnova tiene il suo numero di tessera: lo
   riprende lo script dalla scheda dell'anno prima (stessa email), i nuovi
-  soci continuano la numerazione (`google/iscrizioni/README.md`). Nel piede
-  c'è ancora "CDL APS, 2026": da portare a 2027 a gennaio.
+  soci continuano la numerazione (`google/iscrizioni/README.md`).
 
 ## Convenzioni
 
@@ -252,6 +248,11 @@ Cortoteca. Com'è andato il lancio e che cosa resta:
   una lettura il lunedì e il giovedì con la chiave pubblica. Se fallisce,
   GitHub manda una mail: il progetto va ripreso dalla dashboard (*Resume
   project*). Funziona solo da `main`.
+- **La copia di sicurezza** (30 dicembre 2026): uno script di Google nell'account
+  ciao@ salva ogni notte database e immagini nel suo Drive, cartella "backup
+  database". Passa dalla Edge Function `copia` e da `public.copia_dati()`, che
+  prende da sola anche le tabelle nuove di `public` e `privato`. Installazione e
+  ripristino: `supabase/copia/README.md`.
 - `dati.js` legge dalla Data API con la chiave pubblica (sta nel sito
   apposta), chiedendo le colonne una per una (`COLONNE_OPERE`,
   `COLONNE_EVENTI`), mai `select=*`. Se Supabase non risponde, ripiega su
@@ -439,6 +440,21 @@ Cortoteca. Com'è andato il lancio e che cosa resta:
     25 MB (`PESO_MASSIMO_FOTO`). Un titolo più pesante arrivato prima del
     limite è segnalato nella revisione. Il controllo è nella pagina: gli
     spazi di Supabase rifiutano solo oltre i 5 MB;
+  - **versioni leggere** (30 dicembre 2026: il piano gratuito di Supabase dà
+    5 GB di traffico al mese, superati col lancio; tolleranza fino al 25 gennaio
+    2027, poi il servizio può essere bloccato). Di fotogrammi, titoli grafici e
+    foto del rullino la gestione salva anche copie ridotte in WebP, nello
+    stesso spazio, sotto `leggere/` (1000 px; titoli 1600) e `leggere/grandi/`
+    (1600 px): `LEGGERE` in `dati.js`, `salvaLeggere()` in `gestione.js`. Galleria,
+    lista, schede e rullino le chiedono con la misura (`nuovaImmagine(percorso,
+    alt, 'piccola')`) e senza la copia ripiegano sull'originale; la copertina
+    della pagina del corto resta l'originale. Un punto nuovo del sito che mostra
+    un'immagine piccola deve chiedere la misura. Le copie che mancano compaiono
+    in Da sistemare, col tasto "Crea" (da Chrome: Safari non scrive il WebP).
+    **La riserva nel sito** (31 dicembre 2026): `assets/img/riserva/`, una copia
+    WebP a 1600 px di fotogrammi e titoli (`urlRiserva()` in `dati.js`), per
+    quando Supabase è fermo o bloccato. Si aggiorna a mano con `data/opere.json`
+    a ogni corto nuovo: stesso percorso più `.webp`;
   - i fotogrammi e i titoli grafici delle proposte stanno nel bucket privato
     `proposte` (cartella per utente); all'approvazione la pagina di gestione
     li copia in `immagini`;
@@ -623,8 +639,8 @@ Cortoteca. Com'è andato il lancio e che cosa resta:
   degli strumenti lo tagliava. Si apre come tutti gli altri.
   Da 1024 px accanto a lui, in alto, c'è un posto libero con due occhi piccoli
   (`.galleria__accanto`) e il corto dopo sta nella fila di sotto: un corto in quel
-  posto, aprendosi, farebbe scendere tutto tranne lui, che occupa due file. **Per
-  quello spazio l'utente sta pensando a qualcosa** (25 dicembre 2026). Provati e
+  posto, aprendosi, farebbe scendere tutto tranne lui, che occupa due file. Resta
+  così (confermato dall'utente il 30 dicembre 2026). Provati e
   scartati: titolo e dati dentro il fotogramma o nel posto libero, occhi che
   spuntano da dietro il corto di sotto, corto di sotto che si accorcia. Vale solo finché non si tocca uno strumento:
   anche Azzera lo riporta alla sua misura e al suo posto, e i corti scivolano
@@ -635,13 +651,15 @@ Cortoteca. Com'è andato il lancio e che cosa resta:
 - **Il play del sito** è uno solo (`PLAY` in `comune.js`, disegno
   dell'utente, 23 dicembre 2026), ricopiato in `index.html` nei tasti che
   fanno ripartire. Il bottone Cortoteca della barra, play e lettering, è
-  `assets/img/brand/bottone-cortoteca.svg`, richiamato con `<use>`: prende il
+  scritto nell'HTML di ogni pagina (originale in
+  `assets/img/brand/bottone-cortoteca.svg`; fino al 30 dicembre 2026 richiamato
+  con `<use>`: se quel file non arrivava il bottone restava vuoto, visto solo in
+  locale col server di prova sovraccarico): prende il
   colore del testo, gli occhi no; sotto i 400 px perde il play.
-- **Lettering della Cortoteca, in prova** (22 dicembre 2026): in
+- **Lettering della Cortoteca** (22 dicembre 2026, confermato il 30): in
   `cortoteca.html` l'`h1` contiene il lettering su una riga (SVG) e il nome
   in Montserrat, e si vede il primo per la classe `parola--lettering`:
-  tolta quella torna il Montserrat. Finché l'utente non decide, tenerli
-  tutti e due. Il lettering è un disegno: non si deforma e gli spazi fra le
+  tolta quella torna il Montserrat. Il lettering è un disegno: non si deforma e gli spazi fra le
   lettere non si toccano.
   Dal 23 dicembre 2026 è anche nell'indice della home (`data-lettering`
   in `index.html`, stesso disegno), alto quanto gli altri nomi: le O chiuse
@@ -700,7 +718,7 @@ Cortoteca. Com'è andato il lancio e che cosa resta:
   Content-Security-Policy: solo script del sito, solo connessioni verso il
   progetto Supabase, stili e caratteri dal sito. Uno script, un font o
   un'immagine da un altro indirizzo in quelle pagine va aggiunto anche lì.
-- `supabase/config.toml` tiene `verify_jwt = false` per `accesso-socio`:
+- `supabase/config.toml` tiene `verify_jwt = false` per `accesso-socio` e `copia`:
   una pubblicazione dalla CLI non deve riattivare la verifica.
 - I testi in `supabase/licenze/` devono restare identici byte per byte al
   database (`.editorconfig` impedisce all'editor di toccarli).
@@ -859,10 +877,21 @@ Cortoteca. Com'è andato il lancio e che cosa resta:
   `evento-interzona`. Niente `#` nei nomi delle pagine: in un indirizzo
   tutto ciò che segue `#` non arriva al server.
   Materiale di Studio JAM sul Drive condiviso (post e manifesti nella
-  cartella della serata, in Eventi). È una schermata sola, come il
-  manifesto, con le sole informazioni del post, niente di più; a serata
-  finita, al posto del tasto Associati, "Contenuti in arrivo" (`.iz-arrivo`,
-  col cursore che lampeggia). La scritta glitch è un PNG a maschera preso
+  cartella della serata, in Eventi). In cima una schermata, come il
+  manifesto, con le sole informazioni del post, niente di più; la freccia
+  gialla dei cartelli della serata, a sinistra dell'indirizzo (`.iz-giu`; sul
+  telefono in basso a destra), porta alle foto: un tasto scritto l'utente non
+  l'ha voluto. **Le foto e i video** (30 dicembre
+  2026, `.iz-serata`): quelli scelti per il post del recap più otto
+  dall'archivio (scelta finale dell'utente), senza primi piani degli ospiti e senza didascalie, in
+  `assets/img/eventi/evento-interzona/serata/`. In ogni riga le immagini
+  crescono in proporzione a `--rapporto`: tutte alte uguali, intere, da un
+  margine all'altro; sul telefono quelle con `iz-foto--larga` stanno da sole.
+  I tre video (`.iz-video`, muti, in loop, circa 1 MB in tutto: mp4 e non
+  GIF, che peserebbero molto di più) partono quando si vedono e si fermano dal
+  loro tasto (`preparaNastri` in `comune.js`); quello al buio è schiarito. Le
+  ore degli scatti non sono affidabili: non scriverle. In chiusura i loghi,
+  come l'ultima immagine del post. La scritta glitch è un PNG a maschera preso
   dal video del post (`assets/img/eventi/loghi/evento-riservato-1.png`); la
   figura che all'apertura emerge dal buio e resta è un video di due
   secondi ricavato dal reel del post, senza ripetizione
@@ -1105,7 +1134,8 @@ Cortoteca. Com'è andato il lancio e che cosa resta:
   interni vanno aggiunti lì.
 - `storico/` raccoglie i passaggi di consegne fra una sessione di lavoro e
   l'altra (handoff e specifiche di design), con la data nel nome. L'ultimo:
-  `storico/2026-12-24-handoff-unione-e-lancio.md` (prima:
+  `storico/2026-12-30-handoff-push-di-capodanno.md` (prima:
+  `storico/2026-12-24-handoff-unione-e-lancio.md`,
   `storico/2026-12-23-handoff-cortoteca-e-lancio.md`).
 - `netlify.toml` mantiene in vita gli indirizzi precedenti alla
   riorganizzazione (in particolare `/cortoteca/info_film2?film=...`, oggi

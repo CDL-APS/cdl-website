@@ -57,7 +57,9 @@ function caricaPerTela(src) {
 async function fotogrammaPerTela(percorso) {
   if (!percorso) return null;
   const locale = urlImmagineLocale(percorso);
+  const riserva = urlRiserva(percorso);
   return caricaPerTela(urlImmagine(percorso))
+    .catch((errore) => { if (!riserva) throw errore; return caricaPerTela(riserva); })
     .catch(() => (locale ? caricaPerTela(locale) : null))
     .catch(() => null);
 }
@@ -128,7 +130,10 @@ async function coloreStoria(o) {
    colore del corto (se non tiene i suoi). null se il corto non ne ha uno. */
 async function titoloPerTela(o, colore) {
   const src = letteringOpera(o);
-  const img = src ? await caricaPerTela(src).catch(() => null) : null;
+  const img = src ? await caricaPerTela(src)
+    .catch(() => (o.titolo_png ? caricaPerTela(urlImmagine(o.titolo_png)) : null)) // senza la versione leggera
+    .catch(() => caricaPerTela(urlRiserva(o.titolo_png) || ''))
+    .catch(() => null) : null;
   if (!img || !img.naturalWidth) return null;
   const scala = Math.min(/\.svg$/.test(src) ? 4 : 1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
   const tela = document.createElement('canvas');

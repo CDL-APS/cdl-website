@@ -505,6 +505,7 @@ $('modulo-altra-foto').addEventListener('submit', async (e) => {
       upsert: false
     });
     if (error) throw error;
+    await provaLeggere(immagine, blob);
     await aggiungiFoto({ immagine, descrizione, ...colonneCollegamento(modulo.collegamento.value) });
     modulo.reset();
     riempiCollegamenti(modulo.collegamento, '', true);

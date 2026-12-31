@@ -279,6 +279,11 @@ async function caricaAvvisi() {
     voce(`${x.socio} non ha accettato la modifica a «${x.titolo}»${x.risposta ? `: «${x.risposta}»` : '.'}`, 'non-accettata', 'Apri', x.id);
   });
 
+  const leggere = await leggereMancanti().catch((errore) => { console.error(errore); return []; });
+  if (leggere.length) {
+    voce(`${leggere.length === 1 ? 'Un\'immagine è' : leggere.length + ' immagini sono'} senza versione leggera: il sito mostra gli originali e consuma più traffico.`, 'leggere', 'Crea');
+  }
+
   $('elenco-avvisi').innerHTML = voci.length
     ? voci.join('')
     : '<li class="g-vuoto">Niente da sistemare.</li>';
@@ -303,6 +308,14 @@ $('elenco-avvisi').addEventListener('click', async (e) => {
 
   if (azione === 'soci') {
     vaiAScheda('soci');
+  } else if (azione === 'leggere') {
+    b.disabled = true;
+    try {
+      await creaLeggereMancanti();
+    } catch (errore) {
+      avviso(messaggioErrore(errore), true);
+    }
+    caricaAvvisi();
   } else if (azione === 'apri') {
     apriOpera(id);
   } else if (azione === 'non-accettata') {
@@ -1241,6 +1254,90 @@ async function pdfInImmagine(file) {
   }
 }
 
+/* Le versioni leggere (LEGGERE in dati.js): copie ridotte, in WebP, che il
+   sito mostra al posto degli originali dove l'immagine è piccola. Dove il
+   browser non sa scrivere il WebP (Safari) restano JPEG o PNG, più pesanti.
+   Se la copia non viene più leggera dell'originale si salva l'originale. */
+async function versioneLeggera(file, lato) {
+  const bitmap = await createImageBitmap(file);
+  const scala = Math.min(1, lato / Math.max(bitmap.width, bitmap.height));
+  const tela = document.createElement('canvas');
+  tela.width = Math.max(1, Math.round(bitmap.width * scala));
+  tela.height = Math.max(1, Math.round(bitmap.height * scala));
+  const ctx = tela.getContext('2d');
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(bitmap, 0, 0, tela.width, tela.height);
+  bitmap.close();
+  const scrivi = (tipo) => new Promise((ok) => { tela.toBlob(ok, tipo, 0.8); });
+  let blob = await scrivi('image/webp');
+  if (blob?.type !== 'image/webp') blob = await scrivi(file.type === 'image/png' ? 'image/png' : 'image/jpeg');
+  return blob && blob.size < file.size ? blob : file;
+}
+
+async function salvaLeggere(percorso, file) {
+  for (const misura of misureLeggere(percorso)) {
+    const { cartella, lato } = LEGGERE[misura];
+    const blob = await versioneLeggera(file, lato);
+    const { error } = await client.storage.from(BUCKET_IMMAGINI).upload(cartella + percorso, blob, {
+      contentType: blob.type,
+      cacheControl: '31536000',
+      upsert: true
+    });
+    if (error) throw error;
+  }
+}
+
+/* Dopo un caricamento: se le copie leggere non riescono il salvataggio va
+   avanti (il sito usa l'originale) e la mancanza compare in Da sistemare */
+async function provaLeggere(percorso, file) {
+  try {
+    await salvaLeggere(percorso, file);
+  } catch (errore) {
+    console.error('Versioni leggere non create:', percorso, errore);
+  }
+}
+
+/* Le immagini in uso (fotogrammi e titoli dei corti, foto del rullino) a cui
+   manca una versione leggera */
+async function leggereMancanti() {
+  const [opere, foto] = await Promise.all([
+    client.from('opere').select('fotogramma, titolo_png'),
+    client.from('rullino').select('immagine')
+  ]);
+  if (opere.error || foto.error) throw opere.error || foto.error;
+  const percorsi = [...new Set([
+    ...opere.data.flatMap((o) => [o.fotogramma, o.titolo_png]),
+    ...foto.data.map((f) => f.immagine)
+  ])];
+  const servono = percorsi.flatMap((p) => misureLeggere(p).map((m) => ({ percorso: p, file: LEGGERE[m].cartella + p })));
+  const cartelle = [...new Set(servono.map((s) => s.file.replace(/\/[^/]+$/, '')))];
+  const presenti = new Set();
+  await Promise.all(cartelle.map(async (cartella) => {
+    const { data, error } = await client.storage.from(BUCKET_IMMAGINI).list(cartella, { limit: 1000 });
+    if (error) throw error;
+    data.forEach((f) => presenti.add(`${cartella}/${f.name}`));
+  }));
+  return [...new Set(servono.filter((s) => !presenti.has(s.file)).map((s) => s.percorso))];
+}
+
+async function creaLeggereMancanti() {
+  const percorsi = await leggereMancanti();
+  const falliti = [];
+  for (const [i, percorso] of percorsi.entries()) {
+    avviso(`Creo le versioni leggere: ${i + 1} di ${percorsi.length}. Non chiudere la pagina.`);
+    try {
+      const { data, error } = await client.storage.from(BUCKET_IMMAGINI).download(percorso);
+      if (error) throw error;
+      await salvaLeggere(percorso, data);
+    } catch (errore) {
+      console.error(percorso, errore);
+      falliti.push(percorso);
+    }
+  }
+  if (falliti.length) avviso(`Non riuscite: ${falliti.join(', ')}. Il sito continua a usare gli originali: riprova.`, true);
+  else avviso('Versioni leggere create.');
+}
+
 /* Carica le immagini scelte e scrive il loro percorso nei dati. Il nome
    contiene un orario, così un'immagine sostituita non viene servita dalla
    cache del browser con il contenuto vecchio. */
@@ -1257,6 +1354,7 @@ async function caricaImmagini(modulo, dati) {
       upsert: false
     });
     if (error) throw error;
+    await provaLeggere(percorso, blob);
     dati[campo] = percorso;
     box.querySelector(`input[name="${campo}"]`).value = percorso;
     delete stato.immagini[campo];
@@ -1335,6 +1433,7 @@ async function caricaTitolo(modulo, dati) {
     upsert: false
   });
   if (error) throw error;
+  await provaLeggere(percorso, scelto.file);
   dati.titolo_png = scelto.tipo === 'png' ? percorso : null;
   dati.titolo_font = scelto.tipo === 'font' ? percorso : null;
   modulo.titolo_png.value = dati.titolo_png || '';

@@ -258,7 +258,7 @@ function letteringEvento(evento) {
 
 function letteringOpera(opera) {
   if (!opera) return null;
-  if (opera.titolo_png) return urlImmagine(opera.titolo_png);
+  if (opera.titolo_png) return urlLeggera(opera.titolo_png, 'titolo') || urlImmagine(opera.titolo_png);
   return titoloLocale(opera.codice);
 }
 
@@ -339,24 +339,57 @@ function urlImmagineLocale(percorso) {
   return cartella ? IMMAGINI_LOCALI[cartella] + percorso.slice(cartella.length) : null;
 }
 
-/* Carica un'immagine in un <img>: prima da Supabase, se manca dalla copia
-   locale, e se manca anche quella la toglie, lasciando il fondo neutro del
-   contenitore */
-function mostraImmagine(img, percorso) {
+/* La riserva: una copia leggera (WebP, 1600 px) dei fotogrammi e dei titoli
+   grafici dentro il sito, per quando Supabase non risponde o è bloccato per
+   il traffico. Come data/opere.json si aggiorna a mano: un corto nuovo può
+   non averla, e allora l'immagine manca. */
+function urlRiserva(percorso) {
+  return /^(opere|titoli)\/[A-Za-z0-9._-]+$/.test(percorso || '') ? `assets/img/riserva/${percorso}.webp` : null;
+}
+
+/* Le versioni leggere (30 dicembre 2026): il traffico gratuito di Supabase è
+   di 5 GB al mese e gli originali in galleria lo superavano. Di ogni
+   fotogramma, titolo grafico e foto del rullino la gestione salva, accanto
+   all'originale, una copia ridotta con lo stesso percorso dentro la cartella
+   della sua misura (salvaLeggere in gestione.js). Il file può essere WebP
+   anche se il nome finisce in .jpg o .png: vale il tipo dichiarato. */
+const LEGGERE = {
+  piccola: { cartella: 'leggere/', lato: 1000 },
+  grande: { cartella: 'leggere/grandi/', lato: 1600 },
+  titolo: { cartella: 'leggere/', lato: 1600 }
+};
+
+// Le misure che servono di un'immagine; nessuna per ciò che resta com'è
+function misureLeggere(percorso) {
+  if (/^(opere|rullino)\/[^/]+$/.test(percorso || '')) return ['piccola', 'grande'];
+  if (/^titoli\/[^/]+\.png$/i.test(percorso || '')) return ['titolo'];
+  return [];
+}
+
+function urlLeggera(percorso, misura) {
+  return misureLeggere(percorso).includes(misura) ? urlImmagine(LEGGERE[misura].cartella + percorso) : null;
+}
+
+/* Carica un'immagine in un <img>: la versione leggera, se la si chiede
+   (misura), poi l'originale da Supabase, poi le copie nel sito; se mancano
+   tutte la toglie, lasciando il fondo neutro del contenitore */
+function mostraImmagine(img, percorso, misura = null) {
   if (!percorso) {
     img.remove();
     return;
   }
-  const locale = urlImmagineLocale(percorso);
-  img.onerror = () => {
-    if (locale && img.src !== new URL(locale, document.baseURI).href) {
-      img.src = locale;
+  const fonti = [urlLeggera(percorso, misura), urlImmagine(percorso), urlRiserva(percorso), urlImmagineLocale(percorso)].filter(Boolean);
+  const prossima = () => {
+    if (fonti.length) {
+      img.src = fonti.shift();
     } else {
       img.onerror = null;
       img.remove();
     }
   };
-  img.src = urlImmagine(percorso);
+  img.onerror = prossima;
+  img.richiesta = [percorso, misura]; // per chi la doppia (preparaScorre in comune.js)
+  prossima();
 }
 
 /* Indirizzo sicuro per un collegamento: una pagina del sito

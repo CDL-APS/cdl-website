@@ -85,7 +85,7 @@ function destinazione(riga) {
         invito: Object.hasOwn(PAGINE_OPERE, o.codice) ? 'Scopri di più' : 'Apri la scheda del corto',
         immagine: o.fotogramma,
         colore: coloreTitoloGrafico(o), // come in home.js
-        lettering: letteringOpera(o)
+        lettering: o.titolo_png ? urlImmagine(o.titolo_png) : letteringOpera(o)
       }
     };
   }

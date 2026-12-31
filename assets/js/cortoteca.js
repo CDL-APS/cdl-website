@@ -341,7 +341,7 @@ function listaConPalco(gruppi, contenitore, parole) {
           <span class="sr-only">: ${esc(o.titolo)}</span>
         </a>
       </div>`;
-    palco.querySelector('.cornice').append(nuovaImmagine(o.fotogramma));
+    palco.querySelector('.cornice').append(nuovaImmagine(o.fotogramma, '', 'grande'));
     if (!titoli.has(o)) {
       const titolo = document.createElement('p');
       titolo.className = 'corto__titolo palco__titolo';
@@ -368,7 +368,7 @@ function listaConPalco(gruppi, contenitore, parole) {
       </a>`;
       li.colore = coloraDidascalia(o, li);
       const riga = li.firstElementChild;
-      riga.querySelector('.riga__mini').append(nuovaImmagine(o.fotogramma));
+      riga.querySelector('.riga__mini').append(nuovaImmagine(o.fotogramma, '', 'piccola'));
       riga.addEventListener('pointerenter', () => attiva(o, li));
       riga.addEventListener('focus', () => attiva(o, li));
       elenco.append(li);
@@ -419,7 +419,7 @@ function galleriaAFuoco(gruppi, contenitore, parole, evidenza = null) {
         <span class="didascalia">${presenta(o, parole, !autore)}</span>
       </a>`;
       const still = li.querySelector('.still');
-      still.querySelector('.cornice').append(nuovaImmagine(o.fotogramma));
+      still.querySelector('.cornice').append(nuovaImmagine(o.fotogramma, '', o === evidenza ? 'grande' : 'piccola'));
       still.querySelector('.targa').append(titoloGrafico(o, { classe: 'targa__titolo' }) || titoloScritto(o, 'targa__titolo'));
       coloraDidascalia(o, li);
       if (o === evidenza) {

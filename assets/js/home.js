@@ -88,6 +88,7 @@ function ricavaSlide(riga, eventi, opere) {
       // il titolo grafico può restare nei suoi colori (colora_titolo)
       colore: coloreTitoloGrafico(opera),
       lettering: letteringOpera(opera),
+      letteringRipieghi: opera.titolo_png ? [urlImmagine(opera.titolo_png), urlRiserva(opera.titolo_png)].filter(Boolean).map((u) => new URL(u, document.baseURI).href) : [],
       accento: opera.colora_titolo === false ? opera.colore : null,
       href: indirizzoOpera(opera),
       invito: Object.hasOwn(PAGINE_OPERE, opera.codice) ? 'Scopri di più' : 'Apri la scheda del corto',
@@ -135,6 +136,7 @@ function slideContenuto(riga, eventi, opere, prima) {
     // il lettering caricato per la slide; senza, quello dell'evento o del
     // corto, ma solo se la slide non ha un titolo suo
     lettering: indirizzoLettering(riga.lettering) || (riga.titolo ? null : base.lettering),
+    letteringRipieghi: riga.lettering ? [] : [...(base.letteringRipieghi || [])],
   };
   const slide = document.createElement('div');
   slide.className = 'vetrina__slide vetrina__slide--contenuto hero';
@@ -177,7 +179,7 @@ function slideContenuto(riga, eventi, opere, prima) {
     titolo.classList.add('vetrina__titolo--attesa');
     // indirizzo assoluto: un url() dentro una variabile si risolverebbe
     // rispetto al foglio che la usa (components.css), non alla pagina
-    const indirizzo = new URL(d.lettering, location.href).href;
+    let indirizzo = new URL(d.lettering, location.href).href;
     const misura = new Image();
     const scopri = () => titolo.classList.remove('vetrina__titolo--attesa');
     misura.onload = () => {
@@ -197,7 +199,13 @@ function slideContenuto(riga, eventi, opere, prima) {
     };
     // senza il file torna il titolo scritto (se tarda, si aspetta: il
     // titolo scritto che compare e poi cambia è proprio ciò da evitare)
-    misura.onerror = scopri;
+    misura.onerror = () => {
+      // il titolo di un corto senza la versione leggera: l'originale, poi la riserva
+      if (d.letteringRipieghi.length) {
+        indirizzo = d.letteringRipieghi.shift();
+        misura.src = indirizzo;
+      } else scopri();
+    };
     misura.crossOrigin = 'anonymous';
     misura.src = indirizzo;
   }
@@ -411,7 +419,7 @@ function riempiRullino(rullino, eventi, opere) {
       img.src = foto.immagine;
       img.alt = foto.descrizione || '';
     } else {
-      img = nuovaImmagine(foto.immagine, foto.descrizione);
+      img = nuovaImmagine(foto.immagine, foto.descrizione, 'grande');
     }
     img.loading = 'lazy';
     cornice.append(img);

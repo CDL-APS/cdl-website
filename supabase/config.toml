@@ -7,3 +7,7 @@ project_id = "cdl-web"
 
 [functions.accesso-socio]
 verify_jwt = false
+
+# La copia notturna: chi chiama è uno script di Google, con una chiave sua
+[functions.copia]
+verify_jwt = false

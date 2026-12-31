@@ -31,7 +31,7 @@ async function paginaProduzioni() {
   if (streamingDisponibile(primo)) document.getElementById('titolo-evidenza').textContent = 'Fuori ora';
   const href = indirizzoOpera(primo);
   box.querySelector('.cornice').href = href;
-  box.querySelector('.cornice').append(nuovaImmagine(primo.fotogramma));
+  box.querySelector('.cornice').append(nuovaImmagine(primo.fotogramma, '', 'grande'));
   // Il titolo grafico, se c'è (produzioni.css lo ricolora in nero); se no il testo
   const titolo = box.querySelector('.primo-piano__titolo');
   const grafica = titoloGrafico(primo, { colora: false });

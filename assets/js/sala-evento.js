@@ -174,6 +174,16 @@ function mostraEvento(nuova, ritorno, scriviIndirizzo) {
   preparaGiostre(nuova);
   preparaConti(nuova);
   preparaVideo(nuova);
+  preparaNastri(nuova);
+  // un collegamento interno (#serata) scorre nella sala: cambiare
+  // l'indirizzo la chiuderebbe
+  nuova.addEventListener('click', (e) => {
+    const a = e.target.closest('a[href^="#"]');
+    const meta = a && nuova.querySelector('#' + CSS.escape(a.getAttribute('href').slice(1)));
+    if (!meta) return;
+    e.preventDefault();
+    meta.scrollIntoView({ behavior: FERMO ? 'auto' : 'smooth' });
+  });
   nuova.querySelector('.sala-evento__chiudi').addEventListener('click', chiudiConIndietro);
   // un collegamento alla pagina che sta sotto (da un'edizione di Short
   // Talks, "Tutte le edizioni") chiude la sala invece di ricaricarla
